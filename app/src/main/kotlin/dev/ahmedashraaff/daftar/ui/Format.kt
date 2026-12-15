@@ -17,7 +17,7 @@ fun formatAmount(amountMinor: Long, currency: String, sign: String = ""): String
         minimumFractionDigits = digits
         maximumFractionDigits = digits
     }.format(BigDecimal.valueOf(amountMinor, digits))
-    return "⁦$sign$currency $number⁩"
+    return "\u2066$sign$currency $number\u2069"
 }
 
 fun localDate(epochMillis: Long): LocalDate = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
@@ -27,4 +27,4 @@ fun formatDate(date: LocalDate, locale: Locale): String =
     DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", locale).withDecimalStyle(DecimalStyle.STANDARD).format(date)
 
 /** Keeps a name or number in its own direction inside text of the other direction. */
-fun isolate(text: String) = "⁨$text⁩"
+fun isolate(text: String) = "\u2068$text\u2069"
