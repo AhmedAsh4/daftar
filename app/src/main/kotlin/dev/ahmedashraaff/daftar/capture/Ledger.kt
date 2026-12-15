@@ -50,11 +50,9 @@ class Ledger(private val database: DaftarDatabase) {
         }
         val known = sameText.firstOrNull { it.sentAt != null && it.sentAt == new.sentAt?.toEpochMilli() }
             ?: sameText.firstOrNull { new.inboxId != null && it.inboxId == new.inboxId }
-            // Some phones lose the sent time in the inbox. Then one live copy pairs with one inbox copy.
+            // Some phones lose or change the sent time in the inbox. Then one live copy pairs with one inbox copy.
             ?: sameText.firstOrNull {
-                (it.sentAt == null || new.sentAt == null) &&
-                    it.isMissingCopy(live = new.inboxId == null) &&
-                    it.arrivedWithin(LOST_SENT_TIME, new)
+                it.isMissingCopy(live = new.inboxId == null) && it.arrivedWithin(LOST_SENT_TIME, new)
             }
             ?: return false
         val merged = known.copy(inboxId = known.inboxId ?: new.inboxId, seenLive = known.seenLive || new.inboxId == null)

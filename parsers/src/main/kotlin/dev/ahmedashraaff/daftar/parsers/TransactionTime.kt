@@ -7,14 +7,15 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
- * The time written in the message, or [arrivedAt] when it has no clock time.
+ * The time written in the message, or [arrivedAt] when it has none. A date without a clock
+ * time still counts: a purchase reported after midnight belongs to the day before.
  *
  * NBE writes transfers as month-day and card purchases as day/month, usually without a
  * year. Every possible reading is tried and the one nearest to the arrival time wins.
  */
 fun transactionTime(body: String, arrivedAt: Instant): Instant {
     val date = DATE.find(body) ?: return arrivedAt
-    val clock = CLOCK.find(body) ?: GLUED_CLOCK.find(body) ?: return arrivedAt
+    val clock = (CLOCK.find(body) ?: GLUED_CLOCK.find(body))?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
     val (first, _, second, writtenYear) = date.destructured
     val arrivalYear = arrivedAt.atZone(CAIRO).year
     val years = when (writtenYear.length) {
@@ -22,21 +23,24 @@ fun transactionTime(body: String, arrivedAt: Instant): Instant {
         2 -> listOf(2000 + writtenYear.toInt())
         else -> listOf(writtenYear.toInt())
     }
-    return years
-        .flatMap { y -> listOfNotNull(at(y, second, first, clock), at(y, first, second, clock)) }
+    val time = years
+        .flatMap { y -> listOfNotNull(at(y, second, first, clock ?: END_OF_DAY), at(y, first, second, clock ?: END_OF_DAY)) }
         .minByOrNull { Duration.between(it, arrivedAt).abs() }
         ?.takeIf { Duration.between(it, arrivedAt).abs() <= MAX_DELAY }
         ?: arrivedAt
+    // The end of today, or a day still to come, says less than the arrival time does.
+    return if (clock == null) minOf(time, arrivedAt) else time
 }
 
-private fun at(year: Int, month: String, day: String, clock: MatchResult): Instant? = try {
-    LocalDateTime.of(year, month.toInt(), day.toInt(), clock.groupValues[1].toInt(), clock.groupValues[2].toInt())
+private fun at(year: Int, month: String, day: String, clock: Pair<Int, Int>): Instant? = try {
+    LocalDateTime.of(year, month.toInt(), day.toInt(), clock.first, clock.second)
         .atZone(CAIRO).toInstant()
 } catch (_: DateTimeException) {
     null
 }
 
 private val CAIRO = ZoneId.of("Africa/Cairo")
+private val END_OF_DAY = 23 to 59
 private val MAX_DELAY = Duration.ofDays(3)
 private val DATE = Regex("""(?<![\d/-])(\d{1,2})([/-])(\d{1,2})(?:\2(\d{4}|\d{2}))?(?![\d/-])""")
 

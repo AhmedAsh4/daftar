@@ -30,7 +30,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Only the system holds BROADCAST_SMS, so other apps cannot fake a bank message. -->
+        <!-- Only the system holds BROADCAST_SMS, so other apps cannot fake an incoming SMS. -->
         <receiver
             android:name=".capture.SmsReceiver"
             android:exported="true"

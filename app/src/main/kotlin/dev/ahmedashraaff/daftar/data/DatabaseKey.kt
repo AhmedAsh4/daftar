@@ -22,9 +22,11 @@ object DatabaseKey {
     /** Returns the key in SQLCipher's raw form, `x'<64 hex digits>'`. */
     fun loadOrCreate(context: Context, databaseExists: Boolean): ByteArray {
         val file = AtomicFile(File(context.noBackupFilesDir, "database.key"))
-        val key = if (file.baseFile.exists()) {
-            unwrap(file.readFully())
-        } else {
+        val stored = file.baseFile.takeIf { it.exists() }?.let {
+            // Without a database, a key that was cut off while being saved can simply be replaced.
+            try { unwrap(file.readFully()) } catch (e: Exception) { if (databaseExists) throw e else null }
+        }
+        val key = stored ?: run {
             // A new key could never open the old data, and would hide that it is still there.
             check(!databaseExists) { "The database exists but its key is missing" }
             ByteArray(KEY_BYTES).also { SecureRandom().nextBytes(it); file.write(wrap(it)) }

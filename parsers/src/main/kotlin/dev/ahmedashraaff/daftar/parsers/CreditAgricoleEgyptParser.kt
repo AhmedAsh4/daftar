@@ -68,7 +68,7 @@ class CreditAgricoleEgyptParser : BankParser() {
     )
 
     override fun parse(smsBody: String, sender: String, timestamp: Long): ParsedTransaction? {
-        val body = smsBody.replace(INVISIBLE, "").replace(Regex("""\s+"""), " ").trim()
+        val body = smsBody.replace(INVISIBLE, "").replace(Regex("""[\s\u00A0]+"""), " ").trim()
         val (shape, match) = shapes.firstNotNullOfOrNull { s -> s.regex.find(body)?.let { s to it } } ?: return null
         val account = match.value("account")
         val available = match.valueOrNull("balance")?.replace(",", "")?.toBigDecimalOrNull()
@@ -88,6 +88,8 @@ class CreditAgricoleEgyptParser : BankParser() {
             bankName = getBankName(),
             isFromCard = shape.isFromCard,
             currency = if (match.value("currency") == "دولار") "USD" else "EGP",
+            // These messages give the balance in pounds whatever the purchase was in.
+            accountCurrency = "EGP".takeIf { available != null },
             toAccount = account.takeIf { shape.type == TransactionType.TRANSFER },
         )
     }
@@ -105,6 +107,6 @@ class CreditAgricoleEgyptParser : BankParser() {
         const val CLOCK = """\d{1,2}:\d{2}"""
         const val MERCHANT = """(?<merchant>.+?)"""
         const val REFERENCE = """ref (?<reference>\w+)"""
-        val INVISIBLE = Regex("[\u200B-\u200F\u202A-\u202E\u2066-\u2069]")
+        val INVISIBLE = Regex("[\u200B-\u200F\u202A-\u202E\u2066-\u2069\u061C]")
     }
 }

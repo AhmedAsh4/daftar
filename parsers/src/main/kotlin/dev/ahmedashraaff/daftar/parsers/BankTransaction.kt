@@ -24,6 +24,7 @@ data class BankTransaction(
     val currency: String,
     /** Currency the account is kept in; differs from [currency] for a foreign purchase. */
     val accountCurrency: String,
+    /** Empty when the bank never names the account, so all its messages are about the same one. */
     val accountLast4: String?,
     /** The user's other account, when a transfer message names both. */
     val otherAccountLast4: String?,
@@ -42,6 +43,7 @@ fun isBankSender(sender: String): Boolean = BankParserFactory.getParser(sender) 
 
 /** Reads a message from a known bank, or returns null when no parser recognises it. */
 fun readBankMessage(body: String, sender: String, arrivedAt: Instant): BankTransaction? {
+    if (body.length > LONGEST_MESSAGE) return null
     // A parser crash counts as "no match", so one odd message never stops capture.
     val parsed = runCatching {
         BankParserFactory.parse(body, sender, arrivedAt.toEpochMilli())
@@ -90,7 +92,10 @@ private fun minorUnits(amount: java.math.BigDecimal, currency: String): Long? = 
     amount.movePointRight(Currency.getInstance(currency).defaultFractionDigits).longValueExact()
 }.getOrNull()?.takeIf { it >= 0 }
 
+/** Far longer than any bank message. Some copied patterns slow down badly on huge texts. */
+private const val LONGEST_MESSAGE = 2000
+
 private val CREDIT_CARD = Regex("""الائتمان|credit\s+card""", RegexOption.IGNORE_CASE)
 private val REFUND = Regex("""(?<!\p{L})(?:تم\s+رد|[إا]?سترداد)(?!\p{L})|\brefund(?:ed)?\b""", RegexOption.IGNORE_CASE)
-private val ATM = Regex("""\bATM""", RegexOption.IGNORE_CASE)
+private val ATM = Regex("""\bATM(?!\p{L})""", RegexOption.IGNORE_CASE)
 private val WITHDRAWN = Regex("""(?<!\p{L})و?تم\s+سحب(?!\p{L})|\bwithdrawn\b""", RegexOption.IGNORE_CASE)

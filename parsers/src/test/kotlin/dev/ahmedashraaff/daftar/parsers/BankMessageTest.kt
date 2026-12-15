@@ -28,6 +28,7 @@ class BankMessageTest {
     @Test
     fun `credit card purchase is an expense and the available limit is not a balance`() {
         val read = ca("خصم 245.50 جم  من بطاقة ***4321 في 15/03 TEST MARKET  - CAIRO  الرصيد المتاح جم 9,754.50 يمكنك متابعة معاملات بطاقتك من خلال banki Mobile")
+        assertEquals("EGP", read?.accountCurrency)
         assertEquals(listOf(Kind.EXPENSE, 24550L, "EGP", "4321", true, "TEST MARKET - CAIRO", null), read.summary())
         assertNull(read!!.balanceMinor)
         assertEquals(arrival, read.occurredAt)
@@ -146,7 +147,53 @@ class BankMessageTest {
         assertEquals(Kind.CASH_WITHDRAWAL, read!!.kind)
     }
 
+    // Housing & Development Bank and Egypt Post
+
+    @Test
+    fun `HDB instant transfers never name the account`() {
+        fun hdb(body: String) = readBankMessage(body, "HDB t 19995", arrival).summary()
+        assertEquals(
+            listOf(Kind.INCOME, 75050L, "EGP", "", false, "TEST PERSON", "FT00000ABCDE"),
+            hdb("Dear Valued Customer, you have received an IPN Transfer of EGP 750.50 from TEST PERSON with transaction no. FT00000ABCDE on 2026-03-15. Should you require further information, please call 00000."),
+        )
+        assertEquals(
+            listOf(Kind.EXPENSE, 200000L, "EGP", "", false, null, "FT00000FGHIJ"),
+            hdb("Dear Valued Customer, your IPN Transfer of EGP 2,000.00 with transaction no. FT00000FGHIJ on 2026-03-15 is done successfully, For any assistance, please call 00000. T and C’s applied."),
+        )
+    }
+
+    @Test
+    fun `Egypt Post purchases with and without a balance, and in dollars`() {
+        fun post(body: String) = readBankMessage(body, "EGYPT POST", arrival)
+        val read = post("تم خصم 79EGP من البطاقة رقم 4321 عند TEST Prime EG يوم 15-03 الساعة 11:45 المتاح 20.50 جم للمزيد اتصل ب 00000")
+        assertEquals(listOf(Kind.EXPENSE, 7900L, "EGP", "4321", false, "TEST Prime EG", null), read.summary())
+        assertEquals(2050L, read!!.balanceMinor)
+        assertEquals(cairo(2026, 3, 15, 11, 45), read.occurredAt)
+        assertEquals(
+            listOf(Kind.EXPENSE, 1250L, "USD", "4321", false, "TEST *SHOP", null),
+            post("تم خصم 12.5USD من بطاقة الخصم المباشر رقم 4321 عند TEST *SHOP يوم 15-03 الساعة 11:45 للمزيد اتصل ب 00000").summary(),
+        )
+        assertNull(post("برنامج WIN من البريد المصري - لقد تم إضافة 10 وين في محفظتك بنجاح."))
+    }
+
     // Shared rules
+
+    @Test
+    fun `a merchant that merely starts with ATM is spending`() {
+        val read = nbe("تم خصم 80.00EGP من بطاقة الخصم المباشر رقم 4321 عند ATMOSPHERE CAFE يوم 15/03 الساعه 11:45 المتاح 100.00")
+        assertEquals(Kind.EXPENSE, read!!.kind)
+    }
+
+    @Test
+    fun `a date without a clock keeps late messages on their own day`() {
+        assertEquals(cairo(2026, 3, 31, 23, 59), transactionTime("في 31/03 TEST", cairo(2026, 4, 1, 0, 3)))
+        assertEquals(arrival, transactionTime("في 15/03 TEST", arrival))
+        assertEquals(arrival, transactionTime("في 16/03 TEST", arrival))
+    }
+
+    @Test
+    fun `a huge message is not read`() =
+        assertNull(ca("خصم 80.00 جم  من حساب ***8765 فى 15/03 TEST الرصيد المتاح جم 1,920.00" + " ".repeat(5000)))
 
     @Test
     fun `a year is inferred across new year`() {

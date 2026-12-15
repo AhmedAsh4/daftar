@@ -51,26 +51,34 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             "${Sms.DATE} ASC",
         ) ?: error("The SMS inbox is not available")
         var newest = scannedTo
+        var failed: Exception? = null
         cursor.use {
             while (it.moveToNext()) {
                 val arrivedAt = it.getLong(3)
-                newest = maxOf(newest, arrivedAt)
+                // One message that cannot be saved must not hide the ones after it, and is tried again next time.
+                if (failed == null) newest = maxOf(newest, arrivedAt)
                 val sender = it.getString(1) ?: continue
                 val text = it.getString(2) ?: continue
-                ledger.record(
-                    Captured(
-                        source = Source.SMS,
-                        sender = sender,
-                        text = text,
-                        sentAt = it.getLong(4).takeIf { sent -> sent > 0 }?.let(Instant::ofEpochMilli),
-                        arrivedAt = Instant.ofEpochMilli(arrivedAt),
-                        inboxId = it.getLong(0),
-                    ),
+                val captured = Captured(
+                    source = Source.SMS,
+                    sender = sender,
+                    text = text,
+                    sentAt = it.getLong(4).takeIf { sent -> sent > 0 }?.let(Instant::ofEpochMilli),
+                    arrivedAt = Instant.ofEpochMilli(arrivedAt),
+                    inboxId = it.getLong(0),
                 )
+                try {
+                    ledger.record(captured)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failed = failed ?: e
+                }
             }
         }
         // Saved only after a full pass. A message dated in the future must not hide later ones.
         preferences.edit { putLong(SCANNED_TO, minOf(newest, System.currentTimeMillis())) }
+        failed?.let { throw it }
     }
 
     companion object {

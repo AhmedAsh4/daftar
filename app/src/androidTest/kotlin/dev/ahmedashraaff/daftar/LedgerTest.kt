@@ -89,6 +89,20 @@ class LedgerTest {
     }
 
     @Test
+    fun inboxThatChangedTheSentTimeStillPairs() {
+        sms(purchase)
+        sms(purchase, sent = start.plusSeconds(90), inboxId = 7)
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun keyCutOffBeforeThereIsAnyDataIsReplaced() {
+        val empty = TestContext(app, "ledger-test-3")
+        File(empty.dir, "database.key").writeBytes(ByteArray(5))
+        DaftarDatabase.open(empty, "test.db").close()
+    }
+
+    @Test
     fun sameTextSentAtAnotherTimeIsAnotherTransaction() {
         sms(purchase, inboxId = 1)
         sms(purchase, minute = 5, inboxId = 2)

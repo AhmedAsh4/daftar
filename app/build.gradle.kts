@@ -81,6 +81,7 @@ androidComponents.onVariants { variant ->
             }
         }
     }
-    tasks.matching { it.name == "assemble${variant.name.replaceFirstChar(Char::uppercase)}" }
+    val name = variant.name.replaceFirstChar(Char::uppercase)
+    tasks.matching { it.name in listOf("package$name", "assemble$name", "bundle$name") }
         .configureEach { dependsOn(check) }
 }
