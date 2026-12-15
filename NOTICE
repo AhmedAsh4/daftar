@@ -1,0 +1,24 @@
+Daftar
+Copyright (C) 2026 Ahmed Ashraf
+
+Daftar is free software, licensed under the GNU Affero General Public License,
+version 3 only (AGPL-3.0-only). See LICENSE.
+
+--------------------------------------------------------------------------------
+PennyWise AI
+
+The `:parsers` module contains code copied from the `parser-core` module of
+PennyWise AI, Copyright (C) Sarim Ahmed and PennyWise AI contributors.
+
+  Source:  https://github.com/sarim2000/pennywiseai-tracker
+  Commit:  41f82d4a189deec72836a5ed0b6d1981cb0b2d26
+  License: GNU Affero General Public License, version 3 only
+  Copied:  2026-12-16
+
+Everything under the `com.pennywiseai.parser.core` package in
+parsers/src/main and parsers/src/test comes from that commit. Files Daftar has
+changed say so, with the date, in a comment at the top. Files without such a
+comment are unmodified.
+
+"PennyWise" and "PennyWise AI" are trademarks of their owner. Daftar is a
+separate project and is not affiliated with or endorsed by PennyWise AI.

@@ -1,0 +1,24 @@
+# Personal data and local-only documents: never commit
+/private/
+/daftar-brand-package*.zip
+*-daftar-v1-design.md
+
+# Build
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# IDE / tools
+.idea/
+*.iml
+.vscode/
+.remember/
+.codegraph/
+.DS_Store
