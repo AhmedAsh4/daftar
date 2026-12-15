@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Daftar</string>
+    <string name="allow_sms">Read bank messages</string>
+    <string name="allow_instapay">Read InstaPay notifications</string>
+    <string name="transactions">Transactions (%1$s)</string>
+    <string name="not_read">Not read (%1$s)</string>
+    <string name="no_transactions">No transactions yet</string>
+    <string name="nothing_not_read">Every bank message was read</string>
+    <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
+    <string name="cash_withdrawal">Cash withdrawal</string>
+    <string name="transfer">Transfer between my accounts</string>
+    <string name="refund">Refund</string>
+    <string name="refund_from">Refund from %1$s</string>
+    <string name="spending">Spending</string>
+    <string name="money_in">Money received</string>
+    <string name="from_to">From %1$s to %2$s</string>
+    <string name="to_account">To %1$s</string>
+    <string name="maybe_same">Not counted. Same as another payment?</string>
+</resources>

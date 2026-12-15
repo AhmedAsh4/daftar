@@ -1,0 +1,86 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace = "dev.ahmedashraaff.daftar"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "dev.ahmedashraaff.daftar"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    testOptions.unitTests.all {
+        it.useJUnitPlatform()
+        // Real messages, present only on the maintainer's machine. See RealHistoryTest.
+        val privateDir = rootProject.layout.projectDirectory.dir("private").asFile
+        it.inputs.files(rootProject.fileTree(privateDir) { include("labelled.tsv") })
+        it.systemProperty("daftar.privateDir", privateDir.path)
+        it.testLogging.showStandardStreams = privateDir.exists()
+    }
+
+    // Google's encrypted dependency list is unreadable to users and rejected by F-Droid.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+dependencies {
+    implementation(project(":parsers"))
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.compose.ui)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.core.ktx)
+    implementation(libs.core.splashscreen)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.sqlcipher)
+    implementation(libs.work.runtime)
+    implementation(libs.coroutines.android)
+
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext)
+}
+
+/** Daftar's main promise: no network access. Fails the build if any dependency adds the permission. */
+androidComponents.onVariants { variant ->
+    val manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
+    val check = tasks.register("check${variant.name.replaceFirstChar(Char::uppercase)}HasNoInternet") {
+        inputs.file(manifest)
+        doLast {
+            check("android.permission.INTERNET" !in inputs.files.singleFile.readText()) {
+                "The merged manifest requests INTERNET. Daftar must not."
+            }
+        }
+    }
+    tasks.matching { it.name == "assemble${variant.name.replaceFirstChar(Char::uppercase)}" }
+        .configureEach { dependsOn(check) }
+}

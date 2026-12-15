@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "daftar"
-include(":parsers")
+include(":parsers", ":app")

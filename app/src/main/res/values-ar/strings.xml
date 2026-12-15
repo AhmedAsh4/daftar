@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">دفتر</string>
+    <string name="allow_sms">قراءة رسائل البنك</string>
+    <string name="allow_instapay">قراءة إشعارات إنستاباي</string>
+    <string name="transactions">المعاملات (%1$s)</string>
+    <string name="not_read">لم تُقرأ (%1$s)</string>
+    <string name="no_transactions">لا توجد معاملات بعد</string>
+    <string name="nothing_not_read">تمت قراءة كل رسائل البنك</string>
+    <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
+    <string name="cash_withdrawal">سحب نقدي</string>
+    <string name="transfer">تحويل بين حساباتي</string>
+    <string name="refund">استرداد</string>
+    <string name="refund_from">استرداد من %1$s</string>
+    <string name="spending">مصروف</string>
+    <string name="money_in">أموال واردة</string>
+    <string name="from_to">من %1$s إلى %2$s</string>
+    <string name="to_account">إلى %1$s</string>
+    <string name="maybe_same">غير محسوبة. هل هي نفس دفعة أخرى؟</string>
+</resources>

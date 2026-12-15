@@ -22,6 +22,8 @@ data class BankTransaction(
     val kind: Kind,
     val amountMinor: Long,
     val currency: String,
+    /** Currency the account is kept in; differs from [currency] for a foreign purchase. */
+    val accountCurrency: String,
     val accountLast4: String?,
     /** The user's other account, when a transfer message names both. */
     val otherAccountLast4: String?,
@@ -34,6 +36,9 @@ data class BankTransaction(
     val occurredAt: Instant,
     val balanceMinor: Long?,
 )
+
+/** Whether any bank parser claims this sender. */
+fun isBankSender(sender: String): Boolean = BankParserFactory.getParser(sender) != null
 
 /** Reads a message from a known bank, or returns null when no parser recognises it. */
 fun readBankMessage(body: String, sender: String, arrivedAt: Instant): BankTransaction? {
@@ -52,6 +57,7 @@ fun readBankMessage(body: String, sender: String, arrivedAt: Instant): BankTrans
         kind = kind,
         amountMinor = minorUnits(parsed.amount, parsed.currency) ?: return null,
         currency = parsed.currency,
+        accountCurrency = parsed.accountCurrency ?: parsed.currency,
         accountLast4 = parsed.accountLast4,
         otherAccountLast4 = (if (kind == Kind.TRANSFER_OUT) parsed.toAccount else parsed.fromAccount)
             ?.takeIf { it != parsed.accountLast4 },

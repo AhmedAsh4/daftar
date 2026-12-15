@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Brand -->
+    <color name="deep_ink">#0F172A</color>
+    <color name="slate_900">#1E293B</color>
+    <color name="marigold_amber">#F59E0B</color>
+    <color name="marigold_amber_dark">#D97706</color>
+    <color name="marigold_amber_light">#FEF3C7</color>
+    <color name="warm_ivory">#F8FAFC</color>
+    <color name="steel_blue">#3B82F6</color>
+
+    <!-- Semantic Finance -->
+    <color name="finance_income">#059669</color>
+    <color name="finance_expense">#DC2626</color>
+    <color name="finance_transfer">#3B82F6</color>
+    <color name="finance_pending">#B45309</color>
+    <color name="finance_gold">#B4860B</color>
+
+    <!-- Surfaces & Text (Light) -->
+    <color name="bg_primary">#F8FAFC</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_surface_variant">#F1F5F9</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="outline_subtle">#E2E8F0</color>
+</resources>

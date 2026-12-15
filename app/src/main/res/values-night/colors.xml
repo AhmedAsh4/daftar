@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Surfaces & Text (Dark) -->
+    <color name="bg_primary">#0B1220</color>
+    <color name="bg_surface">#0F172A</color>
+    <color name="bg_surface_variant">#1E293B</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="outline_subtle">#334155</color>
+
+    <!-- Semantic Finance (Dark) -->
+    <color name="finance_income">#34D399</color>
+    <color name="finance_expense">#F87171</color>
+    <color name="finance_transfer">#60A5FA</color>
+    <color name="finance_pending">#FBBF24</color>
+    <color name="finance_gold">#FACC15</color>
+</resources>

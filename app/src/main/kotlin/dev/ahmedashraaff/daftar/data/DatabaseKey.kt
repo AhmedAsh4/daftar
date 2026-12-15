@@ -1,0 +1,80 @@
+package dev.ahmedashraaff.daftar.data
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.AtomicFile
+import java.io.File
+import java.security.KeyStore
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+/**
+ * A random database key, stored wrapped by a key that never leaves the Android Keystore.
+ * The Keystore key does not need the user to unlock it, because messages arrive while the
+ * phone is locked.
+ */
+object DatabaseKey {
+
+    /** Returns the key in SQLCipher's raw form, `x'<64 hex digits>'`. */
+    fun loadOrCreate(context: Context, databaseExists: Boolean): ByteArray {
+        val file = AtomicFile(File(context.noBackupFilesDir, "database.key"))
+        val key = if (file.baseFile.exists()) {
+            unwrap(file.readFully())
+        } else {
+            // A new key could never open the old data, and would hide that it is still there.
+            check(!databaseExists) { "The database exists but its key is missing" }
+            ByteArray(KEY_BYTES).also { SecureRandom().nextBytes(it); file.write(wrap(it)) }
+        }
+        return key.joinToString("", "x'", "'") { "%02x".format(it) }.toByteArray(Charsets.US_ASCII)
+    }
+
+    private fun AtomicFile.write(bytes: ByteArray) {
+        val stream = startWrite()
+        try {
+            stream.write(bytes)
+            finishWrite(stream)
+        } catch (e: Exception) {
+            failWrite(stream)
+            throw e
+        }
+    }
+
+    private fun wrap(key: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, existingWrappingKey() ?: createWrappingKey()) }
+        return cipher.iv + cipher.doFinal(key)
+    }
+
+    private fun unwrap(wrapped: ByteArray): ByteArray {
+        val wrappingKey = existingWrappingKey() ?: error("The Keystore key is missing")
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply {
+            init(Cipher.DECRYPT_MODE, wrappingKey, GCMParameterSpec(TAG_BITS, wrapped, 0, IV_BYTES))
+        }
+        return cipher.doFinal(wrapped, IV_BYTES, wrapped.size - IV_BYTES)
+    }
+
+    private fun existingWrappingKey() = KeyStore.getInstance(PROVIDER).apply { load(null) }.getKey(ALIAS, null) as? SecretKey
+
+    /** Replaces any key with the same alias, so it is only for when there is none. */
+    private fun createWrappingKey(): SecretKey =
+        KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER).run {
+            init(
+                KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                    .setKeySize(256)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .build(),
+            )
+            generateKey()
+        }
+
+    private const val PROVIDER = "AndroidKeyStore"
+    private const val ALIAS = "daftar-database"
+    private const val TRANSFORMATION = "AES/GCM/NoPadding"
+    private const val KEY_BYTES = 32
+    private const val IV_BYTES = 12
+    private const val TAG_BITS = 128
+}

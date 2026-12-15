@@ -1,0 +1,197 @@
+package dev.ahmedashraaff.daftar
+
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.ahmedashraaff.daftar.capture.Captured
+import dev.ahmedashraaff.daftar.capture.Ledger
+import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.data.TransactionRow
+import dev.ahmedashraaff.daftar.data.TransactionState
+import dev.ahmedashraaff.daftar.data.TransactionType
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+
+/** The real encrypted database on a real device. Every message is invented. */
+@RunWith(AndroidJUnit4::class)
+class LedgerTest {
+
+    /** Keeps test keys and data away from the app's own. */
+    private class TestContext(base: Context, name: String) : ContextWrapper(base) {
+        val dir = File(base.cacheDir, name).apply { deleteRecursively(); mkdirs() }
+        override fun getApplicationContext() = this
+        override fun getNoBackupFilesDir() = dir
+        override fun getDatabasePath(name: String) = File(dir, name)
+    }
+
+    private val app = InstrumentationRegistry.getInstrumentation().targetContext
+    private val context = TestContext(app, "ledger-test")
+    private lateinit var database: DaftarDatabase
+    private lateinit var ledger: Ledger
+    private val start = Instant.parse("2026-03-15T10:00:00Z") // 12:00 in Cairo
+
+    @Before
+    fun open() {
+        database = DaftarDatabase.open(context, "test.db")
+        ledger = Ledger(database)
+    }
+
+    @After
+    fun close() = database.close()
+
+    private fun sms(
+        text: String,
+        sender: String = "CA-Egypt",
+        minute: Long = 0,
+        sent: Instant? = start.plusSeconds(minute * 60),
+        inboxId: Long? = null,
+    ) = runBlocking {
+        ledger.record(Captured(Source.SMS, sender, text, sent, start.plusSeconds(minute * 60 + 3), inboxId))
+    }
+
+    private fun rows(): List<TransactionRow> = runBlocking { database.ledger().transactionRows().first() }
+    private fun notRead() = runBlocking { database.ledger().notRead().first() }
+
+    private val purchase = "خصم 245.50 جم  من بطاقة ***4321 في 15/03 TEST MARKET الرصيد المتاح جم 9,754.50 يمكنك متابعة"
+
+    @Test
+    fun liveMessageThenCatchUpIsOneTransaction() {
+        sms(purchase)
+        sms(purchase, inboxId = 7)
+        sms(purchase, inboxId = 7)
+        assertEquals(1, rows().size)
+        assertEquals(1, rows().single().messageCount)
+        assertEquals(24550L, rows().single().amountMinor)
+        assertEquals(TransactionState.UNREVIEWED, rows().single().state)
+    }
+
+    @Test
+    fun inboxThatLostTheSentTimePairsOneToOne() {
+        sms(purchase)
+        sms(purchase, sent = null, inboxId = 7)
+        assertEquals("the inbox copy of the live message", 1, rows().size)
+        sms(purchase, minute = 20, sent = null, inboxId = 8)
+        assertEquals("a second inbox row is a second purchase", 2, rows().size)
+    }
+
+    @Test
+    fun sameTextSentAtAnotherTimeIsAnotherTransaction() {
+        sms(purchase, inboxId = 1)
+        sms(purchase, minute = 5, inboxId = 2)
+        assertEquals(2, rows().size)
+    }
+
+    @Test
+    fun sameTextAndSentTimeInTwoInboxRowsIsOneTransaction() {
+        sms(purchase, inboxId = 1)
+        sms(purchase, inboxId = 2)
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun ownAccountsBecomeOneTransfer() {
+        sms("تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.00 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00", "BanK-AlAhly")
+        sms("Your card/account 2468 was credited by EGP500.00 on 15/03 12:01 - IPN transfer from TEST ref 0a1b2c3d. For details", minute = 1)
+        val transfer = rows().single()
+        assertEquals(TransactionType.TRANSFER, transfer.type)
+        assertEquals("8765" to "2468", transfer.accountLast4 to transfer.otherLast4)
+        assertEquals(2, transfer.messageCount)
+    }
+
+    @Test
+    fun purchaseSomebodyPaidBackStaysSpending() {
+        sms("خصم 80.00 جم  من حساب ***2468 فى 15/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك")
+        sms("تم إضافة تحويل لحظي لحسابكم رقم 8765 بمبلغ 80.00 جم من TEST رقم مرجعي 100000000002 يوم 03-15 الساعة 12:02", "BanK-AlAhly", minute = 2)
+        assertEquals(setOf(TransactionType.EXPENSE, TransactionType.INCOME), rows().map { it.type }.toSet())
+    }
+
+    @Test
+    fun moneyIntoACreditCardIsNeverIncomeEvenIfTheCardIsRecognisedLater() {
+        sms("Your card/account 4321 was credited by EGP500.00 on 15/03 12:00 - IPN transfer from TEST ref 0a1b2c3d. For details")
+        assertEquals(TransactionType.INCOME, rows().single().type)
+        sms(purchase, minute = 1)
+        sms("Your card/account 4321 was credited by EGP600.00 on 15/03 12:05 - IPN transfer from TEST ref 1a1b2c3d. For details", minute = 5)
+        val paid = rows().filter { it.type != TransactionType.EXPENSE }
+        assertEquals(listOf(TransactionType.TRANSFER, TransactionType.TRANSFER), paid.map { it.type })
+        assertEquals(listOf("4321", "4321"), paid.map { it.otherLast4 })
+        assertEquals(listOf(null, null), paid.map { it.accountLast4 })
+    }
+
+    @Test
+    fun cashWithdrawalMovesMoneyIntoCash() {
+        sms("تم خصم 1500.00 جم من حساب ***2468 يوم 15/03  - سحب banki ATM  يمكنك متابعة الرصيد المتاح جم 420.00")
+        val row = rows().single()
+        assertEquals(TransactionType.TRANSFER, row.type)
+        assertEquals(AccountType.CASH, row.otherType)
+    }
+
+    @Test
+    fun onlyBankMessagesAreStoredAndCodesNeverAre() {
+        sms("Please use the below code 000000 to confirm EGP 10.00")
+        sms(purchase, sender = "+201000000000")
+        sms("عرض خاص", sender = "SomeShop")
+        assertEquals(0, rows().size + notRead().size)
+        sms("لم يتم خصم 300.00 جم من  بطاقه  ***4321 -15/03 - TEST SHOP عطل فنى-يرجى المحاوله لاحقا")
+        assertEquals(0, rows().size)
+        assertEquals(1, notRead().size)
+    }
+
+    @Test
+    fun repeatedNotificationIsStoredOnceWithinTenMinutes() = runBlocking {
+        fun posted(minute: Long) = Captured(
+            Source.NOTIFICATION, "com.egyptianbanks.instapay", "Title\nText", null, start.plusSeconds(minute * 60), notificationKey = "k",
+        )
+        ledger.record(posted(0))
+        ledger.record(posted(9))
+        assertEquals(1, notRead().size)
+        ledger.record(posted(11))
+        assertEquals(2, notRead().size)
+    }
+
+    @Test
+    fun databaseIsEncryptedAndReopens() {
+        sms(purchase)
+        database.close()
+        val bytes = context.getDatabasePath("test.db").readBytes()
+        assertTrue(bytes.size > 1000)
+        assertFalse(bytes.decodeToString(0, 16).startsWith("SQLite format 3"))
+        assertFalse(bytes.decodeToString().contains("TEST MARKET"))
+        database = DaftarDatabase.open(context, "test.db")
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun creatingAKeyNeverReplacesTheOneAnotherDatabaseNeeds() {
+        sms(purchase)
+        database.close()
+        DaftarDatabase.open(TestContext(app, "ledger-test-2"), "test.db").close()
+        database = DaftarDatabase.open(context, "test.db")
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun missingKeyIsReportedAndNothingIsDeleted() {
+        sms(purchase)
+        database.close()
+        val file = context.getDatabasePath("test.db")
+        val before = file.length()
+        assertTrue(File(context.dir, "database.key").delete())
+        assertThrows(IllegalStateException::class.java) { DaftarDatabase.open(context, "test.db") }
+        assertEquals(before, file.length())
+        assertNull(context.dir.listFiles()!!.find { it.name == "database.key" })
+    }
+}
