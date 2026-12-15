@@ -1,7 +1,9 @@
-// Copied from PennyWise AI (see NOTICE). Modified for Daftar on 2026-12-16: lists Egyptian banks only.
+// Copied from PennyWise AI (see NOTICE). Modified for Daftar on 2026-12-16: lists Egyptian banks only
+// and adds Crédit Agricole Egypt.
 package com.pennywiseai.parser.core.bank
 
 import com.pennywiseai.parser.core.ParsedTransaction
+import dev.ahmedashraaff.daftar.parsers.CreditAgricoleEgyptParser
 
 /**
  * Factory for creating bank-specific parsers based on SMS sender.
@@ -13,7 +15,8 @@ object BankParserFactory {
         ArabBankParser(),
         NationalBankOfEgyptParser(),
         BanqueMisrParser(),
-        MashreqEgyptParser()
+        MashreqEgyptParser(),
+        CreditAgricoleEgyptParser()
     )
 
     /**

@@ -1,3 +1,5 @@
+// Copied from PennyWise AI (see NOTICE). Modified for Daftar on 2026-12-16: adds outgoing instant
+// transfers, instant payments, refunds, and card messages without "عند".
 package com.pennywiseai.parser.core.bank
 
 import com.pennywiseai.parser.core.ParsedAvailableCredit
@@ -21,6 +23,15 @@ import java.math.BigDecimal
  * - Instant transfer in (INCOME, not a card):
  *   "تم إضافة تحويل لحظي لحسابكم رقم <last4> بمبلغ <amount> جم من <name>
  *    رقم مرجعي <reference> يوم <date> الساعة <time>"
+ * - Instant transfer out (EXPENSE):
+ *   "تم تنفيذ تحويل لحظي من حسابكم رقم <last4> بمبلغ <amount> جم إلى <name> رقم مرجعي <reference> يوم …"
+ * - Instant payment (EXPENSE):
+ *   "تم خصم مبلغ <amount> جم لحظيا باستخدام (شبكة المدفوعات اللحظية) من حسابكم رقم <last4> عند <merchant>
+ *    يوم … رقم مرجعي|مرجع التاجر <reference>"
+ * - Returned instant transfer (INCOME):
+ *   "تم رد تحويل لحظي لحسابكم رقم <last4> بمبلغ <amount> جم رقم مرجعي <reference> يوم …"
+ * - Debit card refund (INCOME, isFromCard = true):
+ *   "تم رد مبلغ <amount> EGP لبطاقه الخصم المباشر رقم <last4> الساعه … يوم … الذي تم خصمه من <merchant>"
  *
  * Sender: "BanK-AlAhly" (and DLT-style variants containing ALAHLY).
  */
@@ -35,7 +46,7 @@ class NationalBankOfEgyptParser : BankParser() {
 
     private val cardPattern = Regex(
         """تم\s*خصم\s*([\d,]+(?:\.\d+)?)\s*(?:جم|EGP)\s*من\s*بطاقة\s*(الائتمان|الخصم\s*المباشر)\s*""" +
-            """رقم\s*(\d+)\s*عند\s*(.+?)\s*يوم.*?المتاح\s*([\d,]+(?:\.\d+)?)""",
+            """رقم\s*(\d{4})\s*(?:عند\s*)?(.+?)\s*يوم.*?المتاح\s*([\d,]+(?:\.\d+)?|\.\d+)""",
         RegexOption.DOT_MATCHES_ALL
     )
 
@@ -43,6 +54,28 @@ class NationalBankOfEgyptParser : BankParser() {
         """تم\s*[إا]ضافة\s*تحويل\s*لحظي\s*لحسابكم\s*رقم\s*(\d+)\s*بمبلغ\s*([\d,]+(?:\.\d+)?)\s*""" +
             """(?:جم|EGP)\s*من\s*(.+?)\s*رقم\s*مرجعي\s*(\d+)""",
         RegexOption.DOT_MATCHES_ALL
+    )
+
+    private class Shape(val regex: Regex, val type: TransactionType, val isFromCard: Boolean = false)
+
+    private val addedShapes = listOf(
+        Shape(
+            Regex("""^\s*تم\s+تنفيذ\s+تحويل\s+لحظي\s+من\s+حسابكم\s+رقم\s*(?<acct>\d{4})\s+بمبلغ\s+$AMT\s+[إا]لى\s+(?<m>.+?)\s+رقم\s+مرجعي\s+(?<ref>\d+)"""),
+            TransactionType.EXPENSE
+        ),
+        Shape(
+            Regex("""^\s*تم\s+خصم\s+مبلغ\s+$AMT\s+لحظيا\s+.+?\s+من\s+حسابكم\s+رقم\s*(?<acct>\d{4})\s+عند\s+(?<m>.+?)\s+يوم.+?(?:رقم\s+مرجعي|مرجع\s+التاجر)\s+(?<ref>\d+)"""),
+            TransactionType.EXPENSE
+        ),
+        Shape(
+            Regex("""^\s*تم\s+رد\s+تحويل\s+لحظي\s+لحسابكم\s+رقم\s*(?<acct>\d{4})\s+بمبلغ\s+$AMT\s+رقم\s+مرجعي\s+(?<ref>\d+)(?<m>)"""),
+            TransactionType.INCOME
+        ),
+        Shape(
+            Regex("""^\s*تم\s+رد\s+مبلغ\s+$AMT\s+لبطاق[هة]\s+الخصم\s+المباشر\s+رقم\s*(?<acct>\d{4})\s.+?الذي\s+تم\s+خصمه\s+من\s+(?<m>.+?)\s*$(?<ref>)"""),
+            TransactionType.INCOME,
+            isFromCard = true
+        )
     )
 
     override fun parse(smsBody: String, sender: String, timestamp: Long): ParsedTransaction? {
@@ -89,12 +122,31 @@ class NationalBankOfEgyptParser : BankParser() {
             )
         }
 
+        for (shape in addedShapes) {
+            val m = shape.regex.find(smsBody) ?: continue
+            return ParsedTransaction(
+                amount = amount(m.groups["amt"]!!.value) ?: return null,
+                type = shape.type,
+                merchant = m.groups["m"]!!.value.trim().ifEmpty { null },
+                reference = m.groups["ref"]!!.value.ifEmpty { null },
+                accountLast4 = m.groups["acct"]!!.value,
+                balance = null,
+                smsBody = smsBody,
+                sender = sender,
+                timestamp = timestamp,
+                bankName = getBankName(),
+                isFromCard = shape.isFromCard,
+                currency = getCurrency()
+            )
+        }
+
         return null
     }
 
     private fun amount(raw: String): BigDecimal? = raw.replace(",", "").toBigDecimalOrNull()
 
     private companion object {
+        const val AMT = """(?<amt>\d[\d,]*(?:\.\d+)?)\s*(?:جم|EGP)"""
         val AVAILABLE_LABEL = Regex("المتاح")
         val EGP_SUFFIX = Regex("""\s*(?:جم|EGP)(?![\p{L}\p{N}]|\s+(?:[A-Z]{3}|جم)(?![\p{L}\p{N}]))""")
         val CREDIT_MONEY = Regex("""(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?""")

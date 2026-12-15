@@ -18,6 +18,7 @@ tasks.test {
     useJUnitPlatform()
     // Real messages, present only on the maintainer's machine. See RealMessagesTest.
     val privateDir = rootProject.layout.projectDirectory.dir("private")
-    inputs.files(fileTree(privateDir) { include("*.jsonl") })
+    inputs.files(fileTree(privateDir) { include("labelled.tsv") })
     systemProperty("daftar.privateDir", privateDir.asFile.path)
+    testLogging.showStandardStreams = privateDir.asFile.exists()
 }
