@@ -95,6 +95,8 @@ bool answer(const llama_model * model, const std::string & question, const std::
         result.append(piece, length);
         tokens = {next};
     }
+    // Half a name could still look like one.
+    result.resize(result.rfind('\n') + 1);
     return true;
 }
 
@@ -108,7 +110,7 @@ NATIVE(jlong, openReader)(JNIEnv * env, jobject, jbyteArray path) {
         llama_model_params settings = llama_model_default_params();
         settings.n_gpu_layers = 0;
         return reinterpret_cast<jlong>(llama_model_load_from_file(text(env, path).c_str(), settings));
-    } catch (const std::exception &) {
+    } catch (...) {
         return 0;
     }
 }
@@ -118,7 +120,7 @@ NATIVE(jbyteArray, answer)(JNIEnv * env, jobject, jlong model, jbyteArray questi
         std::string result;
         if (!answer(reinterpret_cast<llama_model *>(model), text(env, question), text(env, grammar), most, result)) return nullptr;
         return bytes(env, result);
-    } catch (const std::exception &) {
+    } catch (...) {
         return nullptr;
     }
 }
@@ -153,7 +155,7 @@ NATIVE(jbyteArray, transcribe)(JNIEnv * env, jobject, jbyteArray path, jfloatArr
         std::string result;
         for (int i = 0; i < whisper_full_n_segments(context.get()); i++) result += whisper_full_get_segment_text(context.get(), i);
         return bytes(env, result);
-    } catch (const std::exception &) {
+    } catch (...) {
         return nullptr;
     }
 }

@@ -248,19 +248,19 @@ class BooksTest {
     @Test
     fun aBetterReadingOfAGuessStillWaitsForTheUser() = runBlocking {
         val id = message("You paid EGP 120.00 at TEST CAFE")!!
-        val heard = database.ledger().guessesAfter(0).single()
+        val heard = database.ledger().openGuesses().single()
         val reading = Guess(12000, "EGP", GuessedKind.MONEY_OUT, "TEST CAFE")
         assertEquals(id, ledger.improve(heard.id, reading))
         assertEquals("TEST CAFE", row(id).transaction.merchant)
         assertEquals(TransactionState.NEEDS_CHECK, row(id).transaction.state)
         assertEquals(0L, spent())
-        assertTrue(database.ledger().guessesAfter(0).isEmpty())
+        assertTrue(database.ledger().openGuesses().isEmpty())
     }
 
     @Test
     fun aModelNeverChangesWhatTheUserHasSettled() = runBlocking {
         val id = message("You paid EGP 120.00 at TEST CAFE")!!
-        val heard = database.ledger().guessesAfter(0).single()
+        val heard = database.ledger().openGuesses().single()
         corrections.accept(listOf(id))
         assertNull(ledger.improve(heard.id, Guess(99900, "EGP", GuessedKind.MONEY_IN, "ELSEWHERE")))
         assertEquals(12000L, spent())

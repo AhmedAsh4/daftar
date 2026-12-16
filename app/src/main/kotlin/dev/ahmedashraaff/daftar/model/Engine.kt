@@ -23,12 +23,16 @@ private fun hasNeededInstructions(): Boolean {
     return "asimddp" in features && "asimdhp" in features
 }
 
+/** One run at a time: two models at work are more than most phones have the memory and the cores for. */
+private val engine = Any()
+
 /** A language model held in memory until closed. Use it from one thread. */
 class LanguageModel private constructor(private val handle: Long) : AutoCloseable {
 
-    /** The answer to [question] in the form [grammar] allows, at most [most] tokens long. */
-    fun answer(question: String, grammar: String, most: Int = LONGEST_ANSWER): String? =
+    /** The answer to [question] in the form [grammar] allows, at most [most] tokens long. A line cut off there is left out. */
+    fun answer(question: String, grammar: String, most: Int = LONGEST_ANSWER): String? = synchronized(engine) {
         Native.answer(handle, question.encodeToByteArray(), grammar.encodeToByteArray(), most)?.decodeToString()
+    }
 
     override fun close() = Native.closeReader(handle)
 
@@ -46,5 +50,5 @@ class LanguageModel private constructor(private val handle: Long) : AutoCloseabl
 /** What is said in [samples], or null when [model] cannot be used. [language] is a code such as "ar", or "auto". */
 fun transcribe(model: File, samples: FloatArray, language: String): String? {
     if (!canRunModels) return null
-    return Native.transcribe(model.path.encodeToByteArray(), samples, language.encodeToByteArray())?.decodeToString()?.trim()
+    return synchronized(engine) { Native.transcribe(model.path.encodeToByteArray(), samples, language.encodeToByteArray()) }?.decodeToString()?.trim()
 }

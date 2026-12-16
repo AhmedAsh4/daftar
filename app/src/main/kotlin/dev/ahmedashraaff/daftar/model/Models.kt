@@ -31,7 +31,10 @@ data class ModelState(val name: String? = null, val isCopying: Boolean = false, 
  */
 class Models(private val app: DaftarApp) {
 
-    private val folder = File(app.filesDir, "models")
+    private val folder = File(app.filesDir, "models").also { folder ->
+        // Left behind when the app was ended while copying.
+        folder.listFiles { file -> file.extension == PART }?.forEach(File::delete)
+    }
     private val states = MutableStateFlow(ModelKind.entries.associateWith { ModelState(name(it)) })
     val state: StateFlow<Map<ModelKind, ModelState>> = states
 
@@ -52,25 +55,42 @@ class Models(private val app: DaftarApp) {
     }
 
     fun remove(kind: ModelKind) {
+        if (kind == ModelKind.READER) ReadWorker.stop(app)
         File(folder, kind.fileName).delete()
         set(kind) { ModelState() }
     }
 
     private fun copy(kind: ModelKind, source: Uri): ImportProblem? {
         folder.mkdirs()
-        val part = File(folder, "${kind.fileName}.part")
+        val part = File(folder, "${kind.fileName}.$PART")
         part.delete()
         val (name, size) = describe(source)
         val memory = ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-        if (size > memory.totalMem * LARGEST_SHARE_OF_MEMORY) return ImportProblem.TOO_BIG
-        if (size > folder.usableSpace - SPACE_TO_LEAVE) return ImportProblem.NO_SPACE
+        val largest = (memory.totalMem * LARGEST_SHARE_OF_MEMORY).toLong()
+        val space = folder.usableSpace - SPACE_TO_LEAVE
+        if (size > largest) return ImportProblem.TOO_BIG
+        if (size > space) return ImportProblem.NO_SPACE
         try {
             app.contentResolver.openInputStream(source)?.use { input ->
                 val start = ByteArray(kind.magic.length)
                 var read = 0
                 while (read < start.size) read += input.read(start, read, start.size - read).takeIf { it > 0 } ?: break
                 if (read < start.size || start.decodeToString() != kind.magic) return ImportProblem.WRONG_FILE
-                part.outputStream().use { it.write(start); input.copyTo(it, COPY_BUFFER) }
+                part.outputStream().use { output ->
+                    output.write(start)
+                    // Not every app says how large its file is, so the limits are watched here too.
+                    val buffer = ByteArray(COPY_BUFFER)
+                    var length = start.size.toLong()
+                    while (true) {
+                        val count = input.read(buffer).takeIf { it >= 0 } ?: break
+                        length += count
+                        if (length > largest) return ImportProblem.TOO_BIG
+                        if (length > space) return ImportProblem.NO_SPACE
+                        output.write(buffer, 0, count)
+                    }
+                    if (size > 0 && length != size) return ImportProblem.FAILED
+                    output.fd.sync()
+                }
             } ?: return ImportProblem.FAILED
             if (!part.renameTo(File(folder, kind.fileName))) return ImportProblem.FAILED
         } finally {
@@ -96,6 +116,7 @@ class Models(private val app: DaftarApp) {
         /** Android ends apps that use more. */
         const val LARGEST_SHARE_OF_MEMORY = 0.5
         const val SPACE_TO_LEAVE = 200L * 1024 * 1024
+        const val PART = "part"
         const val COPY_BUFFER = 1024 * 1024
     }
 }
