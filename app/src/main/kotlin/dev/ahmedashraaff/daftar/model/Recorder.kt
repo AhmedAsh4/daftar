@@ -4,6 +4,7 @@ import android.Manifest
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder.AudioSource
+import android.util.Log
 import androidx.annotation.RequiresPermission
 
 private const val SAMPLES_A_SECOND = 16_000
@@ -14,7 +15,16 @@ private const val SHORTEST_SAMPLES = SAMPLES_A_SECOND * 11 / 10
 
 /** Listens until [isDone] or half a minute has passed. The sound stays in memory. Null when the microphone is taken. */
 @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-fun recordSpeech(isDone: () -> Boolean): FloatArray? {
+fun recordSpeech(isDone: () -> Boolean): FloatArray? = try {
+    record(isDone)
+} catch (e: RuntimeException) {
+    // A microphone without this format, or a permission taken back a moment ago.
+    Log.e("Daftar", "Could not record: ${e.javaClass.simpleName}")
+    null
+}
+
+@RequiresPermission(Manifest.permission.RECORD_AUDIO)
+private fun record(isDone: () -> Boolean): FloatArray? {
     val smallest = AudioRecord.getMinBufferSize(SAMPLES_A_SECOND, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
     if (smallest <= 0) return null
     val microphone = AudioRecord(

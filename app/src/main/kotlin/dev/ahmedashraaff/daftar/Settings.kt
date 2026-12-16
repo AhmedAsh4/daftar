@@ -50,8 +50,10 @@ class Settings(context: Context) {
 
     var lastVersion by number("lastVersion", 0)
 
-    /** The last message the language model has read. */
-    var readUpTo by property({ getLong("readUpTo", 0) }) { putLong("readUpTo", it) }
+    /** What the language model has read, so it reads nothing twice. Written at once, like the next one. */
+    var readByModel: Set<String>
+        get() = preferences.getStringSet("readByModel", null).orEmpty()
+        set(value) = preferences.edit(commit = true) { putStringSet("readByModel", value) }
 
     /** Runs of the language model in a row that never came back. Written at once, because the app may be about to die. */
     var readerCrashes: Int

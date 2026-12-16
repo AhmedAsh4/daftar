@@ -36,6 +36,9 @@ class ModelTest {
                 assertTrue(answer, lines[0] in listOf("paid", "received", "refund", "withdrawal", "other").map { "kind: $it" })
                 assertTrue(answer, lines[1].removePrefix("amount: ") in dev.ahmedashraaff.daftar.capture.amountsIn(message).map { it.written })
                 assertTrue(answer, lines[2].startsWith("place: "))
+                // Cut off in the place, which is then left out rather than shortened.
+                val cut = tiny.answer(questionAbout(message), answersAbout(message)!!, most = lines[0].length + lines[1].encodeToByteArray().size + 12)!!
+                assertEquals(lines.take(2).joinToString("") { "$it\n" }, cut)
             }
         }
     }
