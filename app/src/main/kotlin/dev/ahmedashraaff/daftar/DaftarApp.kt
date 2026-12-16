@@ -10,7 +10,10 @@ import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.OVERALL
 import dev.ahmedashraaff.daftar.data.TransactionState
+import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.alertDue
+import dev.ahmedashraaff.daftar.data.answerAbout
+import dev.ahmedashraaff.daftar.data.isUncheckedIncome
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
@@ -46,7 +49,7 @@ class DaftarApp : Application() {
     override fun onCreate() {
         super.onCreate()
         notifications.createChannels()
-        CatchUpWorker.runNow(this)
+        CatchUpWorker.runIfDue(this)
         CatchUpWorker.runDaily(this)
         CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
     }
@@ -54,11 +57,15 @@ class DaftarApp : Application() {
     /** Records a message and tells the user about it, unless it is old news. */
     suspend fun capture(captured: Captured) {
         val id = ledger.record(captured) ?: return
-        if (captured.inboxId == null) ReadWorker.run(this)
+        if (captured.inboxId == null) ReadWorker.readNew(this)
         val isNews = !captured.isHistory && Duration.between(captured.arrivedAt, Instant.now()) < STILL_NEWS
         if (!isNews) return
         // The same payment heard about twice needs no second answer.
-        database.books().row(id).first()?.takeIf { it.transaction.state != TransactionState.CONFIRMED }?.let(notifications::review)
+        database.books().row(id).first()?.takeIf { it.transaction.state != TransactionState.CONFIRMED }?.let { row ->
+            val isAsked = row.transaction.isUncheckedIncome &&
+                database.books().moneyIn().first().answerAbout(row.transaction.merchant) != TransactionType.INCOME
+            notifications.review(row, isAsked)
+        }
         checkBudgets()
     }
 

@@ -98,6 +98,49 @@ class BooksTest {
         assertEquals(listOf(15L, 9L, null), listOf(person, known, unknown).map { row(it).transaction.categoryId })
     }
 
+    private fun received(amount: String, minute: Long, from: String = "TEST P***** N****") = message(
+        "تم إضافة تحويل لحظي لحسابكم رقم 8765 بمبلغ $amount جم من $from رقم مرجعي 1000000000$minute يوم 03-15 الساعة 12:${minute + 10}",
+        "BanK-AlAhly", minute,
+    )!!
+
+    @Test
+    fun onePersonIsAskedAboutOnceAndPayingBackLowersSpending() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val first = received("100.00", 10)
+        val second = received("20.00", 20)
+        val other = received("30.00", 30, from = "OTHER Q*****")
+        assertEquals(24550L, spent())
+        assertEquals(setOf(first, second), corrections.settleReceived(first, isPaidBack = true).toSet())
+        assertEquals(24550L - 12000, spent())
+        assertEquals(TransactionType.INCOME, row(other).transaction.type)
+        // Remembered for what comes later, and a late answer about a settled one changes nothing.
+        val later = received("5.00", 40)
+        assertEquals(TransactionType.REFUND, row(later).transaction.type)
+        assertEquals("People", row(later).category?.nameEn)
+        assertEquals(24550L - 12500, spent())
+        assertTrue(corrections.settleReceived(first, isPaidBack = false).isEmpty())
+
+        corrections.settleReceived(other, isPaidBack = false)
+        val more = received("7.00", 45, from = "OTHER Q*****")
+        assertEquals(TransactionType.INCOME, row(more).transaction.type)
+        assertEquals(24550L - 12500, spent())
+        assertEquals(3700L, totalsOf(rows().map { it.transaction }, null).receivedMinor)
+    }
+
+    @Test
+    fun anAcceptedGuessOfMoneyReceivedIsStillAskedAbout() = runBlocking {
+        val income = Edit(5000, type = TransactionType.INCOME, accountId = null, merchant = "TEST P", time = start.toEpochMilli())
+        fun guess() = runBlocking { corrections.add(income).also { database.ledger().update(row(it).transaction.copy(state = TransactionState.NEEDS_CHECK)) } }
+        val first = guess()
+        corrections.accept(listOf(first))
+        assertEquals(TransactionState.UNREVIEWED, row(first).transaction.state)
+        corrections.settleReceived(first, isPaidBack = true)
+        val second = guess()
+        corrections.accept(listOf(second))
+        assertEquals(TransactionType.REFUND, row(second).transaction.type)
+        assertEquals(-10000L, spent())
+    }
+
     @Test
     fun aMessageWithAnAmountIsNeverIgnoredSilently() = runBlocking {
         assertNull(message("Everything from EGP 99.00 today"))

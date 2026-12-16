@@ -8,15 +8,22 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.data.Message
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.time.Duration
 
 /** Lets the model the user imported improve guesses about messages no parser reads. They still wait for the user. */
 class ReadWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
 
-    override suspend fun doWork(): Result {
+    /** Both kinds of run keep the same notes, so they take turns. */
+    override suspend fun doWork(): Result = turn.withLock { readGuesses() }
+
+    private suspend fun readGuesses(): Result {
         val app = applicationContext as DaftarApp
         val settings = app.settings
         val file = app.models.file(ModelKind.READER) ?: return Result.success()
@@ -24,7 +31,8 @@ class ReadWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
         // Another model may read what this one could not, so each keeps its own list.
         val version = file.lastModified()
         val keys = app.database.ledger().openGuesses().associateBy { "$version:${it.id}" }
-        val waiting = keys.filterKeys { it !in settings.readByModel }.entries.take(MOST_AT_ONCE)
+        val since = if (inputData.getBoolean(ONLY_NEW, false)) System.currentTimeMillis() - JUST_ARRIVED.toMillis() else 0
+        val waiting = keys.filter { (key, message) -> key !in settings.readByModel && message.arrivedAt >= since }.entries.take(MOST_AT_ONCE)
         if (waiting.isEmpty()) return Result.success()
         settings.readByModel = settings.readByModel intersect keys.keys
 
@@ -61,23 +69,37 @@ class ReadWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
     }
 
     private suspend fun show(app: DaftarApp, transactionId: Long) {
-        if (app.notifications.isShown(transactionId)) app.database.books().row(transactionId).first()?.let(app.notifications::review)
+        if (app.notifications.isShown(transactionId)) app.database.books().row(transactionId).first()?.let { app.notifications.review(it) }
     }
 
     companion object {
         const val MOST_CRASHES = 2
 
-        /** A large backlog is spread over several runs, to spare the battery. The newest come first. */
+        /** A large backlog is spread over several runs, to keep the phone cool. The newest come first. */
         private const val MOST_AT_ONCE = 40
-        private const val NAME = "read"
+        private const val NEW = "read"
+        private const val WAITING = "read-waiting"
+        private const val ONLY_NEW = "onlyNew"
+        private val JUST_ARRIVED: Duration = Duration.ofHours(1)
+        private val turn = Mutex()
 
-        fun run(app: DaftarApp, policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
+        /** Reads what has just arrived, while the user may still be looking at its notification. */
+        fun readNew(app: DaftarApp) = enqueue(
+            app, NEW, ExistingWorkPolicy.APPEND_OR_REPLACE, onlyNew = true, Constraints.Builder().setRequiresBatteryNotLow(true).build(),
+        )
+
+        /** Reads everything older. Nothing uses more battery, so that waits for the charger. */
+        fun readWaiting(app: DaftarApp, policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) =
+            enqueue(app, WAITING, policy, onlyNew = false, Constraints.Builder().setRequiresCharging(true).build())
+
+        private fun enqueue(app: DaftarApp, name: String, policy: ExistingWorkPolicy, onlyNew: Boolean, constraints: Constraints) {
             if (app.models.file(ModelKind.READER) == null) return
             WorkManager.getInstance(app).enqueueUniqueWork(
-                NAME,
+                name,
                 policy,
                 OneTimeWorkRequestBuilder<ReadWorker>()
-                    .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+                    .setInputData(workDataOf(ONLY_NEW to onlyNew))
+                    .setConstraints(constraints)
                     .build(),
             )
         }
@@ -85,9 +107,9 @@ class ReadWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
         /** For a new model, in place of whatever the last one was doing. */
         fun startOver(app: DaftarApp) {
             app.settings.readerCrashes = 0
-            run(app, ExistingWorkPolicy.REPLACE)
+            readWaiting(app, ExistingWorkPolicy.REPLACE)
         }
 
-        fun stop(app: DaftarApp) = WorkManager.getInstance(app).cancelUniqueWork(NAME)
+        fun stop(app: DaftarApp) = listOf(NEW, WAITING).forEach { WorkManager.getInstance(app).cancelUniqueWork(it) }
     }
 }

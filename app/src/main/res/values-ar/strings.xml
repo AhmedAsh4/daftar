@@ -109,6 +109,9 @@
     <string name="different_payments">دفعتان مختلفتان</string>
     <string name="is_this_the_same">هل هما نفس الدفعة؟</string>
     <string name="looks_like_payments">تبدو كدفعات</string>
+    <string name="paid_back_or_income">ردّ لأموالك أم دخل؟</string>
+    <string name="paying_me_back">ردّ لأموالي</string>
+    <string name="income">دخل</string>
     <string name="not_a_payment">ليست دفعة</string>
     <string name="found_in_history">من رسائلك القديمة</string>
     <string name="add_all">إضافة الكل</string>

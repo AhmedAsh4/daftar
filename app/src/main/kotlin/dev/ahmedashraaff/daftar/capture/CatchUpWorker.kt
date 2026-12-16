@@ -13,6 +13,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.ahmedashraaff.daftar.BuildConfig
 import dev.ahmedashraaff.daftar.DaftarApp
+import dev.ahmedashraaff.daftar.data.Backup
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.model.ReadWorker
 import dev.ahmedashraaff.daftar.ui.canReadSms
@@ -36,7 +37,7 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             }
             app.ledger.forgetOldIgnored()
             if (app.canReadSms()) scan()
-            ReadWorker.run(app)
+            ReadWorker.readWaiting(app)
             // In a file, because some phones silence every app's log.
             if (BuildConfig.DEBUG) File(app.filesDir, "totals.txt").writeText(app.database.ledger().totals())
             Result.success()
@@ -92,21 +93,36 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
         // Saved only after a full pass. A message dated in the future must not hide later ones.
         // An inbox with nothing in it was still read, so what comes next is news and not history.
         if (newest == 0L && failed == null) newest = startedAt
-        preferences.edit { putLong(SCANNED_TO, minOf(newest, System.currentTimeMillis())) }
+        preferences.edit {
+            putLong(SCANNED_TO, minOf(newest, System.currentTimeMillis()))
+            if (failed == null) putLong(SCANNED_AT, startedAt)
+        }
         failed?.let { throw it }
     }
 
     companion object {
         private const val SCANNED_TO = "scannedTo"
+        private const val SCANNED_AT = "scannedAt"
+
+        /** The live receiver misses few messages, so the app can be opened again this soon without another scan. */
+        private val STILL_FRESH: Duration = Duration.ofMinutes(15)
         private val FIRST_IMPORT: Duration = Duration.ofDays(90)
 
         // Messages can be added to the inbox out of order. Reading some again is harmless.
         private val OVERLAP: Duration = Duration.ofDays(2)
 
-        fun runNow(context: Context) {
+        /** Scans unless that happened a moment ago or is about to. An update or a restored backup always needs one. */
+        fun runIfDue(app: DaftarApp) {
+            val scannedAt = app.getSharedPreferences("capture", Context.MODE_PRIVATE).getLong(SCANNED_AT, 0)
+            val isFresh = System.currentTimeMillis() - scannedAt in 0 until STILL_FRESH.toMillis()
+            if (isFresh && app.settings.lastVersion == BuildConfig.VERSION_CODE && !Backup.isRestoreWaiting(app)) return
+            runNow(app, ExistingWorkPolicy.KEEP)
+        }
+
+        fun runNow(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
             WorkManager.getInstance(context).enqueueUniqueWork(
                 "catch-up-now",
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                policy,
                 OneTimeWorkRequestBuilder<CatchUpWorker>().build(),
             )
         }

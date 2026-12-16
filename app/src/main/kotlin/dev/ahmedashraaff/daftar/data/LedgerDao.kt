@@ -69,6 +69,9 @@ interface LedgerDao {
     @Query("SELECT * FROM transactions WHERE amountMinor = :amountMinor AND currency = :currency AND state != 'DISMISSED' AND duplicateOfId IS NULL")
     suspend fun transactionsOf(amountMinor: Long, currency: String): List<Transaction>
 
+    @Query(MONEY_IN)
+    suspend fun moneyIn(): List<Transaction>
+
     @Query("UPDATE transactions SET duplicateOfId = :to WHERE duplicateOfId = :from")
     suspend fun moveDuplicates(from: Long, to: Long)
 

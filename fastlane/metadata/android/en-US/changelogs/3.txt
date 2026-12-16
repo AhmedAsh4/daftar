@@ -1,0 +1,1 @@
+Daftar asks once for each person whether money from them pays you back or is income. Less work in the background.

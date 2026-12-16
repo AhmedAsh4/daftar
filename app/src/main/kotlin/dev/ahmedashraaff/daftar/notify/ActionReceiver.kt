@@ -38,6 +38,10 @@ class ActionReceiver : BroadcastReceiver() {
             MOVED -> corrections.makeTransfer(id, toAccountId = null)
             WITHDRAWAL -> corrections.makeWithdrawal(id)
             DID_NOT_HAPPEN -> corrections.dismiss(listOf(id))
+            PAID_BACK, INCOME -> {
+                corrections.settleReceived(id, isPaidBack = intent.action == PAID_BACK).forEach(notifications::cancelReview)
+                checkBudgets()
+            }
             CASH_REPLY -> {
                 saveReply(RemoteInput.getResultsFromIntent(intent)?.getCharSequence(Notifications.REPLY)?.toString().orEmpty())
                 return
@@ -68,6 +72,8 @@ class ActionReceiver : BroadcastReceiver() {
         const val MOVED = "moved"
         const val WITHDRAWAL = "withdrawal"
         const val DID_NOT_HAPPEN = "didNotHappen"
+        const val PAID_BACK = "paidBack"
+        const val INCOME = "income"
         const val CASH_REPLY = "cashReply"
         const val CASH_NOTHING = "cashNothing"
         const val CASH_UNDO = "cashUndo"

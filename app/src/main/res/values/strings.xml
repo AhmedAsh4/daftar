@@ -17,8 +17,8 @@
     <string name="card_payment">Card payment</string>
     <string name="transfer">Transfer between my accounts</string>
     <string name="transfer_short">Transfer</string>
-    <string name="refund">Refund</string>
-    <string name="refund_from">Refund from %1$s</string>
+    <string name="refund">Money back</string>
+    <string name="refund_from">Money back from %1$s</string>
     <string name="spending">Spending</string>
     <string name="money_in">Money received</string>
     <string name="received">Received</string>
@@ -109,6 +109,9 @@
     <string name="different_payments">Different payments</string>
     <string name="is_this_the_same">Are these the same payment?</string>
     <string name="looks_like_payments">Look like payments</string>
+    <string name="paid_back_or_income">Paying you back, or income?</string>
+    <string name="paying_me_back">Paying me back</string>
+    <string name="income">Income</string>
     <string name="not_a_payment">Not a payment</string>
     <string name="found_in_history">Found in your history</string>
     <string name="add_all">Add all</string>

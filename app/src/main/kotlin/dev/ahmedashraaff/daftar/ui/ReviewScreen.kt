@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Outcome
+import dev.ahmedashraaff.daftar.data.toAskAbout
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import kotlinx.coroutines.launch
@@ -51,6 +52,7 @@ fun ReviewScreen(open: (String) -> Unit) {
     val dismissed = stringResource(R.string.not_a_payment)
     val undo = stringResource(R.string.undo)
     val rows = observe { toReview() }
+    val received = observe { moneyIn() }
     val unsure = observe { unsureSenders() }.orEmpty().sumOf { it.count }
     var isConfirmingAll by remember { mutableStateOf(false) }
 
@@ -65,8 +67,10 @@ fun ReviewScreen(open: (String) -> Unit) {
     }
 
     Page(stringResource(R.string.review), snackbar = snackbar) { padding ->
-        if (rows == null) return@Page
-        val (unchecked, counted) = rows.partition { it.transaction.state == TransactionState.NEEDS_CHECK }
+        if (rows == null || received == null) return@Page
+        val byId = rows.associateBy { it.transaction.id }
+        val asked = remember(received) { received.toAskAbout() }.map { all -> all.mapNotNull { byId[it.id] } }.filter { it.isNotEmpty() }
+        val (unchecked, counted) = (rows - asked.flatten().toSet()).partition { it.transaction.state == TransactionState.NEEDS_CHECK }
         val (doubles, guesses) = unchecked.partition { it.transaction.duplicateOfId != null }
         val (old, new) = guesses.partition { it.isHistory }
         if (isConfirmingAll) {
@@ -82,6 +86,10 @@ fun ReviewScreen(open: (String) -> Unit) {
                 item { Heading(stringResource(R.string.is_this_the_same)) }
                 items(doubles, key = { it.transaction.id }) { Double(it, open) }
             }
+            if (asked.isNotEmpty()) {
+                item { Heading(stringResource(R.string.paid_back_or_income)) }
+                items(asked, key = { "received ${it.last().transaction.id}" }) { Received(it, open) }
+            }
             if (new.isNotEmpty()) {
                 item { Heading(stringResource(R.string.looks_like_payments)) }
                 items(new, key = { it.transaction.id }) { row ->
@@ -94,8 +102,10 @@ fun ReviewScreen(open: (String) -> Unit) {
             if (old.isNotEmpty()) {
                 item { Heading(stringResource(R.string.found_in_history)) }
                 items(old.groupBy { it.sender.orEmpty() }.toList(), key = { "sender ${it.first}" }) { (sender, found) ->
-                    HistoryGroup(sender, found, open, { dismiss(found) }) {
-                        app.change { corrections.accept(found.map { it.transaction.id }); found.forEach { notifications.cancelReview(it.transaction.id) } }
+                    Group(isolate(senderName(sender)), found, open) {
+                        Actions(R.string.add_all, {
+                            app.change { corrections.accept(found.map { it.transaction.id }); found.forEach { notifications.cancelReview(it.transaction.id) } }
+                        }, R.string.none_are_payments) { dismiss(found) }
                     }
                 }
             }
@@ -150,11 +160,31 @@ private fun Double(row: TransactionRow, open: (String) -> Unit) {
     }
 }
 
+/** All money from one person, because one answer settles it. */
 @Composable
-private fun HistoryGroup(sender: String, rows: List<TransactionRow>, open: (String) -> Unit, onNone: () -> Unit, onAll: () -> Unit) {
+private fun Received(rows: List<TransactionRow>, open: (String) -> Unit) {
+    val app = LocalApp.current
+    val first = rows.first()
+    fun settle(isPaidBack: Boolean) =
+        app.change { corrections.settleReceived(first.transaction.id, isPaidBack).forEach(notifications::cancelReview) }
+
+    @Composable
+    fun Answers() = Actions(R.string.paying_me_back, { settle(true) }, R.string.income) { settle(false) }
+
+    if (rows.size > 1) return Group(isolate(first.title(LocalContext.current.resources)), rows, open) { Answers() }
+    Column(Modifier.fillMaxWidth()) {
+        TransactionLine(first, onClick = { open(Screen.edit(first.transaction.id)) })
+        Answers()
+        HorizontalDivider()
+    }
+}
+
+/** Several transactions under one name, closed until tapped. */
+@Composable
+private fun Group(title: String, rows: List<TransactionRow>, open: (String) -> Unit, actions: @Composable () -> Unit) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Line(isolate(senderName(sender)), onClick = { isOpen = !isOpen }) {
+        Line(title, onClick = { isOpen = !isOpen }) {
             Text(rows.size.toString(), style = MaterialTheme.typography.titleMedium)
             Icon(if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, stringResource(if (isOpen) R.string.hide else R.string.show_original))
         }
@@ -164,7 +194,7 @@ private fun HistoryGroup(sender: String, rows: List<TransactionRow>, open: (Stri
                 Original(row)
             }
         }
-        Actions(R.string.add_all, onAll, R.string.none_are_payments, onNone)
+        actions()
         HorizontalDivider()
     }
 }

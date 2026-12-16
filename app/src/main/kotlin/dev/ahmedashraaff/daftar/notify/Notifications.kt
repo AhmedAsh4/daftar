@@ -45,7 +45,8 @@ class Notifications(private val app: Context) {
         )
     }
 
-    fun review(row: TransactionRow) {
+    /** [isAsked] when only the user knows whether the money received was income. */
+    fun review(row: TransactionRow, isAsked: Boolean = false) {
         val context = context
         val transaction = row.transaction
         val builder = builder(TRANSACTIONS, row)
@@ -63,7 +64,12 @@ class Notifications(private val app: Context) {
                 if (isSpending) row.category?.name(context.resources) ?: context.getString(R.string.uncategorised)
                 else row.accountsText(context.resources),
             )
-            builder.addAction(0, context.getString(R.string.correct), act(ActionReceiver.CORRECT, transaction.id))
+            if (isAsked) {
+                builder.addAction(0, context.getString(R.string.paying_me_back), act(ActionReceiver.PAID_BACK, transaction.id))
+                builder.addAction(0, context.getString(R.string.income), act(ActionReceiver.INCOME, transaction.id))
+            } else {
+                builder.addAction(0, context.getString(R.string.correct), act(ActionReceiver.CORRECT, transaction.id))
+            }
             builder.addAction(0, context.getString(R.string.change), open(Screen.edit(transaction.id)))
             if (isSpending) {
                 builder.addAction(0, context.getString(R.string.not_spending), act(ActionReceiver.NOT_SPENDING, transaction.id))

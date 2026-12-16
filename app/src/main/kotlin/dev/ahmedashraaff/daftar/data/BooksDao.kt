@@ -50,6 +50,9 @@ interface BooksDao {
     @Query("$ROWS WHERE t.state IN ('UNREVIEWED', 'NEEDS_CHECK') ORDER BY t.state = 'UNREVIEWED', t.time DESC")
     fun toReview(): Flow<List<TransactionRow>>
 
+    @Query(MONEY_IN)
+    fun moneyIn(): Flow<List<Transaction>>
+
     @Query("$ROWS WHERE t.id = :id")
     fun row(id: Long): Flow<TransactionRow?>
 

@@ -9,6 +9,7 @@ import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.answerAbout
 import dev.ahmedashraaff.daftar.data.merchantKey
 import dev.ahmedashraaff.daftar.data.starterCategoryId
 import dev.ahmedashraaff.daftar.parsers.BankTransaction
@@ -63,18 +64,20 @@ class Booking(private val dao: LedgerDao) {
         val new = draft.transaction
         val known = sameAmount(new)
         val payment = payment(new, setOf(sender), setOfNotNull(draft.reference), setOf(draft.isMoneyOut))
+        // Only after matching, because money paid back is never half of a transfer.
+        val saved = paidBack(new)
         when (val match = match(payment, known.map { it.second })) {
-            Match.None -> return dao.insert(new)
+            Match.None -> return dao.insert(saved)
             is Match.MaybeSame -> {
                 val old = known.transaction(match.id)
                 if (old.isGuess && !new.isGuess) {
                     // The message a parser understood is the one to count.
-                    return dao.insert(new).also { dao.update(old.copy(duplicateOfId = it)) }
+                    return dao.insert(saved).also { dao.update(old.copy(duplicateOfId = it)) }
                 }
-                return dao.insert(new.copy(state = TransactionState.NEEDS_CHECK, duplicateOfId = match.id))
+                return dao.insert(saved.copy(state = TransactionState.NEEDS_CHECK, duplicateOfId = match.id))
             }
             is Match.Same -> {
-                dao.update(completedFrom(known.transaction(match.id), new))
+                dao.update(completedFrom(known.transaction(match.id), saved))
                 return match.id
             }
             is Match.OtherHalf -> {
@@ -146,6 +149,12 @@ class Booking(private val dao: LedgerDao) {
         categoryId = transaction.categoryId ?: categoryFor(transaction),
         egpRateMicros = if (transaction.currency == "EGP") null else transaction.egpRateMicros ?: dao.rate(transaction.currency),
     )
+
+    /** [new] as the user has said to count money from this person. */
+    suspend fun paidBack(new: Transaction): Transaction {
+        if (new.type != TransactionType.INCOME || dao.moneyIn().answerAbout(new.merchant) != TransactionType.REFUND) return new
+        return completed(new.copy(type = TransactionType.REFUND))
+    }
 
     private suspend fun categoryFor(transaction: Transaction): Long? {
         val merchant = transaction.merchant ?: return null

@@ -90,6 +90,8 @@ class Backup(private val context: Context) {
         private const val READY = ".restored"
         private const val SAFETY_COPY = ".before-restore"
 
+        fun isRestoreWaiting(context: Context) = File(context.getDatabasePath(DaftarDatabase.FILE_NAME).path + READY).exists()
+
         /**
          * Puts a prepared restore in place and keeps the data it replaces. Every step can be
          * repeated, so being stopped halfway loses nothing.

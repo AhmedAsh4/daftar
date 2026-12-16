@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         val away = SystemClock.elapsedRealtime() - leftAt
         isHidden = settings.isLocked && (leftAt == NEVER || away !in 0..GRACE_MILLIS)
-        CatchUpWorker.runNow(this)
+        CatchUpWorker.runIfDue(application as DaftarApp)
     }
 
     override fun onStop() {

@@ -38,7 +38,7 @@ fun starterCategoryId(merchant: String): Long? {
 }
 
 /** How banks write a person's name: "TEST P***** N****". */
-private const val HIDDEN_NAME = "**"
+const val HIDDEN_NAME = "**"
 
 private val NOT_LETTERS = Regex("""[^\p{L}]+""")
 

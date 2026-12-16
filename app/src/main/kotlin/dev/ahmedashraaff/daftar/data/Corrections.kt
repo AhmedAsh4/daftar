@@ -29,6 +29,21 @@ class Corrections(private val database: DaftarDatabase) {
             .forEach { dao.update(it.copy(state = TransactionState.CONFIRMED)) }
     }
 
+    /**
+     * Money from someone is income, or it pays the user back and lowers what was spent. Settles everything
+     * from the same person that is still unchecked, and what they send later. Returns the settled transactions.
+     */
+    suspend fun settleReceived(id: Long, isPaidBack: Boolean): List<Long> = database.withTransaction {
+        // It may have become half of a transfer since the question was shown.
+        val asked = dao.transaction(id)?.takeIf { it.isUncheckedIncome } ?: return@withTransaction emptyList()
+        val key = personKey(asked.merchant)
+        val same = if (key.isEmpty()) listOf(asked)
+            else dao.moneyIn().filter { it.isUncheckedIncome && personKey(it.merchant) == key }
+        val type = if (isPaidBack) TransactionType.REFUND else TransactionType.INCOME
+        same.forEach { dao.update(booking.completed(it.copy(type = type, state = TransactionState.CONFIRMED))) }
+        same.map { it.id }
+    }
+
     suspend fun add(edit: Edit): Long = database.withTransaction {
         val blank = Transaction(
             accountId = null, amountMinor = 0, currency = edit.currency, type = edit.type,
@@ -91,7 +106,7 @@ class Corrections(private val database: DaftarDatabase) {
         if (isSame && original != null) {
             booking.merge(keep = original, other = id)
         } else {
-            dao.update(transaction.copy(state = TransactionState.CONFIRMED, duplicateOfId = null))
+            dao.update(counted(transaction))
         }
     }
 
@@ -135,9 +150,16 @@ class Corrections(private val database: DaftarDatabase) {
     suspend fun accept(ids: List<Long>) = database.withTransaction {
         ids.forEach { id ->
             val guess = dao.transaction(id)?.takeIf { it.state == TransactionState.NEEDS_CHECK } ?: return@forEach
-            dao.update(guess.copy(state = TransactionState.CONFIRMED, duplicateOfId = null))
+            dao.update(counted(guess))
             if (guess.duplicateOfId == null) booking.rebook(id)
         }
+    }
+
+    /** [guess] as a payment that did happen. Whether money received was income is a question of its own. */
+    private suspend fun counted(guess: Transaction): Transaction {
+        val known = booking.paidBack(guess)
+        val state = if (known.type == TransactionType.INCOME) TransactionState.UNREVIEWED else TransactionState.CONFIRMED
+        return known.copy(state = state, duplicateOfId = null)
     }
 
     suspend fun ignoreSender(sender: String) = database.withTransaction {
