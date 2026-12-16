@@ -56,7 +56,7 @@ fun latinDigits(text: String): String = text.map { if (it in '٠'..'٩') '0' + (
 
 private const val BALANCE_REACH = 25
 private val FOREIGN = setOf("USD", "EUR", "GBP", "SAR", "AED", "KWD", "JOD", "QAR", "BHD", "OMR", "TRY")
-private val MARKS = Regex("[ً-ْـ​-‏‪-‮⁦-⁩؜]")
+private val MARKS = Regex("[\u064b-\u0652\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069\u061c]")
 
 // Same as AMOUNT in tools/classifier/train.py.
 private const val CURRENCY = """EGP|E\.G\.P\.?|L\.?E\.?|USD|EUR|GBP|SAR|AED|KWD|JOD|QAR|BHD|OMR|TRY|\$|€|£""" +

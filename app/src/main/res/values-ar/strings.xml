@@ -70,7 +70,6 @@
     <!-- Home -->
     <string name="spent_in">مصروف %1$s</string>
     <string name="not_counted_yet">لم تُحسب بعد</string>
-    <string name="received_this_month">الوارد هذا الشهر</string>
     <string name="cash_in_hand">النقدي معك</string>
     <string name="cash_not_itemised">نقدي مسحوب بدون تفاصيل</string>
     <string name="no_rate_for">لا يوجد سعر لعملة %1$s</string>
@@ -111,7 +110,6 @@
     <string name="different_payments">دفعتان مختلفتان</string>
     <string name="is_this_the_same">هل هما نفس الدفعة؟</string>
     <string name="looks_like_payments">تبدو كدفعات</string>
-    <string name="check">مراجعة</string>
     <string name="not_a_payment">ليست دفعة</string>
     <string name="found_in_history">من رسائلك القديمة</string>
     <string name="add_all">إضافة الكل</string>
@@ -220,7 +218,6 @@
     <string name="welcome_battery">بعض الهواتف توقف التطبيقات في الخلفية</string>
     <string name="welcome_battery_detail">اسمح لدفتر بالاستمرار، وإلا ستظهر المعاملات الجديدة متأخرة.</string>
     <string name="welcome_lock">قفل دفتر؟</string>
-    <string name="start">ابدأ</string>
 
     <!-- Cannot open the data -->
     <string name="no_app_for_this">لا يوجد تطبيق على هذا الهاتف يمكنه فعل ذلك</string>

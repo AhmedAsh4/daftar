@@ -50,7 +50,7 @@ class Classifier(weights: ByteArray) {
     companion object {
         private const val BUCKETS = 1 shl 15
         private val SIZES = 2..5
-        private val MARKS = Regex("[ً-ْـ​-‏‪-‮⁦-⁩؜]")
+        private val MARKS = Regex("[\u064b-\u0652\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069\u061c]")
         private val SAME = mapOf('أ' to 'ا', 'إ' to 'ا', 'آ' to 'ا', 'ى' to 'ي', 'ة' to 'ه')
         private val LINK = Regex("""https?://\S+""")
         private val DIGITS = Regex("[0-9٠-٩]+")

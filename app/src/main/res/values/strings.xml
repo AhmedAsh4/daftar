@@ -70,7 +70,6 @@
     <!-- Home -->
     <string name="spent_in">Spent in %1$s</string>
     <string name="not_counted_yet">Not counted yet</string>
-    <string name="received_this_month">Received this month</string>
     <string name="cash_in_hand">Cash in hand</string>
     <string name="cash_not_itemised">Cash withdrawn, not itemised</string>
     <string name="no_rate_for">No rate for %1$s</string>
@@ -111,7 +110,6 @@
     <string name="different_payments">Different payments</string>
     <string name="is_this_the_same">Are these the same payment?</string>
     <string name="looks_like_payments">Look like payments</string>
-    <string name="check">Check</string>
     <string name="not_a_payment">Not a payment</string>
     <string name="found_in_history">Found in your history</string>
     <string name="add_all">Add all</string>
@@ -220,7 +218,6 @@
     <string name="welcome_battery">Some phones stop apps that run in the background</string>
     <string name="welcome_battery_detail">Let Daftar keep running, or new transactions will show up late.</string>
     <string name="welcome_lock">Lock Daftar?</string>
-    <string name="start">Start</string>
 
     <!-- Cannot open the data -->
     <string name="no_app_for_this">This phone has no app that can do this</string>
