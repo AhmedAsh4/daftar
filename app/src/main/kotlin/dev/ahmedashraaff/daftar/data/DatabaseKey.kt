@@ -34,6 +34,13 @@ object DatabaseKey {
         return key.joinToString("", "x'", "'") { "%02x".format(it) }.toByteArray(Charsets.US_ASCII)
     }
 
+    /** A new key for data restored from a backup, when the old one no longer works. The old file is kept. */
+    fun replaceBroken(context: Context): ByteArray {
+        val file = File(context.noBackupFilesDir, "database.key")
+        if (file.exists()) check(file.renameTo(File(file.path + ".broken"))) { "Could not set the broken key aside" }
+        return loadOrCreate(context, databaseExists = false)
+    }
+
     private fun AtomicFile.write(bytes: ByteArray) {
         val stream = startWrite()
         try {

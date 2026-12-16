@@ -1,8 +1,6 @@
 package dev.ahmedashraaff.daftar.capture
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.provider.Telephony.Sms
 import android.util.Log
 import androidx.core.content.edit
@@ -13,8 +11,11 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dev.ahmedashraaff.daftar.BuildConfig
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.ui.canReadSms
+import dev.ahmedashraaff.daftar.ui.noticeLostAccess
 import kotlinx.coroutines.CancellationException
 import java.time.Duration
 import java.time.Instant
@@ -23,11 +24,15 @@ import java.time.Instant
 class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
 
     override suspend fun doWork(): Result {
-        if (applicationContext.checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-            return Result.success()
-        }
+        val app = applicationContext as DaftarApp
         return try {
-            scan()
+            app.noticeLostAccess()
+            if (app.settings.lastVersion != BuildConfig.VERSION_CODE) {
+                app.ledger.readAgain()
+                app.settings.lastVersion = BuildConfig.VERSION_CODE
+            }
+            app.ledger.forgetOldIgnored()
+            if (app.canReadSms()) scan()
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -38,7 +43,7 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
     }
 
     private suspend fun scan() {
-        val ledger = (applicationContext as DaftarApp).ledger
+        val app = applicationContext as DaftarApp
         val preferences = applicationContext.getSharedPreferences("capture", Context.MODE_PRIVATE)
         val scannedTo = preferences.getLong(SCANNED_TO, 0)
         val since = if (scannedTo == 0L) Instant.now().minus(FIRST_IMPORT).toEpochMilli() else scannedTo - OVERLAP.toMillis()
@@ -66,9 +71,10 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
                     sentAt = it.getLong(4).takeIf { sent -> sent > 0 }?.let(Instant::ofEpochMilli),
                     arrivedAt = Instant.ofEpochMilli(arrivedAt),
                     inboxId = it.getLong(0),
+                    isHistory = scannedTo == 0L,
                 )
                 try {
-                    ledger.record(captured)
+                    app.capture(captured)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

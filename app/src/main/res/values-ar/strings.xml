@@ -1,20 +1,227 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">دفتر</string>
-    <string name="allow_sms">قراءة رسائل البنك</string>
-    <string name="allow_instapay">قراءة إشعارات إنستاباي</string>
-    <string name="transactions">المعاملات (%1$s)</string>
-    <string name="not_read">لم تُقرأ (%1$s)</string>
-    <string name="no_transactions">لا توجد معاملات بعد</string>
-    <string name="nothing_not_read">تمت قراءة كل رسائل البنك</string>
-    <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
+
+    <!-- Names of things -->
+    <string name="home">الرئيسية</string>
+    <string name="transactions">المعاملات</string>
+    <string name="review">المراجعة</string>
+    <string name="budgets">الميزانية</string>
+    <string name="settings">الإعدادات</string>
+    <string name="accounts">الحسابات</string>
+    <string name="account">الحساب</string>
+    <string name="categories">التصنيفات</string>
+    <string name="category">التصنيف</string>
+    <string name="cash">نقدي</string>
     <string name="cash_withdrawal">سحب نقدي</string>
+    <string name="card_payment">سداد بطاقة</string>
     <string name="transfer">تحويل بين حساباتي</string>
+    <string name="transfer_short">تحويل</string>
     <string name="refund">استرداد</string>
     <string name="refund_from">استرداد من %1$s</string>
     <string name="spending">مصروف</string>
     <string name="money_in">أموال واردة</string>
+    <string name="received">وارد</string>
+    <string name="balance_correction">تصحيح الرصيد</string>
+    <string name="uncategorised">بدون تصنيف</string>
     <string name="from_to">من %1$s إلى %2$s</string>
     <string name="to_account">إلى %1$s</string>
+    <string name="amount_and_name">%1$s، %2$s</string>
+    <string name="amount_of_limit">%1$s من %2$s</string>
+
+    <!-- Buttons used in several places -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="back">رجوع</string>
+    <string name="undo">تراجع</string>
+    <string name="add">إضافة</string>
+    <string name="remove">إزالة</string>
+    <string name="next">التالي</string>
+    <string name="not_now">ليس الآن</string>
+    <string name="allow">سماح</string>
+    <string name="clear">مسح</string>
+
+    <!-- Notifications -->
+    <string name="evening_check_in">سؤال المساء عن النقدي</string>
+    <string name="alerts">تنبيهات</string>
+    <string name="new_transaction">معاملة جديدة</string>
+    <string name="looks_like_payment">تبدو كعملية دفع. اضغط للمراجعة.</string>
     <string name="maybe_same">غير محسوبة. هل هي نفس دفعة أخرى؟</string>
+    <string name="correct">صحيح</string>
+    <string name="change">تعديل</string>
+    <string name="not_spending">ليست مصروفًا</string>
+    <string name="what_was_it">ماذا كانت؟</string>
+    <string name="moved_between_accounts">تحويل لنفسي</string>
+    <string name="did_not_happen">لم تحدث</string>
+    <string name="what_did_you_spend">ماذا صرفت نقدًا اليوم؟</string>
+    <string name="cash_should_be">المفروض أن معك حوالي %1$s نقدًا</string>
+    <string name="answer">رد</string>
+    <string name="cash_reply_example">غدا 120، مواصلات 40</string>
+    <string name="nothing_today">لا شيء اليوم</string>
+    <string name="do_not_remember">لا أتذكر</string>
+    <string name="saved_amount">تم حفظ %1$s</string>
+    <string name="could_not_read_reply">لم يُحفظ شيء. اضغط لتصحيح الرد.</string>
+    <string name="budget_almost">صرفت 80%% من حد %1$s</string>
+    <string name="budget_used_up">انتهى حد %1$s</string>
+    <string name="month_limit">الشهر</string>
+    <string name="lost_sms">لم يعد دفتر يستطيع قراءة رسائل البنك</string>
+    <string name="lost_notifications">لم يعد دفتر يستطيع قراءة إشعارات التطبيقات</string>
+
+    <!-- Home -->
+    <string name="spent_in">مصروف %1$s</string>
+    <string name="not_counted_yet">لم تُحسب بعد</string>
+    <string name="received_this_month">الوارد هذا الشهر</string>
+    <string name="cash_in_hand">النقدي معك</string>
+    <string name="cash_not_itemised">نقدي مسحوب بدون تفاصيل</string>
+    <string name="no_rate_for">لا يوجد سعر لعملة %1$s</string>
+    <string name="to_review">للمراجعة</string>
+    <string name="recent">الأحدث</string>
+    <string name="all_transactions">كل المعاملات</string>
+    <string name="no_transactions">لا توجد معاملات بعد</string>
+    <string name="allow_sms">قراءة رسائل البنك</string>
+    <string name="allow_notifications">قراءة إشعارات التطبيقات</string>
+
+    <!-- Transactions -->
+    <string name="search">بحث</string>
+    <string name="filter_all">الكل</string>
+    <string name="nothing_found">لا توجد نتائج</string>
+
+    <!-- One transaction -->
+    <string name="add_transaction">إضافة معاملة</string>
+    <string name="transaction">معاملة</string>
+    <string name="check_payment">راجع هذه الدفعة</string>
+    <string name="amount">المبلغ</string>
+    <string name="currency">العملة</string>
+    <string name="from_account">من</string>
+    <string name="to_account_field">إلى</string>
+    <string name="unknown_account">غير معروف</string>
+    <string name="where">أين أو لماذا</string>
+    <string name="from_whom">من مَن</string>
+    <string name="date">التاريخ</string>
+    <string name="messages_about_this">الرسائل</string>
+    <string name="split">هذه دفعات مختلفة</string>
+    <string name="merge_with">نفس معاملة أخرى</string>
+    <string name="restore_transaction">حدثت فعلًا</string>
+    <string name="discard_changes">الخروج بدون حفظ؟</string>
+    <string name="discard">خروج</string>
+
+    <!-- Review -->
+    <string name="nothing_to_review">لا يوجد ما يحتاج مراجعة</string>
+    <string name="same_payment">نفس الدفعة</string>
+    <string name="different_payments">دفعتان مختلفتان</string>
+    <string name="is_this_the_same">هل هما نفس الدفعة؟</string>
+    <string name="looks_like_payments">تبدو كدفعات</string>
+    <string name="check">مراجعة</string>
+    <string name="not_a_payment">ليست دفعة</string>
+    <string name="found_in_history">من رسائلك القديمة</string>
+    <string name="add_all">إضافة الكل</string>
+    <string name="none_are_payments">ليست دفعات</string>
+    <string name="already_counted">محسوبة بالفعل</string>
+    <string name="confirm_all">كلها صحيحة</string>
+    <string name="confirm_all_question">تأكيد أن كل المعاملات صحيحة؟ العدد: %1$s</string>
+    <string name="other_messages_with_amounts">رسائل أخرى فيها مبالغ</string>
+    <string name="ignored_messages">الرسائل المتجاهلة</string>
+
+    <!-- Messages -->
+    <string name="unsure_messages">رسائل أخرى</string>
+    <string name="ignored">متجاهلة</string>
+    <string name="this_was_a_payment">كانت دفعة</string>
+    <string name="never_from_sender">ليست دفعات أبدًا</string>
+    <string name="no_messages">لا توجد رسائل</string>
+    <string name="show_original">عرض</string>
+    <string name="hide">إخفاء</string>
+
+    <!-- Budgets -->
+    <string name="whole_month">الشهر كله</string>
+    <string name="monthly_limit">الحد الشهري</string>
+    <string name="set_limit">تحديد حد</string>
+
+    <!-- Cash -->
+    <string name="how_much_cash">كم معك نقدًا؟</string>
+    <string name="cannot_read_reply">اكتب مبلغًا واحدًا لكل بند، مثل: غدا 120، مواصلات 40</string>
+    <string name="forgotten_cash">سيُحفظ %1$s كمصروف بدون تصنيف</string>
+    <string name="extra_cash">معك %1$s أكثر من المتوقع. سيتغير الرصيد فقط.</string>
+
+    <!-- Settings -->
+    <string name="notification_apps">تطبيقات الإشعارات</string>
+    <string name="exchange_rates">أسعار العملات</string>
+    <string name="check_in_time">وقت السؤال</string>
+    <string name="language">اللغة</string>
+    <string name="like_phone">مثل الهاتف</string>
+    <string name="theme">المظهر</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="app_lock">قفل التطبيق</string>
+    <string name="app_lock_note">يقفل الشاشات فقط. تستمر قراءة الرسائل الجديدة أثناء القفل.</string>
+    <string name="lock_needs_pin">اضبط قفل شاشة للهاتف أولًا</string>
+    <string name="unlock">فتح</string>
+    <string name="backup">نسخة احتياطية</string>
+    <string name="restore">استعادة نسخة</string>
+    <string name="share_unreadable">مشاركة رسالة لم تُقرأ</string>
+    <string name="supported_banks">البنوك</string>
+    <string name="bank_checked">تم التحقق على هاتف حقيقي</string>
+    <string name="bank_not_checked">لم يتم التحقق على هاتف حقيقي بعد</string>
+    <string name="battery">السماح لدفتر بالعمل في الخلفية</string>
+    <string name="version">الإصدار %1$s</string>
+    <string name="source_and_licence">برنامج حر، AGPL-3.0</string>
+
+    <!-- Accounts, categories, rates -->
+    <string name="name">الاسم</string>
+    <string name="name_english">الاسم بالإنجليزية</string>
+    <string name="name_arabic">الاسم بالعربية</string>
+    <string name="type">النوع</string>
+    <string name="type_bank">حساب بنكي</string>
+    <string name="type_card">بطاقة ائتمان</string>
+    <string name="type_wallet">محفظة</string>
+    <string name="merge_into">هذا نفس حساب</string>
+    <string name="merge_question">نقل كل شيء من %1$s إلى %2$s؟ لا يمكن التراجع عن ذلك.</string>
+    <string name="merge">نقل</string>
+    <string name="balance_now">الرصيد الآن</string>
+    <string name="part_of">جزء من</string>
+    <string name="no_parent">لا شيء</string>
+    <string name="delete_category_question">إزالة %1$s؟ ستصبح معاملاته بدون تصنيف.</string>
+    <string name="pounds_for_one">كم جنيهًا مقابل 1 %1$s</string>
+    <string name="no_foreign">لا توجد مصروفات بعملات أخرى</string>
+    <string name="no_apps">لم يتم العثور على تطبيقات</string>
+
+    <!-- Backup -->
+    <string name="passphrase">عبارة المرور</string>
+    <string name="passphrase_again">عبارة المرور مرة أخرى</string>
+    <string name="passphrase_short">8 أحرف على الأقل</string>
+    <string name="passphrase_differs">العبارتان غير متطابقتين</string>
+    <string name="no_recovery">بدون هذه العبارة لا يمكن لأحد فتح النسخة، ولا حتى أنت.</string>
+    <string name="backup_saved">تم حفظ النسخة</string>
+    <string name="backup_failed">لم يتم حفظ النسخة</string>
+    <string name="restore_question">استبدال كل ما في دفتر بهذه النسخة؟</string>
+    <string name="replace">استبدال</string>
+    <string name="wrong_passphrase">عبارة المرور خاطئة، أو الملف ليس نسخة من دفتر</string>
+    <string name="backup_too_new">هذه النسخة من إصدار أحدث من دفتر</string>
+    <string name="choose_backup">اختر ملف النسخة</string>
+
+    <!-- Sharing a message -->
+    <string name="share_instructions">تم تغيير الأرقام بالفعل. احذف الأسماء قبل المشاركة.</string>
+    <string name="share">مشاركة</string>
+    <string name="choose_message">اختر رسالة</string>
+
+    <!-- Onboarding -->
+    <string name="welcome_sms">يقرأ دفتر رسائل البنك ويسجل ما تصرفه</string>
+    <string name="welcome_sms_detail">كل شيء يبقى على هذا الهاتف. ليس لدفتر إذن بالإنترنت، فلا يمكنه إرسال أي شيء.</string>
+    <string name="welcome_apps">بعض الدفعات تظهر في الإشعارات فقط</string>
+    <string name="welcome_apps_detail">يقرأ دفتر التطبيقات التي تختارها فقط.</string>
+    <string name="open_access_settings">فتح إذن الإشعارات</string>
+    <string name="restricted_title">إذا كان المفتاح رماديًا</string>
+    <string name="restricted_step_1">افتح معلومات تطبيق دفتر</string>
+    <string name="restricted_step_2">اضغط على النقاط الثلاث بالأعلى</string>
+    <string name="restricted_step_3">اضغط على السماح بالإعدادات المقيدة</string>
+    <string name="open_app_info">فتح معلومات التطبيق</string>
+    <string name="welcome_cash">كم معك نقدًا الآن؟</string>
+    <string name="welcome_alerts">صحح الخطأ بدون فتح التطبيق</string>
+    <string name="welcome_alerts_detail">يعرض دفتر كل معاملة جديدة، ويسأل عن النقدي مرة واحدة في المساء.</string>
+    <string name="welcome_battery">بعض الهواتف توقف التطبيقات في الخلفية</string>
+    <string name="welcome_battery_detail">اسمح لدفتر بالاستمرار، وإلا ستظهر المعاملات الجديدة متأخرة.</string>
+    <string name="welcome_lock">قفل دفتر؟</string>
+    <string name="start">ابدأ</string>
+
+    <!-- Cannot open the data -->
+    <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
 </resources>

@@ -1,0 +1,104 @@
+package dev.ahmedashraaff.daftar.data
+
+import android.content.Context
+import android.net.Uri
+import androidx.core.content.edit
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import java.io.File
+
+/** Copies of the whole database, locked with a passphrase that is stored nowhere. */
+class Backup(private val context: Context) {
+
+    class WrongPassphrase : Exception()
+    class TooNew : Exception()
+
+    private val live = context.getDatabasePath(DaftarDatabase.FILE_NAME)
+
+    /** Writes a backup to [target], which the user picked. */
+    fun save(target: Uri, passphrase: String) = withTemporary { copy ->
+        create(copy, passphrase.toByteArray()) { it.copyFrom(live, DatabaseKey.loadOrCreate(context, databaseExists = true)) }
+        val stream = context.contentResolver.openOutputStream(target, "wt") ?: error("Cannot write there")
+        stream.use { output -> copy.inputStream().use { it.copyTo(output) } }
+    }
+
+    /**
+     * Checks the backup in [source] and puts it ready. It takes the place of the current data the next
+     * time the database is opened, so the app has to restart after this.
+     */
+    fun prepareRestore(source: Uri, passphrase: String) = withTemporary { copy ->
+        val stream = context.contentResolver.openInputStream(source) ?: error("Cannot read it")
+        stream.use { input -> copy.outputStream().use { input.copyTo(it) } }
+        check(copy, passphrase)
+        val ready = File(live.path + READY)
+        val unfinished = File(ready.path + ".part")
+        SQLiteDatabase.deleteDatabase(unfinished)
+        create(unfinished, usableKey()) { it.copyFrom(copy, passphrase.toByteArray()) }
+        check(unfinished.renameTo(ready)) { "Could not save the restored data" }
+    }
+
+    private fun check(copy: File, passphrase: String) {
+        val version = try {
+            SQLiteDatabase.openDatabase(copy.path, passphrase.toByteArray(), null, SQLiteDatabase.OPEN_READWRITE, null, null).use { database ->
+                database.rawQuery("SELECT COUNT(*) FROM transactions", null).use { it.moveToFirst() }
+                database.version
+            }
+        } catch (_: android.database.SQLException) {
+            throw WrongPassphrase()
+        }
+        if (version > DaftarDatabase.VERSION) throw TooNew()
+    }
+
+    /** The current key, or a new one when the old one is what broke. The broken one is kept too. */
+    private fun usableKey(): ByteArray = try {
+        DatabaseKey.loadOrCreate(context, databaseExists = live.exists())
+    } catch (_: Exception) {
+        DatabaseKey.replaceBroken(context)
+    }
+
+    private fun create(file: File, key: ByteArray, fill: (SQLiteDatabase) -> Unit) {
+        System.loadLibrary("sqlcipher")
+        SQLiteDatabase.openDatabase(
+            file.path, key, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.CREATE_IF_NECESSARY, null, null,
+        ).use(fill)
+    }
+
+    private fun SQLiteDatabase.copyFrom(other: File, key: ByteArray) {
+        execSQL("ATTACH DATABASE ? AS other KEY ?", arrayOf<Any>(other.path, String(key)))
+        try {
+            rawQuery("SELECT sqlcipher_export('main', 'other')", null).use { it.moveToFirst() }
+            version = rawQuery("PRAGMA other.user_version", null).use { it.moveToFirst(); it.getInt(0) }
+        } finally {
+            execSQL("DETACH DATABASE other")
+        }
+    }
+
+    private fun <T> withTemporary(block: (File) -> T): T {
+        System.loadLibrary("sqlcipher")
+        val file = File.createTempFile("backup", ".db", context.cacheDir).also { it.delete() }
+        try {
+            return block(file)
+        } finally {
+            SQLiteDatabase.deleteDatabase(file)
+        }
+    }
+
+    companion object {
+        private const val READY = ".restored"
+        private const val SAFETY_COPY = ".before-restore"
+
+        /**
+         * Puts a prepared restore in place and keeps the data it replaces. Every step can be
+         * repeated, so being stopped halfway loses nothing.
+         */
+        fun finishRestore(context: Context, live: File) {
+            val ready = File(live.path + READY)
+            if (!ready.exists()) return
+            val parts = listOf("", "-wal", "-shm")
+            if (live.exists()) parts.forEach { File(live.path + SAFETY_COPY + it).delete() }
+            parts.forEach { File(live.path + it).renameTo(File(live.path + SAFETY_COPY + it)) }
+            // Messages that arrived after the backup was made have to be read again.
+            context.getSharedPreferences("capture", Context.MODE_PRIVATE).edit(commit = true) { clear() }
+            check(ready.renameTo(live)) { "Could not put the restored data in place" }
+        }
+    }
+}

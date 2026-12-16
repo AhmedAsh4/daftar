@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
@@ -25,6 +26,13 @@ fun localDate(epochMillis: Long): LocalDate = Instant.ofEpochMilli(epochMillis).
 /** Dates in the app's language, always with Latin digits. */
 fun formatDate(date: LocalDate, locale: Locale): String =
     DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", locale).withDecimalStyle(DecimalStyle.STANDARD).format(date)
+
+/** "December 2026" */
+fun formatMonth(month: YearMonth, locale: Locale): String =
+    DateTimeFormatter.ofPattern("LLLL yyyy", locale).withDecimalStyle(DecimalStyle.STANDARD).format(month)
+
+/** "21:00", from minutes after midnight. */
+fun formatTime(minutes: Int): String = isolate("%02d:%02d".format(Locale.US, minutes / 60, minutes % 60))
 
 /** Keeps a name or number in its own direction inside text of the other direction. */
 fun isolate(text: String) = "\u2068$text\u2069"

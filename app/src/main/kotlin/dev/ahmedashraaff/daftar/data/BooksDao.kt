@@ -1,0 +1,122 @@
+package dev.ahmedashraaff.daftar.data
+
+import androidx.room.Dao
+import androidx.room.Embedded
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+/** A transaction with the names a screen shows next to it. */
+data class TransactionRow(
+    @Embedded val transaction: Transaction,
+    val accountName: String?,
+    val accountLast4: String?,
+    val accountType: AccountType?,
+    val otherName: String?,
+    val otherLast4: String?,
+    val otherType: AccountType?,
+    @Embedded(prefix = "c_") val category: Category?,
+    val messageCount: Int,
+    /** Sender of the first message, or null when entered by hand. */
+    val sender: String?,
+    val isHistory: Boolean,
+)
+
+/** [movedMinor] is what transactions since [Account.openingAt] add up to, in the account's own currency. */
+data class AccountRow(@Embedded val account: Account, val movedMinor: Long, val transactionCount: Int) {
+
+    /** Null for a bank account that never reported a balance: a sum of some movements would only look like one. */
+    val balanceMinor: Long?
+        get() = account.reportedBalanceMinor
+            ?: (account.openingBalanceMinor + movedMinor).takeIf { account.type == AccountType.CASH || account.openingAt > 0 }
+}
+
+data class UnsureSender(val sender: String, val source: Source, val count: Int, val latest: Long)
+
+/** What screens read, and the simple settings they change. */
+@Dao
+interface BooksDao {
+
+    @Query("$ROWS WHERE t.state != 'DISMISSED' AND t.time >= :from AND t.time < :until ORDER BY t.time DESC, t.id DESC")
+    fun rows(from: Long, until: Long): Flow<List<TransactionRow>>
+
+    // ponytail: searched and filtered in memory, which is fine for years of one person's spending.
+    @Query("$ROWS ORDER BY t.time DESC, t.id DESC")
+    fun allRows(): Flow<List<TransactionRow>>
+
+    @Query("$ROWS WHERE t.state IN ('UNREVIEWED', 'NEEDS_CHECK') ORDER BY t.state = 'UNREVIEWED', t.time DESC")
+    fun toReview(): Flow<List<TransactionRow>>
+
+    @Query("$ROWS WHERE t.id = :id")
+    fun row(id: Long): Flow<TransactionRow?>
+
+    @Query("SELECT * FROM messages WHERE transactionId = :transactionId ORDER BY arrivedAt")
+    fun messages(transactionId: Long): Flow<List<Message>>
+
+    @Query("SELECT sender, source, COUNT(*) AS count, MAX(arrivedAt) AS latest FROM messages WHERE outcome = 'UNSURE' GROUP BY sender, source ORDER BY latest DESC")
+    fun unsureSenders(): Flow<List<UnsureSender>>
+
+    @Query("SELECT * FROM messages WHERE outcome = :outcome ORDER BY arrivedAt DESC")
+    fun messages(outcome: Outcome): Flow<List<Message>>
+
+    @Query(
+        """
+        SELECT a.*, COALESCE((
+            SELECT SUM(CASE
+                WHEN t.otherAccountId = a.id THEN t.amountMinor
+                WHEN t.type IN ('INCOME', 'REFUND') THEN t.amountMinor
+                ELSE -t.amountMinor END)
+            FROM transactions t
+            WHERE (t.accountId = a.id OR t.otherAccountId = a.id) AND t.currency = a.currency
+              AND t.state IN ('UNREVIEWED', 'CONFIRMED') AND t.time >= a.openingAt), 0) AS movedMinor,
+            (SELECT COUNT(*) FROM transactions t WHERE t.accountId = a.id OR t.otherAccountId = a.id) AS transactionCount
+        FROM accounts a ORDER BY a.type = 'CASH' DESC, transactionCount DESC, a.id
+        """,
+    )
+    fun accounts(): Flow<List<AccountRow>>
+
+    @Query("SELECT * FROM categories ORDER BY id")
+    fun categories(): Flow<List<Category>>
+
+    @Query("SELECT * FROM budgets")
+    fun budgets(): Flow<List<Budget>>
+
+    @Query("SELECT * FROM currency_rates ORDER BY currency")
+    fun rates(): Flow<List<CurrencyRate>>
+
+    @Query("SELECT DISTINCT currency FROM transactions WHERE currency != 'EGP' ORDER BY currency")
+    fun foreignCurrencies(): Flow<List<String>>
+
+    @Query("SELECT sender FROM ignored_senders ORDER BY sender")
+    fun ignoredSenders(): Flow<List<String>>
+
+    @Upsert suspend fun save(category: Category)
+    @Upsert suspend fun save(budget: Budget)
+    @Upsert suspend fun save(rate: CurrencyRate)
+
+    @Query("DELETE FROM categories WHERE id = :id")
+    suspend fun deleteCategory(id: Long)
+
+    @Query("DELETE FROM budgets WHERE categoryId = :categoryId")
+    suspend fun deleteBudget(categoryId: Long)
+
+    /** A first rate also covers what was bought before it was known. Later rates never change the past. */
+    @Query("UPDATE transactions SET egpRateMicros = :egpRateMicros WHERE currency = :currency AND egpRateMicros IS NULL")
+    suspend fun fillMissingRates(currency: String, egpRateMicros: Long)
+
+    @Query("SELECT * FROM transactions WHERE categoryId IS NULL AND merchant IS NOT NULL AND type IN ('EXPENSE', 'REFUND')")
+    suspend fun uncategorised(): List<Transaction>
+}
+
+private const val ROWS = """
+    SELECT t.*,
+        a.name AS accountName, a.last4 AS accountLast4, a.type AS accountType,
+        o.name AS otherName, o.last4 AS otherLast4, o.type AS otherType,
+        c.id AS c_id, c.nameEn AS c_nameEn, c.nameAr AS c_nameAr, c.icon AS c_icon, c.color AS c_color, c.parentId AS c_parentId,
+        (SELECT COUNT(*) FROM messages m WHERE m.transactionId = t.id) AS messageCount,
+        (SELECT m.sender FROM messages m WHERE m.transactionId = t.id ORDER BY m.arrivedAt LIMIT 1) AS sender,
+        EXISTS (SELECT 1 FROM messages m WHERE m.transactionId = t.id AND m.isHistory) AS isHistory
+    FROM transactions t
+    LEFT JOIN accounts a ON a.id = t.accountId
+    LEFT JOIN accounts o ON o.id = t.otherAccountId
+    LEFT JOIN categories c ON c.id = t.categoryId"""

@@ -1,0 +1,259 @@
+package dev.ahmedashraaff.daftar.capture
+
+import dev.ahmedashraaff.daftar.data.Account
+import dev.ahmedashraaff.daftar.data.AccountLink
+import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.LedgerDao
+import dev.ahmedashraaff.daftar.data.Message
+import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.data.Transaction
+import dev.ahmedashraaff.daftar.data.TransactionState
+import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.merchantKey
+import dev.ahmedashraaff.daftar.data.starterCategoryId
+import dev.ahmedashraaff.daftar.parsers.BankTransaction
+import dev.ahmedashraaff.daftar.parsers.Kind
+import dev.ahmedashraaff.daftar.parsers.readBankMessage
+import dev.ahmedashraaff.daftar.parsers.transactionTime
+import java.time.Instant
+
+/** A transaction as one message tells it. [isMoneyOut] is the side that message reported. */
+data class Draft(val transaction: Transaction, val reference: String?, val isMoneyOut: Boolean)
+
+/** Turns messages into transactions and decides which are about the same payment. Call it inside a database transaction. */
+class Booking(private val dao: LedgerDao) {
+
+    /** What a bank parser reads, or null. Brings the account's type and balance up to date. */
+    suspend fun parsed(source: Source, sender: String, text: String, arrivedAt: Instant): Draft? {
+        // No parser has been written from real notifications yet.
+        if (source != Source.SMS) return null
+        val read = readBankMessage(text, sender, arrivedAt) ?: return null
+        return Draft(completed(draft(read, sender)), read.reference, read.kind.isMoneyOut)
+    }
+
+    /** What plain rules make of any other message, or null when it names no amount. Never counted until checked. */
+    suspend fun guessed(sender: String, text: String, arrivedAt: Instant): Draft? {
+        val guess = guess(text) ?: return null
+        val transaction = Transaction(
+            accountId = dao.linkedAccount(sender, "")?.id,
+            otherAccountId = if (guess.kind == GuessedKind.CASH_WITHDRAWAL) cashAccount().id else null,
+            amountMinor = guess.amountMinor,
+            currency = guess.currency,
+            type = when (guess.kind) {
+                GuessedKind.MONEY_OUT -> TransactionType.EXPENSE
+                GuessedKind.MONEY_IN -> TransactionType.INCOME
+                GuessedKind.REFUND -> TransactionType.REFUND
+                GuessedKind.CASH_WITHDRAWAL -> TransactionType.TRANSFER
+            },
+            merchant = null,
+            time = transactionTime(text, arrivedAt).toEpochMilli(),
+            state = TransactionState.NEEDS_CHECK,
+        )
+        val isMoneyOut = guess.kind == GuessedKind.MONEY_OUT || guess.kind == GuessedKind.CASH_WITHDRAWAL
+        return Draft(completed(transaction), null, isMoneyOut)
+    }
+
+    /** Saves [draft], or folds it into the transaction it belongs to. Returns that transaction's id. */
+    suspend fun book(draft: Draft, sender: String): Long {
+        val new = draft.transaction
+        val known = sameAmount(new)
+        val payment = payment(new, setOf(sender), setOfNotNull(draft.reference), setOf(draft.isMoneyOut))
+        when (val match = match(payment, known.map { it.second })) {
+            Match.None -> return dao.insert(new)
+            is Match.MaybeSame -> {
+                val old = known.transaction(match.id)
+                if (old.isGuess && !new.isGuess) {
+                    // The message a parser understood is the one to count.
+                    return dao.insert(new).also { dao.update(old.copy(duplicateOfId = it)) }
+                }
+                return dao.insert(new.copy(state = TransactionState.NEEDS_CHECK, duplicateOfId = match.id))
+            }
+            is Match.Same -> {
+                dao.update(completedFrom(known.transaction(match.id), new))
+                return match.id
+            }
+            is Match.OtherHalf -> {
+                val old = known.transaction(match.id)
+                // A wrong guess would hide real spending here. The pairing is tried again once the user has checked it.
+                if (old.isGuess || new.isGuess) return dao.insert(new)
+                dao.update(paired(old, new, newIsMoneyOut = draft.isMoneyOut))
+                return match.id
+            }
+        }
+    }
+
+    /** Runs the same rules for a saved transaction the user has just checked. Returns the id it ended up under. */
+    suspend fun rebook(id: Long): Long {
+        val checked = dao.transaction(id) ?: return id
+        val payment = payment(checked, dao.messagesOf(listOf(id)))
+        val known = sameAmount(checked).filter { (old) -> old.id != id && !old.isGuess }
+        when (val match = match(payment, known.map { it.second })) {
+            Match.None -> return id
+            is Match.MaybeSame -> {
+                dao.update(checked.copy(state = TransactionState.NEEDS_CHECK, duplicateOfId = match.id))
+                return id
+            }
+            is Match.Same -> return merge(keep = match.id, other = id)
+            is Match.OtherHalf -> {
+                val old = known.transaction(match.id)
+                merge(keep = match.id, other = id)
+                dao.update(paired(old, checked, newIsMoneyOut = payment.moneyOut?.reported == true))
+                return match.id
+            }
+        }
+    }
+
+    /** Makes [other]'s messages evidence for [keep] and drops [other]. Returns [keep]. */
+    suspend fun merge(keep: Long, other: Long): Long {
+        if (keep == other) return keep
+        val kept = dao.transaction(keep) ?: return other
+        val gone = dao.transaction(other) ?: return keep
+        dao.update(completedFrom(kept, gone).copy(duplicateOfId = kept.duplicateOfId.takeIf { it != other }))
+        dao.moveMessages(other, keep)
+        dao.moveDuplicates(other, keep)
+        dao.delete(gone)
+        return keep
+    }
+
+    suspend fun cashAccount(): Account = dao.cashAccount() ?: create(
+        // Cash is tracked from now on. What was withdrawn before was spent long ago.
+        Account(name = "", type = AccountType.CASH, currency = "EGP", openingAt = System.currentTimeMillis()),
+    )
+
+    /** Fills in the category and exchange rate known at this moment. */
+    suspend fun completed(transaction: Transaction): Transaction = transaction.copy(
+        categoryId = transaction.categoryId ?: categoryFor(transaction),
+        egpRateMicros = if (transaction.currency == "EGP") null else transaction.egpRateMicros ?: dao.rate(transaction.currency),
+    )
+
+    private suspend fun categoryFor(transaction: Transaction): Long? {
+        val merchant = transaction.merchant ?: return null
+        if (transaction.type != TransactionType.EXPENSE && transaction.type != TransactionType.REFUND) return null
+        return dao.categoryOf(merchantKey(merchant)) ?: starterCategoryId(merchant)?.takeIf { dao.categoryExists(it) }
+    }
+
+    /** Transactions of the same amount, each with what the matching rules need to know about it. */
+    private suspend fun sameAmount(new: Transaction): List<Pair<Transaction, Recorded>> {
+        val transactions = dao.transactionsOf(new.amountMinor, new.currency)
+        val messages = dao.messagesOf(transactions.map { it.id }).groupBy { it.transactionId }
+        return transactions.map { it to Recorded(it.id, payment(it, messages[it.id].orEmpty())) }
+    }
+
+    private fun List<Pair<Transaction, Recorded>>.transaction(id: Long) = first { it.first.id == id }.first
+
+    private val Transaction.isGuess get() = state == TransactionState.NEEDS_CHECK
+
+    /** [old] with its gaps filled from [new]. What a parser read replaces a guess. */
+    private fun completedFrom(old: Transaction, new: Transaction): Transaction = when {
+        old.isGuess && !new.isGuess -> new.copy(
+            id = old.id,
+            accountId = new.accountId ?: old.accountId,
+            otherAccountId = new.otherAccountId ?: old.otherAccountId,
+            merchant = new.merchant ?: old.merchant,
+            categoryId = new.categoryId ?: old.categoryId,
+        )
+        old.type != new.type -> old
+        else -> old.copy(
+            accountId = old.accountId ?: new.accountId,
+            merchant = old.merchant ?: new.merchant,
+            categoryId = old.categoryId ?: new.categoryId,
+        )
+    }
+
+    private fun paired(old: Transaction, new: Transaction, newIsMoneyOut: Boolean): Transaction {
+        val (from, to) = if (newIsMoneyOut) new to old else old to new
+        return old.copy(
+            type = TransactionType.TRANSFER,
+            accountId = from.accountId,
+            otherAccountId = to.receivingAccountId(),
+            merchant = null,
+            categoryId = null,
+            time = minOf(old.time, new.time),
+            state = TransactionState.UNREVIEWED,
+        )
+    }
+
+    private fun Transaction.receivingAccountId() = if (type == TransactionType.TRANSFER) otherAccountId else accountId
+
+    private suspend fun payment(transaction: Transaction, heard: List<Message>) = payment(
+        transaction,
+        sources = heard.mapTo(mutableSetOf()) { it.sender },
+        references = heard.mapNotNullTo(mutableSetOf()) { it.reference },
+        directions = heard.mapNotNullTo(mutableSetOf()) { it.isMoneyOut },
+    )
+
+    private suspend fun payment(
+        transaction: Transaction,
+        sources: Set<String>,
+        references: Set<String>,
+        directions: Set<Boolean>,
+    ): Payment = with(transaction) {
+        val from = if (type == TransactionType.EXPENSE || type == TransactionType.TRANSFER) accountId else null
+        val to = if (type == TransactionType.EXPENSE) null else receivingAccountId()
+        Payment(
+            amountMinor = amountMinor,
+            currency = currency,
+            time = Instant.ofEpochMilli(time),
+            sources = sources,
+            references = references,
+            moneyOut = side(from, reported = true in directions),
+            moneyIn = side(to, reported = false in directions),
+            canBeTransfer = !isCardPurchase && type != TransactionType.REFUND && type != TransactionType.CORRECTION &&
+                (otherAccountId == null || otherAccountId != dao.cashAccount()?.id),
+        )
+    }
+
+    private fun side(accountId: Long?, reported: Boolean) =
+        if (accountId == null && !reported) null else Side(accountId, reported)
+
+    private suspend fun draft(read: BankTransaction, sender: String): Transaction {
+        val account = read.accountLast4?.let { account(read, it) } ?: dao.linkedAccount(sender, "")
+        val other = read.otherAccountLast4?.let { accountNamed(read.bank, it, read.accountCurrency) }
+        val intoCard = read.kind == Kind.INCOME && account?.type == AccountType.CARD
+        val kind = if (intoCard) Kind.TRANSFER_IN else read.kind
+        return Transaction(
+            accountId = if (kind == Kind.TRANSFER_IN) other?.id else account?.id,
+            otherAccountId = when (kind) {
+                Kind.TRANSFER_IN -> account?.id
+                Kind.TRANSFER_OUT -> other?.id
+                Kind.CASH_WITHDRAWAL -> cashAccount().id
+                else -> null
+            },
+            amountMinor = read.amountMinor,
+            currency = read.currency,
+            type = when (kind) {
+                Kind.EXPENSE -> TransactionType.EXPENSE
+                Kind.INCOME -> TransactionType.INCOME
+                Kind.REFUND -> TransactionType.REFUND
+                Kind.TRANSFER_IN, Kind.TRANSFER_OUT, Kind.CASH_WITHDRAWAL -> TransactionType.TRANSFER
+            },
+            merchant = read.merchant,
+            time = read.occurredAt.toEpochMilli(),
+            state = TransactionState.UNREVIEWED,
+            isCardPurchase = read.isCardPurchase,
+        )
+    }
+
+    /** The account a message is about, with its type and reported balance brought up to date. */
+    private suspend fun account(read: BankTransaction, last4: String): Account {
+        val known = accountNamed(read.bank, last4, read.accountCurrency)
+        val at = read.occurredAt.toEpochMilli()
+        val hasNewerBalance = read.balanceMinor != null && at >= (known.reportedBalanceAt ?: Long.MIN_VALUE)
+        val becomesCard = read.isCreditCard && known.type != AccountType.CARD
+        val updated = known.copy(
+            type = if (becomesCard) AccountType.CARD else known.type,
+            reportedBalanceMinor = if (hasNewerBalance) read.balanceMinor else known.reportedBalanceMinor,
+            reportedBalanceAt = if (hasNewerBalance) at else known.reportedBalanceAt,
+        )
+        if (updated != known) dao.update(updated)
+        if (becomesCard) dao.incomeToCardPayments(updated.id)
+        return updated
+    }
+
+    private suspend fun accountNamed(bank: String, last4: String, currency: String): Account =
+        dao.linkedAccount(bank, last4) ?: create(
+            Account(name = bank, type = AccountType.BANK, currency = currency, last4 = last4.ifEmpty { null }),
+        ).also { dao.save(AccountLink(bank, last4, it.id)) }
+
+    private suspend fun create(account: Account) = account.copy(id = dao.insert(account))
+}

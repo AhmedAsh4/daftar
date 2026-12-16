@@ -8,6 +8,7 @@ import dev.ahmedashraaff.daftar.capture.Captured
 import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
@@ -26,17 +27,17 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.time.Instant
 
+/** Keeps test keys and data away from the app's own. */
+class TestContext(base: Context, name: String) : ContextWrapper(base) {
+    val dir = File(base.cacheDir, name).apply { deleteRecursively(); mkdirs() }
+    override fun getApplicationContext() = this
+    override fun getNoBackupFilesDir() = dir
+    override fun getDatabasePath(name: String) = File(dir, name)
+}
+
 /** The real encrypted database on a real device. Every message is invented. */
 @RunWith(AndroidJUnit4::class)
 class LedgerTest {
-
-    /** Keeps test keys and data away from the app's own. */
-    private class TestContext(base: Context, name: String) : ContextWrapper(base) {
-        val dir = File(base.cacheDir, name).apply { deleteRecursively(); mkdirs() }
-        override fun getApplicationContext() = this
-        override fun getNoBackupFilesDir() = dir
-        override fun getDatabasePath(name: String) = File(dir, name)
-    }
 
     private val app = InstrumentationRegistry.getInstrumentation().targetContext
     private val context = TestContext(app, "ledger-test")
@@ -47,7 +48,7 @@ class LedgerTest {
     @Before
     fun open() {
         database = DaftarDatabase.open(context, "test.db")
-        ledger = Ledger(database)
+        ledger = Ledger(database) { false }
     }
 
     @After
@@ -63,8 +64,10 @@ class LedgerTest {
         ledger.record(Captured(Source.SMS, sender, text, sent, start.plusSeconds(minute * 60 + 3), inboxId))
     }
 
-    private fun rows(): List<TransactionRow> = runBlocking { database.ledger().transactionRows().first() }
-    private fun notRead() = runBlocking { database.ledger().notRead().first() }
+    private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows().first() }
+    private fun notRead() = runBlocking {
+        database.books().messages(Outcome.UNSURE).first() + database.books().messages(Outcome.IGNORED).first()
+    }
 
     private val purchase = "خصم 245.50 جم  من بطاقة ***4321 في 15/03 TEST MARKET الرصيد المتاح جم 9,754.50 يمكنك متابعة"
 
@@ -75,8 +78,8 @@ class LedgerTest {
         sms(purchase, inboxId = 7)
         assertEquals(1, rows().size)
         assertEquals(1, rows().single().messageCount)
-        assertEquals(24550L, rows().single().amountMinor)
-        assertEquals(TransactionState.UNREVIEWED, rows().single().state)
+        assertEquals(24550L, rows().single().transaction.amountMinor)
+        assertEquals(TransactionState.UNREVIEWED, rows().single().transaction.state)
     }
 
     @Test
@@ -121,7 +124,7 @@ class LedgerTest {
         sms("تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.00 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00", "BanK-AlAhly")
         sms("Your card/account 2468 was credited by EGP500.00 on 15/03 12:01 - IPN transfer from TEST ref 0a1b2c3d. For details", minute = 1)
         val transfer = rows().single()
-        assertEquals(TransactionType.TRANSFER, transfer.type)
+        assertEquals(TransactionType.TRANSFER, transfer.transaction.type)
         assertEquals("8765" to "2468", transfer.accountLast4 to transfer.otherLast4)
         assertEquals(2, transfer.messageCount)
     }
@@ -130,17 +133,17 @@ class LedgerTest {
     fun purchaseSomebodyPaidBackStaysSpending() {
         sms("خصم 80.00 جم  من حساب ***2468 فى 15/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك")
         sms("تم إضافة تحويل لحظي لحسابكم رقم 8765 بمبلغ 80.00 جم من TEST رقم مرجعي 100000000002 يوم 03-15 الساعة 12:02", "BanK-AlAhly", minute = 2)
-        assertEquals(setOf(TransactionType.EXPENSE, TransactionType.INCOME), rows().map { it.type }.toSet())
+        assertEquals(setOf(TransactionType.EXPENSE, TransactionType.INCOME), rows().map { it.transaction.type }.toSet())
     }
 
     @Test
     fun moneyIntoACreditCardIsNeverIncomeEvenIfTheCardIsRecognisedLater() {
         sms("Your card/account 4321 was credited by EGP500.00 on 15/03 12:00 - IPN transfer from TEST ref 0a1b2c3d. For details")
-        assertEquals(TransactionType.INCOME, rows().single().type)
+        assertEquals(TransactionType.INCOME, rows().single().transaction.type)
         sms(purchase, minute = 1)
         sms("Your card/account 4321 was credited by EGP600.00 on 15/03 12:05 - IPN transfer from TEST ref 1a1b2c3d. For details", minute = 5)
-        val paid = rows().filter { it.type != TransactionType.EXPENSE }
-        assertEquals(listOf(TransactionType.TRANSFER, TransactionType.TRANSFER), paid.map { it.type })
+        val paid = rows().filter { it.transaction.type != TransactionType.EXPENSE }
+        assertEquals(listOf(TransactionType.TRANSFER, TransactionType.TRANSFER), paid.map { it.transaction.type })
         assertEquals(listOf("4321", "4321"), paid.map { it.otherLast4 })
         assertEquals(listOf(null, null), paid.map { it.accountLast4 })
     }
@@ -149,7 +152,7 @@ class LedgerTest {
     fun cashWithdrawalMovesMoneyIntoCash() {
         sms("تم خصم 1500.00 جم من حساب ***2468 يوم 15/03  - سحب banki ATM  يمكنك متابعة الرصيد المتاح جم 420.00")
         val row = rows().single()
-        assertEquals(TransactionType.TRANSFER, row.type)
+        assertEquals(TransactionType.TRANSFER, row.transaction.type)
         assertEquals(AccountType.CASH, row.otherType)
     }
 

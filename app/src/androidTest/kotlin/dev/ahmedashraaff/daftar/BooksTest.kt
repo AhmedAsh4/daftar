@@ -1,0 +1,207 @@
+package dev.ahmedashraaff.daftar
+
+import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.ahmedashraaff.daftar.capture.Captured
+import dev.ahmedashraaff.daftar.capture.Ledger
+import dev.ahmedashraaff.daftar.data.Account
+import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.Backup
+import dev.ahmedashraaff.daftar.data.Budget
+import dev.ahmedashraaff.daftar.data.Corrections
+import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.Edit
+import dev.ahmedashraaff.daftar.data.Outcome
+import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.data.TransactionRow
+import dev.ahmedashraaff.daftar.data.TransactionState
+import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.totalsOf
+import dev.ahmedashraaff.daftar.notify.cash
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+
+/** What the user does with the ledger, on the real encrypted database. Every message is invented. */
+@RunWith(AndroidJUnit4::class)
+class BooksTest {
+
+    private val context = TestContext(InstrumentationRegistry.getInstrumentation().targetContext, "books-test")
+    private lateinit var database: DaftarDatabase
+    private lateinit var ledger: Ledger
+    private lateinit var corrections: Corrections
+    private val start = Instant.parse("2026-03-15T10:00:00Z")
+
+    @Before
+    fun open() {
+        database = DaftarDatabase.open(context)
+        ledger = Ledger(database) { "paid" in it }
+        corrections = Corrections(database)
+    }
+
+    @After
+    fun close() = database.close()
+
+    private fun message(text: String, sender: String = "SomeBank", minute: Long = 0, source: Source = Source.SMS, isHistory: Boolean = false) =
+        runBlocking {
+            val time = start.plusSeconds(minute * 60)
+            ledger.record(Captured(source, sender, text, time.takeIf { source == Source.SMS }, time, notificationKey = text, isHistory = isHistory))
+        }
+
+    private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows().first() }
+    private fun row(id: Long) = rows().single { it.transaction.id == id }
+    private fun spent() = totalsOf(rows().map { it.transaction }, null).spentMinor
+    private fun messages(outcome: Outcome) = runBlocking { database.books().messages(outcome).first() }
+    private fun cash() = runBlocking { database.books().accounts().first().cash()!! }
+
+    private val purchase = "خصم 245.50 جم  من بطاقة ***4321 في 15/03 TEST MARKET الرصيد المتاح جم 9,754.50 يمكنك متابعة"
+
+    @Test
+    fun aGuessCountsOnlyOnceTheUserSaysSo() = runBlocking {
+        val id = message("You paid EGP 120.00 at TEST CAFE")!!
+        assertEquals(TransactionState.NEEDS_CHECK, row(id).transaction.state)
+        assertEquals(0, spent())
+        val bank = corrections.save(Account(name = "Mine", type = AccountType.BANK, currency = "EGP"))
+        corrections.edit(id, Edit(12000, accountId = bank, merchant = "TEST CAFE", categoryId = 2, time = start.toEpochMilli()))
+        assertEquals(12000, spent())
+        // The account is remembered for this sender, the category for this merchant.
+        val next = message("You paid EGP 30.00 at TEST CAFE", minute = 60)!!
+        assertEquals(bank, row(next).transaction.accountId)
+        corrections.accept(listOf(next))
+        assertEquals(15000, spent())
+    }
+
+    @Test
+    fun aMessageWithAnAmountIsNeverIgnoredSilently() = runBlocking {
+        assertNull(message("Everything from EGP 99.00 today"))
+        val unsure = messages(Outcome.UNSURE).single()
+        val id = corrections.isPayment(unsure.id)!!
+        assertEquals(9900, row(id).transaction.amountMinor)
+        assertEquals(TransactionState.NEEDS_CHECK, row(id).transaction.state)
+        assertTrue(messages(Outcome.UNSURE).isEmpty())
+
+        message("Only EGP 50.00 tomorrow", minute = 5)
+        corrections.ignoreSender("SomeBank")
+        message("Only EGP 60.00 on Monday", minute = 10)
+        message("You paid EGP 70.00", minute = 15)
+        assertEquals(3, messages(Outcome.IGNORED).size)
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun aPossibleDuplicateIsCountedOnceAndCanBeSettledEitherWay() = runBlocking {
+        val first = message(purchase, "CA-Egypt")!!
+        val second = message("paid EGP 245.50", "com.example.wallet", 2, Source.NOTIFICATION)!!
+        assertEquals(first, row(second).transaction.duplicateOfId)
+        assertEquals(24550, spent())
+        corrections.settleDuplicate(second, isSame = true)
+        assertEquals(2, rows().single().messageCount)
+        corrections.split(first)
+        assertEquals(2, rows().size)
+        assertEquals(49100, spent())
+    }
+
+    @Test
+    fun notSpendingAfterAllMovesTheMoneyInstead() = runBlocking {
+        corrections.save(corrections.cashAccount().copy(openingBalanceMinor = 10000, openingAt = start.toEpochMilli() - 1))
+        val id = message(purchase, "CA-Egypt")!!
+        corrections.makeWithdrawal(id)
+        assertEquals(0, spent())
+        assertEquals(34550L, cash().balanceMinor)
+        corrections.dismiss(listOf(id))
+        assertEquals(10000L, cash().balanceMinor)
+    }
+
+    @Test
+    fun importedWithdrawalsNeverChangeTheCashBalance() = runBlocking {
+        message("تم خصم 1500.00 جم من حساب ***2468 يوم 15/03  - سحب banki ATM  يمكنك متابعة الرصيد المتاح جم 420.00", "CA-Egypt")
+        corrections.save(corrections.cashAccount().copy(openingBalanceMinor = 20000, openingAt = start.toEpochMilli() + 86_400_000))
+        assertEquals(20000L, cash().balanceMinor)
+        assertEquals(150000, totalsOf(rows().map { it.transaction }, cash().account).cashNotItemisedMinor)
+    }
+
+    @Test
+    fun countedCashBooksOnlyTheDifference() = runBlocking {
+        val now = System.currentTimeMillis()
+        val account = corrections.cashAccount().copy(openingBalanceMinor = 50000, openingAt = now - 1000)
+        corrections.save(account)
+        corrections.add(Edit(20000, accountId = account.id, time = now))
+        corrections.add(Edit(7000, type = TransactionType.CORRECTION, accountId = null, otherAccountId = account.id, time = now))
+        assertEquals(37000L, cash().balanceMinor)
+        assertEquals(20000, spent())
+    }
+
+    @Test
+    fun theFirstRateFillsThePastAndLaterOnesDoNotChangeIt() = runBlocking {
+        val bank = corrections.save(Account(name = "Mine", type = AccountType.BANK, currency = "EGP"))
+        val id = corrections.add(Edit(1000, "USD", accountId = bank, time = 1))
+        assertEquals(0, spent())
+        corrections.setRate("USD", 50_000_000)
+        assertEquals(50000, spent())
+        corrections.setRate("USD", 60_000_000)
+        assertEquals(50_000_000L, row(id).transaction.egpRateMicros)
+        corrections.add(Edit(1000, "USD", accountId = bank, time = 2))
+        assertEquals(110000, spent())
+    }
+
+    @Test
+    fun aMergedAccountTakesItsHistoryAndItsMessagesAlong() = runBlocking {
+        val first = message(purchase, "CA-Egypt")!!
+        val from = row(first).transaction.accountId!!
+        val to = corrections.save(Account(name = "Mine", type = AccountType.BANK, currency = "EGP"))
+        corrections.mergeAccounts(from, to)
+        val second = message(purchase.replace("245.50", "10.00"), "CA-Egypt", 60)!!
+        assertEquals(listOf(to, to), listOf(first, second).map { row(it).transaction.accountId })
+    }
+
+    @Test
+    fun deletingACategoryKeepsItsTransactions() = runBlocking {
+        val id = corrections.add(Edit(1000, accountId = null, categoryId = 5, time = 1))
+        database.books().save(Budget(5, 100000))
+        corrections.deleteCategory(5)
+        assertNull(row(id).transaction.categoryId)
+        assertTrue(database.books().budgets().first().isEmpty())
+        assertNull(database.books().categories().first().single { it.nameEn == "Phone and internet" }.parentId)
+    }
+
+    @Test
+    fun aBackupOpensOnlyWithItsPassphraseAndReplacesWhatCameAfterIt() {
+        message(purchase, "CA-Egypt")
+        val file = File(context.dir, "copy.db")
+        Backup(context).save(Uri.fromFile(file), "right 'passphrase'")
+        assertTrue("SQLite format 3" !in file.readBytes().decodeToString())
+        message(purchase.replace("245.50", "10.00"), "CA-Egypt", 60)
+        assertEquals(2, rows().size)
+
+        assertThrows(Backup.WrongPassphrase::class.java) { Backup(context).prepareRestore(Uri.fromFile(file), "wrong") }
+        Backup(context).prepareRestore(Uri.fromFile(file), "right 'passphrase'")
+        database.close()
+        open()
+        assertEquals(24550L, rows().single().transaction.amountMinor)
+        assertTrue(File(context.dir, "daftar.db.before-restore").exists())
+    }
+
+    @Test
+    fun aBackupBringsBackDataWhoseKeyIsLost() {
+        message(purchase, "CA-Egypt")
+        val file = File(context.dir, "copy.db")
+        Backup(context).save(Uri.fromFile(file), "passphrase")
+        database.close()
+        File(context.dir, "database.key").writeBytes(ByteArray(5))
+        assertNotNull(runCatching { DaftarDatabase.open(context) }.exceptionOrNull())
+        Backup(context).prepareRestore(Uri.fromFile(file), "passphrase")
+        open()
+        assertEquals(1, rows().size)
+    }
+}

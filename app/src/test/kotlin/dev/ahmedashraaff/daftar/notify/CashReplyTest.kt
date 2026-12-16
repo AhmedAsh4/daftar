@@ -1,0 +1,42 @@
+package dev.ahmedashraaff.daftar.notify
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class CashReplyTest {
+
+    private fun check(reply: String, vararg items: Pair<String?, Long>) =
+        assertEquals(items.map { CashItem(it.first, it.second) }, readCashReply(reply), reply)
+
+    @Test
+    fun `items in either order, with either digits and any separator`() {
+        check("غدا 120، مواصلات 40", "غدا" to 12000, "مواصلات" to 4000)
+        check("١٢٠ غدا\nمواصلات ٤٠", "غدا" to 12000, "مواصلات" to 4000)
+        check("lunch 120, taxi 40.5", "lunch" to 12000, "taxi" to 4050)
+        check("120", null to 12000)
+        check("غدا ١٢٫٥ جنيه،", "غدا" to 1250)
+    }
+
+    @Test
+    fun `a comma before three digits is a thousands separator`() {
+        check("غدا 1,200", "غدا" to 120000)
+        check("rent 1,200, food 90", "rent" to 120000, "food" to 9000)
+    }
+
+    @Test
+    fun `nothing is saved when any part is unclear`() {
+        listOf("", "غدا", "غدا 120، مواصلات", "غدا 12,50", "غدا 120،40", "lunch 120 taxi 40", "غدا 0", "1,20,000").forEach {
+            assertNull(readCashReply(it), it)
+        }
+    }
+
+    @Test
+    fun `check-in is daily, then weekly after three ignored, and skips pocket change`() {
+        assertEquals(true, isCheckInDue(today = 100, lastCheckIn = 99, ignoredInARow = 2, cashMinor = 5001))
+        assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 100, ignoredInARow = 0, cashMinor = 90000))
+        assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 94, ignoredInARow = 3, cashMinor = 90000))
+        assertEquals(true, isCheckInDue(today = 100, lastCheckIn = 93, ignoredInARow = 3, cashMinor = 90000))
+        assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 0, ignoredInARow = 0, cashMinor = 5000))
+    }
+}

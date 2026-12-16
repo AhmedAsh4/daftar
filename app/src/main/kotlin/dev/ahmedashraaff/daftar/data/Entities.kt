@@ -9,21 +9,36 @@ import androidx.room.PrimaryKey
 
 enum class AccountType { BANK, CARD, WALLET, CASH }
 
-@Entity(tableName = "accounts", indices = [Index("bank", "last4", unique = true)])
+@Entity(tableName = "accounts")
 data class Account(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val type: AccountType,
     val currency: String,
-    /** Name of the bank whose messages mention this account; null for Cash. */
-    val bank: String?,
-    val last4: String?,
+    val last4: String? = null,
+    /** What the account held at [openingAt]. Older transactions never change the balance. */
+    val openingBalanceMinor: Long = 0,
+    val openingAt: Long = 0,
     val reportedBalanceMinor: Long? = null,
     val reportedBalanceAt: Long? = null,
 )
 
-enum class TransactionType { EXPENSE, INCOME, TRANSFER, REFUND }
+/**
+ * Which account a message is about. [name] is the parser's bank name with the last four
+ * digits, or an SMS sender or app with empty digits once the user has picked its account.
+ */
+@Entity(
+    tableName = "account_links",
+    primaryKeys = ["name", "last4"],
+    foreignKeys = [ForeignKey(Account::class, ["id"], ["accountId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("accountId")],
+)
+data class AccountLink(val name: String, val last4: String, val accountId: Long)
 
+/** [CORRECTION] adjusts a balance without being spending or income. Its sides work as in a transfer. */
+enum class TransactionType { EXPENSE, INCOME, TRANSFER, REFUND, CORRECTION }
+
+/** Only [UNREVIEWED] and [CONFIRMED] count in totals. */
 enum class TransactionState { UNREVIEWED, CONFIRMED, NEEDS_CHECK, DISMISSED }
 
 /** For a transfer, money left [accountId] and reached [otherAccountId]; either may be unknown. */
@@ -32,33 +47,41 @@ enum class TransactionState { UNREVIEWED, CONFIRMED, NEEDS_CHECK, DISMISSED }
     foreignKeys = [
         ForeignKey(Account::class, ["id"], ["accountId"]),
         ForeignKey(Account::class, ["id"], ["otherAccountId"]),
+        ForeignKey(Category::class, ["id"], ["categoryId"], onDelete = ForeignKey.SET_NULL),
         ForeignKey(Transaction::class, ["id"], ["duplicateOfId"], onDelete = ForeignKey.SET_NULL),
     ],
-    indices = [Index("accountId"), Index("otherAccountId"), Index("duplicateOfId"), Index("amountMinor", "currency"), Index("time")],
+    indices = [
+        Index("accountId"), Index("otherAccountId"), Index("categoryId"), Index("duplicateOfId"),
+        Index("amountMinor", "currency"), Index("time"),
+    ],
 )
 data class Transaction(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val accountId: Long?,
-    val otherAccountId: Long?,
+    val otherAccountId: Long? = null,
     val amountMinor: Long,
     val currency: String,
+    /** Pounds for one unit of [currency] when this was recorded, in millionths. Null until a rate is known. */
+    val egpRateMicros: Long? = null,
     val type: TransactionType,
     val merchant: String?,
+    val categoryId: Long? = null,
     val time: Long,
     val state: TransactionState,
-    val isCardPurchase: Boolean,
+    val isCardPurchase: Boolean = false,
     /** Set with NEEDS_CHECK when this may be the same payment as another one. Not counted until settled. */
     val duplicateOfId: Long? = null,
 )
 
 enum class Source { SMS, NOTIFICATION }
 
-enum class Outcome { RECORDED, NOT_READ }
+/** [UNSURE] has an amount but does not look like a payment. [IGNORED] is kept for 30 days. */
+enum class Outcome { RECORDED, UNSURE, IGNORED }
 
 @Entity(
     tableName = "messages",
     foreignKeys = [ForeignKey(Transaction::class, ["id"], ["transactionId"], onDelete = ForeignKey.SET_NULL)],
-    indices = [Index("transactionId"), Index("sender", "arrivedAt")],
+    indices = [Index("transactionId"), Index("sender", "arrivedAt"), Index("outcome")],
 )
 data class Message(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -72,6 +95,8 @@ data class Message(
     /** Row in the phone's SMS inbox, once the message has been seen there. */
     val inboxId: Long?,
     val seenLive: Boolean,
+    /** Imported on the first run, before the user had the app. */
+    val isHistory: Boolean,
     val notificationKey: String?,
     val transactionTime: Long? = null,
     val reference: String? = null,
@@ -80,3 +105,42 @@ data class Message(
     val transactionId: Long? = null,
     val outcome: Outcome,
 )
+
+/** The user said messages from here are never payments. Bank parsers still read them. */
+@Entity(tableName = "ignored_senders")
+data class IgnoredSender(@PrimaryKey val sender: String)
+
+@Entity(
+    tableName = "categories",
+    foreignKeys = [ForeignKey(Category::class, ["id"], ["parentId"], onDelete = ForeignKey.SET_NULL)],
+    indices = [Index("parentId")],
+)
+data class Category(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val nameEn: String,
+    val nameAr: String,
+    val icon: String,
+    val color: Int,
+    val parentId: Long? = null,
+)
+
+/** The category last chosen for a merchant, by [merchantKey]. */
+@Entity(
+    tableName = "merchant_categories",
+    foreignKeys = [ForeignKey(Category::class, ["id"], ["categoryId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("categoryId")],
+)
+data class MerchantCategory(@PrimaryKey val merchant: String, val categoryId: Long)
+
+/** A monthly limit in pounds. [categoryId] is 0 for the overall limit. */
+@Entity(tableName = "budgets")
+data class Budget(
+    @PrimaryKey val categoryId: Long,
+    val limitMinor: Long,
+    /** Month and percentage last warned about, such as "2026-12 80", so each warning is given once. */
+    val lastAlert: String? = null,
+)
+
+/** Entered by hand. Transactions keep the rate they were recorded with. */
+@Entity(tableName = "currency_rates")
+data class CurrencyRate(@PrimaryKey val currency: String, val egpRateMicros: Long, val setAt: Long)

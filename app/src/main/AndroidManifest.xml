@@ -6,8 +6,17 @@
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Live capture needs it: phones sold in Egypt stop background apps early. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Apps the user can pick to read notifications from. -->
     <queries>
-        <package android:name="com.egyptianbanks.instapay" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -23,6 +32,7 @@
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Daftar.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -39,6 +49,8 @@
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>
         </receiver>
+
+        <receiver android:name=".notify.ActionReceiver" android:exported="false" />
 
         <service
             android:name=".capture.NotificationRecorder"

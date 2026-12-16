@@ -1,0 +1,94 @@
+package dev.ahmedashraaff.daftar.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import androidx.room.Upsert
+
+/** What recording and correcting transactions needs. Screens read through [BooksDao]. */
+@Dao
+interface LedgerDao {
+    @Insert suspend fun insert(account: Account): Long
+    @Insert suspend fun insert(transaction: Transaction): Long
+    @Insert suspend fun insert(message: Message): Long
+    @Update suspend fun update(account: Account)
+    @Update suspend fun update(transaction: Transaction)
+    @Update suspend fun update(message: Message)
+    @Upsert suspend fun save(link: AccountLink)
+    @Upsert suspend fun save(sender: IgnoredSender)
+    @Upsert suspend fun save(merchant: MerchantCategory)
+    @Delete suspend fun delete(account: Account)
+    @Delete suspend fun delete(transaction: Transaction)
+    @Delete suspend fun delete(sender: IgnoredSender)
+
+    @Query("SELECT * FROM accounts WHERE id = :id")
+    suspend fun account(id: Long): Account?
+
+    @Query("SELECT a.* FROM accounts a JOIN account_links l ON l.accountId = a.id WHERE l.name = :name AND l.last4 = :last4")
+    suspend fun linkedAccount(name: String, last4: String): Account?
+
+    @Query("SELECT * FROM accounts WHERE type = 'CASH' LIMIT 1")
+    suspend fun cashAccount(): Account?
+
+    /** Money received by an account that turns out to be a credit card was a card payment all along. */
+    @Query(
+        """
+        UPDATE transactions SET type = 'TRANSFER', otherAccountId = accountId, accountId = NULL, categoryId = NULL
+        WHERE type = 'INCOME' AND accountId = :cardId
+        """,
+    )
+    suspend fun incomeToCardPayments(cardId: Long)
+
+    @Query("UPDATE transactions SET accountId = :to WHERE accountId = :from")
+    suspend fun moveMoneyOut(from: Long, to: Long)
+
+    @Query("UPDATE transactions SET otherAccountId = :to WHERE otherAccountId = :from")
+    suspend fun moveMoneyIn(from: Long, to: Long)
+
+    @Query("UPDATE account_links SET accountId = :to WHERE accountId = :from")
+    suspend fun moveLinks(from: Long, to: Long)
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun transaction(id: Long): Transaction?
+
+    @Query("SELECT * FROM transactions WHERE amountMinor = :amountMinor AND currency = :currency AND state != 'DISMISSED' AND duplicateOfId IS NULL")
+    suspend fun transactionsOf(amountMinor: Long, currency: String): List<Transaction>
+
+    @Query("UPDATE transactions SET duplicateOfId = :to WHERE duplicateOfId = :from")
+    suspend fun moveDuplicates(from: Long, to: Long)
+
+    @Query("SELECT * FROM messages WHERE id = :id")
+    suspend fun message(id: Long): Message?
+
+    @Query("SELECT * FROM messages WHERE transactionId IN (:transactionIds)")
+    suspend fun messagesOf(transactionIds: List<Long>): List<Message>
+
+    @Query("UPDATE messages SET transactionId = :to WHERE transactionId = :from")
+    suspend fun moveMessages(from: Long, to: Long)
+
+    @Query("SELECT * FROM messages WHERE source = :source AND sender = :sender AND text = :text")
+    suspend fun sameText(source: Source, sender: String, text: String): List<Message>
+
+    @Query("SELECT * FROM messages WHERE outcome != 'RECORDED'")
+    suspend fun unrecorded(): List<Message>
+
+    @Query("DELETE FROM messages WHERE outcome = 'IGNORED' AND arrivedAt < :before")
+    suspend fun deleteIgnored(before: Long)
+
+    @Query("UPDATE messages SET outcome = 'IGNORED' WHERE outcome = 'UNSURE' AND sender = :sender")
+    suspend fun ignoreUnsure(sender: String)
+
+    @Query("SELECT EXISTS (SELECT 1 FROM ignored_senders WHERE sender = :sender)")
+    suspend fun isIgnored(sender: String): Boolean
+
+    @Query("SELECT categoryId FROM merchant_categories WHERE merchant = :merchant")
+    suspend fun categoryOf(merchant: String): Long?
+
+    @Query("SELECT EXISTS (SELECT 1 FROM categories WHERE id = :id)")
+    suspend fun categoryExists(id: Long): Boolean
+
+    @Query("SELECT egpRateMicros FROM currency_rates WHERE currency = :currency")
+    suspend fun rate(currency: String): Long?
+}

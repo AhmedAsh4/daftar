@@ -1,20 +1,227 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Daftar</string>
-    <string name="allow_sms">Read bank messages</string>
-    <string name="allow_instapay">Read InstaPay notifications</string>
-    <string name="transactions">Transactions (%1$s)</string>
-    <string name="not_read">Not read (%1$s)</string>
-    <string name="no_transactions">No transactions yet</string>
-    <string name="nothing_not_read">Every bank message was read</string>
-    <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
+
+    <!-- Names of things -->
+    <string name="home">Home</string>
+    <string name="transactions">Transactions</string>
+    <string name="review">Review</string>
+    <string name="budgets">Budgets</string>
+    <string name="settings">Settings</string>
+    <string name="accounts">Accounts</string>
+    <string name="account">Account</string>
+    <string name="categories">Categories</string>
+    <string name="category">Category</string>
+    <string name="cash">Cash</string>
     <string name="cash_withdrawal">Cash withdrawal</string>
+    <string name="card_payment">Card payment</string>
     <string name="transfer">Transfer between my accounts</string>
+    <string name="transfer_short">Transfer</string>
     <string name="refund">Refund</string>
     <string name="refund_from">Refund from %1$s</string>
     <string name="spending">Spending</string>
     <string name="money_in">Money received</string>
+    <string name="received">Received</string>
+    <string name="balance_correction">Balance correction</string>
+    <string name="uncategorised">Uncategorised</string>
     <string name="from_to">From %1$s to %2$s</string>
     <string name="to_account">To %1$s</string>
+    <string name="amount_and_name">%1$s, %2$s</string>
+    <string name="amount_of_limit">%1$s of %2$s</string>
+
+    <!-- Buttons used in several places -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="undo">Undo</string>
+    <string name="add">Add</string>
+    <string name="remove">Remove</string>
+    <string name="next">Next</string>
+    <string name="not_now">Not now</string>
+    <string name="allow">Allow</string>
+    <string name="clear">Clear</string>
+
+    <!-- Notifications -->
+    <string name="evening_check_in">Evening cash check-in</string>
+    <string name="alerts">Alerts</string>
+    <string name="new_transaction">New transaction</string>
+    <string name="looks_like_payment">Looks like a payment. Tap to check.</string>
     <string name="maybe_same">Not counted. Same as another payment?</string>
+    <string name="correct">Correct</string>
+    <string name="change">Change</string>
+    <string name="not_spending">Not spending</string>
+    <string name="what_was_it">What was it?</string>
+    <string name="moved_between_accounts">My own transfer</string>
+    <string name="did_not_happen">Did not happen</string>
+    <string name="what_did_you_spend">What did you spend in cash today?</string>
+    <string name="cash_should_be">You should have about %1$s in cash</string>
+    <string name="answer">Answer</string>
+    <string name="cash_reply_example">Lunch 120, taxi 40</string>
+    <string name="nothing_today">Nothing today</string>
+    <string name="do_not_remember">Don\'t remember</string>
+    <string name="saved_amount">Saved %1$s</string>
+    <string name="could_not_read_reply">Nothing was saved. Tap to fix the answer.</string>
+    <string name="budget_almost">80%% of the limit for %1$s is spent</string>
+    <string name="budget_used_up">The limit for %1$s is used up</string>
+    <string name="month_limit">the month</string>
+    <string name="lost_sms">Daftar can no longer read bank messages</string>
+    <string name="lost_notifications">Daftar can no longer read app notifications</string>
+
+    <!-- Home -->
+    <string name="spent_in">Spent in %1$s</string>
+    <string name="not_counted_yet">Not counted yet</string>
+    <string name="received_this_month">Received this month</string>
+    <string name="cash_in_hand">Cash in hand</string>
+    <string name="cash_not_itemised">Cash withdrawn, not itemised</string>
+    <string name="no_rate_for">No rate for %1$s</string>
+    <string name="to_review">To review</string>
+    <string name="recent">Recent</string>
+    <string name="all_transactions">All transactions</string>
+    <string name="no_transactions">No transactions yet</string>
+    <string name="allow_sms">Read bank messages</string>
+    <string name="allow_notifications">Read app notifications</string>
+
+    <!-- Transactions -->
+    <string name="search">Search</string>
+    <string name="filter_all">All</string>
+    <string name="nothing_found">Nothing found</string>
+
+    <!-- One transaction -->
+    <string name="add_transaction">Add transaction</string>
+    <string name="transaction">Transaction</string>
+    <string name="check_payment">Check this payment</string>
+    <string name="amount">Amount</string>
+    <string name="currency">Currency</string>
+    <string name="from_account">From</string>
+    <string name="to_account_field">To</string>
+    <string name="unknown_account">Not known</string>
+    <string name="where">Where or what</string>
+    <string name="from_whom">From whom</string>
+    <string name="date">Date</string>
+    <string name="messages_about_this">Messages</string>
+    <string name="split">These are different payments</string>
+    <string name="merge_with">Same as another transaction</string>
+    <string name="restore_transaction">It did happen</string>
+    <string name="discard_changes">Leave without saving?</string>
+    <string name="discard">Leave</string>
+
+    <!-- Review -->
+    <string name="nothing_to_review">Nothing to review</string>
+    <string name="same_payment">Same payment</string>
+    <string name="different_payments">Different payments</string>
+    <string name="is_this_the_same">Are these the same payment?</string>
+    <string name="looks_like_payments">Look like payments</string>
+    <string name="check">Check</string>
+    <string name="not_a_payment">Not a payment</string>
+    <string name="found_in_history">Found in your history</string>
+    <string name="add_all">Add all</string>
+    <string name="none_are_payments">None are payments</string>
+    <string name="already_counted">Already counted</string>
+    <string name="confirm_all">All correct</string>
+    <string name="confirm_all_question">Mark all %1$s as correct?</string>
+    <string name="other_messages_with_amounts">Other messages with an amount</string>
+    <string name="ignored_messages">Ignored messages</string>
+
+    <!-- Messages -->
+    <string name="unsure_messages">Other messages</string>
+    <string name="ignored">Ignored</string>
+    <string name="this_was_a_payment">This was a payment</string>
+    <string name="never_from_sender">Never payments</string>
+    <string name="no_messages">No messages</string>
+    <string name="show_original">Show</string>
+    <string name="hide">Hide</string>
+
+    <!-- Budgets -->
+    <string name="whole_month">Whole month</string>
+    <string name="monthly_limit">Monthly limit</string>
+    <string name="set_limit">Set a limit</string>
+
+    <!-- Cash -->
+    <string name="how_much_cash">How much cash do you have?</string>
+    <string name="cannot_read_reply">Write one amount for each item, such as: lunch 120, taxi 40</string>
+    <string name="forgotten_cash">%1$s will be saved as uncategorised spending</string>
+    <string name="extra_cash">%1$s more than expected. Only the balance will change.</string>
+
+    <!-- Settings -->
+    <string name="notification_apps">Notification apps</string>
+    <string name="exchange_rates">Exchange rates</string>
+    <string name="check_in_time">Check-in time</string>
+    <string name="language">Language</string>
+    <string name="like_phone">Same as phone</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_note">Locks the screens. New messages are still read while locked.</string>
+    <string name="lock_needs_pin">Set a screen lock on the phone first</string>
+    <string name="unlock">Unlock</string>
+    <string name="backup">Back up</string>
+    <string name="restore">Restore a backup</string>
+    <string name="share_unreadable">Share an unreadable message</string>
+    <string name="supported_banks">Banks</string>
+    <string name="bank_checked">Checked on a real phone</string>
+    <string name="bank_not_checked">Not yet checked on a real phone</string>
+    <string name="battery">Let Daftar run in the background</string>
+    <string name="version">Version %1$s</string>
+    <string name="source_and_licence">Free software, AGPL-3.0</string>
+
+    <!-- Accounts, categories, rates -->
+    <string name="name">Name</string>
+    <string name="name_english">Name in English</string>
+    <string name="name_arabic">Name in Arabic</string>
+    <string name="type">Type</string>
+    <string name="type_bank">Bank account</string>
+    <string name="type_card">Credit card</string>
+    <string name="type_wallet">Wallet</string>
+    <string name="merge_into">This is the same account as</string>
+    <string name="merge_question">Move everything from %1$s to %2$s? This cannot be undone.</string>
+    <string name="merge">Move</string>
+    <string name="balance_now">Balance now</string>
+    <string name="part_of">Part of</string>
+    <string name="no_parent">Nothing</string>
+    <string name="delete_category_question">Remove %1$s? Its transactions become uncategorised.</string>
+    <string name="pounds_for_one">Pounds for 1 %1$s</string>
+    <string name="no_foreign">No spending in other currencies</string>
+    <string name="no_apps">No apps found</string>
+
+    <!-- Backup -->
+    <string name="passphrase">Passphrase</string>
+    <string name="passphrase_again">Passphrase again</string>
+    <string name="passphrase_short">At least 8 characters</string>
+    <string name="passphrase_differs">The two are not the same</string>
+    <string name="no_recovery">Without this passphrase nobody can open the backup, not even you.</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">The backup was not saved</string>
+    <string name="restore_question">Replace everything in Daftar with this backup?</string>
+    <string name="replace">Replace</string>
+    <string name="wrong_passphrase">Wrong passphrase, or not a Daftar backup</string>
+    <string name="backup_too_new">This backup is from a newer version of Daftar</string>
+    <string name="choose_backup">Choose the backup file</string>
+
+    <!-- Sharing a message -->
+    <string name="share_instructions">The digits are already changed. Remove names before you share.</string>
+    <string name="share">Share</string>
+    <string name="choose_message">Choose a message</string>
+
+    <!-- Onboarding -->
+    <string name="welcome_sms">Daftar reads bank messages and writes down what you spend</string>
+    <string name="welcome_sms_detail">Everything stays on this phone. Daftar has no internet permission, so it cannot send anything anywhere.</string>
+    <string name="welcome_apps">Some payments only show up as notifications</string>
+    <string name="welcome_apps_detail">Daftar reads only the apps you choose.</string>
+    <string name="open_access_settings">Open notification access</string>
+    <string name="restricted_title">If the switch is grey</string>
+    <string name="restricted_step_1">Open App info for Daftar</string>
+    <string name="restricted_step_2">Tap the three dots at the top</string>
+    <string name="restricted_step_3">Tap Allow restricted settings</string>
+    <string name="open_app_info">Open App info</string>
+    <string name="welcome_cash">How much cash do you have now?</string>
+    <string name="welcome_alerts">Fix a mistake without opening the app</string>
+    <string name="welcome_alerts_detail">Daftar shows each new transaction, and asks about cash once in the evening.</string>
+    <string name="welcome_battery">Some phones stop apps that run in the background</string>
+    <string name="welcome_battery_detail">Let Daftar keep running, or new transactions will show up late.</string>
+    <string name="welcome_lock">Lock Daftar?</string>
+    <string name="start">Start</string>
+
+    <!-- Cannot open the data -->
+    <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
 </resources>

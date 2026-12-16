@@ -1,24 +1,80 @@
 package dev.ahmedashraaff.daftar
 
 import android.app.Application
+import dev.ahmedashraaff.daftar.capture.Captured
 import dev.ahmedashraaff.daftar.capture.CatchUpWorker
+import dev.ahmedashraaff.daftar.capture.Classifier
 import dev.ahmedashraaff.daftar.capture.Ledger
+import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.OVERALL
+import dev.ahmedashraaff.daftar.data.alertDue
+import dev.ahmedashraaff.daftar.data.spentOn
+import dev.ahmedashraaff.daftar.data.startMillis
+import dev.ahmedashraaff.daftar.data.totalsOf
+import dev.ahmedashraaff.daftar.notify.CheckIn
+import dev.ahmedashraaff.daftar.notify.Notifications
+import dev.ahmedashraaff.daftar.ui.name
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import java.time.Duration
+import java.time.Instant
+import java.time.YearMonth
 
 class DaftarApp : Application() {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    val settings by lazy { Settings(this) }
+    val notifications by lazy { Notifications(this) }
+
     /** Opened on first use, off the main thread. Throws if the stored key cannot open it. */
     val database by lazy { DaftarDatabase.open(this) }
-    val ledger by lazy { Ledger(database) }
+    val corrections by lazy { Corrections(database) }
+    val ledger by lazy {
+        val classifier = Classifier.load(this)
+        Ledger(database, classifier::looksLikePayment)
+    }
 
     override fun onCreate() {
         super.onCreate()
+        notifications.createChannels()
         CatchUpWorker.runNow(this)
         CatchUpWorker.runDaily(this)
+        CheckIn.schedule(this)
+    }
+
+    /** Records a message and tells the user about it, unless it is old news. */
+    suspend fun capture(captured: Captured) {
+        val id = ledger.record(captured) ?: return
+        val isNews = !captured.isHistory && Duration.between(captured.arrivedAt, Instant.now()) < STILL_NEWS
+        if (!isNews) return
+        database.books().row(id).first()?.let(notifications::review)
+        checkBudgets()
+    }
+
+    /** Warns at 80% and at 100% of each limit, once a month each. */
+    suspend fun checkBudgets() {
+        val books = database.books()
+        val budgets = books.budgets().first().ifEmpty { return }
+        val month = YearMonth.now()
+        val rows = books.rows(month.startMillis(), month.plusMonths(1).startMillis()).first()
+        val totals = totalsOf(rows.map { it.transaction }, cash = null)
+        val categories = books.categories().first()
+        val resources = inChosenLanguage().resources
+        budgets.forEach { budget ->
+            val spent = totals.spentOn(budget, categories)
+            val percent = budget.alertDue(spent, month) ?: return@forEach
+            val name = if (budget.categoryId == OVERALL) resources.getString(R.string.month_limit)
+                else categories.firstOrNull { it.id == budget.categoryId }?.name(resources) ?: return@forEach
+            notifications.budgetReached(budget.categoryId, name, percent, spent, budget.limitMinor)
+            books.save(budget.copy(lastAlert = "$month $percent"))
+        }
+    }
+
+    private companion object {
+        val STILL_NEWS: Duration = Duration.ofDays(1)
     }
 }

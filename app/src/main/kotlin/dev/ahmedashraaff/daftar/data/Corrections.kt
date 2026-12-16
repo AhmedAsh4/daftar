@@ -1,0 +1,205 @@
+package dev.ahmedashraaff.daftar.data
+
+import androidx.room.withTransaction
+import dev.ahmedashraaff.daftar.capture.Booking
+import java.time.Instant
+
+/** What the user can say about a transaction. */
+data class Edit(
+    val amountMinor: Long,
+    val currency: String = "EGP",
+    val type: TransactionType = TransactionType.EXPENSE,
+    val accountId: Long?,
+    val otherAccountId: Long? = null,
+    val merchant: String? = null,
+    val categoryId: Long? = null,
+    val time: Long,
+)
+
+/** Everything the user does to the ledger by hand. */
+class Corrections(private val database: DaftarDatabase) {
+
+    private val dao = database.ledger()
+    private val books = database.books()
+    private val booking = Booking(dao)
+
+    suspend fun confirm(ids: List<Long>) = database.withTransaction {
+        ids.mapNotNull { dao.transaction(it) }
+            .filter { it.state == TransactionState.UNREVIEWED }
+            .forEach { dao.update(it.copy(state = TransactionState.CONFIRMED)) }
+    }
+
+    suspend fun add(edit: Edit): Long = database.withTransaction {
+        val blank = Transaction(
+            accountId = null, amountMinor = 0, currency = edit.currency, type = edit.type,
+            merchant = null, time = edit.time, state = TransactionState.CONFIRMED,
+        )
+        dao.insert(booking.completed(blank.with(edit))).also { rememberCategory(edit) }
+    }
+
+    /** Removes what [add] saved a moment ago. */
+    suspend fun undo(ids: List<Long>) = database.withTransaction {
+        ids.mapNotNull { dao.transaction(it) }.forEach { dao.delete(it) }
+    }
+
+    /** Saves what the user entered as the truth. Returns the transaction's id, which changes when it joins another one. */
+    suspend fun edit(id: Long, edit: Edit): Long = database.withTransaction {
+        val old = dao.transaction(id) ?: return@withTransaction id
+        dao.update(booking.completed(old.with(edit).copy(state = TransactionState.CONFIRMED, duplicateOfId = null)))
+        rememberCategory(edit)
+        if (old.state != TransactionState.NEEDS_CHECK || old.duplicateOfId != null) return@withTransaction id
+        rememberAccount(id, edit)
+        booking.rebook(id)
+    }
+
+    /** Not spending after all, but a move to another of the user's accounts. */
+    suspend fun makeTransfer(id: Long, toAccountId: Long?) = database.withTransaction {
+        val old = dao.transaction(id) ?: return@withTransaction
+        dao.update(
+            old.copy(
+                type = TransactionType.TRANSFER, otherAccountId = toAccountId, categoryId = null,
+                state = TransactionState.CONFIRMED, duplicateOfId = null,
+            ),
+        )
+    }
+
+    suspend fun makeWithdrawal(id: Long) = makeTransfer(id, cashAccount().id)
+
+    suspend fun cashAccount(): Account = database.withTransaction { booking.cashAccount() }
+
+    suspend fun dismiss(ids: List<Long>) = database.withTransaction {
+        ids.mapNotNull { dao.transaction(it) }
+            .forEach { dao.update(it.copy(state = TransactionState.DISMISSED, duplicateOfId = null)) }
+    }
+
+    /** Takes back a [dismiss] from a moment ago. */
+    suspend fun putBack(transactions: List<Transaction>) = database.withTransaction { transactions.forEach { dao.update(it) } }
+
+    suspend fun restore(id: Long) = database.withTransaction {
+        dao.transaction(id)?.let { dao.update(it.copy(state = TransactionState.CONFIRMED)) }
+    }
+
+    /** Answers "same as this payment?". */
+    suspend fun settleDuplicate(id: Long, isSame: Boolean) = database.withTransaction {
+        val transaction = dao.transaction(id) ?: return@withTransaction
+        val original = transaction.duplicateOfId
+        if (isSame && original != null) {
+            booking.merge(keep = original, other = id)
+        } else {
+            dao.update(transaction.copy(state = TransactionState.CONFIRMED, duplicateOfId = null))
+        }
+    }
+
+    /** Joins two reports of one purchase, such as the same one in dollars and in pounds. */
+    suspend fun merge(keep: Long, other: Long) = database.withTransaction { booking.merge(keep, other) }
+
+    /** Gives every message of a wrongly merged transaction its own one again. */
+    suspend fun split(id: Long) = database.withTransaction {
+        val merged = dao.transaction(id) ?: return@withTransaction
+        val messages = dao.messagesOf(listOf(id)).sortedBy { it.arrivedAt }
+        if (messages.size < 2) return@withTransaction
+        messages.forEachIndexed { index, message ->
+            val arrivedAt = Instant.ofEpochMilli(message.arrivedAt)
+            val alone = (booking.parsed(message.source, message.sender, message.text, arrivedAt)
+                ?: booking.guessed(message.sender, message.text, arrivedAt))?.transaction ?: merged.copy(id = 0)
+            val kept = alone.copy(
+                state = TransactionState.CONFIRMED,
+                categoryId = alone.categoryId ?: merged.categoryId.takeIf { alone.type == merged.type },
+            )
+            if (index == 0) dao.update(kept.copy(id = id)) else dao.update(message.copy(transactionId = dao.insert(kept)))
+        }
+    }
+
+    /** A message nobody recognised was a payment. Returns a transaction for the user to complete. */
+    suspend fun isPayment(messageId: Long): Long? = database.withTransaction {
+        val message = dao.message(messageId) ?: return@withTransaction null
+        message.transactionId?.let { return@withTransaction it }
+        dao.delete(IgnoredSender(message.sender))
+        val draft = booking.guessed(message.sender, message.text, Instant.ofEpochMilli(message.arrivedAt))
+        val id = dao.insert(
+            draft?.transaction ?: Transaction(
+                accountId = dao.linkedAccount(message.sender, "")?.id, amountMinor = 0, currency = "EGP",
+                type = TransactionType.EXPENSE, merchant = null, time = message.arrivedAt, state = TransactionState.NEEDS_CHECK,
+            ),
+        )
+        dao.update(message.copy(transactionId = id, isMoneyOut = draft?.isMoneyOut ?: true, outcome = Outcome.RECORDED))
+        id
+    }
+
+    /** Counts guesses the user accepts as they are, such as a whole sender found in the first import. */
+    suspend fun accept(ids: List<Long>) = database.withTransaction {
+        ids.forEach { id ->
+            val guess = dao.transaction(id)?.takeIf { it.state == TransactionState.NEEDS_CHECK } ?: return@forEach
+            dao.update(guess.copy(state = TransactionState.CONFIRMED, duplicateOfId = null))
+            if (guess.duplicateOfId == null) booking.rebook(id)
+        }
+    }
+
+    suspend fun ignoreSender(sender: String) = database.withTransaction {
+        dao.save(IgnoredSender(sender))
+        dao.ignoreUnsure(sender)
+    }
+
+    suspend fun stopIgnoring(sender: String) = dao.delete(IgnoredSender(sender))
+
+    suspend fun save(account: Account): Long = database.withTransaction {
+        if (account.id == 0L) dao.insert(account) else { dao.update(account); account.id }
+    }
+
+    /** Everything about [fromId] now belongs to [toId], including messages still to come. */
+    suspend fun mergeAccounts(fromId: Long, toId: Long) = database.withTransaction {
+        val from = dao.account(fromId) ?: return@withTransaction
+        val to = dao.account(toId)?.takeIf { it.id != fromId } ?: return@withTransaction
+        dao.moveMoneyOut(fromId, toId)
+        dao.moveMoneyIn(fromId, toId)
+        dao.moveLinks(fromId, toId)
+        if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: 0)) {
+            dao.update(to.copy(reportedBalanceMinor = from.reportedBalanceMinor, reportedBalanceAt = from.reportedBalanceAt))
+        }
+        dao.delete(from)
+    }
+
+    suspend fun setRate(currency: String, egpRateMicros: Long) = database.withTransaction {
+        books.save(CurrencyRate(currency, egpRateMicros, System.currentTimeMillis()))
+        books.fillMissingRates(currency, egpRateMicros)
+    }
+
+    suspend fun deleteCategory(id: Long) = database.withTransaction {
+        books.deleteBudget(id)
+        books.deleteCategory(id)
+    }
+
+    private fun Transaction.with(edit: Edit): Transaction {
+        val isMove = edit.type == TransactionType.TRANSFER || edit.type == TransactionType.CORRECTION
+        return copy(
+            amountMinor = edit.amountMinor,
+            currency = edit.currency,
+            egpRateMicros = egpRateMicros.takeIf { edit.currency == currency },
+            type = edit.type,
+            accountId = edit.accountId,
+            otherAccountId = edit.otherAccountId.takeIf { isMove },
+            merchant = edit.merchant?.trim()?.ifEmpty { null },
+            categoryId = edit.categoryId.takeUnless { isMove || edit.type == TransactionType.INCOME },
+            time = edit.time,
+        )
+    }
+
+    /** The next purchase there gets the same category, and so do earlier ones that had none. */
+    private suspend fun rememberCategory(edit: Edit) {
+        val key = edit.merchant?.let(::merchantKey)?.ifEmpty { null } ?: return
+        val categoryId = edit.categoryId ?: return
+        if (edit.type != TransactionType.EXPENSE && edit.type != TransactionType.REFUND) return
+        dao.save(MerchantCategory(key, categoryId))
+        books.uncategorised().filter { merchantKey(it.merchant.orEmpty()) == key }
+            .forEach { dao.update(it.copy(categoryId = categoryId)) }
+    }
+
+    /** Messages from this sender are about the account the user picked, from now on. */
+    private suspend fun rememberAccount(id: Long, edit: Edit) {
+        val isMoneyOut = edit.type == TransactionType.EXPENSE || (edit.type == TransactionType.TRANSFER && edit.accountId != null)
+        val messages = dao.messagesOf(listOf(id))
+        messages.forEach { dao.update(it.copy(isMoneyOut = isMoneyOut)) }
+        val accountId = edit.accountId ?: return
+        messages.forEach { dao.save(AccountLink(it.sender, "", accountId)) }
+    }
+}

@@ -1,0 +1,35 @@
+package dev.ahmedashraaff.daftar.notify
+
+import dev.ahmedashraaff.daftar.capture.latinDigits
+import dev.ahmedashraaff.daftar.capture.minorUnits
+
+data class CashItem(val words: String?, val amountMinor: Long)
+
+/**
+ * Reads what the user typed about today's cash, such as "غدا 120، مواصلات 40".
+ *
+ * Items end at an Arabic comma, a new line, or a comma followed by a space. Each needs one
+ * number. Null when any part is unclear, because half an answer would be saved as the whole.
+ */
+fun readCashReply(reply: String): List<CashItem>? {
+    val text = latinDigits(reply).replace('٫', '.').replace('٬', ',')
+    if (ARABIC_COMMA_IN_NUMBER.containsMatchIn(text)) return null
+    val parts = text.split(SEPARATOR).map { it.trim().trimEnd(',', '.') }.filter { it.isNotBlank() }
+    return parts.map { readItem(it) ?: return null }.ifEmpty { null }
+}
+
+private fun readItem(part: String): CashItem? {
+    val number = NUMBER.findAll(part).singleOrNull()?.takeIf { WHOLE_NUMBER.matches(it.value) } ?: return null
+    val amount = minorUnits(number.value, "EGP")?.takeIf { it > 0 } ?: return null
+    val words = part.removeRange(number.range).replace(CURRENCY, " ").replace(SPACES, " ").trim()
+    return CashItem(words.ifEmpty { null }, amount)
+}
+
+private val ARABIC_COMMA_IN_NUMBER = Regex("""\d،\d""")
+private val SEPARATOR = Regex("""،|\r?\n|,\s+""")
+
+/** Everything that could be meant as a number, so that "12,50" is seen and then refused. */
+private val NUMBER = Regex("""\d[\d.,]*\d|\d""")
+private val WHOLE_NUMBER = Regex("""\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?""")
+private val CURRENCY = Regex("""(?<!\p{L})(?:جنيهات|جنيها|جنيه|جنية|جم|ج|egp|le|l\.e\.?)(?!\p{L})""", RegexOption.IGNORE_CASE)
+private val SPACES = Regex("""\s+""")

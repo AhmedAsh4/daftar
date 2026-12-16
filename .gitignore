@@ -2,6 +2,11 @@
 /private/
 /daftar-brand-package*.zip
 *-daftar-v1-design.md
+*.db
+*.key
+*.tsv
+!tools/classifier/hard_negatives.tsv
+!app/src/test/resources/classifier_scores.tsv
 
 # Build
 .gradle/

@@ -1,0 +1,71 @@
+package dev.ahmedashraaff.daftar
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.content.res.Configuration
+import androidx.core.content.edit
+import java.util.Locale
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+enum class Theme { SYSTEM, LIGHT, DARK }
+
+/** The user's choices, and the few things the app remembers between runs. Nothing here is about money. */
+class Settings(context: Context) {
+
+    val preferences: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    /** "ar", "en", or empty to follow the phone. */
+    var language: String
+        get() = preferences.getString("language", "").orEmpty()
+        set(value) = preferences.edit { putString("language", value) }
+
+    var theme: Theme
+        get() = Theme.entries.firstOrNull { it.name == preferences.getString("theme", null) } ?: Theme.SYSTEM
+        set(value) = preferences.edit { putString("theme", value.name) }
+
+    var isOnboarded by flag("onboarded", false)
+    var isLocked by flag("lock", false)
+
+    /** Apps whose notifications are read. Empty until the user picks some. */
+    var notificationApps by names("notificationApps")
+
+    var isCheckInOn by flag("checkIn", true)
+
+    /** Minutes after midnight. */
+    var checkInAt by number("checkInAt", 21 * 60)
+
+    /** Day of the last check-in, as an epoch day. */
+    var lastCheckIn by number("lastCheckIn", 0)
+    var isCheckInAnswered by flag("checkInAnswered", true)
+
+    /** Check-ins ignored in a row. */
+    var ignoredCheckIns by number("ignoredCheckIns", 0)
+
+    /** Kinds of access the app has had, so losing one can be told from never having it. */
+    var knownAccess by names("knownAccess")
+
+    var lastVersion by number("lastVersion", 0)
+
+    private fun flag(key: String, default: Boolean) =
+        property({ getBoolean(key, default) }) { putBoolean(key, it) }
+
+    private fun number(key: String, default: Int) =
+        property({ getInt(key, default) }) { putInt(key, it) }
+
+    private fun names(key: String) =
+        property({ getStringSet(key, null).orEmpty().toSet() }) { putStringSet(key, it) }
+
+    private fun <T> property(read: SharedPreferences.() -> T, write: SharedPreferences.Editor.(T) -> Unit) =
+        object : ReadWriteProperty<Settings, T> {
+            override fun getValue(thisRef: Settings, property: KProperty<*>): T = preferences.read()
+            override fun setValue(thisRef: Settings, property: KProperty<*>, value: T) = preferences.edit { write(value) }
+        }
+}
+
+/** This context in the language chosen inside the app. */
+fun Context.inChosenLanguage(): Context {
+    val language = Settings(this).language.ifEmpty { return this }
+    val configuration = Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+    return createConfigurationContext(configuration)
+}
