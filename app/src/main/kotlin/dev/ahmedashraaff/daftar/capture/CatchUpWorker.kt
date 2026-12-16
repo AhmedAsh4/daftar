@@ -17,6 +17,7 @@ import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.ui.canReadSms
 import dev.ahmedashraaff.daftar.ui.noticeLostAccess
 import kotlinx.coroutines.CancellationException
+import java.io.File
 import java.time.Duration
 import java.time.Instant
 
@@ -33,7 +34,8 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             }
             app.ledger.forgetOldIgnored()
             if (app.canReadSms()) scan()
-            if (BuildConfig.DEBUG) Log.i("Daftar", "After catch-up: ${app.database.ledger().totals()}")
+            // In a file, because some phones silence every app's log.
+            if (BuildConfig.DEBUG) File(app.filesDir, "totals.txt").writeText(app.database.ledger().totals())
             Result.success()
         } catch (e: CancellationException) {
             throw e
