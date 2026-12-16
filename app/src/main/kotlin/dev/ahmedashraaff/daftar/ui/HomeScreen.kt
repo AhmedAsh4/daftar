@@ -63,7 +63,7 @@ fun HomeScreen(month: YearMonth, onMonth: (YearMonth) -> Unit, open: (String) ->
             if (!access.notifications && app.settings.notificationApps.isNotEmpty()) {
                 item {
                     Line(stringResource(R.string.allow_notifications), icon = Icons.Filled.NotificationsActive, onClick = {
-                        context.startActivity(notificationAccess(context))
+                        context.opening { context.startActivity(notificationAccess(context)) }
                     })
                 }
             }

@@ -2,6 +2,7 @@ package dev.ahmedashraaff.daftar.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -9,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -72,7 +74,7 @@ fun rememberSmsRequest(onAnswer: () -> Unit = {}): () -> Unit {
         val isBlocked = activity?.shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS) == false
         when {
             context.canReadSms() -> { CatchUpWorker.runNow(context); onAnswer() }
-            isBlocked -> context.startActivity(appInfo(context))
+            isBlocked -> context.opening { context.startActivity(appInfo(context)) }
             else -> onAnswer()
         }
     }
@@ -87,6 +89,13 @@ fun rememberPostRequest(onAnswer: () -> Unit): () -> Unit {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         else onAnswer()
     }
+}
+
+/** Runs [open], which starts another app. A few phones have no app for some of these. */
+fun Context.opening(open: () -> Unit) = try {
+    open()
+} catch (_: ActivityNotFoundException) {
+    Toast.makeText(this, R.string.no_app_for_this, Toast.LENGTH_LONG).show()
 }
 
 fun appInfo(context: Context) =

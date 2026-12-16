@@ -223,5 +223,6 @@
     <string name="start">Start</string>
 
     <!-- Cannot open the data -->
+    <string name="no_app_for_this">This phone has no app that can do this</string>
     <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
 </resources>

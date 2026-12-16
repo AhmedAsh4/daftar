@@ -1,0 +1,17 @@
+Daftar reads bank messages on your phone and writes down what you spent. It is made for Egypt and works in Arabic and English.
+
+It has no internet permission, so it cannot send your data anywhere. The ledger is encrypted on the phone.
+
+<ul>
+<li>Reads bank SMS, and the notifications of apps you choose</li>
+<li>Books one transaction when two messages describe the same payment, and one transfer when money moves between your own accounts</li>
+<li>Asks about messages it does not know, and counts nothing it guessed until you say so</li>
+<li>Tracks cash with one question in the evening, answered right in the notification</li>
+<li>Budgets for the month and for each category</li>
+<li>Foreign currencies with your own exchange rates</li>
+<li>Backups locked with a passphrase, and an app lock</li>
+</ul>
+
+Checked against real messages: Crédit Agricole Egypt, National Bank of Egypt, Housing and Development Bank, Egypt Post. Included but not checked yet: CIB, Banque Misr, Mashreq Egypt, Arab Bank.
+
+Every permission can be refused. Without them Daftar is a notebook you fill in by hand.

@@ -96,7 +96,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
                 Line(stringResource(R.string.supported_banks), icon = Icons.Filled.AccountBalance, onClick = { open(Screen.BANKS) })
                 Line(stringResource(R.string.notification_apps), icon = Icons.Filled.NotificationsActive, onClick = { open(Screen.APPS) })
                 if (!access.background) {
-                    Line(stringResource(R.string.battery), icon = Icons.Filled.BatteryStd, onClick = { context.startActivity(backgroundRequest(context)) })
+                    Line(stringResource(R.string.battery), icon = Icons.Filled.BatteryStd, onClick = { context.opening { context.startActivity(backgroundRequest(context)) } })
                 }
                 Toggle(stringResource(R.string.evening_check_in), Icons.Filled.Money, isCheckInOn) {
                     isCheckInOn = it

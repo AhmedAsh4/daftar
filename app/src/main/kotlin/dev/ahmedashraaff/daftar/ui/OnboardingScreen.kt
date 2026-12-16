@@ -70,7 +70,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
         Step.APPS -> StepPage(
             stringResource(R.string.welcome_apps), stringResource(R.string.welcome_apps_detail),
             stringResource(if (access.notifications) R.string.next else R.string.open_access_settings),
-            { if (access.notifications) next() else context.startActivity(notificationAccess(context)) },
+            { if (access.notifications) next() else context.opening { context.startActivity(notificationAccess(context)) } },
             next.takeIf { !access.notifications },
         ) {
             AppChoices(onlyLikely = true)
@@ -95,7 +95,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
         Step.BATTERY -> StepPage(
             stringResource(R.string.welcome_battery), stringResource(R.string.welcome_battery_detail),
             stringResource(if (access.background) R.string.next else R.string.allow),
-            { if (access.background) next() else context.startActivity(backgroundRequest(context)) },
+            { if (access.background) next() else context.opening { context.startActivity(backgroundRequest(context)) } },
             next.takeIf { !access.background },
         )
 
@@ -140,5 +140,5 @@ fun RestrictedSteps() = Column(Modifier.fillMaxWidth(), verticalArrangement = Ar
     listOf(R.string.restricted_step_1, R.string.restricted_step_2, R.string.restricted_step_3).forEachIndexed { index, step ->
         Text("${index + 1}. ${stringResource(step)}", style = MaterialTheme.typography.bodyLarge)
     }
-    SideButton(stringResource(R.string.open_app_info), { context.startActivity(appInfo(context)) })
+    SideButton(stringResource(R.string.open_app_info), { context.opening { context.startActivity(appInfo(context)) } })
 }

@@ -58,7 +58,7 @@ fun BackupScreen(onBack: () -> Unit) {
         stringResource(R.string.backup), onBack,
         button = stringResource(R.string.backup),
         isButtonOn = !isBusy && passphrase.length >= SHORTEST_PASSPHRASE && passphrase == again,
-        onButton = { create.launch("daftar-${LocalDate.now()}.db") },
+        onButton = { app.opening { create.launch("daftar-${LocalDate.now()}.db") } },
     ) {
         Text(stringResource(R.string.no_recovery), style = MaterialTheme.typography.bodyLarge)
         Passphrase(R.string.passphrase, passphrase, R.string.passphrase_short.takeIf { passphrase.length in 1..<SHORTEST_PASSPHRASE }) { passphrase = it }
@@ -107,7 +107,7 @@ fun RestoreScreen(onBack: (() -> Unit)?) {
         stringResource(R.string.restore), onBack,
         button = stringResource(if (source == null) R.string.choose_backup else R.string.restore),
         isButtonOn = !isBusy && (source == null || passphrase.isNotEmpty()),
-        onButton = { if (source == null) choose.launch(arrayOf("*/*")) else isAsking = true },
+        onButton = { if (source == null) app.opening { choose.launch(arrayOf("*/*")) } else isAsking = true },
     ) {
         if (onBack == null) Text(stringResource(R.string.cannot_open), style = MaterialTheme.typography.titleMedium)
         if (source != null) Passphrase(R.string.passphrase, passphrase, problem) { passphrase = it; problem = null }

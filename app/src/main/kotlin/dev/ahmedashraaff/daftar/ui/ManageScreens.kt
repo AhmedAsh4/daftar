@@ -284,7 +284,7 @@ fun AppsScreen(onBack: () -> Unit) {
             if (!access.notifications) {
                 item {
                     Line(stringResource(R.string.open_access_settings), icon = Icons.Filled.NotificationsActive, onClick = {
-                        context.startActivity(notificationAccess(context))
+                        context.opening { context.startActivity(notificationAccess(context)) }
                     })
                 }
                 item { RestrictedSteps() }
