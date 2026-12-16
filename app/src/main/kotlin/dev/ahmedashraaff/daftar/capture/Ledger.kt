@@ -1,11 +1,13 @@
 package dev.ahmedashraaff.daftar.capture
 
+import android.util.Log
 import androidx.room.withTransaction
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.parsers.isBankSender
+import kotlinx.coroutines.CancellationException
 import java.time.Duration
 import java.time.Instant
 
@@ -38,7 +40,16 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
     }
 
     /** Gives messages that were not understood another chance, after an update that may read them. */
-    suspend fun readAgain() = database.withTransaction { dao.unrecorded().forEach { file(it) } }
+    suspend fun readAgain() = dao.unrecorded().forEach {
+        try {
+            database.withTransaction { file(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // It stays stored as it was, and must not keep new messages from being read.
+            Log.e("Daftar", "Could not read a message again: ${e.javaClass.simpleName}")
+        }
+    }
 
     suspend fun forgetOldIgnored(now: Instant = Instant.now()) =
         dao.deleteIgnored(before = now.minus(KEEP_IGNORED).toEpochMilli())
@@ -52,7 +63,9 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
             ?: sameText.firstOrNull { new.inboxId != null && it.inboxId == new.inboxId }
             // Some phones lose or change the sent time in the inbox. Then one live copy pairs with one inbox copy.
             ?: sameText.firstOrNull {
-                it.isMissingCopy(live = new.inboxId == null) && it.arrivedWithin(LOST_SENT_TIME, new)
+                val isSentTimeLost = it.sentAt == null || new.sentAt == null
+                it.isMissingCopy(live = new.inboxId == null) &&
+                    it.arrivedWithin(if (isSentTimeLost) LOST_SENT_TIME else CHANGED_SENT_TIME, new)
             }
             ?: return false
         val merged = known.copy(inboxId = known.inboxId ?: new.inboxId, seenLive = known.seenLive || new.inboxId == null)
@@ -112,6 +125,9 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
     private companion object {
         val NOTIFICATION_REPEAT: Duration = Duration.ofMinutes(10)
         val LOST_SENT_TIME: Duration = Duration.ofHours(24)
+
+        /** Both copies arrived at the same moment. Further apart, the same words are a second payment. */
+        val CHANGED_SENT_TIME: Duration = Duration.ofMinutes(10)
         val KEEP_IGNORED: Duration = Duration.ofDays(30)
     }
 }

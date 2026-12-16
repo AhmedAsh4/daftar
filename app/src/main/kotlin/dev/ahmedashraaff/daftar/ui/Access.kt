@@ -46,6 +46,7 @@ fun DaftarApp.noticeLostAccess() {
     if ("sms" in lost) notifications.accessLost(R.string.lost_sms)
     if ("notifications" in lost) notifications.accessLost(R.string.lost_notifications)
     settings.knownAccess = now
+    if ("sms" in now) settings.hasReadSms = true
 }
 
 /** What the app may read right now. Looks again whenever the user comes back to the app. */

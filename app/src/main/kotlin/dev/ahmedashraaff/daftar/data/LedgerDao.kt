@@ -23,6 +23,19 @@ interface LedgerDao {
     @Delete suspend fun delete(transaction: Transaction)
     @Delete suspend fun delete(sender: IgnoredSender)
 
+    /** Only totals, so a debug build can be checked on a real phone without showing anything personal. */
+    @Query(
+        """
+        SELECT 'accounts=' || (SELECT COUNT(*) FROM accounts)
+            || ' transactions=' || (SELECT COUNT(*) FROM transactions)
+            || ' transfers=' || (SELECT COUNT(*) FROM transactions WHERE type = 'TRANSFER')
+            || ' recorded=' || (SELECT COUNT(*) FROM messages WHERE outcome = 'RECORDED')
+            || ' unsure=' || (SELECT COUNT(*) FROM messages WHERE outcome = 'UNSURE')
+            || ' ignored=' || (SELECT COUNT(*) FROM messages WHERE outcome = 'IGNORED')
+        """,
+    )
+    suspend fun totals(): String
+
     @Query("SELECT * FROM accounts WHERE id = :id")
     suspend fun account(id: Long): Account?
 

@@ -29,7 +29,7 @@ class SmsReceiver : BroadcastReceiver() {
         app.scope.launch {
             try {
                 app.capture(captured)
-            } catch (e: Exception) {
+            } catch (e: Throwable) { // A missing native library is an Error.
                 // The message is still in the inbox, so the next catch-up scan picks it up.
                 Log.e("Daftar", "Could not record a live SMS: ${e.javaClass.simpleName}")
             } finally {

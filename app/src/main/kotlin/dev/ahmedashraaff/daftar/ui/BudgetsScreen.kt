@@ -51,9 +51,8 @@ fun BudgetsScreen(month: YearMonth, onMonth: (YearMonth) -> Unit) {
         val totals = totalsOf(rows.map { it.transaction }, cash = null)
         fun limit(id: Long) = budgets.firstOrNull { it.categoryId == id }
         fun spent(id: Long) = totals.spentOn(limit(id) ?: Budget(id, 0), categories)
-        // Children follow their parent, and only show up once there is something to say about them.
         val lines = categories.filter { it.parentId == null }.sortedByDescending { spent(it.id) }.flatMap { parent ->
-            listOf(parent) + categories.filter { it.parentId == parent.id && (spent(it.id) != 0L || limit(it.id) != null) }
+            listOf(parent) + categories.filter { it.parentId == parent.id }
         }
         editing?.let { (id, name) -> LimitDialog(id, name, limit(id)) { editing = null } }
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
@@ -119,8 +118,10 @@ private fun LimitDialog(id: Long, name: String, old: Budget?, onClose: () -> Uni
             }, enabled = limit != null) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            if (old == null) TextButton(onClose) { Text(stringResource(R.string.cancel)) }
-            else TextButton({ onClose(); app.change { database.books().deleteBudget(id) } }) { Text(stringResource(R.string.remove)) }
+            if (old != null) {
+                TextButton({ onClose(); app.change { database.books().deleteBudget(id) } }) { Text(stringResource(R.string.remove)) }
+            }
+            TextButton(onClose) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Embedded
 import androidx.room.Query
 import androidx.room.Upsert
@@ -19,6 +20,8 @@ data class TransactionRow(
     val messageCount: Int,
     /** Sender of the first message, or null when entered by hand. */
     val sender: String?,
+    /** What that message said. */
+    val text: String?,
     val isHistory: Boolean,
 )
 
@@ -63,6 +66,7 @@ interface BooksDao {
         """
         SELECT a.*, COALESCE((
             SELECT SUM(CASE
+                WHEN t.accountId = t.otherAccountId THEN 0
                 WHEN t.otherAccountId = a.id THEN t.amountMinor
                 WHEN t.type IN ('INCOME', 'REFUND') THEN t.amountMinor
                 ELSE -t.amountMinor END)
@@ -74,6 +78,11 @@ interface BooksDao {
         """,
     )
     fun accounts(): Flow<List<AccountRow>>
+
+    @Query("SELECT * FROM account_links WHERE accountId = :accountId ORDER BY name, last4")
+    fun links(accountId: Long): Flow<List<AccountLink>>
+
+    @Delete suspend fun delete(link: AccountLink)
 
     @Query("SELECT * FROM categories ORDER BY id")
     fun categories(): Flow<List<Category>>
@@ -115,6 +124,7 @@ private const val ROWS = """
         c.id AS c_id, c.nameEn AS c_nameEn, c.nameAr AS c_nameAr, c.icon AS c_icon, c.color AS c_color, c.parentId AS c_parentId,
         (SELECT COUNT(*) FROM messages m WHERE m.transactionId = t.id) AS messageCount,
         (SELECT m.sender FROM messages m WHERE m.transactionId = t.id ORDER BY m.arrivedAt LIMIT 1) AS sender,
+        (SELECT m.text FROM messages m WHERE m.transactionId = t.id ORDER BY m.arrivedAt LIMIT 1) AS text,
         EXISTS (SELECT 1 FROM messages m WHERE m.transactionId = t.id AND m.isHistory) AS isHistory
     FROM transactions t
     LEFT JOIN accounts a ON a.id = t.accountId

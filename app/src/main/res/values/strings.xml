@@ -44,7 +44,6 @@
     <!-- Notifications -->
     <string name="evening_check_in">Evening cash check-in</string>
     <string name="alerts">Alerts</string>
-    <string name="new_transaction">New transaction</string>
     <string name="looks_like_payment">Looks like a payment. Tap to check.</string>
     <string name="maybe_same">Not counted. Same as another payment?</string>
     <string name="correct">Correct</string>
@@ -203,7 +202,7 @@
 
     <!-- Onboarding -->
     <string name="welcome_sms">Daftar reads bank messages and writes down what you spend</string>
-    <string name="welcome_sms_detail">Everything stays on this phone. Daftar has no internet permission, so it cannot send anything anywhere.</string>
+    <string name="welcome_sms_detail">It starts with the last 90 days. Everything stays on this phone. Daftar has no internet permission, so it cannot send anything anywhere.</string>
     <string name="welcome_apps">Some payments only show up as notifications</string>
     <string name="welcome_apps_detail">Daftar reads only the apps you choose.</string>
     <string name="open_access_settings">Open notification access</string>
@@ -220,6 +219,8 @@
     <string name="welcome_lock">Lock Daftar?</string>
 
     <!-- Cannot open the data -->
+    <string name="backup_type_again">Type the passphrase again. The chosen file is still empty.</string>
+    <string name="messages_from">Messages from</string>
     <string name="no_app_for_this">This phone has no app that can do this</string>
     <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
 </resources>

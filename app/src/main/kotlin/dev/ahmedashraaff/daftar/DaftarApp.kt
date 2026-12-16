@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar
 
 import android.app.Application
+import androidx.work.ExistingWorkPolicy
 import dev.ahmedashraaff.daftar.capture.Captured
 import dev.ahmedashraaff.daftar.capture.CatchUpWorker
 import dev.ahmedashraaff.daftar.capture.Classifier
@@ -8,6 +9,7 @@ import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.OVERALL
+import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.alertDue
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
@@ -43,7 +45,7 @@ class DaftarApp : Application() {
         notifications.createChannels()
         CatchUpWorker.runNow(this)
         CatchUpWorker.runDaily(this)
-        CheckIn.schedule(this)
+        CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
     }
 
     /** Records a message and tells the user about it, unless it is old news. */
@@ -51,7 +53,8 @@ class DaftarApp : Application() {
         val id = ledger.record(captured) ?: return
         val isNews = !captured.isHistory && Duration.between(captured.arrivedAt, Instant.now()) < STILL_NEWS
         if (!isNews) return
-        database.books().row(id).first()?.let(notifications::review)
+        // The same payment heard about twice needs no second answer.
+        database.books().row(id).first()?.takeIf { it.transaction.state != TransactionState.CONFIRMED }?.let(notifications::review)
         checkBudgets()
     }
 

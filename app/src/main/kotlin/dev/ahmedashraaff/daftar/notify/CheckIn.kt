@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar.notify
 
 import android.content.Context
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -10,6 +11,7 @@ import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.Settings
 import dev.ahmedashraaff.daftar.data.AccountRow
 import dev.ahmedashraaff.daftar.data.AccountType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import java.time.Duration
 import java.time.LocalDate
@@ -23,9 +25,14 @@ class CheckIn(context: Context, parameters: WorkerParameters) : CoroutineWorker(
         val app = applicationContext as DaftarApp
         try {
             ask(app)
-        } finally {
-            schedule(app, isFromWorker = true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A failed worker would take the next check-ins down with it.
+            Log.e("Daftar", "Could not ask about cash: ${e.javaClass.simpleName}")
         }
+        // Replacing would cancel this very worker.
+        schedule(app, ExistingWorkPolicy.APPEND_OR_REPLACE)
         return Result.success()
     }
 
@@ -50,19 +57,20 @@ class CheckIn(context: Context, parameters: WorkerParameters) : CoroutineWorker(
 
         private fun Settings.checkInTime(): LocalTime = LocalTime.ofSecondOfDay(checkInAt * 60L)
 
-        /** Plans the next check-in. Call again after its time has changed. */
-        fun schedule(app: DaftarApp, isFromWorker: Boolean = false) {
+        /**
+         * Plans the next check-in. Call again after its time has changed. When the app merely starts, the plan
+         * is kept: at check-in time that start is for the planned worker itself, and replacing would cancel it.
+         */
+        fun schedule(app: DaftarApp, policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE) {
             val work = WorkManager.getInstance(app)
             if (!app.settings.isCheckInOn) {
-                if (!isFromWorker) work.cancelUniqueWork(NAME)
+                if (policy == ExistingWorkPolicy.REPLACE) work.cancelUniqueWork(NAME)
                 return
             }
             val now = ZonedDateTime.now()
             val today = now.with(app.settings.checkInTime())
             val next = if (today > now) today else today.plusDays(1)
             val request = OneTimeWorkRequestBuilder<CheckIn>().setInitialDelay(Duration.between(now, next)).build()
-            // Replacing would cancel the very worker this is called from.
-            val policy = if (isFromWorker) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
             work.enqueueUniqueWork(NAME, policy, request)
         }
 

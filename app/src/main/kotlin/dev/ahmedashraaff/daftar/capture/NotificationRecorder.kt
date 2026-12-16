@@ -39,7 +39,7 @@ class NotificationRecorder : NotificationListenerService() {
         app.scope.launch {
             try {
                 app.capture(captured)
-            } catch (e: Exception) {
+            } catch (e: Throwable) { // A missing native library is an Error.
                 Log.e("Daftar", "Could not record a notification: ${e.javaClass.simpleName}")
             }
         }

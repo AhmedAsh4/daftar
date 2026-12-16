@@ -44,7 +44,6 @@
     <!-- Notifications -->
     <string name="evening_check_in">سؤال المساء عن النقدي</string>
     <string name="alerts">تنبيهات</string>
-    <string name="new_transaction">معاملة جديدة</string>
     <string name="looks_like_payment">تبدو كعملية دفع. اضغط للمراجعة.</string>
     <string name="maybe_same">غير محسوبة. هل هي نفس دفعة أخرى؟</string>
     <string name="correct">صحيح</string>
@@ -203,7 +202,7 @@
 
     <!-- Onboarding -->
     <string name="welcome_sms">يقرأ دفتر رسائل البنك ويسجل ما تصرفه</string>
-    <string name="welcome_sms_detail">كل شيء يبقى على هذا الهاتف. ليس لدفتر إذن بالإنترنت، فلا يمكنه إرسال أي شيء.</string>
+    <string name="welcome_sms_detail">يبدأ بآخر 90 يومًا. كل شيء يبقى على هذا الهاتف. ليس لدفتر إذن بالإنترنت، فلا يمكنه إرسال أي شيء.</string>
     <string name="welcome_apps">بعض الدفعات تظهر في الإشعارات فقط</string>
     <string name="welcome_apps_detail">يقرأ دفتر التطبيقات التي تختارها فقط.</string>
     <string name="open_access_settings">فتح إذن الإشعارات</string>
@@ -220,6 +219,8 @@
     <string name="welcome_lock">قفل دفتر؟</string>
 
     <!-- Cannot open the data -->
+    <string name="backup_type_again">اكتب عبارة المرور مرة أخرى. الملف الذي اخترته ما زال فارغًا.</string>
+    <string name="messages_from">رسائل من</string>
     <string name="no_app_for_this">لا يوجد تطبيق على هذا الهاتف يمكنه فعل ذلك</string>
     <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.ahmedashraaff.daftar.ui
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -11,6 +12,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.SystemClock
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
@@ -86,7 +88,13 @@ class MainActivity : ComponentActivity() {
         hideFromRecents(isLocked)
     }
 
-    fun unlock() = authenticate { isHidden = false }
+    fun unlock() {
+        if (getSystemService(KeyguardManager::class.java).isDeviceSecure) return authenticate { isHidden = false }
+        // The phone's own lock was removed, which took its PIN. Nothing is left to ask for, and the data must stay reachable.
+        setLocked(false)
+        isHidden = false
+        Toast.makeText(this, R.string.lock_needs_pin, Toast.LENGTH_LONG).show()
+    }
 
     /** Asks for a fingerprint, a face or the phone's own PIN. Does nothing when the user cancels. */
     fun authenticate(onSuccess: () -> Unit) {

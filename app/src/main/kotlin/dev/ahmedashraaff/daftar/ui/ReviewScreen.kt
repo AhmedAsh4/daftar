@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
@@ -67,7 +71,7 @@ fun ReviewScreen(open: (String) -> Unit) {
         val (old, new) = guesses.partition { it.isHistory }
         if (isConfirmingAll) {
             Ask(stringResource(R.string.confirm_all_question, counted.size.toString()), stringResource(R.string.correct), {
-                app.change { corrections.confirm(counted.map { it.transaction.id }) }
+                app.change { corrections.confirm(counted.map { it.transaction.id }); counted.forEach { notifications.cancelReview(it.transaction.id) } }
             }) { isConfirmingAll = false }
         }
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
@@ -82,15 +86,16 @@ fun ReviewScreen(open: (String) -> Unit) {
                 item { Heading(stringResource(R.string.looks_like_payments)) }
                 items(new, key = { it.transaction.id }) { row ->
                     TransactionLine(row, onClick = { open(Screen.edit(row.transaction.id)) }) {
-                        IconButton({ dismiss(listOf(row)) }) { Icon(Icons.Filled.Close, stringResource(R.string.not_a_payment)) }
+                        NotSpending(row) { dismiss(listOf(row)) }
                     }
+                    Original(row)
                 }
             }
             if (old.isNotEmpty()) {
                 item { Heading(stringResource(R.string.found_in_history)) }
                 items(old.groupBy { it.sender.orEmpty() }.toList(), key = { "sender ${it.first}" }) { (sender, found) ->
                     HistoryGroup(sender, found, open, { dismiss(found) }) {
-                        app.change { corrections.accept(found.map { it.transaction.id }) }
+                        app.change { corrections.accept(found.map { it.transaction.id }); found.forEach { notifications.cancelReview(it.transaction.id) } }
                     }
                 }
             }
@@ -139,6 +144,7 @@ private fun Double(row: TransactionRow, open: (String) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         if (original != null) TransactionLine(original, onClick = { open(Screen.edit(original.transaction.id)) })
         TransactionLine(row, onClick = { open(Screen.edit(id)) })
+        Original(row)
         Actions(R.string.same_payment, { settle(true) }, R.string.different_payments) { settle(false) }
         HorizontalDivider()
     }
@@ -152,9 +158,46 @@ private fun HistoryGroup(sender: String, rows: List<TransactionRow>, open: (Stri
             Text(rows.size.toString(), style = MaterialTheme.typography.titleMedium)
             Icon(if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, stringResource(if (isOpen) R.string.hide else R.string.show_original))
         }
-        if (isOpen) rows.forEach { row -> TransactionLine(row, onClick = { open(Screen.edit(row.transaction.id)) }) }
+        if (isOpen) {
+            rows.forEach { row ->
+                TransactionLine(row, onClick = { open(Screen.edit(row.transaction.id)) })
+                Original(row)
+            }
+        }
         Actions(R.string.add_all, onAll, R.string.none_are_payments, onNone)
         HorizontalDivider()
+    }
+}
+
+/** What the message said, because a guess cannot be judged without it. */
+@Composable
+private fun Original(row: TransactionRow) {
+    val text = row.text ?: return
+    Text(
+        text, Modifier.fillMaxWidth().padding(start = 64.dp, end = 16.dp, bottom = 12.dp),
+        style = messageStyle, maxLines = 4, overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** The ways a message about money can be about something else than spending. */
+@Composable
+private fun NotSpending(row: TransactionRow, onDismiss: () -> Unit) {
+    val app = LocalApp.current
+    val id = row.transaction.id
+    var isOpen by remember { mutableStateOf(false) }
+
+    @Composable
+    fun item(name: Int, work: () -> Unit) = DropdownMenuItem({ Text(stringResource(name)) }, { isOpen = false; work() })
+
+    fun settle(work: suspend DaftarApp.() -> Unit) = app.change { work(); notifications.cancelReview(id) }
+
+    Box {
+        IconButton({ isOpen = true }) { Icon(Icons.Filled.Close, stringResource(R.string.not_spending)) }
+        DropdownMenu(isOpen, { isOpen = false }) {
+            item(R.string.not_a_payment, onDismiss)
+            item(R.string.moved_between_accounts) { settle { corrections.makeTransfer(id, toAccountId = null) } }
+            item(R.string.cash_withdrawal) { settle { corrections.makeWithdrawal(id) } }
+        }
     }
 }
 

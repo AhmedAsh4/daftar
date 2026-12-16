@@ -50,11 +50,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +89,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ahmedashraaff.daftar.DaftarApp
@@ -119,6 +120,17 @@ fun <T> observe(vararg keys: Any?, flow: BooksDao.() -> Flow<T>): T? {
 }
 
 val locale: Locale @Composable get() = LocalConfiguration.current.locales[0]
+
+/** Shown when the thing a screen is about is gone, for example because it was merged into another. */
+@Composable
+fun Missing(onBack: () -> Unit) = Page(stringResource(R.string.nothing_found), onBack) {}
+
+/** Lets a form do its work once, however often the button is tapped while the screen is leaving. */
+@Composable
+fun rememberOnce(): (() -> Unit) -> Unit {
+    var isDone by remember { mutableStateOf(false) }
+    return { work -> if (!isDone) { isDone = true; work() } }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -217,11 +229,12 @@ fun Line(
     detail: String? = null,
     icon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
+    inset: Dp = 16.dp,
     end: @Composable RowScope.() -> Unit = {},
 ) = Row(
     modifier.fillMaxWidth()
         .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-        .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        .heightIn(min = 56.dp).padding(horizontal = inset, vertical = 10.dp),
     horizontalArrangement = Arrangement.spacedBy(16.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -323,19 +336,27 @@ fun AmountField(
     modifier: Modifier = Modifier,
     currency: String = "EGP",
     isBig: Boolean = false,
+    isWrong: Boolean = text.isNotBlank() && readAmount(text, currency) == null,
 ) = OutlinedTextField(
     text, onText, modifier.fillMaxWidth(),
     label = { Text(label) },
     suffix = { Text(currency) },
-    isError = text.isNotBlank() && readAmount(text, currency) == null,
+    isError = isWrong,
     textStyle = if (isBig) MaterialTheme.typography.displaySmall else MaterialTheme.typography.bodyLarge,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
     singleLine = true,
 )
 
-/** What was typed into an [AmountField], in either kind of digits, or null when it is not an amount. */
-fun readAmount(text: String, currency: String = "EGP"): Long? =
-    minorUnits(latinDigits(text).replace('٫', '.').replace("٬", "").replace(",", "").trim(), currency)
+/**
+ * What was typed into an [AmountField], in either kind of digits, or null when it is not an amount.
+ * A comma only separates thousands, so "12,50" is refused instead of becoming 1250.
+ */
+fun readAmount(text: String, currency: String = "EGP"): Long? {
+    val plain = latinDigits(text).replace('٫', '.').replace('٬', ',').trim()
+    return if (TYPED_AMOUNT.matches(plain)) minorUnits(plain, currency) else null
+}
+
+private val TYPED_AMOUNT = Regex("""-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|-?\.\d+""")
 
 /** The amount as someone would type it: "245" or "245.50". */
 fun writeAmount(amountMinor: Long, currency: String = "EGP"): String {

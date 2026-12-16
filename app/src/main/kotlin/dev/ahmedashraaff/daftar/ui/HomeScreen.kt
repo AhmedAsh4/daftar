@@ -57,7 +57,7 @@ fun HomeScreen(month: YearMonth, onMonth: (YearMonth) -> Unit, open: (String) ->
         val totals = totalsOf(rows.map { it.transaction }, cash?.account)
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             // Only what was switched off again is worth a warning. What was never allowed is a choice.
-            if (!access.sms) {
+            if (!access.sms && app.settings.hasReadSms) {
                 item { Line(stringResource(R.string.allow_sms), icon = Icons.Filled.Sms, onClick = askForSms) }
             }
             if (!access.notifications && app.settings.notificationApps.isNotEmpty()) {

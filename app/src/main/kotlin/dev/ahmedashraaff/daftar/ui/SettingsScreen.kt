@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material.icons.filled.Category
@@ -19,13 +20,13 @@ import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Money
-import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.BuildConfig
 import dev.ahmedashraaff.daftar.R
@@ -62,6 +64,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val access = rememberAccess()
+    val askForSms = rememberSmsRequest()
     var theme by remember { mutableStateOf(settings.theme) }
     var isCheckInOn by remember { mutableStateOf(settings.isCheckInOn) }
     var checkInAt by remember { mutableStateOf(settings.checkInAt) }
@@ -94,6 +97,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
                 Line(stringResource(R.string.exchange_rates), icon = Icons.Filled.CurrencyExchange, onClick = { open(Screen.RATES) })
                 HorizontalDivider()
                 Line(stringResource(R.string.supported_banks), icon = Icons.Filled.AccountBalance, onClick = { open(Screen.BANKS) })
+                if (!access.sms) Line(stringResource(R.string.allow_sms), icon = Icons.Filled.Sms, onClick = askForSms)
                 Line(stringResource(R.string.notification_apps), icon = Icons.Filled.NotificationsActive, onClick = { open(Screen.APPS) })
                 if (!access.background) {
                     Line(stringResource(R.string.battery), icon = Icons.Filled.BatteryStd, onClick = { context.opening { context.startActivity(backgroundRequest(context)) } })
@@ -141,10 +145,10 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
 fun languages() = listOf("" to stringResource(R.string.like_phone), "ar" to "العربية", "en" to "English")
 
 @Composable
-fun Toggle(title: String, icon: ImageVector?, isChecked: Boolean, detail: String? = null, isOn: Boolean = true, onChange: (Boolean) -> Unit) = Line(
+fun Toggle(title: String, icon: ImageVector?, isChecked: Boolean, detail: String? = null, isOn: Boolean = true, inset: Dp = 16.dp, onChange: (Boolean) -> Unit) = Line(
     title,
     Modifier.toggleable(isChecked, isOn, Role.Switch, onValueChange = onChange),
-    detail, icon,
+    detail, icon, inset = inset,
 ) { Switch(isChecked, null, enabled = isOn) }
 
 @Composable

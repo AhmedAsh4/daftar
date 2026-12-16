@@ -46,8 +46,11 @@ fun BackupScreen(onBack: () -> Unit) {
     var again by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<Int?>(null) }
     var isBusy by remember { mutableStateOf(false) }
+    val isReady = passphrase.length >= SHORTEST_PASSPHRASE && passphrase == again
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { target ->
         if (target == null) return@rememberLauncherForActivityResult
+        // Android may have restarted the screen while the file was being chosen, and the passphrase is never stored.
+        if (!isReady) { message = R.string.backup_type_again; return@rememberLauncherForActivityResult }
         isBusy = true
         scope.launch {
             message = attempt("Backup failed") { Backup(app).save(target, passphrase); R.string.backup_saved } ?: R.string.backup_failed
@@ -57,7 +60,7 @@ fun BackupScreen(onBack: () -> Unit) {
     FormPage(
         stringResource(R.string.backup), onBack,
         button = stringResource(R.string.backup),
-        isButtonOn = !isBusy && passphrase.length >= SHORTEST_PASSPHRASE && passphrase == again,
+        isButtonOn = !isBusy && isReady,
         onButton = { app.opening { create.launch("daftar-${LocalDate.now()}.db") } },
     ) {
         Text(stringResource(R.string.no_recovery), style = MaterialTheme.typography.bodyLarge)
@@ -151,7 +154,7 @@ fun ShareScreen(onBack: () -> Unit) {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 items(unsure + ignored, key = { it.id }) { message ->
                     Line(message.text, detail = isolate(senderName(message.sender)), onClick = {
-                        text = "${message.sender}\n${withOtherDigits(message.text)}"
+                        text = withOtherDigits("${message.sender}\n${message.text}")
                     })
                 }
             }

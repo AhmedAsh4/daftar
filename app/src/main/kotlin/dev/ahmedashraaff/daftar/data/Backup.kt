@@ -16,6 +16,8 @@ class Backup(private val context: Context) {
 
     /** Writes a backup to [target], which the user picked. */
     fun save(target: Uri, passphrase: String) = withTemporary { copy ->
+        // SQLCipher takes an empty key to mean no encryption at all.
+        require(passphrase.isNotEmpty()) { "A backup needs a passphrase" }
         create(copy, passphrase.toByteArray()) { it.copyFrom(live, DatabaseKey.loadOrCreate(context, databaseExists = true)) }
         val stream = context.contentResolver.openOutputStream(target, "wt") ?: error("Cannot write there")
         stream.use { output -> copy.inputStream().use { it.copyTo(output) } }
@@ -32,6 +34,8 @@ class Backup(private val context: Context) {
         val ready = File(live.path + READY)
         val unfinished = File(ready.path + ".part")
         SQLiteDatabase.deleteDatabase(unfinished)
+        SQLiteDatabase.deleteDatabase(ready)
+        DatabaseKey.forgetNext(context)
         create(unfinished, usableKey()) { it.copyFrom(copy, passphrase.toByteArray()) }
         check(unfinished.renameTo(ready)) { "Could not save the restored data" }
     }
@@ -48,11 +52,11 @@ class Backup(private val context: Context) {
         if (version > DaftarDatabase.VERSION) throw TooNew()
     }
 
-    /** The current key, or a new one when the old one is what broke. The broken one is kept too. */
+    /** The current key, or a new one when the old one is what broke. The new one is only used once the restore is finished. */
     private fun usableKey(): ByteArray = try {
         DatabaseKey.loadOrCreate(context, databaseExists = live.exists())
     } catch (_: Exception) {
-        DatabaseKey.replaceBroken(context)
+        DatabaseKey.createNext(context)
     }
 
     private fun create(file: File, key: ByteArray, fill: (SQLiteDatabase) -> Unit) {
@@ -96,6 +100,8 @@ class Backup(private val context: Context) {
             val parts = listOf("", "-wal", "-shm")
             if (live.exists()) parts.forEach { File(live.path + SAFETY_COPY + it).delete() }
             parts.forEach { File(live.path + it).renameTo(File(live.path + SAFETY_COPY + it)) }
+            check(parts.none { File(live.path + it).exists() }) { "Could not set the old data aside" }
+            DatabaseKey.useNext(context)
             // Messages that arrived after the backup was made have to be read again.
             context.getSharedPreferences("capture", Context.MODE_PRIVATE).edit(commit = true) { clear() }
             check(ready.renameTo(live)) { "Could not put the restored data in place" }

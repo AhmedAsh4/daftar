@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.AlertDialog
@@ -31,15 +32,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.DaftarApp
@@ -51,7 +52,6 @@ import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.RATE_DIGITS
 import dev.ahmedashraaff.daftar.data.STARTER_CATEGORIES
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 
@@ -83,7 +83,7 @@ private val AccountType.title get() = when (this) {
 fun AccountScreen(id: Long, onBack: () -> Unit) {
     val rows = observe { accounts() } ?: return
     val row = rows.firstOrNull { it.account.id == id }
-    if (id != 0L && row == null) return
+    if (id != 0L && row == null) return Missing(onBack)
     AccountForm(row, rows.map { it.account }, onBack)
 }
 
@@ -91,20 +91,22 @@ fun AccountScreen(id: Long, onBack: () -> Unit) {
 private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit) {
     val app = LocalApp.current
     val resources = LocalContext.current.resources
-    val scope = rememberCoroutineScope()
+    val once = rememberOnce()
     val old = row?.account
+    val links = observe(old?.id) { links(old?.id ?: 0) }.orEmpty()
     var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
     var type by rememberSaveable { mutableStateOf(old?.type ?: AccountType.BANK) }
     var balance by rememberSaveable { mutableStateOf("") }
     var into by remember { mutableStateOf<Account?>(null) }
     val isCash = old?.type == AccountType.CASH
-    val currency = old?.currency ?: "EGP"
-    val balanceMinor = readAmount(balance, currency)
+    var currency by rememberSaveable { mutableStateOf(old?.currency ?: "EGP") }
+    // A card or an account can be overdrawn. Cash cannot.
+    val balanceMinor = readAmount(balance, currency)?.takeIf { it >= 0 || !isCash }
 
     into?.let { target ->
         Ask(
             stringResource(R.string.merge_question, old!!.label(resources), target.label(resources)), stringResource(R.string.merge),
-            { scope.launch { app.corrections.mergeAccounts(old.id, target.id); onBack() } },
+            { once { app.change { corrections.mergeAccounts(old.id, target.id) }; onBack() } },
         ) { into = null }
     }
     FormPage(
@@ -112,10 +114,12 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
         button = stringResource(R.string.save),
         isButtonOn = (isCash || name.isNotBlank()) && (balance.isBlank() || balanceMinor != null),
         onButton = {
-            scope.launch {
-                val account = (old ?: Account(name = "", type = type, currency = currency)).copy(name = name.trim(), type = type)
-                app.corrections.save(if (balanceMinor != null && !isCash) account.startingAt(balanceMinor) else account)
-                if (isCash && balanceMinor != null) app.setCash(row?.balanceMinor ?: 0, balanceMinor)
+            once {
+                app.change {
+                    val account = (old ?: Account(name = "", type = type, currency = currency)).copy(name = name.trim(), type = type)
+                    corrections.save(if (balanceMinor != null && !isCash) account.startingAt(balanceMinor) else account)
+                    if (isCash && balanceMinor != null) setCash(row?.balanceMinor ?: 0, balanceMinor)
+                }
                 onBack()
             }
         },
@@ -128,7 +132,19 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
         if (!isCash) {
             Picker(stringResource(R.string.type), AccountType.entries - AccountType.CASH, type, { stringResource(it.title) }, { type = it })
         }
-        AmountField(stringResource(R.string.balance_now), balance, { balance = it }, currency = currency)
+        if (old == null) Picker(stringResource(R.string.currency), CURRENCIES, currency, { it }, { currency = it })
+        AmountField(
+            stringResource(R.string.balance_now), balance, { balance = it }, currency = currency,
+            isWrong = balance.isNotBlank() && balanceMinor == null,
+        )
+        if (links.isNotEmpty()) {
+            Text(stringResource(R.string.messages_from), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            links.forEach { link ->
+                Line(isolate("${senderName(link.name)} ${link.last4}".trim()), inset = 0.dp) {
+                    IconButton({ app.change { database.books().delete(link) } }) { Icon(Icons.Filled.Close, stringResource(R.string.remove)) }
+                }
+            }
+        }
         val others = all.filter { it.id != old?.id && it.type != AccountType.CASH }
         if (old != null && !isCash && others.isNotEmpty()) {
             Picker(
@@ -166,7 +182,7 @@ fun CategoriesScreen(open: (String) -> Unit, onBack: () -> Unit) {
 fun CategoryScreen(id: Long, onBack: () -> Unit) {
     val all = observe { categories() } ?: return
     val old = all.firstOrNull { it.id == id }
-    if (id != 0L && old == null) return
+    if (id != 0L && old == null) return Missing(onBack)
     CategoryForm(old, all, onBack)
 }
 
@@ -175,7 +191,7 @@ fun CategoryScreen(id: Long, onBack: () -> Unit) {
 private fun CategoryForm(old: Category?, all: List<Category>, onBack: () -> Unit) {
     val app = LocalApp.current
     val resources = LocalContext.current.resources
-    val scope = rememberCoroutineScope()
+    val once = rememberOnce()
     var nameEn by rememberSaveable { mutableStateOf(old?.nameEn.orEmpty()) }
     var nameAr by rememberSaveable { mutableStateOf(old?.nameAr.orEmpty()) }
     var icon by rememberSaveable { mutableStateOf(old?.icon ?: "dots") }
@@ -186,7 +202,7 @@ private fun CategoryForm(old: Category?, all: List<Category>, onBack: () -> Unit
     if (isRemoving && old != null) {
         Ask(
             stringResource(R.string.delete_category_question, isolate(old.name(resources))), stringResource(R.string.remove),
-            { scope.launch { app.corrections.deleteCategory(old.id); onBack() } },
+            { once { app.change { corrections.deleteCategory(old.id) }; onBack() } },
         ) { isRemoving = false }
     }
     FormPage(
@@ -198,7 +214,7 @@ private fun CategoryForm(old: Category?, all: List<Category>, onBack: () -> Unit
             val category = Category(
                 old?.id ?: 0, nameEn.trim().ifEmpty { nameAr.trim() }, nameAr.trim().ifEmpty { nameEn.trim() }, icon, color, parentId,
             )
-            scope.launch { app.database.books().save(category); onBack() }
+            once { app.change { database.books().save(category) }; onBack() }
         },
     ) {
         OutlinedTextField(nameAr, { nameAr = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.name_arabic)) })
@@ -206,8 +222,9 @@ private fun CategoryForm(old: Category?, all: List<Category>, onBack: () -> Unit
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             CATEGORY_ICONS.forEach { (key, image) ->
                 val isPicked = key == icon
-                IconButton({ icon = key }) {
-                    Icon(image, key, tint = if (isPicked) readable(color) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                val name = STARTER_CATEGORIES.firstOrNull { it.icon == key }?.name(resources) ?: key
+                IconButton({ icon = key }, Modifier.semantics { selected = isPicked }) {
+                    Icon(image, name, tint = if (isPicked) readable(color) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                 }
             }
         }
@@ -225,7 +242,7 @@ private fun CategoryForm(old: Category?, all: List<Category>, onBack: () -> Unit
 }
 
 @Composable
-private fun ColorDot(color: Int, name: String, isPicked: Boolean, onClick: () -> Unit) = IconButton(onClick) {
+private fun ColorDot(color: Int, name: String, isPicked: Boolean, onClick: () -> Unit) = IconButton(onClick, Modifier.semantics { selected = isPicked }) {
     Surface(Modifier.size(32.dp).semantics { contentDescription = name }, CircleShape, Color(color), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
         if (isPicked) Icon(Icons.Filled.Check, null, Modifier.padding(6.dp), tint = Color.White)
     }
@@ -260,7 +277,7 @@ private fun RateDialog(currency: String, old: Long?, onClose: () -> Unit) {
     val rate = readRate(text)
     AlertDialog(
         onDismissRequest = onClose,
-        text = { AmountField(stringResource(R.string.pounds_for_one, currency), text, { text = it }) },
+        text = { AmountField(stringResource(R.string.pounds_for_one, currency), text, { text = it }, isWrong = text.isNotBlank() && rate == null) },
         confirmButton = {
             TextButton({ onClose(); app.change { corrections.setRate(currency, rate!!) } }, enabled = rate != null) { Text(stringResource(R.string.save)) }
         },
@@ -304,7 +321,7 @@ fun AppChoices(onlyLikely: Boolean = false) {
     val shown = apps?.filter { !onlyLikely || it.isLikely || it.packageName in picked } ?: return
     if (shown.isEmpty() && !onlyLikely) Detail(stringResource(R.string.no_apps), Modifier.padding(16.dp))
     shown.forEach { (packageName, name) ->
-        Toggle(name, null, packageName in picked) { isOn ->
+        Toggle(name, null, packageName in picked, inset = if (onlyLikely) 0.dp else 16.dp) { isOn ->
             picked = if (isOn) picked + packageName else picked - packageName
             app.settings.notificationApps = picked
         }

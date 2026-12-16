@@ -15,6 +15,7 @@ import dev.ahmedashraaff.daftar.parsers.BankTransaction
 import dev.ahmedashraaff.daftar.parsers.Kind
 import dev.ahmedashraaff.daftar.parsers.readBankMessage
 import dev.ahmedashraaff.daftar.parsers.transactionTime
+import java.time.Duration
 import java.time.Instant
 
 /** A transaction as one message tells it. [isMoneyOut] is the side that message reported. */
@@ -34,9 +35,10 @@ class Booking(private val dao: LedgerDao) {
     /** What plain rules make of any other message, or null when it names no amount. Never counted until checked. */
     suspend fun guessed(sender: String, text: String, arrivedAt: Instant): Draft? {
         val guess = guess(text) ?: return null
+        val time = transactionTime(text, arrivedAt).toEpochMilli()
         val transaction = Transaction(
             accountId = dao.linkedAccount(sender, "")?.id,
-            otherAccountId = if (guess.kind == GuessedKind.CASH_WITHDRAWAL) cashAccount().id else null,
+            otherAccountId = if (guess.kind == GuessedKind.CASH_WITHDRAWAL) cashAccount(time).id else null,
             amountMinor = guess.amountMinor,
             currency = guess.currency,
             type = when (guess.kind) {
@@ -46,7 +48,7 @@ class Booking(private val dao: LedgerDao) {
                 GuessedKind.CASH_WITHDRAWAL -> TransactionType.TRANSFER
             },
             merchant = null,
-            time = transactionTime(text, arrivedAt).toEpochMilli(),
+            time = time,
             state = TransactionState.NEEDS_CHECK,
         )
         val isMoneyOut = guess.kind == GuessedKind.MONEY_OUT || guess.kind == GuessedKind.CASH_WITHDRAWAL
@@ -93,7 +95,21 @@ class Booking(private val dao: LedgerDao) {
                 dao.update(checked.copy(state = TransactionState.NEEDS_CHECK, duplicateOfId = match.id))
                 return id
             }
-            is Match.Same -> return merge(keep = match.id, other = id)
+            is Match.Same -> {
+                merge(keep = match.id, other = id)
+                // The user has just checked this one, so their answers win over what was read.
+                dao.transaction(match.id)?.let {
+                    dao.update(
+                        it.copy(
+                            accountId = checked.accountId ?: it.accountId,
+                            merchant = checked.merchant ?: it.merchant,
+                            categoryId = checked.categoryId ?: it.categoryId,
+                            state = TransactionState.CONFIRMED,
+                        ),
+                    )
+                }
+                return match.id
+            }
             is Match.OtherHalf -> {
                 val old = known.transaction(match.id)
                 merge(keep = match.id, other = id)
@@ -115,10 +131,12 @@ class Booking(private val dao: LedgerDao) {
         return keep
     }
 
-    suspend fun cashAccount(): Account = dao.cashAccount() ?: create(
-        // Cash is tracked from now on. What was withdrawn before was spent long ago.
-        Account(name = "", type = AccountType.CASH, currency = "EGP", openingAt = System.currentTimeMillis()),
-    )
+    /** Cash is tracked from now on, or from the [first] withdrawal if that just happened. Older ones were spent long ago. */
+    suspend fun cashAccount(first: Long? = null): Account = dao.cashAccount() ?: run {
+        val now = System.currentTimeMillis()
+        val start = first?.takeIf { it in now - JUST_HAPPENED.toMillis()..now } ?: now
+        create(Account(name = "", type = AccountType.CASH, currency = "EGP", openingAt = start))
+    }
 
     /** Fills in the category and exchange rate known at this moment. */
     suspend fun completed(transaction: Transaction): Transaction = transaction.copy(
@@ -188,6 +206,8 @@ class Booking(private val dao: LedgerDao) {
         references: Set<String>,
         directions: Set<Boolean>,
     ): Payment = with(transaction) {
+        // What the user typed in reports its own sides. It may be the payment a message tells about a moment later.
+        val isByHand = sources.isEmpty()
         val from = if (type == TransactionType.EXPENSE || type == TransactionType.TRANSFER) accountId else null
         val to = if (type == TransactionType.EXPENSE) null else receivingAccountId()
         Payment(
@@ -196,9 +216,9 @@ class Booking(private val dao: LedgerDao) {
             time = Instant.ofEpochMilli(time),
             sources = sources,
             references = references,
-            moneyOut = side(from, reported = true in directions),
-            moneyIn = side(to, reported = false in directions),
-            canBeTransfer = !isCardPurchase && type != TransactionType.REFUND && type != TransactionType.CORRECTION &&
+            moneyOut = side(from, reported = true in directions || (isByHand && type == TransactionType.EXPENSE)),
+            moneyIn = side(to, reported = false in directions || (isByHand && type == TransactionType.INCOME)),
+            canBeTransfer = !isByHand && !isCardPurchase && type != TransactionType.REFUND && type != TransactionType.CORRECTION &&
                 (otherAccountId == null || otherAccountId != dao.cashAccount()?.id),
         )
     }
@@ -216,7 +236,7 @@ class Booking(private val dao: LedgerDao) {
             otherAccountId = when (kind) {
                 Kind.TRANSFER_IN -> account?.id
                 Kind.TRANSFER_OUT -> other?.id
-                Kind.CASH_WITHDRAWAL -> cashAccount().id
+                Kind.CASH_WITHDRAWAL -> cashAccount(read.occurredAt.toEpochMilli()).id
                 else -> null
             },
             amountMinor = read.amountMinor,
@@ -257,3 +277,6 @@ class Booking(private val dao: LedgerDao) {
 
     private suspend fun create(account: Account) = account.copy(id = dao.insert(account))
 }
+
+/** How long ago a withdrawal can be and still be the cash now in hand. */
+private val JUST_HAPPENED: Duration = Duration.ofDays(1)

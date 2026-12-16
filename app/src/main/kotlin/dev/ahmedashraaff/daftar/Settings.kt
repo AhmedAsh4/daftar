@@ -45,6 +45,9 @@ class Settings(context: Context) {
     /** Kinds of access the app has had, so losing one can be told from never having it. */
     var knownAccess by names("knownAccess")
 
+    /** Whether SMS was ever readable. Never having allowed it is a choice, and no reason for a warning. */
+    var hasReadSms by flag("hasReadSms", false)
+
     var lastVersion by number("lastVersion", 0)
 
     private fun flag(key: String, default: Boolean) =

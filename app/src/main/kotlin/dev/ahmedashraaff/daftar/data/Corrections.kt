@@ -73,7 +73,9 @@ class Corrections(private val database: DaftarDatabase) {
     }
 
     /** Takes back a [dismiss] from a moment ago. */
-    suspend fun putBack(transactions: List<Transaction>) = database.withTransaction { transactions.forEach { dao.update(it) } }
+    suspend fun putBack(transactions: List<Transaction>) = database.withTransaction {
+        transactions.forEach { old -> dao.update(old.copy(duplicateOfId = old.duplicateOfId?.takeIf { dao.transaction(it) != null })) }
+    }
 
     suspend fun restore(id: Long) = database.withTransaction {
         dao.transaction(id)?.let { dao.update(it.copy(state = TransactionState.CONFIRMED)) }

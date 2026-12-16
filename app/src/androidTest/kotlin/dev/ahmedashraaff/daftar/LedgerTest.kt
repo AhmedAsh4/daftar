@@ -26,6 +26,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Keeps test keys and data away from the app's own. */
 class TestContext(base: Context, name: String) : ContextWrapper(base) {
@@ -96,6 +99,24 @@ class LedgerTest {
         sms(purchase)
         sms(purchase, sent = start.plusSeconds(90), inboxId = 7)
         assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun theSameWordsHoursLaterAreASecondPaymentEvenIfTheFirstWasOnlyFoundInTheInbox() {
+        sms(purchase, inboxId = 7)
+        sms(purchase, minute = 300)
+        assertEquals(2, rows().size)
+    }
+
+    @Test
+    fun aWithdrawalThatStartsCashTrackingIsInTheCashBalance() {
+        val sent = Instant.now().minusSeconds(120)
+        val day = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT).format(sent.atZone(ZoneId.of("Africa/Cairo")))
+        runBlocking {
+            ledger.record(Captured(Source.SMS, "CA-Egypt", "تم خصم 500.00 جم من حساب ***2468 يوم $day  - سحب banki ATM  يمكنك متابعة الرصيد المتاح جم 420.00", sent, sent))
+        }
+        val cash = runBlocking { database.books().accounts().first() }.single { it.account.type == AccountType.CASH }
+        assertEquals(50000L, cash.balanceMinor)
     }
 
     @Test

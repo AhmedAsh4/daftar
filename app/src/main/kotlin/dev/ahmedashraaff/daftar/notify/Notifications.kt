@@ -2,7 +2,6 @@ package dev.ahmedashraaff.daftar.notify
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -160,21 +159,8 @@ class Notifications(private val app: Context) {
         .setSmallIcon(R.drawable.ic_notification)
         .setColor(app.getColor(R.color.marigold_amber))
         .setAutoCancel(true)
-        .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-        .setPublicVersion(hidden(channel))
-
-    private fun hidden(channel: String): Notification = NotificationCompat.Builder(context, channel)
-        .setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle(
-            context.getString(
-                when (channel) {
-                    CASH -> R.string.what_did_you_spend
-                    ALERTS -> R.string.alerts
-                    else -> R.string.new_transaction
-                },
-            ),
-        )
-        .build()
+        // A version without amounts would not do: many phones show the full one on the lock screen anyway.
+        .setVisibility(NotificationCompat.VISIBILITY_SECRET)
 
     @SuppressLint("MissingPermission") // Checked here; lint does not see through the version test.
     private fun show(tag: String, id: Int, builder: NotificationCompat.Builder) {

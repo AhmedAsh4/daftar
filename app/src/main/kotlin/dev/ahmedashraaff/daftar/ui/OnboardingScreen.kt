@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,7 +30,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.R
-import kotlinx.coroutines.launch
 
 private enum class Step { LANGUAGE, SMS, APPS, ALERTS, CASH, BATTERY, LOCK }
 
@@ -41,7 +39,6 @@ fun OnboardingScreen(onDone: () -> Unit) {
     val app = LocalApp.current
     val context = LocalContext.current
     val activity = LocalActivity.current as? MainActivity
-    val scope = rememberCoroutineScope()
     val access = rememberAccess()
     var index by rememberSaveable { mutableIntStateOf(0) }
     val canLock = context.getSystemService(KeyguardManager::class.java).isDeviceSecure
@@ -84,11 +81,11 @@ fun OnboardingScreen(onDone: () -> Unit) {
 
         Step.CASH -> {
             var text by rememberSaveable { mutableStateOf("") }
-            val cash = readAmount(text)
+            val cash = readAmount(text)?.takeIf { it >= 0 }
             StepPage(
                 stringResource(R.string.welcome_cash), null, stringResource(R.string.next),
-                { scope.launch { app.startCash(cash ?: 0); next() } }, isOn = cash != null,
-                onSkip = { scope.launch { app.startCash(0); next() } },
+                { app.change { startCash(cash ?: 0) }; next() }, isOn = cash != null,
+                onSkip = { app.change { startCash(0) }; next() },
             ) { AmountField(stringResource(R.string.amount), text, { text = it }, isBig = true) }
         }
 

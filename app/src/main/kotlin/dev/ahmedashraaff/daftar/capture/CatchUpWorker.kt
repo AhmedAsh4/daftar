@@ -33,6 +33,7 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             }
             app.ledger.forgetOldIgnored()
             if (app.canReadSms()) scan()
+            if (BuildConfig.DEBUG) Log.i("Daftar", "After catch-up: ${app.database.ledger().totals()}")
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -55,6 +56,7 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             arrayOf(since.toString()),
             "${Sms.DATE} ASC",
         ) ?: error("The SMS inbox is not available")
+        val startedAt = System.currentTimeMillis()
         var newest = scannedTo
         var failed: Exception? = null
         cursor.use {
@@ -83,6 +85,8 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             }
         }
         // Saved only after a full pass. A message dated in the future must not hide later ones.
+        // An inbox with nothing in it was still read, so what comes next is news and not history.
+        if (newest == 0L && failed == null) newest = startedAt
         preferences.edit { putLong(SCANNED_TO, minOf(newest, System.currentTimeMillis())) }
         failed?.let { throw it }
     }

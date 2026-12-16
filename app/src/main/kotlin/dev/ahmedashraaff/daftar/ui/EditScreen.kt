@@ -55,7 +55,10 @@ import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
@@ -63,17 +66,29 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.math.abs
 
-private val CURRENCIES = listOf("EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR", "TRY")
+val CURRENCIES = listOf("EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR", "TRY")
 
 /** One form for a new transaction, one to check and one to change. */
 @Composable
 fun EditScreen(id: Long, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val accounts = observe { accounts() }?.map { it.account } ?: return
     val categories = observe { categories() } ?: return
-    if (id == 0L) return Form(null, emptyList(), accounts, categories, onBack, openOther)
-    val row = observe(id) { row(id) } ?: return
+    if (id == 0L) return Form(null, emptyList(), accounts, categories, onBack) { _, _ -> }
+    val app = LocalApp.current
+    // Outlives the form, which goes away as soon as its transaction has become part of the other one.
+    val scope = rememberCoroutineScope()
+    val merge: (Long, Long) -> Unit = { keep, other ->
+        scope.launch {
+            withContext(NonCancellable) { app.corrections.merge(keep, other) }
+            app.notifications.cancelReview(keep)
+            app.notifications.cancelReview(other)
+            openOther(keep)
+        }
+    }
+    val found = observe(id) { row(id).map { listOfNotNull(it) } } ?: return
     val messages = observe(id) { messages(id) } ?: return
-    Form(row, messages, accounts, categories, onBack, openOther)
+    val row = found.firstOrNull() ?: return Missing(onBack)
+    Form(row, messages, accounts, categories, onBack, merge)
 }
 
 @Composable
@@ -83,11 +98,11 @@ private fun Form(
     accounts: List<Account>,
     categories: List<Category>,
     onBack: () -> Unit,
-    openOther: (Long) -> Unit,
+    merge: (keep: Long, other: Long) -> Unit,
 ) {
     val app = LocalApp.current
     val resources = LocalContext.current.resources
-    val scope = rememberCoroutineScope()
+    val once = rememberOnce()
     val old = row?.transaction
     val isGuess = old?.state == TransactionState.NEEDS_CHECK
 
@@ -102,22 +117,17 @@ private fun Form(
     var categoryId by rememberSaveable { mutableStateOf(old?.categoryId) }
     var time by rememberSaveable { mutableStateOf(old?.time ?: System.currentTimeMillis()) }
     var isLeaving by remember { mutableStateOf(false) }
-    var isSaving by remember { mutableStateOf(false) }
 
     val amountMinor = readAmount(amount, currency)?.takeIf { it > 0 }
     val edit = amountMinor?.let { Edit(it, currency, type, accountId, otherId, merchant, categoryId, time) }
     val isChanged = if (old == null) amount.isNotBlank() || merchant.isNotBlank() else edit != old.toEdit()
-    val leave = { if (isChanged && !isSaving) isLeaving = true else onBack() }
+    val leave = { if (isChanged) isLeaving = true else onBack() }
     BackHandler(isChanged) { leave() }
     if (isLeaving) Ask(stringResource(R.string.discard_changes), stringResource(R.string.discard), onBack) { isLeaving = false }
 
     fun change(block: suspend () -> Unit) {
-        if (isSaving) return
-        isSaving = true
-        scope.launch {
-            block()
-            old?.let { app.notifications.cancelReview(it.id) }
-            app.checkBudgets()
+        once {
+            app.change { block(); old?.let { notifications.cancelReview(it.id) } }
             onBack()
         }
     }
@@ -131,9 +141,9 @@ private fun Form(
             },
         ),
         onBack = leave,
-        actions = { if (row != null) Menu(row, messages, ::change, openOther) },
+        actions = { if (row != null) Menu(row, messages, ::change, merge) },
         button = stringResource(R.string.save),
-        isButtonOn = edit != null && !isSaving,
+        isButtonOn = edit != null,
         onButton = {
             if (edit != null) change { if (old == null) app.corrections.add(edit) else app.corrections.edit(old.id, edit) }
         },
@@ -247,9 +257,8 @@ private fun Messages(messages: List<Message>) = Column(verticalArrangement = Arr
 }
 
 @Composable
-private fun Menu(row: TransactionRow, messages: List<Message>, change: (suspend () -> Unit) -> Unit, openOther: (Long) -> Unit) {
+private fun Menu(row: TransactionRow, messages: List<Message>, change: (suspend () -> Unit) -> Unit, merge: (Long, Long) -> Unit) {
     val app = LocalApp.current
-    val scope = rememberCoroutineScope()
     val id = row.transaction.id
     var isOpen by remember { mutableStateOf(false) }
     var isMerging by remember { mutableStateOf(false) }
@@ -270,12 +279,9 @@ private fun Menu(row: TransactionRow, messages: List<Message>, change: (suspend 
     if (isMerging) {
         MergeDialog(row, { isMerging = false }) { other ->
             isMerging = false
-            scope.launch {
-                // Of one purchase in dollars and in pounds, the pounds are what left the account.
-                val keep = if (other.transaction.currency == "EGP" && row.transaction.currency != "EGP") other else row
-                app.corrections.merge(keep.transaction.id, (if (keep === row) other else row).transaction.id)
-                openOther(keep.transaction.id)
-            }
+            // Of one purchase in dollars and in pounds, the pounds are what left the account.
+            val keep = if (other.transaction.currency == "EGP" && row.transaction.currency != "EGP") other else row
+            merge(keep.transaction.id, (if (keep === row) other else row).transaction.id)
         }
     }
 }

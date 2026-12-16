@@ -166,6 +166,66 @@ class BooksTest {
     }
 
     @Test
+    fun mergingTwoAccountsDoesNotCountTheMoveBetweenThem() = runBlocking {
+        val one = corrections.save(Account(name = "One", type = AccountType.BANK, currency = "EGP", openingAt = 1, openingBalanceMinor = 10000))
+        val two = corrections.save(Account(name = "Two", type = AccountType.BANK, currency = "EGP", openingAt = 1, openingBalanceMinor = 10000))
+        corrections.add(Edit(3000, type = TransactionType.TRANSFER, accountId = one, otherAccountId = two, time = start.toEpochMilli()))
+        corrections.mergeAccounts(one, two)
+        assertEquals(10000L, database.books().accounts().first().single { it.account.id == two }.balanceMinor)
+    }
+
+    @Test
+    fun aPaymentTypedInBeforeItsMessageIsCountedOnce() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val card = rows().single().transaction.accountId
+        corrections.add(Edit(9900, accountId = card, merchant = "coffee", time = start.plusSeconds(7200).toEpochMilli()))
+        message(purchase.replace("245.50", "99.00"), "CA-Egypt", minute = 122)
+        assertEquals(2, rows().size)
+        assertEquals("coffee", rows().first().transaction.merchant)
+        assertEquals(24550L + 9900, spent())
+    }
+
+    @Test
+    fun cashSpentByHandNeverBecomesAMoveBetweenAccounts() = runBlocking {
+        message(purchase, "CA-Egypt")
+        corrections.add(Edit(5000, accountId = corrections.cashAccount().id, time = start.toEpochMilli()))
+        message(purchase.replace("245.50", "50.00"), "CA-Egypt", minute = 1)
+        assertEquals(3, rows().size)
+        assertEquals(24550L + 10000, spent())
+    }
+
+    @Test
+    fun whatTheUserTypedWinsWhenACheckedGuessJoinsAnotherPayment() = runBlocking {
+        val bank = message(purchase, "CA-Egypt")!!
+        val guess = message("You paid EGP 245.50 at TEST MARKET", "SomeApp", minute = 30, source = Source.NOTIFICATION)!!
+        corrections.edit(guess, Edit(24550, accountId = row(bank).transaction.accountId, merchant = "My shop", categoryId = 2, time = start.toEpochMilli()))
+        val only = rows().single().transaction
+        assertEquals("My shop", only.merchant)
+        assertEquals(2L, only.categoryId)
+        assertEquals(TransactionState.CONFIRMED, only.state)
+    }
+
+    @Test
+    fun aBackupIsNeverWrittenWithoutAPassphrase() {
+        val file = File(context.dir, "copy.db")
+        assertThrows(IllegalArgumentException::class.java) { Backup(context).save(Uri.fromFile(file), "") }
+        assertTrue(!file.exists())
+    }
+
+    @Test
+    fun aFailedRestoreLeavesTheKeyOfTheCurrentDataAlone() {
+        message(purchase, "CA-Egypt")
+        database.close()
+        val key = File(context.dir, "database.key")
+        val before = key.readBytes()
+        val notABackup = File(context.dir, "other.db").apply { writeText("not a backup") }
+        assertThrows(Exception::class.java) { Backup(context).prepareRestore(Uri.fromFile(notABackup), "passphrase") }
+        assertTrue(before.contentEquals(key.readBytes()))
+        open()
+        assertEquals(1, rows().size)
+    }
+
+    @Test
     fun deletingACategoryKeepsItsTransactions() = runBlocking {
         val id = corrections.add(Edit(1000, accountId = null, categoryId = 5, time = 1))
         database.books().save(Budget(5, 100000))

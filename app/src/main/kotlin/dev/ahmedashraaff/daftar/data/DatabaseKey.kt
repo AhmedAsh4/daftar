@@ -31,15 +31,32 @@ object DatabaseKey {
             check(!databaseExists) { "The database exists but its key is missing" }
             ByteArray(KEY_BYTES).also { SecureRandom().nextBytes(it); file.write(wrap(it)) }
         }
-        return key.joinToString("", "x'", "'") { "%02x".format(it) }.toByteArray(Charsets.US_ASCII)
+        return key.inRawForm()
     }
 
-    /** A new key for data restored from a backup, when the old one no longer works. The old file is kept. */
-    fun replaceBroken(context: Context): ByteArray {
-        val file = File(context.noBackupFilesDir, "database.key")
-        if (file.exists()) check(file.renameTo(File(file.path + ".broken"))) { "Could not set the broken key aside" }
-        return loadOrCreate(context, databaseExists = false)
+    private fun ByteArray.inRawForm() = joinToString("", "x'", "'") { "%02x".format(it) }.toByteArray(Charsets.US_ASCII)
+
+    /** A new key for data restored from a backup, when the old one no longer works. It waits for [useNext]. */
+    fun createNext(context: Context): ByteArray {
+        val key = ByteArray(KEY_BYTES).also { SecureRandom().nextBytes(it) }
+        AtomicFile(next(context)).write(wrap(key))
+        return key.inRawForm()
     }
+
+    fun forgetNext(context: Context) = AtomicFile(next(context)).delete()
+
+    /** Switches to the key from [createNext], if there is one. The old key is set aside, never deleted. */
+    fun useNext(context: Context) {
+        val next = next(context)
+        if (!next.exists()) return
+        val file = File(context.noBackupFilesDir, "database.key")
+        if (file.exists()) {
+            check(file.renameTo(File(file.path + ".broken-${System.currentTimeMillis()}"))) { "Could not set the broken key aside" }
+        }
+        check(next.renameTo(file)) { "Could not switch to the new key" }
+    }
+
+    private fun next(context: Context) = File(context.noBackupFilesDir, "database.key.next")
 
     private fun AtomicFile.write(bytes: ByteArray) {
         val stream = startWrite()

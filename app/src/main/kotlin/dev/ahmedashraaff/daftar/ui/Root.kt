@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
@@ -39,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -126,7 +126,10 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
     val nav = rememberNavController()
     val current = nav.currentBackStackEntryAsState().value?.destination?.route
     val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
-    val back: () -> Unit = { nav.popBackStack() }
+    // A second tap while a screen is leaving must not close the one under it as well.
+    val back: () -> Unit = {
+        if (nav.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED && nav.previousBackStackEntry != null) nav.popBackStack()
+    }
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val month = YearMonth.parse(monthText)
     val onMonth: (YearMonth) -> Unit = { monthText = it.toString() }
@@ -147,12 +150,13 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.REVIEW) { ReviewScreen(open) }
             composable(Screen.BUDGETS) { BudgetsScreen(month, onMonth) }
             composable(Screen.SETTINGS) { SettingsScreen(open, onTheme) }
-            composable("edit/{id}") { EditScreen(it.id(), back) { id -> back(); open(Screen.edit(id)) } }
+            composable("edit/{id}") { EditScreen(it.id(), back) { id -> nav.navigate(Screen.edit(id)) { popUpTo("edit/{id}") { inclusive = true } } } }
             composable("cash?counting={counting}&text={text}") {
                 CashScreen(it.arguments?.getString("counting") == "true", it.arguments?.getString("text").orEmpty(), back)
             }
             composable("messages/{outcome}") {
-                MessagesScreen(Outcome.valueOf(it.arguments?.getString("outcome").orEmpty()), open, back)
+                val name = it.arguments?.getString("outcome")
+                MessagesScreen(Outcome.entries.firstOrNull { outcome -> outcome.name == name } ?: Outcome.UNSURE, open, back)
             }
             composable(Screen.ACCOUNTS) { AccountsScreen(open, back) }
             composable("account/{id}") { AccountScreen(it.id(), back) }
