@@ -30,12 +30,9 @@ android {
 
     buildTypes {
         // Only 64-bit ARM phones are fast enough for a model. On others Daftar works without one.
-        release { externalNativeBuild.cmake { abiFilters("arm64-v8a") } }
         debug { externalNativeBuild.cmake { abiFilters("arm64-v8a", "x86_64") } }
-    }
-
-    buildTypes {
         release {
+            externalNativeBuild.cmake { abiFilters("arm64-v8a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
