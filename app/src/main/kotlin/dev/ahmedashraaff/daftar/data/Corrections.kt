@@ -52,12 +52,15 @@ class Corrections(private val database: DaftarDatabase) {
         booking.rebook(id)
     }
 
-    /** Not spending after all, but a move to another of the user's accounts. */
+    /** Not spending after all, but a move between the user's accounts. Money that came in stays in its account. */
     suspend fun makeTransfer(id: Long, toAccountId: Long?) = database.withTransaction {
         val old = dao.transaction(id) ?: return@withTransaction
+        val cameIn = toAccountId == null && (old.type == TransactionType.INCOME || old.type == TransactionType.REFUND)
         dao.update(
             old.copy(
-                type = TransactionType.TRANSFER, otherAccountId = toAccountId, categoryId = null,
+                type = TransactionType.TRANSFER, categoryId = null,
+                accountId = old.accountId.takeIf { !cameIn },
+                otherAccountId = if (cameIn) old.accountId else toAccountId,
                 state = TransactionState.CONFIRMED, duplicateOfId = null,
             ),
         )

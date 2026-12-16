@@ -216,8 +216,8 @@ class Booking(private val dao: LedgerDao) {
             time = Instant.ofEpochMilli(time),
             sources = sources,
             references = references,
-            moneyOut = side(from, reported = true in directions || (isByHand && type == TransactionType.EXPENSE)),
-            moneyIn = side(to, reported = false in directions || (isByHand && type == TransactionType.INCOME)),
+            moneyOut = side(from, reported = true in directions || (isByHand && from != null)),
+            moneyIn = side(to, reported = false in directions || (isByHand && to != null)),
             canBeTransfer = !isByHand && !isCardPurchase && type != TransactionType.REFUND && type != TransactionType.CORRECTION &&
                 (otherAccountId == null || otherAccountId != dao.cashAccount()?.id),
         )

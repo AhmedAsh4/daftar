@@ -42,7 +42,8 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
     /** Gives messages that were not understood another chance, after an update that may read them. */
     suspend fun readAgain() = dao.unrecorded().forEach {
         try {
-            database.withTransaction { file(it) }
+            // It may have arrived again or been settled since the list was read.
+            database.withTransaction { dao.message(it.id)?.takeIf { now -> now.outcome != Outcome.RECORDED }?.let { now -> file(now) } }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

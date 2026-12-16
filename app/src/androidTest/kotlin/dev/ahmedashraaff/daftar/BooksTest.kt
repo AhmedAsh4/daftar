@@ -206,6 +206,41 @@ class BooksTest {
     }
 
     @Test
+    fun incomingMoneyThatWasMyOwnTransferStillArrives() = runBlocking {
+        val account = corrections.save(Account(name = "One", type = AccountType.BANK, currency = "EGP", openingAt = 1, openingBalanceMinor = 10000))
+        val id = corrections.add(Edit(3000, type = TransactionType.INCOME, accountId = account, time = start.toEpochMilli()))
+        corrections.makeTransfer(id, toAccountId = null)
+        assertEquals(13000L, database.books().accounts().first().single { it.account.id == account }.balanceMinor)
+    }
+
+    @Test
+    fun aWithdrawalTypedInBeforeItsMessageIsCountedOnce() = runBlocking {
+        val withdrawal = "تم خصم 1500.00 جم من حساب ***2468 يوم 15/03  - سحب banki ATM  يمكنك متابعة الرصيد المتاح جم 420.00"
+        val first = message(withdrawal, "CA-Egypt")!!
+        val bank = row(first).transaction.accountId
+        corrections.dismiss(listOf(first))
+        val time = start.plusSeconds(7200).toEpochMilli()
+        corrections.add(
+            Edit(70000, type = TransactionType.TRANSFER, accountId = bank, otherAccountId = corrections.cashAccount().id, time = time),
+        )
+        val heard = message(withdrawal.replace("1500.00", "700.00"), "CA-Egypt", minute = 120)!!
+        assertEquals(TransactionType.TRANSFER, row(heard).transaction.type)
+        assertEquals(1, rows().count { it.transaction.amountMinor == 70000L })
+    }
+
+    @Test
+    fun aRefundTypedInBeforeItsMessageIsCountedOnce() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val card = rows().single().transaction.accountId
+        corrections.add(Edit(5000, type = TransactionType.REFUND, accountId = card, time = start.toEpochMilli()))
+        val guess = message("You paid EGP 50.00 - refund from TEST MARKET", "SomeApp", minute = 1, source = Source.NOTIFICATION)!!
+        assertEquals(TransactionState.NEEDS_CHECK, row(guess).transaction.state)
+        assertEquals(24550L - 5000, spent())
+        corrections.edit(guess, Edit(5000, type = TransactionType.REFUND, accountId = card, time = start.toEpochMilli()))
+        assertEquals(24550L - 5000, spent())
+    }
+
+    @Test
     fun aBackupIsNeverWrittenWithoutAPassphrase() {
         val file = File(context.dir, "copy.db")
         assertThrows(IllegalArgumentException::class.java) { Backup(context).save(Uri.fromFile(file), "") }
