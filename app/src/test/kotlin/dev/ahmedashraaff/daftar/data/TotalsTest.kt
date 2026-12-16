@@ -102,5 +102,11 @@ class TotalsTest {
         assertEquals("Eating out", category("غدا"))
         assertEquals("Fuel", category("CHILLOUT 004"))
         assertNull(category("UNKNOWN PLACE"))
+        assertEquals("Subscriptions", category("Google GOOGLE*ONE 01M"))
+        assertEquals("Fuel", category("WATANYA TEST"))
+        // Banks hide most letters of a person's name. One star only joins a payment service and its shop.
+        assertEquals("People", category("TEST P***** N****"))
+        assertEquals("People", category("تجربة ا******"))
+        assertNull(category("PAYTEST*UNKNOWN PLACE"))
     }
 }

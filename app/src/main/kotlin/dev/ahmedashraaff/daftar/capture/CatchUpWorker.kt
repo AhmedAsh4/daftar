@@ -31,6 +31,7 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             app.noticeLostAccess()
             if (app.settings.lastVersion != BuildConfig.VERSION_CODE) {
                 app.ledger.readAgain()
+                app.ledger.categoriseAgain()
                 app.settings.lastVersion = BuildConfig.VERSION_CODE
             }
             app.ledger.forgetOldIgnored()

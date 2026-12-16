@@ -53,6 +53,14 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
         }
     }
 
+    /** Gives purchases without a category the one that an update has learned for their shop. */
+    suspend fun categoriseAgain() = database.withTransaction {
+        database.books().uncategorised().forEach { old ->
+            val new = booking.completed(old)
+            if (new != old) dao.update(new)
+        }
+    }
+
     /**
      * Puts a better [reading] of a message into the guess made from it. It stays a guess. Returns its
      * transaction, or null when the user or another message has settled it in the meantime.

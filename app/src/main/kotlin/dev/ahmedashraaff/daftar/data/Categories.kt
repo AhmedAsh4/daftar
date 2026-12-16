@@ -30,24 +30,28 @@ fun merchantKey(merchant: String): String =
 
 /** The starter category for a merchant, or null. Matches whole words, or the start of one for longer names. */
 fun starterCategoryId(merchant: String): Long? {
+    if (HIDDEN_NAME in merchant) return STARTER_CATEGORIES.first { it.nameEn == "People" }.id
     val key = " ${merchantKey(merchant)} "
     return KEYWORDS.firstNotNullOfOrNull { (category, words) ->
         category.takeIf { words.any { if (it.length >= 5) " $it" in key else " $it " in key } }
     }?.let { name -> STARTER_CATEGORIES.first { it.nameEn == name }.id }
 }
 
+/** How banks write a person's name: "TEST P***** N****". */
+private const val HIDDEN_NAME = "**"
+
 private val NOT_LETTERS = Regex("""[^\p{L}]+""")
 
 private val KEYWORDS = listOf(
     "Bank fees" to "رسوم عمولة fees commission",
     "Phone and internet" to "vodafone orange etisalat recharge tedata شحن موبايل انترنت إنترنت نت",
-    "Subscriptions" to "netflix spotify youtube shahid watchit openai anthropic claude chatgpt icloud اشتراك",
-    "Fuel" to "chillout wataniya taqa mobil totalenergies petrol misrpetroleum gas بنزين وقود سولار",
+    "Subscriptions" to "netflix spotify youtube shahid watchit openai anthropic claude chatgpt icloud google oracle porkbun godaddy namecheap github اشتراك",
+    "Fuel" to "chillout wataniya watanya taqa mobil totalenergies petrol misrpetroleum gas بنزين وقود سولار",
     "Transport" to "uber careem didi indrive swvl parking garage مواصلات اوبر أوبر كريم تاكسي ميكروباص اتوبيس أتوبيس مترو قطار جراج توكتوك",
     "Eating out" to "talabat elmenus mcdonald kfc pizza burger starbucks cilantro costa cafe coffee restaurant bakery " +
-        "cinnabon bazooka hardees buffalo shawerma patisserie grill غدا غداء عشا عشاء فطار اكل أكل قهوة كافيه مطعم شاي",
+        "cinnabon dunkin bazooka hardees buffalo shawerma patisserie grill غدا غداء عشا عشاء فطار اكل أكل قهوة كافيه مطعم شاي",
     "Groceries" to "carrefour seoudi gourmet kazyon bim spinneys oscar ragab hyperone hypermarket supermarket market " +
-        "breadfast lulu fathalla grocery سوبرماركت ماركت بقالة خضار فاكهة لحمة فراخ عيش بيم كازيون",
+        "breadfast lulu fathalla imtenan grocery سوبرماركت ماركت بقالة خضار فاكهة لحمة فراخ عيش بيم كازيون",
     "Health" to "pharmacy pharmacies ezaby seif hospital clinic medical dental vezeeta صيدلية دوا دواء دكتور مستشفى عيادة تحاليل",
     "Education" to "school university academy udemy coursera tuition bookstore مدرسة جامعة كورس درس دروس كتب مصاريف",
     "Entertainment" to "cinema vox steam playstation sony theatre bowling سينما مسرح",

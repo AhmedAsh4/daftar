@@ -17,6 +17,7 @@ import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Installment
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
@@ -84,6 +85,17 @@ class BooksTest {
         assertEquals(bank, row(next).transaction.accountId)
         corrections.accept(listOf(next))
         assertEquals(15000, spent())
+    }
+
+    @Test
+    fun anUpdateGivesOldPurchasesACategory() = runBlocking {
+        fun bought(merchant: String, categoryId: Long? = null) = Transaction(
+            accountId = null, amountMinor = 5000, currency = "EGP", type = TransactionType.EXPENSE,
+            merchant = merchant, categoryId = categoryId, time = start.toEpochMilli(), state = TransactionState.CONFIRMED,
+        )
+        val (person, known, unknown) = listOf(bought("TEST P***** N****"), bought("CARREFOUR", 9), bought("NOBODY KNOWS")).map { database.ledger().insert(it) }
+        ledger.categoriseAgain()
+        assertEquals(listOf(15L, 9L, null), listOf(person, known, unknown).map { row(it).transaction.categoryId })
     }
 
     @Test
