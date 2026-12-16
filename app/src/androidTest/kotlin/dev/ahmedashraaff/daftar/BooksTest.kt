@@ -234,9 +234,10 @@ class BooksTest {
         val card = rows().single().transaction.accountId
         corrections.add(Edit(5000, type = TransactionType.REFUND, accountId = card, time = start.toEpochMilli()))
         val guess = message("You paid EGP 50.00 - refund from TEST MARKET", "SomeApp", minute = 1, source = Source.NOTIFICATION)!!
-        assertEquals(TransactionState.NEEDS_CHECK, row(guess).transaction.state)
+        // The app named no account, so the user is asked.
+        assertNotNull(row(guess).transaction.duplicateOfId)
         assertEquals(24550L - 5000, spent())
-        corrections.edit(guess, Edit(5000, type = TransactionType.REFUND, accountId = card, time = start.toEpochMilli()))
+        corrections.settleDuplicate(guess, isSame = true)
         assertEquals(24550L - 5000, spent())
     }
 
