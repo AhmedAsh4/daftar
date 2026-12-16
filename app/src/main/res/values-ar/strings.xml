@@ -179,6 +179,35 @@
     <string name="delete_category_question">إزالة %1$s؟ ستصبح معاملاته بدون تصنيف.</string>
     <string name="pounds_for_one">كم جنيهًا مقابل 1 %1$s</string>
     <string name="no_foreign">لا توجد مصروفات بعملات أخرى</string>
+    <string name="type_gold">ذهب</string>
+    <string name="karat_gold">ذهب عيار %1$d</string>
+    <string name="purity">العيار</string>
+    <string name="weight_now">الوزن الآن</string>
+    <string name="pounds_for_gram">سعر جرام %1$s بالجنيه</string>
+    <string name="net_worth">صافي ما تملكه</string>
+    <string name="without_accounts">بدون %1$s</string>
+    <string name="list_comma">"، "</string>
+
+    <!-- Installments -->
+    <string name="installments">الأقساط</string>
+    <string name="installment">قسط</string>
+    <string name="installments_due">أقساط باقية هذا الشهر</string>
+    <string name="no_installments">لا توجد أقساط</string>
+    <string name="left_to_pay">الباقي للسداد</string>
+    <string name="next_and_left">%1$s، %2$s</string>
+    <string name="paid_off">تم السداد</string>
+    <string name="monthly_amount">القسط الشهري</string>
+    <string name="number_of_months">عدد الشهور</string>
+    <string name="first_payment">أول قسط</string>
+    <string name="remove_question">إزالة %1$s؟</string>
+    <plurals name="payments_left">
+        <item quantity="zero">لا أقساط باقية</item>
+        <item quantity="one">باقي قسط واحد</item>
+        <item quantity="two">باقي قسطان</item>
+        <item quantity="few">باقي %1$d أقساط</item>
+        <item quantity="many">باقي %1$d قسطًا</item>
+        <item quantity="other">باقي %1$d قسط</item>
+    </plurals>
     <string name="no_apps">لم يتم العثور على تطبيقات</string>
 
     <!-- Backup -->

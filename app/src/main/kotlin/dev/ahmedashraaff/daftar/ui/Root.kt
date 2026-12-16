@@ -74,11 +74,13 @@ object Screen {
     const val RESTORE = "restore"
     const val SHARE = "share"
     const val MODELS = "models"
+    const val INSTALLMENTS = "installments"
 
-    /** Id 0 is a new one, here and in the next two. */
+    /** Id 0 is a new one, here and in the next three. */
     fun edit(transactionId: Long) = "edit/$transactionId"
     fun account(id: Long) = "account/$id"
     fun category(id: Long) = "category/$id"
+    fun installment(id: Long) = "installment/$id"
     fun messages(outcome: Outcome) = "messages/$outcome"
     fun cash(isCounting: Boolean = false, text: String = "") = "cash?counting=$isCounting&text=${Uri.encode(text)}"
 }
@@ -170,6 +172,8 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.RESTORE) { RestoreScreen(back) }
             composable(Screen.SHARE) { ShareScreen(back) }
             composable(Screen.MODELS) { ModelsScreen(back) }
+            composable(Screen.INSTALLMENTS) { InstallmentsScreen(open, back) }
+            composable("installment/{id}") { InstallmentScreen(it.id(), back) }
         }
     }
 }

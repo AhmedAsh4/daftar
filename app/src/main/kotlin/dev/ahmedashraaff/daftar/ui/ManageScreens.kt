@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,20 +50,44 @@ import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountRow
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.GOLD
 import dev.ahmedashraaff.daftar.data.RATE_DIGITS
 import dev.ahmedashraaff.daftar.data.STARTER_CATEGORIES
+import dev.ahmedashraaff.daftar.data.worthOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
+import java.time.LocalDate
 
 // Lists the user keeps in order: accounts, categories, rates, apps and banks.
 
 @Composable
 fun AccountsScreen(open: (String) -> Unit, onBack: () -> Unit) {
     val resources = LocalContext.current.resources
-    val accounts = observe { accounts() }.orEmpty()
+    val accounts = observe { accounts() }
+    val rates = observe { rates() }
+    val plans = observe { installments() }
     Page(stringResource(R.string.accounts), onBack, { PlusButton { open(Screen.account(0)) } }) { padding ->
+        if (accounts == null || rates == null || plans == null) return@Page
+        val owed = plans.sumOf { it.leftMinor(LocalDate.now()) }
+        val worth = worthOf(accounts, rates.associate { it.currency to it.egpRateMicros }, owed)
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            item {
+                val unknown = worth.unknown.joinToString(stringResource(R.string.list_comma)) { it.label(resources) }
+                Line(
+                    stringResource(R.string.net_worth),
+                    detail = unknown.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.without_accounts, it) },
+                ) { Amount(worth.totalMinor) }
+            }
+            items(worth.missingRates, key = { "rate $it" }) {
+                Line(stringResource(R.string.no_rate_for, currencyName(it, resources)), onClick = { open(Screen.RATES) })
+            }
+            if (owed > 0) {
+                item {
+                    Line(stringResource(R.string.installments), onClick = { open(Screen.INSTALLMENTS) }) { Amount(-owed) }
+                }
+            }
+            item { HorizontalDivider() }
             items(accounts, key = { it.account.id }) { row ->
                 Line(row.account.label(resources), detail = stringResource(row.account.type.title), onClick = { open(Screen.account(row.account.id)) }) {
                     row.balanceMinor?.let { Amount(it, row.account.currency) }
@@ -77,6 +102,7 @@ private val AccountType.title get() = when (this) {
     AccountType.CARD -> R.string.type_card
     AccountType.WALLET -> R.string.type_wallet
     AccountType.CASH -> R.string.cash
+    AccountType.GOLD -> R.string.type_gold
 }
 
 @Composable
@@ -100,8 +126,9 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
     var into by remember { mutableStateOf<Account?>(null) }
     val isCash = old?.type == AccountType.CASH
     var currency by rememberSaveable { mutableStateOf(old?.currency ?: "EGP") }
-    // A card or an account can be overdrawn. Cash cannot.
-    val balanceMinor = readAmount(balance, currency)?.takeIf { it >= 0 || !isCash }
+    val isGold = type == AccountType.GOLD
+    // A card or an account can be overdrawn. Cash and gold cannot.
+    val balanceMinor = readAmount(balance, currency)?.takeIf { it >= 0 || !(isCash || isGold) }
 
     into?.let { target ->
         Ask(
@@ -129,12 +156,22 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
             label = { Text(stringResource(R.string.name)) },
             placeholder = { if (isCash) Text(stringResource(R.string.cash)) },
         )
-        if (!isCash) {
-            Picker(stringResource(R.string.type), AccountType.entries - AccountType.CASH, type, { stringResource(it.title) }, { type = it })
+        // Grams cannot become pounds later, so gold is chosen at the start.
+        if (!isCash && old?.type != AccountType.GOLD) {
+            val types = AccountType.entries - AccountType.CASH - (if (old != null) setOf(AccountType.GOLD) else emptySet())
+            Picker(stringResource(R.string.type), types, type, { stringResource(it.title) }, {
+                if ((it == AccountType.GOLD) != isGold) currency = if (it == AccountType.GOLD) GOLD.keys.elementAt(1) else CURRENCIES.first()
+                type = it
+            })
         }
-        if (old == null) Picker(stringResource(R.string.currency), CURRENCIES, currency, { it }, { currency = it })
+        if (old == null) {
+            Picker(
+                stringResource(if (isGold) R.string.purity else R.string.currency), if (isGold) GOLD.keys.toList() else CURRENCIES, currency,
+                { currencyName(it, resources) }, { currency = it },
+            )
+        }
         AmountField(
-            stringResource(R.string.balance_now), balance, { balance = it }, currency = currency,
+            stringResource(if (isGold) R.string.weight_now else R.string.balance_now), balance, { balance = it }, currency = currency,
             isWrong = balance.isNotBlank() && balanceMinor == null,
         )
         if (links.isNotEmpty()) {
@@ -145,7 +182,7 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
                 }
             }
         }
-        val others = all.filter { it.id != old?.id && it.type != AccountType.CASH }
+        val others = all.filter { it.id != old?.id && it.type != AccountType.CASH && it.currency == old?.currency }
         if (old != null && !isCash && others.isNotEmpty()) {
             Picker(
                 stringResource(R.string.merge_into), others, null,
@@ -260,7 +297,7 @@ fun RatesScreen(onBack: () -> Unit) {
         if (all.isEmpty()) return@Page Centered { Text(stringResource(R.string.no_foreign)) }
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             items(all, key = { it }) { currency ->
-                Line(currency, onClick = { editing = currency }) {
+                Line(currencyName(currency, LocalContext.current.resources), onClick = { editing = currency }) {
                     Text(rates[currency]?.let(::writeRate) ?: stringResource(R.string.add), style = MaterialTheme.typography.bodyLarge)
                 }
             }
@@ -277,7 +314,7 @@ private fun RateDialog(currency: String, old: Long?, onClose: () -> Unit) {
     val rate = readRate(text)
     AlertDialog(
         onDismissRequest = onClose,
-        text = { AmountField(stringResource(R.string.pounds_for_one, currency), text, { text = it }, isWrong = text.isNotBlank() && rate == null) },
+        text = { AmountField(if (currency in GOLD) stringResource(R.string.pounds_for_gram, currencyName(currency, LocalContext.current.resources)) else stringResource(R.string.pounds_for_one, currency), text, { text = it }, isWrong = text.isNotBlank() && rate == null) },
         confirmButton = {
             TextButton({ onClose(); app.change { corrections.setRate(currency, rate!!) } }, enabled = rate != null) { Text(stringResource(R.string.save)) }
         },

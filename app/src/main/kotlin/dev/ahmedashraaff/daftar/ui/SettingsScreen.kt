@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BatteryStd
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.DarkMode
@@ -96,6 +97,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
                 Line(stringResource(R.string.accounts), icon = Icons.Filled.AccountBalanceWallet, onClick = { open(Screen.ACCOUNTS) })
                 Line(stringResource(R.string.categories), icon = Icons.Filled.Category, onClick = { open(Screen.CATEGORIES) })
                 Line(stringResource(R.string.exchange_rates), icon = Icons.Filled.CurrencyExchange, onClick = { open(Screen.RATES) })
+                Line(stringResource(R.string.installments), icon = Icons.Filled.CalendarMonth, onClick = { open(Screen.INSTALLMENTS) })
                 HorizontalDivider()
                 Line(stringResource(R.string.supported_banks), icon = Icons.Filled.AccountBalance, onClick = { open(Screen.BANKS) })
                 if (!access.sms) Line(stringResource(R.string.allow_sms), icon = Icons.Filled.Sms, onClick = askForSms)

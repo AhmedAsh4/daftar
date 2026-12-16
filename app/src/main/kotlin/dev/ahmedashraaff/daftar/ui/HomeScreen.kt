@@ -30,11 +30,13 @@ import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.OVERALL
 import dev.ahmedashraaff.daftar.data.Outcome
+import dev.ahmedashraaff.daftar.data.dueThisMonth
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
+import java.time.LocalDate
 import java.time.YearMonth
 
 private const val RECENT = 8
@@ -49,6 +51,7 @@ fun HomeScreen(month: YearMonth, onMonth: (YearMonth) -> Unit, open: (String) ->
     val accounts = observe { accounts() }
     val toReview = observe { toReview() }.orEmpty().size
     val unsure = observe { unsureSenders() }.orEmpty().sumOf { it.count }
+    val dueMinor = observe { installments() }.orEmpty().dueThisMonth(LocalDate.now())
     val limit = observe { budgets() }.orEmpty().firstOrNull { it.categoryId == OVERALL }?.limitMinor
 
     Page(stringResource(R.string.app_name), floatingButton = { AddButton { open(Screen.edit(0)) } }) { padding ->
@@ -94,6 +97,11 @@ fun HomeScreen(month: YearMonth, onMonth: (YearMonth) -> Unit, open: (String) ->
             if (cash?.balanceMinor != null && month == YearMonth.now()) {
                 item {
                     Line(stringResource(R.string.cash_in_hand), onClick = { open(Screen.cash()) }) { Amount(cash.balanceMinor!!) }
+                }
+            }
+            if (dueMinor > 0 && month == YearMonth.now()) {
+                item {
+                    Line(stringResource(R.string.installments_due), onClick = { open(Screen.INSTALLMENTS) }) { Amount(dueMinor) }
                 }
             }
             if (toReview > 0) {

@@ -5,6 +5,7 @@ import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.GOLD
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionType
 
@@ -47,6 +48,10 @@ private fun accountLabel(resources: Resources, name: String?, last4: String?, ty
     type == AccountType.CASH && name.isEmpty() -> resources.getString(R.string.cash)
     else -> isolate(listOfNotNull(name, last4).joinToString(" "))
 }
+
+/** "USD", or "21 karat gold". */
+fun currencyName(currency: String, resources: Resources): String =
+    GOLD[currency]?.let { resources.getString(R.string.karat_gold, it) } ?: currency
 
 fun Category.name(resources: Resources): String =
     if (resources.configuration.locales[0].language == "ar") nameAr else nameEn

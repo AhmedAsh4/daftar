@@ -99,6 +99,7 @@ import dev.ahmedashraaff.daftar.capture.minorUnits
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.BooksDao
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.GOLD
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
@@ -340,7 +341,7 @@ fun AmountField(
 ) = OutlinedTextField(
     text, onText, modifier.fillMaxWidth(),
     label = { Text(label) },
-    suffix = { Text(currency) },
+    suffix = { Text(if (currency in GOLD) "g" else currency) },
     isError = isWrong,
     textStyle = if (isBig) MaterialTheme.typography.displaySmall else MaterialTheme.typography.bodyLarge,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

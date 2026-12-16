@@ -7,7 +7,8 @@ import androidx.room.PrimaryKey
 
 // Times are epoch milliseconds. Amounts are in the currency's smallest unit.
 
-enum class AccountType { BANK, CARD, WALLET, CASH }
+/** [GOLD] is weighed in grams; its currency is one of [dev.ahmedashraaff.daftar.data.GOLD]. */
+enum class AccountType { BANK, CARD, WALLET, CASH, GOLD }
 
 @Entity(tableName = "accounts")
 data class Account(

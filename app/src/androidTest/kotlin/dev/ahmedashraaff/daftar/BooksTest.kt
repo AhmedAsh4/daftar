@@ -14,12 +14,14 @@ import dev.ahmedashraaff.daftar.data.Budget
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Edit
+import dev.ahmedashraaff.daftar.data.Installment
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.totalsOf
+import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -262,6 +264,33 @@ class BooksTest {
         corrections.accept(listOf(id))
         assertNull(ledger.improve(heard.id, Guess(99900, "EGP", GuessedKind.MONEY_IN, "ELSEWHERE")))
         assertEquals(12000L, spent())
+    }
+
+    @Test
+    fun gramsOfGoldAreWorthTheirPrice() = runBlocking {
+        corrections.save(Account(name = "Ring", type = AccountType.GOLD, currency = "G21", openingBalanceMinor = 1250, openingAt = 1))
+        val blank = worthOf(database.books().accounts().first(), emptyMap(), 0)
+        assertEquals(listOf("G21"), blank.missingRates)
+        assertEquals(listOf("G21"), database.books().foreignCurrencies().first())
+        corrections.setRate("G21", 5_000_000_000)
+        val rates = database.books().rates().first().associate { it.currency to it.egpRateMicros }
+        assertEquals(6_250_000L - 100_000, worthOf(database.books().accounts().first(), rates, owedMinor = 100_000).totalMinor)
+    }
+
+    @Test
+    fun dataFromBeforeInstallmentsIsKept() = runBlocking {
+        message(purchase, "CA-Egypt")
+        // What the first version left behind: no such table, and its own version and fingerprint.
+        database.openHelper.writableDatabase.run {
+            execSQL("DROP TABLE installments")
+            execSQL("UPDATE room_master_table SET identity_hash = 'abea0605c78a3d4d24902051d5608e72'")
+            version = 1
+        }
+        database.close()
+        database = DaftarDatabase.open(context)
+        assertEquals(24550L, spent())
+        database.books().save(Installment(name = "Fridge", monthlyMinor = 100_000, firstDay = 20_000, months = 3))
+        assertEquals("Fridge", database.books().installments().first().single().name)
     }
 
     @Test

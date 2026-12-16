@@ -1,5 +1,7 @@
 package dev.ahmedashraaff.daftar.ui
 
+import dev.ahmedashraaff.daftar.data.GOLD
+import dev.ahmedashraaff.daftar.data.digitsOf
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
@@ -8,17 +10,17 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
-import java.util.Currency
 import java.util.Locale
 
 /** "EGP 1,240.00" in Latin digits, isolated so Arabic text around it cannot reorder it. */
 fun formatAmount(amountMinor: Long, currency: String, sign: String = ""): String {
-    val digits = Currency.getInstance(currency).defaultFractionDigits
+    val digits = digitsOf(currency)
     val number = NumberFormat.getNumberInstance(Locale.US).apply {
         minimumFractionDigits = digits
         maximumFractionDigits = digits
     }.format(BigDecimal.valueOf(amountMinor, digits))
-    return "\u2066$sign$currency $number\u2069"
+    val text = if (currency in GOLD) "$number g" else "$currency $number"
+    return "\u2066$sign$text\u2069"
 }
 
 fun localDate(epochMillis: Long): LocalDate = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate()

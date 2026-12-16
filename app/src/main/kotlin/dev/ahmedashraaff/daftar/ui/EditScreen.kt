@@ -224,7 +224,7 @@ private fun CategoryChips(categories: List<Category>, selected: Long?, onPick: (
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateField(time: Long, onTime: (Long) -> Unit) {
+fun DateField(time: Long, onTime: (Long) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val old = Instant.ofEpochMilli(time).atZone(zone)

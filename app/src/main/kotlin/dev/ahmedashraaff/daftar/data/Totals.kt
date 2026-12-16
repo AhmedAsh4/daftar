@@ -48,7 +48,9 @@ private val Transaction.sign get() = if (type == TransactionType.REFUND) -1 else
 private fun Transaction.egpOrZero() = egpMinor() ?: 0
 
 /** This amount in piasters, or null while its currency has no rate. */
-fun Transaction.egpMinor(): Long? {
+fun Transaction.egpMinor(): Long? = toEgp(amountMinor, currency, egpRateMicros)
+
+fun toEgp(amountMinor: Long, currency: String, egpRateMicros: Long?): Long? {
     if (currency == "EGP") return amountMinor
     val rate = egpRateMicros ?: return null
     return BigDecimal(amountMinor).movePointLeft(digitsOf(currency))

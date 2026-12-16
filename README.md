@@ -13,7 +13,8 @@ It does not ask for the internet permission, so it cannot send your data anywher
 - Asks about messages it has no parser for. Nothing it guessed counts until you say so.
 - Tracks cash: an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
 - Budgets for the month and for each category, with a warning at 80% and 100%.
-- Foreign currencies, with exchange rates you type in.
+- Foreign currencies and gold, with prices you type in, and what you are worth in total.
+- Installments: what is still to be paid, and what is due this month. The payments themselves count when the bank reports them.
 - Voice entry, and better guesses about unknown messages, with model files you add yourself. Both run on the phone.
 - Backups locked with a passphrase, and an app lock that uses the phone's own.
 

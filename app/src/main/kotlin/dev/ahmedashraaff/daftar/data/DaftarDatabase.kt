@@ -4,13 +4,14 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Database(
     entities = [
         Account::class, AccountLink::class, Transaction::class, Message::class, IgnoredSender::class,
-        Category::class, MerchantCategory::class, Budget::class, CurrencyRate::class,
+        Category::class, MerchantCategory::class, Budget::class, CurrencyRate::class, Installment::class,
     ],
     version = DaftarDatabase.VERSION,
 )
@@ -20,7 +21,7 @@ abstract class DaftarDatabase : RoomDatabase() {
 
     companion object {
         const val FILE_NAME = "daftar.db"
-        const val VERSION = 1
+        const val VERSION = 2
 
         fun open(context: Context, name: String = FILE_NAME): DaftarDatabase {
             System.loadLibrary("sqlcipher")
@@ -30,9 +31,17 @@ abstract class DaftarDatabase : RoomDatabase() {
             return Room.databaseBuilder(context, DaftarDatabase::class.java, name)
                 .openHelperFactory(SupportOpenHelperFactory(key))
                 .addCallback(StarterCategories)
+                .addMigrations(AddInstallments)
                 .build()
         }
     }
+}
+
+private object AddInstallments : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(
+        "CREATE TABLE IF NOT EXISTS `installments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
+            "`monthlyMinor` INTEGER NOT NULL, `firstDay` INTEGER NOT NULL, `months` INTEGER NOT NULL)",
+    )
 }
 
 private object StarterCategories : RoomDatabase.Callback() {

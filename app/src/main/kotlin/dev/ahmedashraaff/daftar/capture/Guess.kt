@@ -1,7 +1,7 @@
 package dev.ahmedashraaff.daftar.capture
 
+import dev.ahmedashraaff.daftar.data.digitsOf
 import java.math.BigDecimal
-import java.util.Currency
 
 /** What can be told about a payment in an unknown wording. The user always checks it. */
 data class Guess(val amountMinor: Long, val currency: String, val kind: GuessedKind, val merchant: String? = null)
@@ -56,7 +56,7 @@ private fun currencyOf(written: String): String = when (written.uppercase().trim
 fun minorUnits(written: String, currency: String): Long? {
     val digits = latinDigits(written).replace('٫', '.').replace("٬", "").replace(",", "")
     return runCatching {
-        BigDecimal(digits).movePointRight(Currency.getInstance(currency).defaultFractionDigits).longValueExact()
+        BigDecimal(digits).movePointRight(digitsOf(currency)).longValueExact()
     }.getOrNull()
 }
 

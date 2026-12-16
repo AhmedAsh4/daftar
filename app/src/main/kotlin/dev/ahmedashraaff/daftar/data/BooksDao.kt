@@ -93,7 +93,7 @@ interface BooksDao {
     @Query("SELECT * FROM currency_rates ORDER BY currency")
     fun rates(): Flow<List<CurrencyRate>>
 
-    @Query("SELECT DISTINCT currency FROM transactions WHERE currency != 'EGP' ORDER BY currency")
+    @Query("SELECT currency FROM transactions WHERE currency != 'EGP' UNION SELECT currency FROM accounts WHERE currency != 'EGP' ORDER BY currency")
     fun foreignCurrencies(): Flow<List<String>>
 
     @Query("SELECT sender FROM ignored_senders ORDER BY sender")
@@ -102,6 +102,11 @@ interface BooksDao {
     @Upsert suspend fun save(category: Category)
     @Upsert suspend fun save(budget: Budget)
     @Upsert suspend fun save(rate: CurrencyRate)
+    @Upsert suspend fun save(installment: Installment)
+    @Delete suspend fun delete(installment: Installment)
+
+    @Query("SELECT * FROM installments ORDER BY id")
+    fun installments(): Flow<List<Installment>>
 
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun deleteCategory(id: Long)
