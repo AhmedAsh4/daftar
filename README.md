@@ -1,22 +1,26 @@
-# Daftar (دفتر)
+<p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" width="112" alt=""></p>
+<h1 align="center">Daftar دفتر</h1>
+<p align="center">An Android app that reads bank messages on your phone and writes down what you spent. Made for Egypt, in Arabic and English.</p>
+<p align="center"><a href="https://github.com/AhmedAsh4/daftar/releases/latest"><b>Download the latest version</b></a></p>
 
-A spending record for Egypt. Daftar reads bank messages on your phone, books what you spent, and asks you when it is not sure. In Arabic and English.
-
-What it knows stays on your phone. It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if any other code opens a connection.
-
-**Status:** early development. Nothing is released yet.
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" alt="Home: what was spent this month, cash in hand and recent payments">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="24%" alt="Review: money back or income, and messages that look like payments">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" alt="Budgets for the month and for each category">
+  <img src="fastlane/metadata/android/ar/images/phoneScreenshots/1.png" width="24%" alt="The home screen in Arabic">
+</p>
 
 ## What it does
 
-- Reads bank SMS, and the notifications of apps you choose, such as a payment app that sends no SMS.
-- Books one transaction when two messages describe the same payment, and one transfer when money moves between your own accounts.
-- Asks about messages it has no parser for. Nothing it guessed counts until you say so.
-- Tracks cash: an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
-- Budgets for the month and for each category, with a warning at 80% and 100%.
-- Foreign currencies and gold, with prices fetched daily, and what you are worth in total.
-- Installments: what is still to be paid, and what is due this month. The payments themselves count when the bank reports them.
-- Voice entry, and better guesses about unknown messages, with models it can download for you or that you add yourself. Both run on the phone.
-- Backups locked with a passphrase, and an app lock that uses the phone's own.
+- **Reads bank messages:** SMS, and the notifications of apps you choose, such as a payment app that sends no SMS.
+- **Counts each payment once:** two messages about the same payment become one transaction. Money moved between your own accounts becomes a transfer, not spending.
+- **Asks when it is not sure:** nothing it guessed counts until you say so, and it learns from your answers.
+- **Tracks cash:** an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
+- **Budgets:** for the month and for each category, with a warning at 80% and 100%.
+- **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
+- **Installments:** what is still to be paid, and what is due this month.
+- **Voice entry:** with an optional model that runs on the phone.
+- **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 
 ## Banks
 
@@ -29,6 +33,24 @@ What it knows stays on your phone. It goes online for two things only: exchange 
 | CIB, Banque Misr, Mashreq Egypt, Arab Bank | not yet |
 
 Is yours missing or wrong? Settings can share a message with its digits replaced by random ones. [CONTRIBUTING.md](CONTRIBUTING.md) explains how a parser is added.
+
+## Install
+
+Daftar needs Android 10 or later and a 64-bit ARM phone.
+
+1. Download the `.apk` file from the [latest release](https://github.com/AhmedAsh4/daftar/releases/latest) and open it on the phone.
+2. Open Daftar. It asks for each permission and can add the payments already in your messages.
+3. If Android refuses SMS access, which it does on version 13 and later for apps installed from a file, open App info for Daftar, tap the three dots, then "Allow restricted settings". Then try again in Daftar.
+
+A newer version installs over the old one and keeps your data.
+
+## Privacy
+
+What Daftar knows stays on your phone, in one database encrypted with SQLCipher. The key to it is itself encrypted with a key that never leaves the phone's keystore.
+
+It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
+
+Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase.
 
 ## Permissions
 
@@ -44,19 +66,22 @@ Is yours missing or wrong? Settings can share a message with its digits replaced
 
 All but the internet can be refused, and Daftar still works as a notebook you fill in by hand.
 
-On Android 13 and later, apps installed from a file must first be allowed under App info, the three dots, "Allow restricted settings".
+## How it reads a message
 
-## Where the data is
+1. A parser for your bank reads the amount, the place and the account. No model is involved.
+2. A message no parser knows goes to a small classifier, which decides whether it describes a payment. If so, Daftar asks you about it in Review.
+3. If you added the message reading model, it suggests the amount and the place for that question.
 
-In one database on the phone, encrypted with SQLCipher. The key to it is itself encrypted with a key that never leaves the phone's keystore. Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase.
-
-## Messages without a parser
+<details>
+<summary>How well the classifier works</summary>
 
 A small model decides whether an unknown message describes a payment. It is logistic regression over pieces of words, 32 KB, trained by [`tools/classifier/train.py`](tools/classifier/train.py).
 
 Tested on senders it had not seen, it caught 99.3% of 885 payment messages and wrongly asked about 2.3% of the others. Read those numbers with care: only 8 of the 72 payment senders and nearly all messages that are not payments come from one Egyptian inbox, the other payment senders are public parser examples, and the threshold was picked on the same scores. Trained without that inbox, it still caught 99.3% of the payments in it, but wrongly asked about 16.7% of the rest. So expect more wrong questions than 2.3% on another phone, rather than missed payments. On invented messages meant to fool it, such as declined payments and bills, it wrongly asked about 22%. That is why a guess is never counted before you confirm it, and why messages that name an amount are kept in a list even when the model says no.
 
 It then learns from your answers in Review, on the phone. The shipped weights never change: a correction is worked out again from the messages you confirmed and dismissed, and is weakened or dropped when it would hide a payment you confirmed. Replaying that one inbox through weights that had never seen it, this cut wrong questions from 532 to 83 of 1,435 messages without missing any of the 28 payments. The settings were picked on the same messages, so expect less.
+
+</details>
 
 ## Offline models
 
@@ -76,9 +101,12 @@ They need a 64-bit ARM phone with the ARMv8.2 dot product and half precision ins
 Needs JDK 21 and the Android SDK with NDK 28.2.13676358 and CMake 3.22.1. The model programs are git submodules.
 
 ```
-git clone --recurse-submodules <this repository>
+git clone --recurse-submodules https://github.com/AhmedAsh4/daftar.git
+cd daftar
 ./gradlew test :app:assembleDebug
 ```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers adding a bank, the tests and the rules for real messages.
 
 ## License
 

@@ -14,4 +14,4 @@ What it knows stays on your phone, in an encrypted ledger. It goes online only t
 
 Checked against real messages: Crédit Agricole Egypt, National Bank of Egypt, Housing and Development Bank, Egypt Post. Included but not checked yet: CIB, Banque Misr, Mashreq Egypt, Arab Bank.
 
-Every permission can be refused. Without them Daftar is a notebook you fill in by hand.
+You can refuse every permission Android asks you about. Without them Daftar is a notebook you fill in by hand.
