@@ -167,7 +167,7 @@ fun ShareScreen(onBack: () -> Unit) {
         },
     ) {
         Text(stringResource(R.string.share_instructions), style = MaterialTheme.typography.bodyLarge)
-        OutlinedTextField(chosen, { text = it }, Modifier.fillMaxWidth(), minLines = 6)
+        OutlinedTextField(chosen, { text = it }, Modifier.fillMaxWidth(), textStyle = messageStyle, minLines = 6)
     }
 }
 

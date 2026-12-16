@@ -1,5 +1,6 @@
 package dev.ahmedashraaff.daftar.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +58,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -82,7 +84,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -178,6 +183,14 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 ) { Text(text) }
 
 @Composable
+fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) = OutlinedButton(
+    onClick,
+    modifier.heightIn(min = 52.dp),
+    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+) { Text(text) }
+
+@Composable
 fun Centered(content: @Composable () -> Unit) =
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { content() }
 
@@ -191,6 +204,10 @@ fun Heading(text: String, modifier: Modifier = Modifier) = Text(
 @Composable
 fun Detail(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
     Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = color)
+
+/** For a bank's own words, which keep their direction whatever language the app is in. */
+val messageStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content, textAlign = TextAlign.Start)
 
 /** A tappable line: words at the start, a value at the end. */
 @Composable

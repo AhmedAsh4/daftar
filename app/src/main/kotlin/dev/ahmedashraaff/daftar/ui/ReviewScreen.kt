@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -95,7 +94,6 @@ fun ReviewScreen(open: (String) -> Unit) {
                     }
                 }
             }
-            item { HorizontalDivider(Modifier.padding(top = 8.dp)) }
             if (unsure > 0) {
                 item {
                     Line(stringResource(R.string.other_messages_with_amounts), onClick = { open(Screen.messages(Outcome.UNSURE)) }) {
@@ -106,9 +104,9 @@ fun ReviewScreen(open: (String) -> Unit) {
             item { Line(stringResource(R.string.ignored_messages), onClick = { open(Screen.messages(Outcome.IGNORED)) }) }
             if (counted.isNotEmpty()) {
                 item {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Heading(stringResource(R.string.already_counted), Modifier.weight(1f))
-                        TextButton({ isConfirmingAll = true }) { Text(stringResource(R.string.confirm_all)) }
+                    Row {
+                        Heading(stringResource(R.string.already_counted), Modifier.weight(1f).alignByBaseline())
+                        TextButton({ isConfirmingAll = true }, Modifier.alignByBaseline()) { Text(stringResource(R.string.confirm_all)) }
                     }
                 }
                 items(counted, key = { it.transaction.id }) { row ->

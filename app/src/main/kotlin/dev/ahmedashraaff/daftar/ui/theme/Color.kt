@@ -10,6 +10,7 @@ val DeepInkDarker = Color(0xFF0B1220)
 val Slate800 = Color(0xFF1E293B)
 val Slate700 = Color(0xFF334155)
 val Slate600 = Color(0xFF475569)
+val Slate500 = Color(0xFF64748B)
 val Slate400 = Color(0xFF94A3B8)
 val Slate200 = Color(0xFFE2E8F0)
 val Slate100 = Color(0xFFF1F5F9)
@@ -25,13 +26,14 @@ val MarigoldAmberOnContainerLight = Color(0xFF78350F)
 val MarigoldAmberContainerDark = Color(0xFF451A03)
 
 val SteelBlue = Color(0xFF3B82F6)
+val SteelBlueDark = Color(0xFF2563EB) // blue-600, AA on ivory
 val SteelBlueLight = Color(0xFF60A5FA)
 val SteelBlueContainerLight = Color(0xFFDBEAFE)
 val SteelBlueOnContainerLight = Color(0xFF1E3A8A)
 val SteelBlueContainerDark = Color(0xFF172554)
 
 // --- Semantic Finance Palette ---
-val IncomeEmeraldLight = Color(0xFF059669)
+val IncomeEmeraldLight = Color(0xFF047857) // emerald-700, AA on ivory
 val IncomeEmeraldDark = Color(0xFF34D399)
 val ExpenseCoralLight = Color(0xFFDC2626)
 val ExpenseCoralDark = Color(0xFFF87171)
@@ -50,7 +52,7 @@ data class DaftarSemanticColors(
 val LightDaftarSemanticColors = DaftarSemanticColors(
     income = IncomeEmeraldLight,
     expense = ExpenseCoralLight,
-    transfer = SteelBlue,
+    transfer = SteelBlueDark,
     pending = PendingTextLight,
     goldAsset = GoldAssetLight,
 )

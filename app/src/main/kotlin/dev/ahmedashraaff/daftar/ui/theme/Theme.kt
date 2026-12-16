@@ -1,16 +1,12 @@
 package dev.ahmedashraaff.daftar.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.platform.LocalContext
 
 private val DaftarLightColorScheme = lightColorScheme(
     primary = DeepInk,
@@ -31,8 +27,14 @@ private val DaftarLightColorScheme = lightColorScheme(
     onSurface = DeepInk,
     surfaceVariant = Slate100,
     onSurfaceVariant = Slate600,
-    outline = Slate200,
-    outlineVariant = Slate100,
+    // Darker than the brand's border, so that fields and buttons can be seen: 3:1 at least.
+    outline = Slate500,
+    outlineVariant = Slate200,
+    surfaceContainerLowest = PureWhite,
+    surfaceContainerLow = PureWhite,
+    surfaceContainer = PureWhite,
+    surfaceContainerHigh = PureWhite,
+    surfaceContainerHighest = Slate100,
     error = ExpenseCoralLight,
     onError = PureWhite,
 )
@@ -54,8 +56,13 @@ private val DaftarDarkColorScheme = darkColorScheme(
     onSurface = WarmIvory,
     surfaceVariant = Slate800,
     onSurfaceVariant = Slate400,
-    outline = Slate700,
-    outlineVariant = Slate800,
+    outline = Slate500,
+    outlineVariant = Slate700,
+    surfaceContainerLowest = DeepInkDarker,
+    surfaceContainerLow = DeepInk,
+    surfaceContainer = DeepInk,
+    surfaceContainerHigh = Slate800,
+    surfaceContainerHighest = Slate800,
     error = ExpenseCoralDark,
     onError = DeepInk,
 )
@@ -70,17 +77,9 @@ object DaftarTheme {
 @Composable
 fun DaftarTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DaftarDarkColorScheme
-        else -> DaftarLightColorScheme
-    }
+    val colorScheme = if (darkTheme) DaftarDarkColorScheme else DaftarLightColorScheme
 
     val semanticColors = if (darkTheme) DarkDaftarSemanticColors else LightDaftarSemanticColors
 

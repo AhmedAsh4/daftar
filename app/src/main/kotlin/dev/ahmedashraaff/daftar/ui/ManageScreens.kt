@@ -302,7 +302,7 @@ fun AppChoices(onlyLikely: Boolean = false) {
     var picked by remember { mutableStateOf(app.settings.notificationApps) }
     val apps by produceState<List<InstalledApp>?>(null) { value = withContext(Dispatchers.IO) { app.installedApps() } }
     val shown = apps?.filter { !onlyLikely || it.isLikely || it.packageName in picked } ?: return
-    if (shown.isEmpty()) Detail(stringResource(R.string.no_apps), Modifier.padding(16.dp))
+    if (shown.isEmpty() && !onlyLikely) Detail(stringResource(R.string.no_apps), Modifier.padding(16.dp))
     shown.forEach { (packageName, name) ->
         Toggle(name, null, packageName in picked) { isOn ->
             picked = if (isOn) picked + packageName else picked - packageName

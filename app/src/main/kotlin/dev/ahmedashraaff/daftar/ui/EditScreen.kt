@@ -1,10 +1,12 @@
 package dev.ahmedashraaff.daftar.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -206,8 +209,14 @@ private fun DateField(time: Long, onTime: (Long) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val old = Instant.ofEpochMilli(time).atZone(zone)
-    OutlinedButton({ isOpen = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-        Text(formatDate(old.toLocalDate(), locale), Modifier.weight(1f))
+    OutlinedButton(
+        { isOpen = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        shape = MaterialTheme.shapes.extraSmall,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+    ) {
+        Text(formatDate(old.toLocalDate(), locale), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.date))
     }
     if (!isOpen) return
@@ -231,8 +240,8 @@ private fun Messages(messages: List<Message>) = Column(verticalArrangement = Arr
     Text(stringResource(R.string.messages_about_this), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
     val language = locale
     messages.forEach { message ->
-        Detail("${isolate(message.sender)}  ${formatDate(localDate(message.arrivedAt), language)}")
-        SelectionContainer { Text(message.text, style = MaterialTheme.typography.bodyLarge) }
+        Detail("${isolate(message.sender)}  ${formatDate(localDate(message.sentAt ?: message.arrivedAt), language)}")
+        SelectionContainer { Text(message.text, Modifier.fillMaxWidth(), style = messageStyle) }
         HorizontalDivider()
     }
 }

@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,12 +53,12 @@ fun OnboardingScreen(onDone: () -> Unit) {
     when (Step.entries[index]) {
         Step.LANGUAGE -> StepPage(stringResource(R.string.language)) {
             languages().forEach { (tag, name) ->
-                OutlinedButton({
+                SideButton(name, {
                     val isChanged = app.settings.language != tag
                     app.settings.language = tag
                     next()
                     if (isChanged) { app.notifications.createChannels(); activity?.recreate() }
-                }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(name) }
+                }, Modifier.fillMaxWidth())
             }
         }
 
@@ -142,5 +140,5 @@ fun RestrictedSteps() = Column(Modifier.fillMaxWidth(), verticalArrangement = Ar
     listOf(R.string.restricted_step_1, R.string.restricted_step_2, R.string.restricted_step_3).forEachIndexed { index, step ->
         Text("${index + 1}. ${stringResource(step)}", style = MaterialTheme.typography.bodyLarge)
     }
-    OutlinedButton({ context.startActivity(appInfo(context)) }) { Text(stringResource(R.string.open_app_info)) }
+    SideButton(stringResource(R.string.open_app_info), { context.startActivity(appInfo(context)) })
 }

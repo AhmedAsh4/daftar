@@ -19,8 +19,10 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -188,6 +190,7 @@ private fun TabBar(current: String?, onOpen: (String) -> Unit) {
                         Icon(tab.icon, null)
                     }
                 },
+                colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface),
                 label = { Text(stringResource(tab.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,10 +41,10 @@ fun MessagesScreen(outcome: Outcome, open: (String) -> Unit, onBack: () -> Unit)
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             messages.groupBy { it.sender }.forEach { (sender, ofSender) ->
                 item(key = "sender $sender") {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Heading(isolate(senderName(sender)), Modifier.weight(1f))
+                    Row {
+                        Heading(isolate(senderName(sender)), Modifier.weight(1f).alignByBaseline())
                         if (sender !in ignored) {
-                            TextButton({ app.change { corrections.ignoreSender(sender) } }) { Text(stringResource(R.string.never_from_sender)) }
+                            TextButton({ app.change { corrections.ignoreSender(sender) } }, Modifier.alignByBaseline()) { Text(stringResource(R.string.never_from_sender)) }
                         }
                     }
                 }
@@ -64,11 +63,11 @@ private fun MessageItem(message: Message, onPayment: () -> Unit) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clickable { isOpen = !isOpen }.padding(top = 12.dp)) {
         Text(
-            message.text, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyLarge,
+            message.text, Modifier.fillMaxWidth().padding(horizontal = 16.dp), style = messageStyle,
             maxLines = if (isOpen) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
         )
         Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Detail(formatDate(localDate(message.arrivedAt), locale), Modifier.weight(1f))
+            Detail(formatDate(localDate(message.sentAt ?: message.arrivedAt), locale), Modifier.weight(1f))
             TextButton(onPayment) { Text(stringResource(R.string.this_was_a_payment)) }
         }
         HorizontalDivider()

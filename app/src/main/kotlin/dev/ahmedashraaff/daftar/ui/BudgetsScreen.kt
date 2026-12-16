@@ -93,7 +93,7 @@ private fun BudgetLine(name: String, spentMinor: Long, limitMinor: Long?, catego
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            Amount(spentMinor)
+            if (spentMinor != 0L || limitMinor != null || category == null) Amount(spentMinor)
         }
         if (limitMinor != null) {
             LimitBar(spentMinor, limitMinor)

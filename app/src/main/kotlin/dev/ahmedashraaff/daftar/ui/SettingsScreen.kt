@@ -20,7 +20,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Nightlight
+import androidx.compose.material.icons.filled.Money
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
@@ -98,7 +98,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
                 if (!access.background) {
                     Line(stringResource(R.string.battery), icon = Icons.Filled.BatteryStd, onClick = { context.startActivity(backgroundRequest(context)) })
                 }
-                Toggle(stringResource(R.string.evening_check_in), Icons.Filled.Nightlight, isCheckInOn) {
+                Toggle(stringResource(R.string.evening_check_in), Icons.Filled.Money, isCheckInOn) {
                     isCheckInOn = it
                     settings.isCheckInOn = it
                     CheckIn.answered(settings)

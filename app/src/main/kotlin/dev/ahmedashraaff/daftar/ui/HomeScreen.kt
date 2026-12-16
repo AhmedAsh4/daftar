@@ -34,6 +34,7 @@ import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
+import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 import java.time.YearMonth
 
 private const val RECENT = 8
@@ -163,7 +164,7 @@ private fun Spent(spentMinor: Long, limitMinor: Long?) = Column(
 fun LimitBar(spentMinor: Long, limitMinor: Long) = LinearProgressIndicator(
     progress = { (spentMinor.toFloat() / limitMinor).coerceIn(0f, 1f) },
     modifier = Modifier.fillMaxWidth().height(8.dp),
-    color = if (spentMinor >= limitMinor) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
+    color = if (spentMinor >= limitMinor) MaterialTheme.colorScheme.error else MarigoldAmber,
     trackColor = MaterialTheme.colorScheme.surfaceVariant,
     drawStopIndicator = {},
 )
