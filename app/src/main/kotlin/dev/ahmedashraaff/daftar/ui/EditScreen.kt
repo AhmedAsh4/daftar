@@ -171,7 +171,7 @@ private fun Form(
             CategoryChips(categories, categoryId) { categoryId = it }
         }
         val isMove = type == TransactionType.TRANSFER || type == TransactionType.CORRECTION
-        val choices = listOf<Account?>(null) + accounts
+        val choices = listOf<Account?>(null) + accounts.filter { it.type != AccountType.GOLD }
         val nameOf: @Composable (Account?) -> String = { it?.label(resources) ?: stringResource(R.string.unknown_account) }
         Picker(
             stringResource(if (isMove) R.string.from_account else R.string.account),

@@ -47,7 +47,7 @@ fun InstallmentsScreen(open: (String) -> Unit, onBack: () -> Unit) {
             items(plans.sortedBy { it.left(today).firstOrNull() ?: LocalDate.MAX }, key = { it.id }) { plan ->
                 val left = plan.left(today)
                 val detail = left.firstOrNull()?.let {
-                    stringResource(R.string.next_and_left, formatDate(it, locale), pluralStringResource(R.plurals.payments_left, left.size, left.size))
+                    stringResource(R.string.next_and_left, formatDate(it, locale), pluralStringResource(R.plurals.payments_left, left.size, left.size.toString()))
                 } ?: stringResource(R.string.paid_off)
                 Line(isolate(plan.name), detail = detail, onClick = { open(Screen.installment(plan.id)) }) { Amount(plan.monthlyMinor) }
             }

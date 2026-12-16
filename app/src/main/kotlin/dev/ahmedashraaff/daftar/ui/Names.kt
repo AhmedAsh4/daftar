@@ -51,7 +51,7 @@ private fun accountLabel(resources: Resources, name: String?, last4: String?, ty
 
 /** "USD", or "21 karat gold". */
 fun currencyName(currency: String, resources: Resources): String =
-    GOLD[currency]?.let { resources.getString(R.string.karat_gold, it) } ?: currency
+    GOLD[currency]?.let { resources.getString(R.string.karat_gold, it.toString()) } ?: currency
 
 fun Category.name(resources: Resources): String =
     if (resources.configuration.locales[0].language == "ar") nameAr else nameEn

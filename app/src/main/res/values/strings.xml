@@ -180,7 +180,7 @@
     <string name="pounds_for_one">Pounds for 1 %1$s</string>
     <string name="no_foreign">No spending in other currencies</string>
     <string name="type_gold">Gold</string>
-    <string name="karat_gold">%1$d karat gold</string>
+    <string name="karat_gold">%1$s karat gold</string>
     <string name="purity">Purity</string>
     <string name="weight_now">Weight now</string>
     <string name="pounds_for_gram">Pounds for 1 gram of %1$s</string>
@@ -201,8 +201,8 @@
     <string name="first_payment">First payment</string>
     <string name="remove_question">Remove %1$s?</string>
     <plurals name="payments_left">
-        <item quantity="one">%1$d payment left</item>
-        <item quantity="other">%1$d payments left</item>
+        <item quantity="one">%1$s payment left</item>
+        <item quantity="other">%1$s payments left</item>
     </plurals>
     <string name="no_apps">No apps found</string>
 
