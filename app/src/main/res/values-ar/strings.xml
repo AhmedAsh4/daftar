@@ -139,7 +139,7 @@
     <!-- Cash -->
     <string name="how_much_cash">كم معك نقدًا؟</string>
     <string name="cannot_read_reply">اكتب مبلغًا واحدًا لكل بند، مثل: غدا 120، مواصلات 40</string>
-    <string name="forgotten_cash">سيُحفظ %1$s كمصروف بدون تصنيف</string>
+    <string name="count_as_spending">احتساب %1$s كمصروف</string>
     <string name="extra_cash">معك %1$s أكثر من المتوقع. سيتغير الرصيد فقط.</string>
 
     <!-- Settings -->
@@ -234,7 +234,7 @@
 
     <!-- Onboarding -->
     <string name="welcome_sms">يقرأ دفتر رسائل البنك ويسجل ما تصرفه</string>
-    <string name="welcome_sms_detail">يبدأ بآخر 90 يومًا. كل شيء يبقى على هذا الهاتف. ليس لدفتر إذن بالإنترنت، فلا يمكنه إرسال أي شيء.</string>
+    <string name="welcome_sms_detail">يبدأ بآخر 90 يومًا. كل شيء يبقى على هذا الهاتف. يتصل دفتر بالإنترنت فقط لجلب أسعار العملات، والنماذج إذا طلبتها.</string>
     <string name="welcome_apps">بعض الدفعات تظهر في الإشعارات فقط</string>
     <string name="welcome_apps_detail">يقرأ دفتر التطبيقات التي تختارها فقط.</string>
     <string name="open_access_settings">فتح إذن الإشعارات</string>
@@ -254,6 +254,11 @@
     <string name="backup_type_again">اكتب عبارة المرور مرة أخرى. الملف الذي اخترته ما زال فارغًا.</string>
     <string name="messages_from">رسائل من</string>
     <string name="models">نماذج تعمل دون إنترنت</string>
+    <string name="recommended_models">النماذج الموصى بها</string>
+    <string name="own_models">من ملف</string>
+    <string name="download">تنزيل</string>
+    <string name="waiting_for_wifi">في انتظار Wi-Fi</string>
+    <string name="download_failed">لم ينجح التنزيل. حاول مرة أخرى.</string>
     <string name="reading_model">قراءة الرسائل</string>
     <string name="voice_model">الإدخال بالصوت</string>
     <string name="wrong_reading_model">هذا ليس نموذجًا لغويًا بصيغة \u200e.gguf</string>

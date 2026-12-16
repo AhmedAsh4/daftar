@@ -5,6 +5,7 @@ import androidx.work.ExistingWorkPolicy
 import dev.ahmedashraaff.daftar.capture.Captured
 import dev.ahmedashraaff.daftar.capture.CatchUpWorker
 import dev.ahmedashraaff.daftar.capture.Classifier
+import dev.ahmedashraaff.daftar.capture.Judge
 import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
@@ -21,6 +22,8 @@ import dev.ahmedashraaff.daftar.model.Models
 import dev.ahmedashraaff.daftar.model.ReadWorker
 import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.Notifications
+import dev.ahmedashraaff.daftar.online.ModelDownloads
+import dev.ahmedashraaff.daftar.online.RateWorker
 import dev.ahmedashraaff.daftar.ui.name
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,10 +43,11 @@ class DaftarApp : Application() {
     /** Opened on first use, off the main thread. Throws if the stored key cannot open it. */
     val database by lazy { DaftarDatabase.open(this) }
     val models by lazy { Models(this) }
+    val downloads by lazy { ModelDownloads(this) }
     val corrections by lazy { Corrections(database) }
     val ledger by lazy {
-        val classifier = Classifier.load(this)
-        Ledger(database, classifier::looksLikePayment)
+        val judge = Judge(database.ledger(), Classifier.load(this))
+        Ledger(database, judge::looksLikePayment)
     }
 
     override fun onCreate() {
@@ -51,6 +55,7 @@ class DaftarApp : Application() {
         notifications.createChannels()
         CatchUpWorker.runIfDue(this)
         CatchUpWorker.runDaily(this)
+        RateWorker.runDaily(this)
         CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
     }
 

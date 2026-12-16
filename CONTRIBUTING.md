@@ -26,4 +26,4 @@ Files under `com/pennywiseai` come from PennyWise AI. Keep their headers, and ma
 
 - `./gradlew test` runs the tests that need no phone. Tests for the encrypted database are in `app/src/androidTest` and need a device or an emulator. So are the tests for the offline models, which make their own tiny model.
 - Keep text in both `values/strings.xml` and `values-ar/strings.xml`.
-- A change that needs the internet permission will not be merged. The build checks for it.
+- Only `online/` may open a connection, and only to fetch fixed public files. A change that sends anything will not be merged. The build checks for connections elsewhere.

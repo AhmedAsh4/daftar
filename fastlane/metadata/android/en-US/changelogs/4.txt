@@ -1,0 +1,1 @@
+Exchange rates and gold prices are fetched daily. Recommended offline models download and set themselves up. Review learns from your answers. Correcting your cash no longer counts as spending unless you say so.

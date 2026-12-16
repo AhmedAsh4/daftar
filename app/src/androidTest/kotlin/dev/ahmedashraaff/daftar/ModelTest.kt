@@ -33,12 +33,11 @@ class ModelTest {
                 // One token per byte needs more of them than a real model does.
                 val answer = tiny.answer(questionAbout(message), answersAbout(message)!!, most = 400)
                 val lines = answer!!.lines()
-                assertTrue(answer, lines[0] in listOf("paid", "received", "refund", "withdrawal", "other").map { "kind: $it" })
-                assertTrue(answer, lines[1].removePrefix("amount: ") in dev.ahmedashraaff.daftar.capture.amountsIn(message).map { it.written })
-                assertTrue(answer, lines[2].startsWith("place: "))
+                assertTrue(answer, lines[0].removePrefix("amount: ") in dev.ahmedashraaff.daftar.capture.amountsIn(message).map { it.written })
+                assertTrue(answer, lines[1].startsWith("place: "))
                 // Cut off in the place, which is then left out rather than shortened.
-                val cut = tiny.answer(questionAbout(message), answersAbout(message)!!, most = lines[0].length + lines[1].encodeToByteArray().size + 12)!!
-                assertEquals(lines.take(2).joinToString("") { "$it\n" }, cut)
+                val cut = tiny.answer(questionAbout(message), answersAbout(message)!!, most = lines[0].encodeToByteArray().size + 12)!!
+                assertEquals(lines[0] + "\n", cut)
             }
         }
     }

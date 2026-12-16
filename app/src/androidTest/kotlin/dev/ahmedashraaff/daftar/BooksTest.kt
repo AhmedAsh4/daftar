@@ -4,8 +4,10 @@ import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.capture.Captured
+import dev.ahmedashraaff.daftar.capture.Classifier
 import dev.ahmedashraaff.daftar.capture.Guess
 import dev.ahmedashraaff.daftar.capture.GuessedKind
+import dev.ahmedashraaff.daftar.capture.Judge
 import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
@@ -406,5 +408,31 @@ class BooksTest {
         Backup(context).prepareRestore(Uri.fromFile(file), "passphrase")
         open()
         assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun lessCashIsOnlySpendingWhenTheUserSaysSo() = runBlocking {
+        corrections.setCash(0, 100_000, isSpent = false)
+        assertEquals(100_000L, cash().balanceMinor)
+        corrections.setCash(100_000, 40_000, isSpent = false)
+        assertEquals(40_000L, cash().balanceMinor)
+        assertEquals(0, spent())
+        corrections.setCash(40_000, 30_000, isSpent = true)
+        assertEquals(30_000L, cash().balanceMinor)
+        assertEquals(10_000, spent())
+    }
+
+    @Test
+    fun answersInTheLedgerTeachTheClassifier() = runBlocking {
+        val judge = Judge(database.ledger(), Classifier.load(InstrumentationRegistry.getInstrumentation().targetContext))
+        val learning = Ledger(database, judge::looksLikePayment)
+        fun advert(day: Int) = Captured(Source.SMS, "TestShop", "You paid less! Buy for EGP ${day}50.00 at TEST SHOP and get a gift, offer $day", null, start.plusSeconds(day * 86_400L))
+        assertTrue(judge.looksLikePayment(advert(9).text))
+        val asked = (1..6).mapNotNull { learning.record(advert(it)) }
+        corrections.dismiss(asked)
+        assertTrue(!judge.looksLikePayment(advert(9).text))
+        corrections.restore(asked.first())
+        corrections.restore(asked.last())
+        assertTrue(judge.looksLikePayment(advert(9).text))
     }
 }

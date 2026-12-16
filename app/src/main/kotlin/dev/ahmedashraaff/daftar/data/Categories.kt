@@ -30,8 +30,12 @@ fun merchantKey(merchant: String): String =
 
 /** The starter category for a merchant, or null. Matches whole words, or the start of one for longer names. */
 fun starterCategoryId(merchant: String): Long? {
-    if (HIDDEN_NAME in merchant) return STARTER_CATEGORIES.first { it.nameEn == "People" }.id
-    val key = " ${merchantKey(merchant)} "
+    // Banks shorten a top-up to "Mobile R*******", which is no person.
+    if (HIDDEN_NAME in merchant && !merchant.startsWith("Mobile ", ignoreCase = true)) {
+        return STARTER_CATEGORIES.first { it.nameEn == "People" }.id
+    }
+    // Who took the payment says nothing about the shop named after it, as in "FAWRYPF*TEST CAFE".
+    val key = " ${merchantKey(merchant.replace(PROCESSOR, ""))} "
     return KEYWORDS.firstNotNullOfOrNull { (category, words) ->
         category.takeIf { words.any { if (it.length >= 5) " $it" in key else " $it " in key } }
     }?.let { name -> STARTER_CATEGORIES.first { it.nameEn == name }.id }
@@ -42,14 +46,16 @@ const val HIDDEN_NAME = "**"
 
 private val NOT_LETTERS = Regex("""[^\p{L}]+""")
 
+private val PROCESSOR = Regex("""^(?:fawrypf|paymob|geidea)\s*\*\s*""", RegexOption.IGNORE_CASE)
+
 private val KEYWORDS = listOf(
     "Bank fees" to "رسوم عمولة fees commission",
-    "Phone and internet" to "vodafone orange etisalat recharge tedata شحن موبايل انترنت إنترنت نت",
+    "Phone and internet" to "vodafone orange etisalat mobile recharge tedata شحن موبايل انترنت إنترنت نت",
     "Subscriptions" to "netflix spotify youtube shahid watchit openai anthropic claude chatgpt icloud google oracle porkbun godaddy namecheap github اشتراك",
     "Fuel" to "chillout wataniya watanya taqa mobil totalenergies petrol misrpetroleum gas بنزين وقود سولار",
     "Transport" to "uber careem didi indrive swvl parking garage مواصلات اوبر أوبر كريم تاكسي ميكروباص اتوبيس أتوبيس مترو قطار جراج توكتوك",
     "Eating out" to "talabat elmenus mcdonald kfc pizza burger starbucks cilantro costa cafe coffee restaurant bakery " +
-        "cinnabon dunkin bazooka hardees buffalo shawerma patisserie grill غدا غداء عشا عشاء فطار اكل أكل قهوة كافيه مطعم شاي",
+        "cinnabon dunkin dunkca beanos bazooka hardees buffalo shawerma patisserie grill غدا غداء عشا عشاء فطار اكل أكل قهوة كافيه مطعم شاي",
     "Groceries" to "carrefour seoudi gourmet kazyon bim spinneys oscar ragab hyperone hypermarket supermarket market " +
         "breadfast lulu fathalla imtenan grocery سوبرماركت ماركت بقالة خضار فاكهة لحمة فراخ عيش بيم كازيون",
     "Health" to "pharmacy pharmacies ezaby seif hospital clinic medical dental vezeeta صيدلية دوا دواء دكتور مستشفى عيادة تحاليل",

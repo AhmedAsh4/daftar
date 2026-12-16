@@ -57,6 +57,7 @@ import dev.ahmedashraaff.daftar.data.worthOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 
 // Lists the user keeps in order: accounts, categories, rates, apps and banks.
@@ -145,7 +146,7 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
                 app.change {
                     val account = (old ?: Account(name = "", type = type, currency = currency)).copy(name = name.trim(), type = type)
                     corrections.save(if (balanceMinor != null && !isCash) account.startingAt(balanceMinor) else account)
-                    if (isCash && balanceMinor != null) setCash(row?.balanceMinor ?: 0, balanceMinor)
+                    if (isCash && balanceMinor != null) setCash(row?.balanceMinor ?: 0, balanceMinor, isSpent = false)
                 }
                 onBack()
             }
@@ -298,14 +299,15 @@ fun RatesScreen(onBack: () -> Unit) {
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             items(all, key = { it }) { currency ->
                 Line(currencyName(currency, LocalContext.current.resources), onClick = { editing = currency }) {
-                    Text(rates[currency]?.let(::writeRate) ?: stringResource(R.string.add), style = MaterialTheme.typography.bodyLarge)
+                    Text(rates[currency]?.let { writeRate(it, digits = 2) } ?: stringResource(R.string.add), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
     }
 }
 
-private fun writeRate(micros: Long): String = BigDecimal.valueOf(micros, RATE_DIGITS).stripTrailingZeros().toPlainString()
+private fun writeRate(micros: Long, digits: Int = RATE_DIGITS): String =
+    BigDecimal.valueOf(micros, RATE_DIGITS).setScale(digits, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
 @Composable
 private fun RateDialog(currency: String, old: Long?, onClose: () -> Unit) {

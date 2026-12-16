@@ -52,6 +52,18 @@ class Corrections(private val database: DaftarDatabase) {
         dao.insert(booking.completed(blank.with(edit))).also { rememberCategory(edit) }
     }
 
+    /** Cash is [leftMinor] now, not [expectedMinor]. Only cash the user says they spent becomes spending. */
+    suspend fun setCash(expectedMinor: Long, leftMinor: Long, isSpent: Boolean) = database.withTransaction {
+        val cash = cashAccount()
+        val now = System.currentTimeMillis()
+        val missing = expectedMinor - leftMinor
+        when {
+            missing > 0 && isSpent -> add(Edit(missing, accountId = cash.id, time = now))
+            missing > 0 -> add(Edit(missing, type = TransactionType.CORRECTION, accountId = cash.id, time = now))
+            missing < 0 -> add(Edit(-missing, type = TransactionType.CORRECTION, accountId = null, otherAccountId = cash.id, time = now))
+        }
+    }
+
     /** Removes what [add] saved a moment ago. */
     suspend fun undo(ids: List<Long>) = database.withTransaction {
         ids.mapNotNull { dao.transaction(it) }.forEach { dao.delete(it) }

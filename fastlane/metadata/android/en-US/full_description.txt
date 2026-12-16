@@ -1,6 +1,6 @@
 Daftar reads bank messages on your phone and writes down what you spent. It is made for Egypt and works in Arabic and English.
 
-It has no internet permission, so it cannot send your data anywhere. The ledger is encrypted on the phone.
+What it knows stays on your phone, in an encrypted ledger. It goes online only to fetch exchange rates and gold prices, and offline models if you ask for them.
 
 <ul>
 <li>Reads bank SMS, and the notifications of apps you choose</li>
@@ -8,7 +8,7 @@ It has no internet permission, so it cannot send your data anywhere. The ledger 
 <li>Asks about messages it does not know, and counts nothing it guessed until you say so</li>
 <li>Tracks cash with one question in the evening, answered right in the notification</li>
 <li>Budgets for the month and for each category</li>
-<li>Foreign currencies with your own exchange rates</li>
+<li>Foreign currencies and gold, with prices fetched daily</li>
 <li>Backups locked with a passphrase, and an app lock</li>
 </ul>
 

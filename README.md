@@ -2,7 +2,7 @@
 
 A spending record for Egypt. Daftar reads bank messages on your phone, books what you spent, and asks you when it is not sure. In Arabic and English.
 
-It does not ask for the internet permission, so it cannot send your data anywhere. The build fails if that permission ever appears.
+What it knows stays on your phone. It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if any other code opens a connection.
 
 **Status:** early development. Nothing is released yet.
 
@@ -13,9 +13,9 @@ It does not ask for the internet permission, so it cannot send your data anywher
 - Asks about messages it has no parser for. Nothing it guessed counts until you say so.
 - Tracks cash: an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
 - Budgets for the month and for each category, with a warning at 80% and 100%.
-- Foreign currencies and gold, with prices you type in, and what you are worth in total.
+- Foreign currencies and gold, with prices fetched daily, and what you are worth in total.
 - Installments: what is still to be paid, and what is due this month. The payments themselves count when the bank reports them.
-- Voice entry, and better guesses about unknown messages, with model files you add yourself. Both run on the phone.
+- Voice entry, and better guesses about unknown messages, with models it can download for you or that you add yourself. Both run on the phone.
 - Backups locked with a passphrase, and an app lock that uses the phone's own.
 
 ## Banks
@@ -40,8 +40,9 @@ Is yours missing or wrong? Settings can share a message with its digits replaced
 | Ignore battery optimisation | Many phones stop background apps, and then messages are only read when you open Daftar. |
 | Microphone | For voice entry. Asked the first time you tap the microphone, which is only there once you add a speech model. Recordings are never saved. |
 | Biometrics | For the app lock. |
+| Internet | For exchange rates, gold prices and the recommended models. Android grants it without asking. |
 
-Every one can be refused, and Daftar still works as a notebook you fill in by hand. Android may also list network state, which the scheduling library asks for and which cannot send anything.
+All but the internet can be refused, and Daftar still works as a notebook you fill in by hand.
 
 On Android 13 and later, apps installed from a file must first be allowed under App info, the three dots, "Allow restricted settings".
 
@@ -55,18 +56,20 @@ A small model decides whether an unknown message describes a payment. It is logi
 
 Tested on senders it had not seen, it caught 99.3% of 885 payment messages and wrongly asked about 2.3% of the others. Read those numbers with care: only 8 of the 72 payment senders and nearly all messages that are not payments come from one Egyptian inbox, the other payment senders are public parser examples, and the threshold was picked on the same scores. Trained without that inbox, it still caught 99.3% of the payments in it, but wrongly asked about 16.7% of the rest. So expect more wrong questions than 2.3% on another phone, rather than missed payments. On invented messages meant to fool it, such as declined payments and bills, it wrongly asked about 22%. That is why a guess is never counted before you confirm it, and why messages that name an amount are kept in a list even when the model says no.
 
+It then learns from your answers in Review, on the phone. The shipped weights never change: a correction is worked out again from the messages you confirmed and dismissed, and is weakened or dropped when it would hide a payment you confirmed. Replaying that one inbox through weights that had never seen it, this cut wrong questions from 532 to 83 of 1,435 messages without missing any of the 28 payments. The settings were picked on the same messages, so expect less.
+
 ## Offline models
 
-Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with the models. Downloading one would need the internet permission, so you fetch the file with your browser and add it in Settings, Offline models. Daftar copies it, and you can then delete the download.
+Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with the models. Settings, Offline models downloads the recommended ones from Hugging Face over Wi-Fi, checks them and sets them up. You can also add a file of your own:
 
 | For | File |
 | --- | --- |
 | Message reading | An instruction-tuned language model as `.gguf`, 1 to 2 GB or smaller |
 | Voice entry | A whisper.cpp model, `ggml-*.bin`. The smallest ones are weak at Egyptian Arabic, so try `small` first. |
 
-The language model only looks at messages no parser could read. It can answer with nothing but an amount that stands in the message, a kind of payment, and a place whose name stands in the message. You still confirm every one.
+The language model only looks at messages no parser could read. It can answer with nothing but an amount and a place that stand in the message. You still confirm every one.
 
-They need a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused. No real model has been measured on Egyptian messages or speech yet, so expect mistakes.
+They need a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused. On 30 real messages from two Egyptian banks, the recommended reading model named the right amount every time and nearly always the right shop or person. It got the kind of payment wrong in 25 of them, so it is no longer asked: plain rules decide that. The voice model has not been measured on Egyptian Arabic yet.
 
 ## Build
 

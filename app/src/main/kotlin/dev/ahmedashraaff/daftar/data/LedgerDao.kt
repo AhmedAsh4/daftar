@@ -97,6 +97,26 @@ interface LedgerDao {
     )
     suspend fun openGuesses(): List<Message>
 
+    /** Changes whenever [answered] does, and is much cheaper to ask for. */
+    @Query(
+        """
+        SELECT COUNT(*) || ' ' || COALESCE(SUM(m.id), 0) || ' ' || COALESCE(SUM(CASE WHEN t.state = 'DISMISSED' THEN m.id END), 0)
+            || ' ' || COALESCE(SUM(t.state = 'DISMISSED'), 0)
+        FROM messages m JOIN transactions t ON t.id = m.transactionId WHERE t.state != 'NEEDS_CHECK'
+        """,
+    )
+    suspend fun answers(): String
+
+    /** Messages whose transaction is settled, newest first: the dismissed ones, or those that count. */
+    @Query(
+        """
+        SELECT m.* FROM messages m JOIN transactions t ON t.id = m.transactionId
+        WHERE t.state != 'NEEDS_CHECK' AND (t.state = 'DISMISSED') = :isDismissed
+        ORDER BY m.arrivedAt DESC, m.id DESC LIMIT :limit
+        """,
+    )
+    suspend fun answered(isDismissed: Boolean, limit: Int): List<Message>
+
     @Query("SELECT * FROM messages WHERE outcome != 'RECORDED'")
     suspend fun unrecorded(): List<Message>
 

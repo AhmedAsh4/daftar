@@ -108,5 +108,10 @@ class TotalsTest {
         assertEquals("People", category("TEST P***** N****"))
         assertEquals("People", category("تجربة ا******"))
         assertNull(category("PAYTEST*UNKNOWN PLACE"))
+        // A top-up is no person and no petrol, and the payment service is not the shop.
+        assertEquals("Phone and internet", category("Mobile R*******"))
+        assertEquals("Fuel", category("MOBIL TEST"))
+        assertEquals("Eating out", category("FAWRYPF*TEST CAFE"))
+        assertEquals("Bills", category("FAWRY TEST"))
     }
 }

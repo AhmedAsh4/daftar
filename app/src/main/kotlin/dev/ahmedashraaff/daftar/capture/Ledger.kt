@@ -27,7 +27,7 @@ data class Captured(
 )
 
 /** Turns captured messages into transactions. Recording the same message twice changes nothing. */
-class Ledger(private val database: DaftarDatabase, private val looksLikePayment: (String) -> Boolean) {
+class Ledger(private val database: DaftarDatabase, private val looksLikePayment: suspend (String) -> Boolean) {
 
     private val dao = database.ledger()
     private val booking = Booking(dao)

@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar.capture
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -23,6 +24,26 @@ class ClassifierTest {
     fun `payments in unknown wordings are noticed, refusals are not`() {
         assertTrue(classifier.looksLikePayment("تم خصم 125.50 جم من بطاقتك رقم 1234 عند TEST SHOP يوم 01-02"))
         assertTrue(classifier.looksLikePayment("Your account was debited by EGP 300.00 at TEST SHOP on 01/02"))
-        assertEquals(false, classifier.looksLikePayment("تم رفض عملية شراء بمبلغ 500 جنيه على بطاقتك لعدم كفاية الرصيد"))
+        assertFalse(classifier.looksLikePayment("تم رفض عملية شراء بمبلغ 500 جنيه على بطاقتك لعدم كفاية الرصيد"))
+    }
+
+    private val payment = "Your account was debited by EGP 300.00 at TEST SHOP on 01/02"
+    private val bill = "Your TestNet invoice of EGP 300.00 was issued and is due on 01/02"
+
+    @Test
+    fun `an answer is learned and taken back`() {
+        val before = classifier.score(bill)
+        classifier.learnFrom(List(5) { "Your TestNet invoice of EGP ${it}50.00 was issued and is due on 0$it/02" to false } + (payment to true))
+        assertTrue(classifier.score(bill) < before - 1)
+        assertTrue(classifier.looksLikePayment(payment))
+        classifier.learnFrom(emptyList())
+        assertEquals(before, classifier.score(bill))
+    }
+
+    @Test
+    fun `lessons never hide a payment the user confirmed`() {
+        // The same words, answered both ways: nothing can be learned without hiding the payment.
+        classifier.learnFrom(List(200) { payment to false } + (payment to true))
+        assertTrue(classifier.looksLikePayment(payment))
     }
 }

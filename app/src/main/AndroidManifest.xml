@@ -15,6 +15,9 @@
     <!-- Live capture needs it: phones sold in Egypt stop background apps early. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Only to fetch exchange rates and recommended models. See online/Online.kt. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Apps the user can pick to read notifications from. -->
     <queries>
         <intent>
@@ -55,6 +58,13 @@
         </receiver>
 
         <receiver android:name=".notify.ActionReceiver" android:exported="false" />
+
+        <!-- The download service is another app. -->
+        <receiver android:name=".online.DownloadReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".capture.NotificationRecorder"

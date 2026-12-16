@@ -139,7 +139,7 @@
     <!-- Cash -->
     <string name="how_much_cash">How much cash do you have?</string>
     <string name="cannot_read_reply">Write one amount for each item, such as: lunch 120, taxi 40</string>
-    <string name="forgotten_cash">%1$s will be saved as uncategorised spending</string>
+    <string name="count_as_spending">Count %1$s as spending</string>
     <string name="extra_cash">%1$s more than expected. Only the balance will change.</string>
 
     <!-- Settings -->
@@ -230,7 +230,7 @@
 
     <!-- Onboarding -->
     <string name="welcome_sms">Daftar reads bank messages and writes down what you spend</string>
-    <string name="welcome_sms_detail">It starts with the last 90 days. Everything stays on this phone. Daftar has no internet permission, so it cannot send anything anywhere.</string>
+    <string name="welcome_sms_detail">It starts with the last 90 days. Everything stays on this phone. Daftar goes online only to fetch exchange rates, and models if you ask for them.</string>
     <string name="welcome_apps">Some payments only show up as notifications</string>
     <string name="welcome_apps_detail">Daftar reads only the apps you choose.</string>
     <string name="open_access_settings">Open notification access</string>
@@ -250,6 +250,11 @@
     <string name="backup_type_again">Type the passphrase again. The chosen file is still empty.</string>
     <string name="messages_from">Messages from</string>
     <string name="models">Offline models</string>
+    <string name="recommended_models">Recommended offline models</string>
+    <string name="own_models">From a file</string>
+    <string name="download">Download</string>
+    <string name="waiting_for_wifi">Waiting for Wi-Fi</string>
+    <string name="download_failed">The download did not work. Try again.</string>
     <string name="reading_model">Message reading</string>
     <string name="voice_model">Voice entry</string>
     <string name="wrong_reading_model">This is not a language model in .gguf format</string>

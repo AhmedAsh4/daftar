@@ -1,6 +1,11 @@
 package dev.ahmedashraaff.daftar.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -10,13 +15,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
-import dev.ahmedashraaff.daftar.data.Edit
-import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.notify.readCashReply
@@ -63,31 +68,34 @@ private fun CountCash(balance: Long, onBack: () -> Unit) {
     val app = LocalApp.current
     val once = rememberOnce()
     var text by rememberSaveable { mutableStateOf("") }
+    // Off, because a corrected balance that silently became spending would be found much later.
+    var isSpent by rememberSaveable { mutableStateOf(false) }
     val left = readAmount(text)?.takeIf { it >= 0 }
     FormPage(
         stringResource(R.string.how_much_cash), onBack,
         button = stringResource(R.string.save), isButtonOn = left != null,
         onButton = {
-            once { app.change { setCash(balance, left!!); notifications.cancelCash() }; onBack() }
+            once { app.change { setCash(balance, left!!, isSpent); notifications.cancelCash() }; onBack() }
         },
     ) {
         AmountField(stringResource(R.string.amount), text, { text = it }, isBig = true)
         Text(stringResource(R.string.cash_should_be, formatAmount(balance, "EGP")), style = MaterialTheme.typography.bodyLarge)
         if (left != null && left < balance) {
-            Text(stringResource(R.string.forgotten_cash, formatAmount(balance - left, "EGP")), style = MaterialTheme.typography.bodyLarge)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(isSpent, role = Role.Checkbox) { isSpent = it },
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(isSpent, null)
+                Text(stringResource(R.string.count_as_spending, formatAmount(balance - left, "EGP")), style = MaterialTheme.typography.bodyLarge)
+            }
         } else if (left != null && left > balance) {
             Text(stringResource(R.string.extra_cash, formatAmount(left - balance, "EGP")), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
-/** Missing cash was spent on something forgotten. Extra cash is not income, only a wrong balance. */
-suspend fun DaftarApp.setCash(expectedMinor: Long, leftMinor: Long) {
-    val cash = corrections.cashAccount()
-    val now = System.currentTimeMillis()
-    val missing = expectedMinor - leftMinor
-    if (missing > 0) corrections.add(Edit(missing, accountId = cash.id, time = now))
-    if (missing < 0) corrections.add(Edit(-missing, type = TransactionType.CORRECTION, accountId = null, otherAccountId = cash.id, time = now))
+suspend fun DaftarApp.setCash(expectedMinor: Long, leftMinor: Long, isSpent: Boolean) {
+    corrections.setCash(expectedMinor, leftMinor, isSpent)
     CheckIn.answered(settings)
     checkBudgets()
 }

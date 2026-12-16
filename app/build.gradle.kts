@@ -13,8 +13,8 @@ android {
         applicationId = "dev.ahmedashraaff.daftar"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Unoptimised inference would take minutes, also in a debug build.
         externalNativeBuild.cmake {
@@ -94,18 +94,14 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext)
 }
 
-/** Daftar's main promise: no network access. Fails the build if any dependency adds the permission. */
-androidComponents.onVariants { variant ->
-    val manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
-    val check = tasks.register("check${variant.name.replaceFirstChar(Char::uppercase)}HasNoInternet") {
-        inputs.file(manifest)
-        doLast {
-            check("android.permission.INTERNET" !in inputs.files.singleFile.readText()) {
-                "The merged manifest requests INTERNET. Daftar must not."
-            }
-        }
+/** Daftar's main promise: what it knows stays on the phone. Only online/ may reach the internet, and only for fixed files. */
+val checkConnections = tasks.register("checkConnections") {
+    val sources = fileTree("src") { include("**/*.kt", "**/*.java", "**/*.cpp"); exclude("main/kotlin/dev/ahmedashraaff/daftar/online/**", "*est/**") } + rootProject.fileTree("parsers/src/main")
+    inputs.files(sources)
+    doLast {
+        val network = Regex("""java\.net\.(?!URLDecoder)|javax\.net|android\.net\.(?!Uri\b)|openConnection|openStream|DownloadManager|WebView|HttpClient|SocketChannel|okhttp|io\.ktor|retrofit|sys/socket""")
+        val found = inputs.files.files.filter { network.containsMatchIn(it.readText()) }
+        check(found.isEmpty()) { "Only online/ may use the network, not ${found.joinToString { it.name }}" }
     }
-    val name = variant.name.replaceFirstChar(Char::uppercase)
-    tasks.matching { it.name in listOf("package$name", "assemble$name", "bundle$name") }
-        .configureEach { dependsOn(check) }
 }
+tasks.named("preBuild") { dependsOn(checkConnections) }
