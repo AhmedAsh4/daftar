@@ -104,6 +104,8 @@ class Backup(private val context: Context) {
             DatabaseKey.useNext(context)
             // Messages that arrived after the backup was made have to be read again.
             context.getSharedPreferences("capture", Context.MODE_PRIVATE).edit(commit = true) { clear() }
+            // Its message numbers belong to the data that was replaced.
+            context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit(commit = true) { remove("readByModel") }
             check(ready.renameTo(live)) { "Could not put the restored data in place" }
         }
     }

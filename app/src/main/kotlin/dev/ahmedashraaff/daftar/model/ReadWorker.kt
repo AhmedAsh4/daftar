@@ -31,13 +31,13 @@ class ReadWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
         // A broken model ends the whole app, and would again at every start. Only getting past it clears this.
         settings.readerCrashes++
         val model = LanguageModel.open(file)
-        settings.readerCrashes = if (model == null) MOST_CRASHES else 0
+        if (model == null) settings.readerCrashes = MOST_CRASHES
         model?.use {
             for ((key, message) in waiting) {
                 if (isStopped) break
                 // Noted first: a message the model cannot survive is then skipped the next time.
                 settings.readByModel += key
-                settings.readerCrashes++
+                settings.readerCrashes = maxOf(settings.readerCrashes, 1)
                 try {
                     read(app, model, message)
                 } catch (e: CancellationException) {
@@ -49,6 +49,7 @@ class ReadWorker(context: Context, parameters: WorkerParameters) : CoroutineWork
                     settings.readerCrashes = 0
                 }
             }
+            settings.readerCrashes = 0
         }
         return Result.success()
     }
