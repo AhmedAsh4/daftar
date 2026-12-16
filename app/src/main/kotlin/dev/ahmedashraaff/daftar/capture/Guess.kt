@@ -3,26 +3,34 @@ package dev.ahmedashraaff.daftar.capture
 import java.math.BigDecimal
 import java.util.Currency
 
-/** What plain rules can tell about a payment in an unknown wording. The user always checks it. */
-data class Guess(val amountMinor: Long, val currency: String, val kind: GuessedKind)
+/** What can be told about a payment in an unknown wording. The user always checks it. */
+data class Guess(val amountMinor: Long, val currency: String, val kind: GuessedKind, val merchant: String? = null)
+
+/** Money as a message names it. [isBalance] when the words before it say it is what is left. */
+data class Amount(val written: String, val minor: Long, val currency: String, val isBalance: Boolean)
 
 enum class GuessedKind { MONEY_OUT, MONEY_IN, REFUND, CASH_WITHDRAWAL }
 
-/** Null when the text names no amount of money. */
+/** What plain rules make of [text]. Null when it names no amount of money. */
 fun guess(text: String): Guess? {
+    val amounts = amountsIn(text)
+    // The balance usually comes last and is named, so the first amount without such a name is the payment.
+    val amount = amounts.firstOrNull { !it.isBalance } ?: amounts.firstOrNull() ?: return null
+    return Guess(amount.minor, amount.currency, kindOf(text.replace(MARKS, "")))
+}
+
+/** Every amount of money in [text], in order. */
+fun amountsIn(text: String): List<Amount> {
     val plain = text.replace(MARKS, "")
     var previousEnd = 0
-    val amounts = AMOUNT.findAll(plain).mapNotNull { match ->
+    return AMOUNT.findAll(plain).mapNotNull { match ->
         // Only the words since the amount before it can be about this one.
         val words = plain.substring(previousEnd, match.range.first).takeLast(BALANCE_REACH)
         previousEnd = match.range.last + 1
         val (after, currencyAfter, currencyBefore, before) = match.destructured
         val currency = currencyOf(currencyAfter + currencyBefore)
-        minorUnits(after + before, currency)?.takeIf { it > 0 }?.let { Triple(BALANCE.containsMatchIn(words), it, currency) }
+        minorUnits(after + before, currency)?.takeIf { it > 0 }?.let { Amount(match.value, it, currency, BALANCE.containsMatchIn(words)) }
     }.toList()
-    // The balance usually comes last and is named, so the first amount without such a name is the payment.
-    val (_, amount, currency) = amounts.firstOrNull { (isBalance) -> !isBalance } ?: amounts.firstOrNull() ?: return null
-    return Guess(amount, currency, kindOf(plain))
 }
 
 private fun kindOf(text: String): GuessedKind {

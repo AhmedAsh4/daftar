@@ -84,6 +84,16 @@ interface LedgerDao {
     @Query("SELECT * FROM messages WHERE source = :source AND sender = :sender AND text = :text")
     suspend fun sameText(source: Source, sender: String, text: String): List<Message>
 
+    /** Messages behind guesses that nobody has checked and that name no place yet, oldest first. */
+    @Query(
+        """
+        SELECT * FROM messages WHERE id > :after AND transactionId IN (
+            SELECT id FROM transactions WHERE state = 'NEEDS_CHECK' AND duplicateOfId IS NULL AND merchant IS NULL
+        ) ORDER BY id
+        """,
+    )
+    suspend fun guessesAfter(after: Long): List<Message>
+
     @Query("SELECT * FROM messages WHERE outcome != 'RECORDED'")
     suspend fun unrecorded(): List<Message>
 

@@ -32,9 +32,12 @@ class Booking(private val dao: LedgerDao) {
         return Draft(completed(draft(read, sender)), read.reference, read.kind.isMoneyOut)
     }
 
-    /** What plain rules make of any other message, or null when it names no amount. Never counted until checked. */
-    suspend fun guessed(sender: String, text: String, arrivedAt: Instant): Draft? {
-        val guess = guess(text) ?: return null
+    /** What plain rules make of any other message, or null when it names no amount. */
+    suspend fun guessed(sender: String, text: String, arrivedAt: Instant): Draft? =
+        guess(text)?.let { guessed(sender, text, arrivedAt, it) }
+
+    /** [guess] as a transaction. Never counted until checked. */
+    suspend fun guessed(sender: String, text: String, arrivedAt: Instant, guess: Guess): Draft {
         val time = transactionTime(text, arrivedAt).toEpochMilli()
         val transaction = Transaction(
             accountId = dao.linkedAccount(sender, "")?.id,
@@ -47,7 +50,7 @@ class Booking(private val dao: LedgerDao) {
                 GuessedKind.REFUND -> TransactionType.REFUND
                 GuessedKind.CASH_WITHDRAWAL -> TransactionType.TRANSFER
             },
-            merchant = null,
+            merchant = guess.merchant,
             time = time,
             state = TransactionState.NEEDS_CHECK,
         )

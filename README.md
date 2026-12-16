@@ -14,6 +14,7 @@ It does not ask for the internet permission, so it cannot send your data anywher
 - Tracks cash: an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
 - Budgets for the month and for each category, with a warning at 80% and 100%.
 - Foreign currencies, with exchange rates you type in.
+- Voice entry, and better guesses about unknown messages, with model files you add yourself. Both run on the phone.
 - Backups locked with a passphrase, and an app lock that uses the phone's own.
 
 ## Banks
@@ -36,6 +37,7 @@ Is yours missing or wrong? Settings can share a message with its digits replaced
 | Notification access | Only for the apps you pick. Notifications of other apps are dropped unread. |
 | Show notifications | To ask about new transactions and cash. |
 | Ignore battery optimisation | Many phones stop background apps, and then messages are only read when you open Daftar. |
+| Microphone | For voice entry. Asked the first time you tap the microphone, which is only there once you add a speech model. Recordings are never saved. |
 | Biometrics | For the app lock. |
 
 Every one can be refused, and Daftar still works as a notebook you fill in by hand. Android may also list network state, which the scheduling library asks for and which cannot send anything.
@@ -52,14 +54,28 @@ A small model decides whether an unknown message describes a payment. It is logi
 
 Tested on senders it had not seen, it caught 99.3% of 885 payment messages and wrongly asked about 2.3% of the others. Read those numbers with care: only 8 of the 72 payment senders are from a real Egyptian inbox, the rest are public parser examples, and the threshold was picked on the same scores. On invented messages meant to fool it, such as declined payments and bills, it wrongly asked about 22%. That is why a guess is never counted before you confirm it, and why messages that name an amount are kept in a list even when the model says no.
 
+## Offline models
+
+Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with the models. Downloading one would need the internet permission, so you fetch the file with your browser and add it in Settings, Offline models. Daftar copies it, and you can then delete the download.
+
+| For | File |
+| --- | --- |
+| Message reading | An instruction-tuned language model as `.gguf`, 1 to 2 GB or smaller |
+| Voice entry | A whisper.cpp model, `ggml-*.bin`. The smallest ones are weak at Egyptian Arabic, so try `small` first. |
+
+The language model only looks at messages no parser could read. It can answer with nothing but an amount that stands in the message, a kind of payment, and a place whose name stands in the message. You still confirm every one.
+
+They need a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused. No real model has been measured on Egyptian messages or speech yet, so expect mistakes.
+
 ## Build
 
-Needs JDK 21 and the Android SDK.
+Needs JDK 21 and the Android SDK with NDK 28.2.13676358 and CMake 3.22.1. The model programs are git submodules.
 
 ```
+git clone --recurse-submodules <this repository>
 ./gradlew test :app:assembleDebug
 ```
 
 ## License
 
-AGPL-3.0-only. The bank parsers are partly copied from [PennyWise AI](https://github.com/sarim2000/pennywiseai-tracker); see [NOTICE](NOTICE).
+AGPL-3.0-only. The bank parsers are partly copied from [PennyWise AI](https://github.com/sarim2000/pennywiseai-tracker); see [NOTICE](NOTICE). llama.cpp and whisper.cpp are under the MIT license.

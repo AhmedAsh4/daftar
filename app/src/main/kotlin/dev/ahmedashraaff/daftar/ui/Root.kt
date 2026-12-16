@@ -73,6 +73,7 @@ object Screen {
     const val BACKUP = "backup"
     const val RESTORE = "restore"
     const val SHARE = "share"
+    const val MODELS = "models"
 
     /** Id 0 is a new one, here and in the next two. */
     fun edit(transactionId: Long) = "edit/$transactionId"
@@ -168,6 +169,7 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.BACKUP) { BackupScreen(back) }
             composable(Screen.RESTORE) { RestoreScreen(back) }
             composable(Screen.SHARE) { ShareScreen(back) }
+            composable(Screen.MODELS) { ModelsScreen(back) }
         }
     }
 }

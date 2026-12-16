@@ -50,6 +50,14 @@ class Settings(context: Context) {
 
     var lastVersion by number("lastVersion", 0)
 
+    /** The last message the language model has read. */
+    var readUpTo by property({ getLong("readUpTo", 0) }) { putLong("readUpTo", it) }
+
+    /** Runs of the language model in a row that never came back. Written at once, because the app may be about to die. */
+    var readerCrashes: Int
+        get() = preferences.getInt("readerCrashes", 0)
+        set(value) = preferences.edit(commit = true) { putInt("readerCrashes", value) }
+
     private fun flag(key: String, default: Boolean) =
         property({ getBoolean(key, default) }) { putBoolean(key, it) }
 

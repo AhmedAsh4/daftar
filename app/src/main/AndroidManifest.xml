@@ -3,11 +3,15 @@
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Voice entry, asked for at the first tap on the microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Live capture needs it: phones sold in Egypt stop background apps early. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 

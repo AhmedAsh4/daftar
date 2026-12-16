@@ -1,0 +1,159 @@
+// The bridge between model/Engine.kt and the two engines. Text crosses as UTF-8 bytes, because
+// JNI strings use another encoding and abort on characters outside it. Failures return null.
+
+#include <algorithm>
+#include <exception>
+#include <jni.h>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "llama.h"
+#include "whisper.h"
+
+namespace {
+
+// More threads than big cores slow every phone down.
+constexpr int THREADS = 4;
+
+using Context = std::unique_ptr<llama_context, decltype(&llama_free)>;
+using Sampler = std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)>;
+using Batch = std::unique_ptr<llama_batch_ext, decltype(&llama_batch_ext_free)>;
+
+std::string text(JNIEnv * env, jbyteArray bytes) {
+    std::string result(env->GetArrayLength(bytes), '\0');
+    env->GetByteArrayRegion(bytes, 0, (jsize) result.size(), reinterpret_cast<jbyte *>(result.data()));
+    return result;
+}
+
+jbyteArray bytes(JNIEnv * env, const std::string & text) {
+    jbyteArray result = env->NewByteArray((jsize) text.size());
+    if (result) env->SetByteArrayRegion(result, 0, (jsize) text.size(), reinterpret_cast<const jbyte *>(text.data()));
+    return result;
+}
+
+/** The question in the words the model was trained to be asked in, or as it is when those are unknown. */
+std::string asked(const llama_model * model, const std::string & question) {
+    const char * form = llama_model_chat_template(model, nullptr);
+    if (!form) return question;
+    const llama_chat_message message = {"user", question.c_str()};
+    std::string result(question.size() * 2 + 256, '\0');
+    int length = llama_chat_apply_template(form, &message, 1, true, result.data(), (int) result.size());
+    if (length > (int) result.size()) {
+        result.resize(length);
+        length = llama_chat_apply_template(form, &message, 1, true, result.data(), (int) result.size());
+    }
+    if (length <= 0) return question;
+    result.resize(length);
+    return result;
+}
+
+/** Runs the tokens through the model, so that the next one can be picked. */
+bool read(llama_context * context, llama_batch_ext * batch, const std::vector<llama_token> & tokens, llama_pos & position) {
+    llama_batch_ext_clear(batch);
+    for (size_t i = 0; i < tokens.size(); i++) {
+        const int32_t index = llama_batch_ext_add_token(batch, 0, tokens[i]);
+        if (index < 0) return false;
+        const llama_pos here = position++;
+        if (!llama_batch_ext_set_pos(batch, index, &here)) return false;
+        if (i + 1 == tokens.size()) llama_batch_ext_set_output_logits(batch, index, true);
+    }
+    return llama_process(context, LLAMA_PROCESS_TYPE_DECODE, batch) == 0;
+}
+
+bool answer(const llama_model * model, const std::string & question, const std::string & grammar, int most, std::string & result) {
+    const llama_vocab * vocab = llama_model_get_vocab(model);
+    const std::string prompt = asked(model, question);
+    const int count = -llama_tokenize(vocab, prompt.c_str(), (int) prompt.size(), nullptr, 0, true, true);
+    if (count <= 0) return false;
+    std::vector<llama_token> tokens(count);
+    if (llama_tokenize(vocab, prompt.c_str(), (int) prompt.size(), tokens.data(), count, true, true) != count) return false;
+
+    llama_context_params settings = llama_context_default_params();
+    settings.n_ctx = count + most;
+    settings.n_batch = count;
+    settings.n_threads = THREADS;
+    settings.n_threads_batch = THREADS;
+    Context context(llama_init_from_model(const_cast<llama_model *>(model), settings), llama_free);
+    if (!context) return false;
+
+    Sampler sampler(llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
+    llama_sampler * rules = llama_sampler_init_grammar(vocab, grammar.c_str(), "root");
+    if (!rules) return false;
+    llama_sampler_chain_add(sampler.get(), rules);
+    llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
+
+    Batch batch(llama_batch_ext_init(context.get()), llama_batch_ext_free);
+    llama_pos position = 0;
+    for (int i = 0; i < most; i++) {
+        if (!read(context.get(), batch.get(), tokens, position)) return false;
+        const llama_token next = llama_sampler_sample(sampler.get(), context.get(), -1);
+        if (llama_vocab_is_eog(vocab, next)) return true;
+        char piece[256];
+        const int length = llama_token_to_piece(vocab, next, piece, sizeof piece, 0, false);
+        if (length < 0) return false;
+        result.append(piece, length);
+        tokens = {next};
+    }
+    return true;
+}
+
+}  // namespace
+
+#define NATIVE(type, name) extern "C" JNIEXPORT type JNICALL Java_dev_ahmedashraaff_daftar_model_Native_##name
+
+NATIVE(jlong, openReader)(JNIEnv * env, jobject, jbyteArray path) {
+    try {
+        llama_backend_init();
+        llama_model_params settings = llama_model_default_params();
+        settings.n_gpu_layers = 0;
+        return reinterpret_cast<jlong>(llama_model_load_from_file(text(env, path).c_str(), settings));
+    } catch (const std::exception &) {
+        return 0;
+    }
+}
+
+NATIVE(jbyteArray, answer)(JNIEnv * env, jobject, jlong model, jbyteArray question, jbyteArray grammar, jint most) {
+    try {
+        std::string result;
+        if (!answer(reinterpret_cast<llama_model *>(model), text(env, question), text(env, grammar), most, result)) return nullptr;
+        return bytes(env, result);
+    } catch (const std::exception &) {
+        return nullptr;
+    }
+}
+
+NATIVE(void, closeReader)(JNIEnv *, jobject, jlong model) {
+    llama_model_free(reinterpret_cast<llama_model *>(model));
+}
+
+/** [samples] are 16,000 a second, from -1 to 1. */
+NATIVE(jbyteArray, transcribe)(JNIEnv * env, jobject, jbyteArray path, jfloatArray samples, jbyteArray language) {
+    try {
+        whisper_context_params settings = whisper_context_default_params();
+        settings.use_gpu = false;
+        std::unique_ptr<whisper_context, decltype(&whisper_free)> context(
+            whisper_init_from_file_with_params(text(env, path).c_str(), settings), whisper_free);
+        if (!context) return nullptr;
+
+        std::vector<float> sound(env->GetArrayLength(samples));
+        env->GetFloatArrayRegion(samples, 0, (jsize) sound.size(), sound.data());
+        const std::string spoken = text(env, language);
+
+        whisper_full_params how = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
+        how.n_threads = THREADS;
+        how.language = spoken.c_str();
+        how.no_timestamps = true;
+        how.suppress_nst = true;
+        how.print_progress = false;
+        how.print_realtime = false;
+        how.print_timestamps = false;
+        if (whisper_full(context.get(), how, sound.data(), (int) sound.size()) != 0) return nullptr;
+
+        std::string result;
+        for (int i = 0; i < whisper_full_n_segments(context.get()); i++) result += whisper_full_get_segment_text(context.get(), i);
+        return bytes(env, result);
+    } catch (const std::exception &) {
+        return nullptr;
+    }
+}

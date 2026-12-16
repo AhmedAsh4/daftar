@@ -221,6 +221,21 @@
     <!-- Cannot open the data -->
     <string name="backup_type_again">Type the passphrase again. The chosen file is still empty.</string>
     <string name="messages_from">Messages from</string>
+    <string name="models">Offline models</string>
+    <string name="reading_model">Message reading</string>
+    <string name="voice_model">Voice entry</string>
+    <string name="wrong_reading_model">This is not a language model in .gguf format</string>
+    <string name="wrong_voice_model">This is not a Whisper model in .bin format</string>
+    <string name="model_too_big">This model needs more memory than the phone has</string>
+    <string name="no_space">Not enough free space</string>
+    <string name="import_failed">The file could not be read</string>
+    <string name="model_broken">This model does not work here. Choose another.</string>
+    <string name="models_not_possible">The processor of this phone cannot run models.</string>
+    <string name="copying">Copying</string>
+    <string name="speak">Speak</string>
+    <string name="stop">Stop</string>
+    <string name="writing">Writing it down</string>
+    <string name="not_heard">Nothing was understood</string>
     <string name="no_app_for_this">This phone has no app that can do this</string>
     <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
 </resources>

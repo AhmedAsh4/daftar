@@ -47,6 +47,7 @@ private fun ListCash(balance: Long, startText: String, onForgot: () -> Unit, onB
         OutlinedTextField(
             text, { text = it }, Modifier.fillMaxWidth(), minLines = 3,
             placeholder = { Text(stringResource(R.string.cash_reply_example)) },
+            trailingIcon = { VoiceButton { said -> text = listOf(text.trim(), said).filter(String::isNotEmpty).joinToString("\n") } },
             isError = text.isNotBlank() && items == null,
             supportingText = { if (text.isNotBlank() && items == null) Text(stringResource(R.string.cannot_read_reply)) },
         )

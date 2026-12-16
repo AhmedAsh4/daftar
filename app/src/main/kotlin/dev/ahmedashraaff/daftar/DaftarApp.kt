@@ -14,6 +14,8 @@ import dev.ahmedashraaff.daftar.data.alertDue
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
+import dev.ahmedashraaff.daftar.model.Models
+import dev.ahmedashraaff.daftar.model.ReadWorker
 import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.Notifications
 import dev.ahmedashraaff.daftar.ui.name
@@ -34,6 +36,7 @@ class DaftarApp : Application() {
 
     /** Opened on first use, off the main thread. Throws if the stored key cannot open it. */
     val database by lazy { DaftarDatabase.open(this) }
+    val models by lazy { Models(this) }
     val corrections by lazy { Corrections(database) }
     val ledger by lazy {
         val classifier = Classifier.load(this)
@@ -51,6 +54,7 @@ class DaftarApp : Application() {
     /** Records a message and tells the user about it, unless it is old news. */
     suspend fun capture(captured: Captured) {
         val id = ledger.record(captured) ?: return
+        if (captured.inboxId == null) ReadWorker.run(this)
         val isNews = !captured.isHistory && Duration.between(captured.arrivedAt, Instant.now()) < STILL_NEWS
         if (!isNews) return
         // The same payment heard about twice needs no second answer.

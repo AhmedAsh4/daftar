@@ -86,6 +86,8 @@ class Notifications(private val app: Context) {
         show(TRANSACTIONS, id.toInt(), builder)
     }
 
+    fun isShown(transactionId: Long) = manager.activeNotifications.any { it.tag == TRANSACTIONS && it.id == transactionId.toInt() }
+
     fun cancelReview(transactionId: Long) = manager.cancel(TRANSACTIONS, transactionId.toInt())
 
     fun askAboutCash(cashMinor: Long) {

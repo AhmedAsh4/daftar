@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.capture.Captured
+import dev.ahmedashraaff.daftar.capture.Guess
+import dev.ahmedashraaff.daftar.capture.GuessedKind
 import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
@@ -239,6 +241,27 @@ class BooksTest {
         assertEquals(24550L - 5000, spent())
         corrections.settleDuplicate(guess, isSame = true)
         assertEquals(24550L - 5000, spent())
+    }
+
+    @Test
+    fun aBetterReadingOfAGuessStillWaitsForTheUser() = runBlocking {
+        val id = message("You paid EGP 120.00 at TEST CAFE")!!
+        val heard = database.ledger().guessesAfter(0).single()
+        val reading = Guess(12000, "EGP", GuessedKind.MONEY_OUT, "TEST CAFE")
+        assertEquals(id, ledger.improve(heard.id, reading))
+        assertEquals("TEST CAFE", row(id).transaction.merchant)
+        assertEquals(TransactionState.NEEDS_CHECK, row(id).transaction.state)
+        assertEquals(0L, spent())
+        assertTrue(database.ledger().guessesAfter(0).isEmpty())
+    }
+
+    @Test
+    fun aModelNeverChangesWhatTheUserHasSettled() = runBlocking {
+        val id = message("You paid EGP 120.00 at TEST CAFE")!!
+        val heard = database.ledger().guessesAfter(0).single()
+        corrections.accept(listOf(id))
+        assertNull(ledger.improve(heard.id, Guess(99900, "EGP", GuessedKind.MONEY_IN, "ELSEWHERE")))
+        assertEquals(12000L, spent())
     }
 
     @Test

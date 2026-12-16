@@ -39,4 +39,19 @@ class CashReplyTest {
         assertEquals(true, isCheckInDue(today = 100, lastCheckIn = 93, ignoredInARow = 3, cashMinor = 90000))
         assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 0, ignoredInARow = 0, cashMinor = 5000))
     }
+
+    @Test
+    fun `separates items said in one breath`() {
+        assertEquals("lunch 120, taxi 40", separateItems("Lunch 120 taxi 40.".replaceFirstChar(Char::lowercase)))
+        assertEquals("lunch 120, taxi 40", separateItems("lunch 120 and taxi 40"))
+        assertEquals("lunch 120, taxi 40", separateItems("lunch 120, taxi 40"))
+        assertEquals("lunch 120 pounds, taxi 40 pounds", separateItems("lunch 120 pounds taxi 40 pounds"))
+        assertEquals("غدا ١٢٠ جنيه, تاكسي ٤٠", separateItems("غدا ١٢٠ جنيه وتاكسي ٤٠"))
+        assertEquals("غدا 120 جنيه", separateItems("غدا 120 جنيه"))
+        assertEquals("40 taxi 120 lunch", separateItems("40 taxi 120 lunch"))
+    }
+
+    @Test
+    fun `reads what was said once it is separated`() =
+        assertEquals(listOf(CashItem("غدا", 12000), CashItem("تاكسي", 4000)), readCashReply(separateItems("غدا ١٢٠ جنيه وتاكسي ٤٠ جنيه.")))
 }

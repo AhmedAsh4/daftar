@@ -55,6 +55,7 @@ import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.notify.readCashReply
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -141,7 +142,15 @@ private fun Form(
             },
         ),
         onBack = leave,
-        actions = { if (row != null) Menu(row, messages, ::change, merge) },
+        actions = {
+            if (row != null) Menu(row, messages, ::change, merge)
+            else VoiceButton { said ->
+                val item = readCashReply(said)?.singleOrNull()
+                if (item != null) amount = writeAmount(item.amountMinor, "EGP")
+                // Words that are not one item still go where the user can see and correct them.
+                merchant = if (item == null) said else item.words.orEmpty()
+            }
+        },
         button = stringResource(R.string.save),
         isButtonOn = edit != null,
         onButton = {

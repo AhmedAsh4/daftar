@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Money
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Restore
@@ -99,6 +100,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
                 Line(stringResource(R.string.supported_banks), icon = Icons.Filled.AccountBalance, onClick = { open(Screen.BANKS) })
                 if (!access.sms) Line(stringResource(R.string.allow_sms), icon = Icons.Filled.Sms, onClick = askForSms)
                 Line(stringResource(R.string.notification_apps), icon = Icons.Filled.NotificationsActive, onClick = { open(Screen.APPS) })
+                Line(stringResource(R.string.models), icon = Icons.Filled.Memory, onClick = { open(Screen.MODELS) })
                 if (!access.background) {
                     Line(stringResource(R.string.battery), icon = Icons.Filled.BatteryStd, onClick = { context.opening { context.startActivity(backgroundRequest(context)) } })
                 }

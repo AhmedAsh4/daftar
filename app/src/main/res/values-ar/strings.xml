@@ -221,6 +221,21 @@
     <!-- Cannot open the data -->
     <string name="backup_type_again">اكتب عبارة المرور مرة أخرى. الملف الذي اخترته ما زال فارغًا.</string>
     <string name="messages_from">رسائل من</string>
+    <string name="models">نماذج تعمل دون إنترنت</string>
+    <string name="reading_model">قراءة الرسائل</string>
+    <string name="voice_model">الإدخال بالصوت</string>
+    <string name="wrong_reading_model">هذا ليس نموذجًا لغويًا بصيغة \u200e.gguf</string>
+    <string name="wrong_voice_model">هذا ليس نموذج Whisper بصيغة \u200e.bin</string>
+    <string name="model_too_big">يحتاج هذا النموذج إلى ذاكرة أكبر من ذاكرة الهاتف</string>
+    <string name="no_space">لا توجد مساحة كافية</string>
+    <string name="import_failed">تعذرت قراءة الملف</string>
+    <string name="model_broken">هذا النموذج لا يعمل هنا. اختر نموذجًا آخر.</string>
+    <string name="models_not_possible">معالج هذا الهاتف لا يستطيع تشغيل النماذج.</string>
+    <string name="copying">جارٍ النسخ</string>
+    <string name="speak">تحدث</string>
+    <string name="stop">إيقاف</string>
+    <string name="writing">جارٍ الكتابة</string>
+    <string name="not_heard">لم يُفهم شيء</string>
     <string name="no_app_for_this">لا يوجد تطبيق على هذا الهاتف يمكنه فعل ذلك</string>
     <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
 </resources>

@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "dev.ahmedashraaff.daftar"
     compileSdk = 37
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "dev.ahmedashraaff.daftar"
@@ -15,6 +16,22 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Unoptimised inference would take minutes, also in a debug build.
+        externalNativeBuild.cmake {
+            arguments("-DCMAKE_BUILD_TYPE=Release")
+            targets("daftar_models")
+        }
+    }
+
+    externalNativeBuild.cmake {
+        path = file("src/main/cpp/CMakeLists.txt")
+        version = "3.22.1"
+    }
+
+    buildTypes {
+        // Only 64-bit ARM phones are fast enough for a model. On others Daftar works without one.
+        release { externalNativeBuild.cmake { abiFilters("arm64-v8a") } }
+        debug { externalNativeBuild.cmake { abiFilters("arm64-v8a", "x86_64") } }
     }
 
     buildFeatures {
