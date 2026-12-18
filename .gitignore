@@ -10,6 +10,7 @@
 !tools/voice/phrases.tsv
 
 # Build
+__pycache__/
 .gradle/
 .kotlin/
 build/
