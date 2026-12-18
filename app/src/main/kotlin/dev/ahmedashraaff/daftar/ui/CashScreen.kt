@@ -26,6 +26,7 @@ import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.notify.readCashReply
 import dev.ahmedashraaff.daftar.notify.saveCash
+import dev.ahmedashraaff.daftar.notify.separateItems
 
 /** What cash was spent on, or how much of it is left when nobody remembers. */
 @Composable
@@ -52,7 +53,7 @@ private fun ListCash(balance: Long, startText: String, onForgot: () -> Unit, onB
         OutlinedTextField(
             text, { text = it }, Modifier.fillMaxWidth(), minLines = 3,
             placeholder = { Text(stringResource(R.string.cash_reply_example)) },
-            trailingIcon = { VoiceButton { said -> text = listOf(text.trim(), said).filter(String::isNotEmpty).joinToString("\n") } },
+            trailingIcon = { VoiceButton { said -> text = listOf(text.trim(), separateItems(said)).filter(String::isNotEmpty).joinToString("\n") } },
             isError = text.isNotBlank() && items == null,
             supportingText = { if (text.isNotBlank() && items == null) Text(stringResource(R.string.cannot_read_reply)) },
         )
