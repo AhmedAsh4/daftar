@@ -513,8 +513,11 @@ private fun readCategory(tokens: List<Token>, used: BooleanArray, merchant: Stri
 
 /** A category's names, and each part of a name such as "Gifts and charity" or "مطاعم وكافيهات". */
 private fun namesOf(category: Category): List<String> = listOf(category.nameEn, category.nameAr).flatMap { name ->
-    listOf(name) + name.split(NAME_PARTS).map { it.trim() }.filter { it.isNotEmpty() && it != name.trim() }
+    listOf(name) + name.split(NAME_PARTS).map { it.trim() }.filter { it.isNotEmpty() && it != name.trim() && keyOf(it) !in THING_PARTS }
 }
+
+/** Parts of a category name that are also things people buy: "a phone case" is not a phone bill. */
+private val THING_PARTS = setOf("phone", "موبايل")
 
 private val NAME_PARTS = Regex("""\s+and\s+|\s+و(?=\S)""", RegexOption.IGNORE_CASE)
 

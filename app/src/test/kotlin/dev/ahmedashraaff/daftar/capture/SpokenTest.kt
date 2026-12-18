@@ -166,6 +166,10 @@ class SpokenTest {
         assertEquals(category("Bills"), spoken.categoryId)
         assertNull(spoken.merchant)
         assertEquals(category("Eating out"), read("مطاعم 200").categoryId)
+        assertEquals(category("Gifts and charity"), read("charity 500").categoryId)
+        // Part of a name that is also a thing to buy is not the category.
+        assertEquals(TransactionType.EXPENSE, read("bought a phone case 150 at TEST SHOP").type)
+        assertNull(read("bought a phone case 150 at TEST SHOP").categoryId)
     }
 
     @Test
