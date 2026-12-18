@@ -68,6 +68,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,22 +81,25 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
-import dev.ahmedashraaff.daftar.capture.latinDigits
-import dev.ahmedashraaff.daftar.capture.minorUnits
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.BooksDao
 import dev.ahmedashraaff.daftar.data.Category
@@ -329,6 +333,10 @@ val CATEGORY_ICONS: Map<String, ImageVector> = linkedMapOf(
     "bank" to Icons.Filled.AccountBalance, "dots" to Icons.Filled.MoreHoriz,
 )
 
+/**
+ * An amount, or a sum such as "120+35" whose result is the amount. With [withKeys], + − × ÷ and =
+ * sit under it, because a number keyboard has no + key. A sum shows its result as it is typed.
+ */
 @Composable
 fun AmountField(
     label: String,
@@ -337,27 +345,88 @@ fun AmountField(
     modifier: Modifier = Modifier,
     currency: String = "EGP",
     isBig: Boolean = false,
-    isWrong: Boolean = text.isNotBlank() && readAmount(text, currency) == null,
-) = OutlinedTextField(
-    text, onText, modifier.fillMaxWidth(),
-    label = { Text(label) },
-    suffix = { Text(if (currency in GOLD) "g" else currency) },
-    isError = isWrong,
-    textStyle = if (isBig) MaterialTheme.typography.displaySmall else MaterialTheme.typography.bodyLarge,
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-    singleLine = true,
-)
+    isWrong: Boolean? = null,
+    withKeys: Boolean = isBig,
+) = Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val typed = readSum(text, currency)
+    val note = sumNote(typed, currency)
+    // Remembers where the cursor is, so a key goes where the user is typing.
+    var field by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
+    val shown = if (field.text == text) field else TextFieldValue(text, TextRange(text.length))
+    fun change(value: TextFieldValue) {
+        field = value
+        if (value.text != text) onText(value.text)
+    }
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val style = if (isBig) MaterialTheme.typography.displaySmall else MaterialTheme.typography.bodyLarge
+    OutlinedTextField(
+        shown, ::change, Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        suffix = { Text(if (currency in GOLD) "g" else currency) },
+        supportingText = if (note != null) { { Text(note) } } else null,
+        isError = isWrong ?: (typed == Typed.Wrong || typed == Typed.DividedByZero),
+        // A sum reads left to right in Arabic too, or "120+35×2" would come apart.
+        textStyle = style.copy(textDirection = TextDirection.Ltr, textAlign = if (isRtl) TextAlign.Right else TextAlign.Left),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        singleLine = true,
+    )
+    if (withKeys) {
+        SumKeys(
+            onKey = { key ->
+                val at = shown.selection
+                val after = shown.text.replaceRange(at.min, at.max, key)
+                change(TextFieldValue(after, TextRange(at.min + key.length)))
+            },
+            onEquals = (typed as? Typed.Value)?.takeIf { it.isSum }?.let { value ->
+                {
+                    val result = writeAmount(value.minor, currency)
+                    change(TextFieldValue(result, TextRange(result.length)))
+                }
+            },
+        )
+    }
+}
+
+/** "= EGP 155.00" under a sum, or why it cannot be worked out. Nothing under a single amount. */
+@Composable
+private fun sumNote(typed: Typed, currency: String): String? = when (typed) {
+    is Typed.Value -> if (typed.isSum) "= " + formatAmount(typed.minor, currency) else null
+    Typed.DividedByZero -> stringResource(R.string.divided_by_zero)
+    Typed.Wrong -> stringResource(R.string.not_an_amount)
+    Typed.Empty, Typed.Unfinished -> null
+}
+
+@Composable
+private fun SumKeys(onKey: (String) -> Unit, onEquals: (() -> Unit)?) {
+    val names = listOf(R.string.key_plus, R.string.key_minus, R.string.key_times, R.string.key_divided_by).map { stringResource(it) }
+    // Keys follow the sum, which reads left to right whatever the language.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SUM_KEYS.forEachIndexed { index, key ->
+                SumKey(key, names[index], Modifier.weight(1f)) { onKey(key) }
+            }
+            SumKey("=", stringResource(R.string.key_equals), Modifier.weight(1f), onEquals)
+        }
+    }
+}
+
+@Composable
+private fun SumKey(key: String, name: String, modifier: Modifier, onClick: (() -> Unit)?) = OutlinedButton(
+    { onClick?.invoke() },
+    modifier.heightIn(min = 48.dp).semantics { contentDescription = name },
+    enabled = onClick != null,
+    shape = MaterialTheme.shapes.small,
+    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    contentPadding = PaddingValues(0.dp),
+) { Text(key, style = MaterialTheme.typography.titleLarge) }
 
 /**
  * What was typed into an [AmountField], in either kind of digits, or null when it is not an amount.
  * A comma only separates thousands, so "12,50" is refused instead of becoming 1250.
+ * A sum such as "120+35" is worked out; see [readSum].
  */
-fun readAmount(text: String, currency: String = "EGP"): Long? {
-    val plain = latinDigits(text).replace('٫', '.').replace('٬', ',').trim()
-    return if (TYPED_AMOUNT.matches(plain)) minorUnits(plain, currency) else null
-}
-
-private val TYPED_AMOUNT = Regex("""-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|-?\.\d+""")
+fun readAmount(text: String, currency: String = "EGP"): Long? = (readSum(text, currency) as? Typed.Value)?.minor
 
 /** The amount as someone would type it: "245" or "245.50". */
 fun writeAmount(amountMinor: Long, currency: String = "EGP"): String {
