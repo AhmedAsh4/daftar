@@ -109,6 +109,8 @@
     <string name="key_times">Times</string>
     <string name="key_divided_by">Divided by</string>
     <string name="key_equals">Work out the sum</string>
+    <string name="key_point">Point</string>
+    <string name="key_delete">Delete, hold to clear</string>
 
     <!-- Review -->
     <string name="nothing_to_review">Nothing to review</string>

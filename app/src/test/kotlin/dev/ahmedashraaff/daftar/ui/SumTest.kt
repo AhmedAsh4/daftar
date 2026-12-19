@@ -82,4 +82,46 @@ class SumTest {
     fun refusesAResultTooBigToKeep() {
         assertEquals(Typed.Wrong, readSum("99999999999999999×99999999999999999"))
     }
+
+    private fun press(vararg keys: String, currency: String = "EGP") = keys.fold("") { text, key -> typeKey(text, key, currency) }
+
+    @Test
+    fun typesASumKeyByKey() {
+        assertEquals("120+35×2", press("1", "2", "0", "+", "3", "5", "×", "2"))
+        assertEquals("12.5", press("1", "2", ".", "5"))
+        assertEquals(19000L, sum(press("1", "2", "0", "+", "3", "5", "×", "2")))
+    }
+
+    @Test
+    fun aSecondOperatorReplacesTheFirst() {
+        assertEquals("120−", press("1", "2", "0", "+", "−"))
+        assertEquals("120÷", press("1", "2", "0", "×", "÷"))
+    }
+
+    @Test
+    fun keysThatMakeNoSenseDoNothing() {
+        assertEquals("", press("+"))
+        assertEquals("", press("×", "÷"))
+        assertEquals("−", press("−", "+"))
+        assertEquals("1.5", press("1", ".", "5", "."))
+        assertEquals("1.25", press("1", ".", "2", "5", "9"))
+        assertEquals("12", press("1", "2", ".", currency = "JPY"))
+        assertEquals("1.255", press("1", ".", "2", "5", "5", currency = "KWD"))
+    }
+
+    @Test
+    fun startsDecimalsAndNumbersCleanly() {
+        assertEquals("0.5", press(".", "5"))
+        assertEquals("3+0.5", press("3", "+", ".", "5"))
+        assertEquals("7", press("0", "7"))
+        assertEquals("3+7", press("3", "+", "0", "7"))
+        assertEquals("100", press("1", "0", "0"))
+    }
+
+    @Test
+    fun deletesTheLastCharacter() {
+        assertEquals("12", press("1", "2", "3", DELETE_KEY))
+        assertEquals("120", press("1", "2", "0", "+", DELETE_KEY))
+        assertEquals("", press(DELETE_KEY))
+    }
 }

@@ -24,6 +24,39 @@ sealed interface Typed {
 /** The keys under an amount field, as they are written into it. */
 val SUM_KEYS = listOf("+", "−", "×", "÷")
 
+/** The keypad's delete key, which takes off the last character. */
+const val DELETE_KEY = "⌫"
+
+/**
+ * [text] after one key of the keypad: a digit, ".", one of [SUM_KEYS] or [DELETE_KEY].
+ * A key that would make no sense there does nothing, and a second operator in a row replaces
+ * the first, so a slip is fixed by pressing the right one.
+ */
+fun typeKey(text: String, key: String, currency: String = "EGP"): String {
+    val last = text.takeLastWhile { it.isDigit() || it == '.' }
+    val before = text.dropLast(last.length)
+    return when {
+        key == DELETE_KEY -> text.dropLast(1)
+        key in SUM_KEYS -> when {
+            text.isEmpty() -> if (key == "−") key else text
+            last.isEmpty() && before == "−" -> text
+            last.isEmpty() -> text.dropLast(1) + key
+            else -> text + key
+        }
+        key == "." -> when {
+            digitsOf(currency) == 0 || '.' in last -> text
+            last.isEmpty() -> text + "0."
+            else -> text + key
+        }
+        key.length == 1 && key[0] in '0'..'9' -> when {
+            '.' in last && last.substringAfter('.').length >= digitsOf(currency) -> text
+            last == "0" -> before + key
+            else -> text + key
+        }
+        else -> text
+    }
+}
+
 /**
  * Reads one amount, or + − × ÷ between amounts with × and ÷ first, in either kind of digits.
  * A minus is only allowed before the first number. Each number keeps the rules of a single amount:
