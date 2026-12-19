@@ -1,0 +1,383 @@
+"""Compares speech models on Egyptian Arabic, English and the two mixed, for voice entry.
+
+    python bench.py convert                 # turn the candidate models into whisper.cpp files
+    python bench.py convert --local base=FOLDER   # and a model already on disk, from its folder
+    python bench.py run CLIPS [MODEL ...]   # score each model on your own recordings
+
+The app runs whisper.cpp models (ggml-*.bin). The Egyptian fine-tunes on Hugging Face are only published as
+Transformers weights, so `convert` downloads each one, converts it with whisper.cpp's own script and
+quantises it to q5_1, the same size and kind as the model the app recommends today.
+
+CLIPS is a folder of recordings with one line of text each, in CLIPS/phrases.tsv: file name, tab, what was said.
+Where more than one spelling is right for the app, list them with " | ": "دفعت 50 جنيه cash | دفعت 50 جنيه كاش".
+The best match counts, so a model is not marked down for writing "كاش" where you wrote "cash".
+Before scoring, both sides lose marks, punctuation and sounds in brackets, and numbers in words become digits,
+so "خمسين" matches "50" and "twelve hundred" matches "1200".
+phrases.tsv beside this script has phrases to read out: copy it into CLIPS and name each recording by its
+number (01.m4a, 02.mp3, ...). Recording only some of them is fine. Record them on the phone, in a normal room, as you would
+talk to the app. Your recordings are your voice, so keep them out of the repository (private/ is a good place).
+Any format ffmpeg reads works; clips are turned into 16 kHz mono WAV before scoring.
+
+`run` prints, for each model and language setting: word and character error rate, how long one clip took on
+average, and the file size. Lower is better for all four. It also writes every transcript to CLIPS/results.tsv,
+so you can see what each model actually wrote.
+
+Needs: Python 3.10+, git, cmake, a C++ compiler, ffmpeg. `convert` also needs: pip install torch transformers
+huggingface_hub numpy
+"""
+import argparse, csv, glob, os, re, shutil, statistics, subprocess, sys, time, unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+WHISPER_CPP = ROOT / "native" / "whisper.cpp"
+WORK = ROOT / "private" / "voice"
+# Plain whisper small, which every candidate starts from. Downloaded as is, not converted.
+BASELINE = ("ggml-small-q5_1.bin",
+            "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin")
+# The candidates from issue #1. All are fine-tunes of openai/whisper-small. MAdel121/whisper-small-egyptian-arabic
+# was one too, but its model.safetensors is byte for byte openai/whisper-small's (same SHA256, 1d773488...),
+# so it scored exactly like plain small.
+CANDIDATES = {
+    "code-switched": "IbrahimAmin/code-switched-egyptian-arabic-whisper-small",
+    "egyptian-hamdi": "itshamdi404/Egy_Arabic_whisper-small",
+}
+# "auto" is what the app uses when its language is English, "ar" when it is Arabic.
+LANGUAGES = ["ar", "auto"]
+
+MARKS = re.compile("[\u064b-\u0652\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
+SAME = str.maketrans("أإآىةگ٠١٢٣٤٥٦٧٨٩", "ااايهك0123456789")
+NOT_WORD = re.compile(r"[^\w\s]")
+
+
+NOISE = re.compile(r"\[[^\]]*\]|\([^)]*\)")  # whisper's [Music], (موسيقى) and the like
+THOUSANDS = re.compile(r"(?<=\d)[,٬](?=\d{3}\b)")
+# Letters stuck to digits or to the other script: "ب350", "للtaxi". Split both sides the same way.
+JOINED = re.compile(r"(?<=[^\W\d_])(?=\d)|(?<=\d)(?=[^\W\d_])|(?<=[\u0600-\u06ff])(?=[a-z])|(?<=[a-z])(?=[\u0600-\u06ff])")
+
+
+def spellings(table):
+    return {word: value for words, value in table for word in words.split()}
+
+
+# Number words, Egyptian and standard Arabic and English, already normalised (one alef, ه for ة, ي for ى).
+NUMBERS = spellings([
+    ("صفر zero", 0), ("واحد واحده one", 1), ("اتنين اثنين اثنان two", 2),
+    ("تلاته تلات ثلاثه ثلاث three", 3), ("اربعه اربع four", 4), ("خمسه خمس five", 5),
+    ("سته ست six", 6), ("سبعه سبع seven", 7), ("تمنيه تمانيه ثمانيه ثماني ثمان eight", 8),
+    ("تسعه تسع nine", 9), ("عشره عشر ten", 10), ("حداشر احداشر احدعشر eleven", 11),
+    ("اتناشر اثناعشر twelve", 12), ("تلتاشر thirteen", 13), ("اربعتاشر arbatashar fourteen", 14),
+    ("خمستاشر fifteen", 15), ("ستاشر sixteen", 16), ("سبعتاشر seventeen", 17),
+    ("تمنتاشر eighteen", 18), ("تسعتاشر nineteen", 19),
+    ("عشرين عشرون twenty", 20), ("تلاتين ثلاثين ثلاثون thirty", 30), ("اربعين اربعون forty", 40),
+    ("خمسين خمسون fifty", 50), ("ستين ستون sixty", 60), ("سبعين سبعون seventy", 70),
+    ("تمانين ثمانين ثمانون eighty", 80), ("تسعين تسعون ninety", 90),
+    ("ميه مايه مائه مئه", 100), ("ميتين مايتين مائتين مئتين مائتان", 200),
+    ("تلتميه ثلاثمائه ثلاثمئه", 300), ("ربعميه اربعمائه اربعمئه", 400), ("خمسميه خمسمائه خمسمئه", 500),
+    ("ستميه ستمائه ستمئه", 600), ("سبعميه سبعمائه سبعمئه", 700), ("تمنميه ثمانمائه ثمانمئه", 800),
+    ("تسعميه تسعمائه تسعمئه", 900), ("الفين الفان", 2000),
+])
+TIMES = spellings([("hundred", 100), ("الف thousand", 1000), ("الاف تلاف", 1000), ("مليون million", 10 ** 6)])
+JOINS = {"و", "and"}
+
+
+def number(word):
+    """The value of one number word or digits, None otherwise. "وخمسين" is "و" and "خمسين"."""
+    if word.isdigit():
+        return int(word)
+    if word in NUMBERS:
+        return NUMBERS[word]
+    if word.startswith("و") and word[1:] in NUMBERS:
+        return NUMBERS[word[1:]]
+    return None
+
+
+def fits(so_far, value):
+    """Whether [value] can be the next part of a number below 1000 that is [so_far] up to now. Arabic puts the
+    ones before the tens ("خمسة وعشرين"), English the other way ("twenty five")."""
+    ones, tens = so_far % 10, so_far // 10 % 10
+    if value < 10:
+        return ones == 0
+    if value == 10:
+        return ones > 0 and tens == 0  # "خمسة عشر"
+    if value < 20:
+        return so_far % 100 == 0
+    if value < 100:
+        return tens == 0
+    return value == 100 and 0 < so_far < 10 or so_far == 0
+
+
+def numbers_as_digits(words):
+    """"ميتين وخمسين" and "two hundred fifty" become "250", and "15 الف" becomes "15000", so a model is
+    not marked down for writing a number in words when the phrase has it in digits, or the other way."""
+    out, total, current, inside = [], 0, 0, False
+
+    def close():
+        nonlocal total, current, inside
+        if inside:
+            out.append(str(total + current))
+        total, current, inside = 0, 0, False
+
+    for i, word in enumerate(words):
+        times = TIMES.get(word)
+        value = number(word)
+        if inside and word in JOINS and i + 1 < len(words) and number(words[i + 1]) is not None:
+            continue
+        if times and inside:
+            if times == 100:
+                current = (current or 1) * 100
+            else:
+                total, current = total + (current or 1) * times, 0
+        elif times and word not in ("hundred",):
+            total, inside = times, True  # "الف جنيه" on its own is 1000
+        elif value is not None:
+            if inside and (word.isdigit() or not fits(current % 1000, value)):
+                close()  # two numbers in a row, like "50 60"
+            if value == 100 and 0 < current < 10:
+                current *= 100  # "تلات ميه"
+            else:
+                current += value
+            inside = True
+        else:
+            close()
+            out.append(word)
+    close()
+    return out
+
+
+def normalise(text):
+    """What counts as the same word: no marks, one alef, ه for ة, ي for ى, Latin digits, lower case,
+    numbers as digits, and no sounds in brackets."""
+    text = unicodedata.normalize("NFKC", text)
+    text = MARKS.sub("", NOISE.sub(" ", text).lower()).translate(SAME)
+    text = JOINED.sub(" ", THOUSANDS.sub("", text))
+    return " ".join(numbers_as_digits(NOT_WORD.sub(" ", text).split()))
+
+
+def distance(said, heard):
+    """Edits (insert, delete, replace) between two sequences."""
+    row = list(range(len(heard) + 1))
+    for i, a in enumerate(said, 1):
+        previous, row[0] = row[0], i
+        for j, b in enumerate(heard, 1):
+            previous, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, previous + (a != b))
+    return row[-1]
+
+
+def error_rate(said, heard, unit):
+    """Edits and length for the spelling of [said] closest to what was heard."""
+    return min((one_rate(spelling, heard, unit) for spelling in said.split(" | ")), key=lambda r: r[0] / r[1])
+
+
+def one_rate(said, heard, unit):
+    said, heard = normalise(said), normalise(heard)
+    if unit == "word":
+        said, heard = said.split(), heard.split()
+    else:
+        said, heard = said.replace(" ", ""), heard.replace(" ", "")
+    return distance(said, heard), max(len(said), 1)
+
+
+def run(command, **kwargs):
+    print("+", " ".join(str(part) for part in command), flush=True)
+    return subprocess.run([str(part) for part in command], check=True, **kwargs)
+
+
+def tool(name):
+    """A whisper.cpp program, built on first use."""
+    build = WHISPER_CPP / "build"
+    for folder in (build / "bin", build / "bin" / "Release"):
+        for suffix in ("", ".exe"):
+            if (folder / (name + suffix)).exists():
+                return folder / (name + suffix)
+    if not (WHISPER_CPP / "CMakeLists.txt").exists():
+        run(["git", "-C", ROOT, "submodule", "update", "--init", "native/whisper.cpp"])
+    run(["cmake", "-S", WHISPER_CPP, "-B", build, "-DCMAKE_BUILD_TYPE=Release"])
+    run(["cmake", "--build", build, "--config", "Release", "-j", str(os.cpu_count() or 4)])
+    return tool(name)
+
+
+def download(url, path):
+    import urllib.request
+    if not path.exists():
+        print("downloading", url, flush=True)
+        part = path.with_suffix(".part")
+        urllib.request.urlretrieve(url, part)
+        part.rename(path)
+
+
+def tokenizer_files(source):
+    """whisper.cpp's converter reads vocab.json and added_tokens.json. Newer Transformers keep both inside
+    tokenizer.json and tokenizer_config.json instead, so write them out from there when they are missing."""
+    import json
+    vocab, added = source / "vocab.json", source / "added_tokens.json"
+    fast = source / "tokenizer.json"
+    fast = json.loads(fast.read_text(encoding="utf-8")) if fast.exists() else {}
+    if not vocab.exists():
+        if not fast.get("model", {}).get("vocab"):
+            sys.exit(f"{source} has neither vocab.json nor a vocabulary in tokenizer.json")
+        vocab.write_text(json.dumps(fast["model"]["vocab"], ensure_ascii=False), encoding="utf-8")
+    if not added.exists():
+        tokens = {token["content"]: token["id"] for token in fast.get("added_tokens", [])}
+        config = source / "tokenizer_config.json"
+        if not tokens and config.exists():
+            decoder = json.loads(config.read_text(encoding="utf-8")).get("added_tokens_decoder", {})
+            tokens = {token["content"]: int(id) for id, token in decoder.items()}
+        added.write_text(json.dumps(tokens, ensure_ascii=False), encoding="utf-8")
+
+
+def local_model(folder):
+    """A model already on disk, as a Transformers folder or a Hugging Face cache folder (models--org--name),
+    copied into WORK so the converter's extra files never land in someone else's cache."""
+    folder = Path(folder)
+    snapshots = folder / "snapshots"
+    if snapshots.is_dir():
+        found = [s for s in snapshots.iterdir() if (s / "config.json").exists()]
+        if not found:
+            sys.exit(f"no model in {snapshots}")
+        folder = max(found, key=lambda s: s.stat().st_mtime)
+    if not (folder / "config.json").exists():
+        sys.exit(f"{folder} is not a Transformers model folder")
+    return folder
+
+
+def convert(args):
+    from huggingface_hub import snapshot_download
+    WORK.mkdir(parents=True, exist_ok=True)
+    download(BASELINE[1], WORK / BASELINE[0])
+    # The converter reads the mel filters from OpenAI's own whisper repository.
+    openai = WORK / "openai-whisper"
+    if not openai.exists():
+        run(["git", "clone", "--depth", "1", "https://github.com/openai/whisper", openai])
+    quantize = tool("whisper-quantize") if (WHISPER_CPP / "build").exists() else None
+    local = dict(entry.split("=", 1) for entry in args.local)
+    failed = []
+    for name, repo in {**CANDIDATES, **local}.items():
+        out = WORK / f"ggml-{name}-q5_1.bin"
+        if out.exists():
+            continue
+        try:
+            if name in local:
+                source = WORK / "hf" / name
+                shutil.copytree(local_model(repo), source, dirs_exist_ok=True)
+            else:
+                # Only what the converter reads: the weights in one format, and the settings and tokenizer.
+                # Files already downloaded are kept, so running convert again downloads only what is missing.
+                folder = WORK / "hf" / name
+                source = Path(snapshot_download(repo, local_dir=folder, allow_patterns=["*.json", "*.txt", "*.safetensors"]))
+                if not list(source.glob("*.safetensors")):
+                    snapshot_download(repo, local_dir=folder, allow_patterns=["pytorch_model*.bin"])
+            tokenizer_files(source)
+            full = WORK / name
+            full.mkdir(exist_ok=True)
+            run([sys.executable, WHISPER_CPP / "models" / "convert-h5-to-ggml.py", source, openai, full])
+            quantize = quantize or tool("whisper-quantize")
+            run([quantize, full / "ggml-model.bin", out, "q5_1"])
+            print("wrote", out, flush=True)
+        except (Exception, SystemExit) as error:
+            # One model failing should not stop the others.
+            failed.append(name)
+            print(f"\ncould not convert {name}: {error}\n", file=sys.stderr, flush=True)
+    if failed:
+        sys.exit(f"could not convert {', '.join(failed)}; the lines above each name say why")
+
+
+def find(clips, name):
+    """The recording called [name], with or without its extension: "01" finds 01.m4a."""
+    if (clips / name).is_file():
+        return clips / name
+    return next((clip for clip in sorted(clips.glob(glob.escape(name) + ".*")) if clip.suffix not in (".tsv", ".txt")), None)
+
+
+def wav(clip, folder):
+    """The clip as 16 kHz mono WAV, which is what the app records."""
+    out = folder / (clip.stem + ".wav")
+    if not out.exists():
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", clip, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", out])
+    return out
+
+
+def transcribe(cli, model, clip, language):
+    threads = str(min(4, os.cpu_count() or 4))  # about what a phone has
+    started = time.perf_counter()
+    result = run([cli, "-m", model, "-f", clip, "-l", language, "-t", threads, "-nt", "-np"],
+                 capture_output=True, text=True, encoding="utf-8")
+    return " ".join(result.stdout.split()), time.perf_counter() - started
+
+
+def score(args):
+    clips = Path(args.clips)
+    with open(clips / "phrases.tsv", encoding="utf-8") as file:
+        phrases = [row for row in csv.reader(file, delimiter="\t") if row and not row[0].startswith("#")]
+    found = {name: find(clips, name) for name, _ in phrases}
+    # Recording only some of the phrases is fine: the ones without a clip are left out of the scores.
+    missing = [name for name, clip in found.items() if clip is None]
+    phrases = [(name, said) for name, said in phrases if found[name] is not None]
+    found = {name: clip for name, clip in found.items() if clip is not None}
+    if not phrases:
+        sys.exit(f"no recordings found in {clips}: name them by their number, like 01.mp3")
+    if missing:
+        print(f"no recording for {', '.join(missing)}, so scoring {len(phrases)} clips", flush=True)
+    models = [Path(m) for m in args.models] or sorted(WORK.glob("ggml-*.bin"))
+    if not models:
+        sys.exit("no models: run `python bench.py convert` first, or name the .bin files")
+    cli = tool("whisper-cli")
+    converted = clips / "wav"
+    converted.mkdir(exist_ok=True)
+    audio = {name: wav(clip, converted) for name, clip in found.items()}
+    rows, table = [], []
+    for model in models:
+        for language in args.languages:
+            words = letters = total_words = total_letters = 0
+            seconds = []
+            for name, said in phrases:
+                heard, took = transcribe(cli, model, audio[name], language)
+                edits, size = error_rate(said, heard, "word")
+                words, total_words = words + edits, total_words + size
+                edits, size = error_rate(said, heard, "letter")
+                letters, total_letters = letters + edits, total_letters + size
+                seconds.append(took)
+                rows.append([model.name, language, name, said, heard])
+            table.append((model.name, language, words / total_words, letters / total_letters,
+                          statistics.mean(seconds), model.stat().st_size / 1e6))
+    # Two models that write the same thing for every clip are most likely the same weights.
+    heard = {}
+    for model, language, _, _, text in rows:
+        heard.setdefault((model, language), []).append(text)
+    seen = {}
+    for (model, language), texts in heard.items():
+        twin = seen.setdefault((language, tuple(texts)), model)
+        if twin != model:
+            print(f"{model} wrote exactly what {twin} wrote for every clip ({language}), so it is most likely the same model", flush=True)
+    with open(clips / "results.tsv", "w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file, delimiter="\t")
+        writer.writerow(["model", "language", "clip", "said", "heard"])
+        writer.writerows(rows)
+    print(f"\n{'model':40} {'lang':5} {'WER':>6} {'CER':>6} {'sec/clip':>9} {'MB':>5}")
+    for name, language, wer, cer, took, size in sorted(table, key=lambda row: row[2]):
+        print(f"{name:40} {language:5} {wer:6.1%} {cer:6.1%} {took:9.2f} {size:5.0f}")
+    print(f"\nEvery transcript is in {clips / 'results.tsv'}")
+
+
+def main():
+    # Windows consoles are not UTF-8 by default, and transcripts are Arabic.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    converting = commands.add_parser("convert", help="download and convert the candidate models")
+    converting.add_argument("--local", nargs="*", default=[], metavar="NAME=FOLDER",
+                            help="also convert models already on disk, such as base=F:\\models\\models--openai--whisper-base")
+    converting.set_defaults(go=convert)
+    scoring = commands.add_parser("run", help="score models on your recordings")
+    scoring.add_argument("clips", help="folder with the recordings and phrases.tsv")
+    scoring.add_argument("models", nargs="*", help="ggml .bin files; default: everything `convert` made")
+    scoring.add_argument("--languages", nargs="+", default=LANGUAGES, help="whisper language settings to try")
+    scoring.set_defaults(go=score)
+    args = parser.parse_args()
+    args.go(args)
+
+
+if __name__ == "__main__":
+    main()

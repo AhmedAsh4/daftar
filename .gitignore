@@ -7,8 +7,10 @@
 *.tsv
 !tools/classifier/hard_negatives.tsv
 !app/src/test/resources/classifier_scores.tsv
+!tools/voice/phrases.tsv
 
 # Build
+__pycache__/
 .gradle/
 .kotlin/
 build/
