@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -162,7 +164,7 @@ fun Page(
     content = content,
 )
 
-/** A page of fields that scrolls above the keyboard. */
+/** A page of fields that scrolls above the keyboard, and above the keypad of a big amount. */
 @Composable
 fun FormPage(
     title: String,
@@ -180,11 +182,15 @@ fun FormPage(
         }
     },
 ) { padding ->
-    Column(
-        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        content = content,
-    )
+    KeypadBox(Modifier.fillMaxSize().padding(padding)) { keypad ->
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            content()
+            if (keypad.isOpen) Spacer(Modifier.height(KEYPAD_ROOM))
+        }
+    }
 }
 
 @Composable

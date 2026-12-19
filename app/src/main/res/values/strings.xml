@@ -111,6 +111,9 @@
     <string name="key_equals">Work out the sum</string>
     <string name="key_point">Point</string>
     <string name="key_delete">Delete, hold to clear</string>
+    <string name="done">Done</string>
+    <string name="type_amount">Type the amount</string>
+    <string name="keypad_hint">Done shows the rest of the form</string>
 
     <!-- Review -->
     <string name="nothing_to_review">Nothing to review</string>
