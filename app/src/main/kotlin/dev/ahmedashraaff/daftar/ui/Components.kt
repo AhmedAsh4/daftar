@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -80,6 +82,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -90,12 +93,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
-import dev.ahmedashraaff.daftar.capture.latinDigits
-import dev.ahmedashraaff.daftar.capture.minorUnits
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.BooksDao
 import dev.ahmedashraaff.daftar.data.Category
@@ -162,7 +164,7 @@ fun Page(
     content = content,
 )
 
-/** A page of fields that scrolls above the keyboard. */
+/** A page of fields that scrolls above the keyboard, and above the keypad of a big amount. */
 @Composable
 fun FormPage(
     title: String,
@@ -180,11 +182,15 @@ fun FormPage(
         }
     },
 ) { padding ->
-    Column(
-        Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        content = content,
-    )
+    KeypadBox(Modifier.fillMaxSize().padding(padding)) { keypad ->
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            content()
+            if (keypad.isOpen) Spacer(Modifier.height(KEYPAD_ROOM))
+        }
+    }
 }
 
 @Composable
@@ -329,6 +335,11 @@ val CATEGORY_ICONS: Map<String, ImageVector> = linkedMapOf(
     "bank" to Icons.Filled.AccountBalance, "dots" to Icons.Filled.MoreHoriz,
 )
 
+/**
+ * An amount, or a sum such as "120+35" whose result is the amount. A sum shows its result as it
+ * is typed. With [withKeys] the amount is big and typed on a calculator keypad, since a number
+ * keyboard has no + key; without it the phone's keyboard is used, and a sum can still be typed.
+ */
 @Composable
 fun AmountField(
     label: String,
@@ -337,27 +348,42 @@ fun AmountField(
     modifier: Modifier = Modifier,
     currency: String = "EGP",
     isBig: Boolean = false,
-    isWrong: Boolean = text.isNotBlank() && readAmount(text, currency) == null,
-) = OutlinedTextField(
-    text, onText, modifier.fillMaxWidth(),
-    label = { Text(label) },
-    suffix = { Text(if (currency in GOLD) "g" else currency) },
-    isError = isWrong,
-    textStyle = if (isBig) MaterialTheme.typography.displaySmall else MaterialTheme.typography.bodyLarge,
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-    singleLine = true,
-)
+    isWrong: Boolean? = null,
+    withKeys: Boolean = isBig,
+) {
+    if (withKeys) return KeypadAmount(label, text, onText, currency, isWrong, modifier)
+    val typed = readSum(text, currency)
+    val note = sumNote(typed, currency)
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val style = if (isBig) MaterialTheme.typography.displaySmall else MaterialTheme.typography.bodyLarge
+    OutlinedTextField(
+        text, onText, modifier.fillMaxWidth(),
+        label = { Text(label) },
+        suffix = { Text(if (currency in GOLD) "g" else currency) },
+        supportingText = if (note != null) { { Text(note) } } else null,
+        isError = isWrong ?: (typed == Typed.Wrong || typed == Typed.DividedByZero),
+        // A sum reads left to right in Arabic too, or "120+35×2" would come apart.
+        textStyle = style.copy(textDirection = TextDirection.Ltr, textAlign = if (isRtl) TextAlign.Right else TextAlign.Left),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        singleLine = true,
+    )
+}
+
+/** "= EGP 155.00" under a sum, or why it cannot be worked out. Nothing under a single amount. */
+@Composable
+fun sumNote(typed: Typed, currency: String): String? = when (typed) {
+    is Typed.Value -> if (typed.isSum) "= " + formatAmount(typed.minor, currency) else null
+    Typed.DividedByZero -> stringResource(R.string.divided_by_zero)
+    Typed.Wrong -> stringResource(R.string.not_an_amount)
+    Typed.Empty, Typed.Unfinished -> null
+}
 
 /**
  * What was typed into an [AmountField], in either kind of digits, or null when it is not an amount.
  * A comma only separates thousands, so "12,50" is refused instead of becoming 1250.
+ * A sum such as "120+35" is worked out; see [readSum].
  */
-fun readAmount(text: String, currency: String = "EGP"): Long? {
-    val plain = latinDigits(text).replace('٫', '.').replace('٬', ',').trim()
-    return if (TYPED_AMOUNT.matches(plain)) minorUnits(plain, currency) else null
-}
-
-private val TYPED_AMOUNT = Regex("""-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|-?\.\d+""")
+fun readAmount(text: String, currency: String = "EGP"): Long? = (readSum(text, currency) as? Typed.Value)?.minor
 
 /** The amount as someone would type it: "245" or "245.50". */
 fun writeAmount(amountMinor: Long, currency: String = "EGP"): String {

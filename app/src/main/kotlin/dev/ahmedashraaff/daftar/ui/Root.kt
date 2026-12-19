@@ -75,6 +75,7 @@ object Screen {
     const val SHARE = "share"
     const val MODELS = "models"
     const val INSTALLMENTS = "installments"
+    const val HOME_CARDS = "home_cards"
 
     /** Id 0 is a new one, here and in the next three. */
     fun edit(transactionId: Long) = "edit/$transactionId"
@@ -174,6 +175,7 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.MODELS) { ModelsScreen(back) }
             composable(Screen.INSTALLMENTS) { InstallmentsScreen(open, back) }
             composable("installment/{id}") { InstallmentScreen(it.id(), back) }
+            composable(Screen.HOME_CARDS) { HomeCardsScreen(back) }
         }
     }
 }
