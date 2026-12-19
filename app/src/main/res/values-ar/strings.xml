@@ -153,6 +153,8 @@
     <string name="theme_dark">داكن</string>
     <string name="app_lock">قفل التطبيق</string>
     <string name="app_lock_note">يقفل الشاشات فقط. تستمر قراءة الرسائل الجديدة أثناء القفل.</string>
+    <string name="block_screenshots">منع لقطات الشاشة</string>
+    <string name="block_screenshots_note">ويخفي دفتر أيضًا في التطبيقات الأخيرة</string>
     <string name="lock_needs_pin">اضبط قفل شاشة للهاتف أولًا</string>
     <string name="unlock">فتح</string>
     <string name="backup">نسخة احتياطية</string>

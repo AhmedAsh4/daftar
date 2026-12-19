@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) route = intent.getStringExtra(ROUTE)
         leftAt = savedInstanceState?.getLong(LEFT_AT, NEVER) ?: NEVER
         isHidden = settings.isLocked
-        hideFromRecents(settings.isLocked)
+        hideScreens()
         setContent {
             val screens = rememberSaveableStateHolder()
             if (isHidden) LockScreen() else screens.SaveableStateProvider("screens") { DaftarRoot(route) { route = null } }
@@ -85,7 +85,12 @@ class MainActivity : ComponentActivity() {
 
     fun setLocked(isLocked: Boolean) {
         settings.isLocked = isLocked
-        hideFromRecents(isLocked)
+        hideScreens()
+    }
+
+    fun setBlocksScreenshots(isOn: Boolean) {
+        settings.blocksScreenshots = isOn
+        hideScreens()
     }
 
     fun unlock() {
@@ -113,8 +118,15 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun hideFromRecents(isOn: Boolean) =
-        window.setFlags(if (isOn) WindowManager.LayoutParams.FLAG_SECURE else 0, WindowManager.LayoutParams.FLAG_SECURE)
+    /**
+     * Screenshots are blocked only when the user asks for it. A locked app still keeps its screens
+     * out of recent apps, which Android can do on its own from 13. Before 13 only blocking
+     * screenshots hides them there, so that needs the setting too.
+     */
+    private fun hideScreens() {
+        window.setFlags(if (settings.blocksScreenshots) WindowManager.LayoutParams.FLAG_SECURE else 0, WindowManager.LayoutParams.FLAG_SECURE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!settings.isLocked)
+    }
 
     companion object {
         /** Intent extra with the address of the screen to open. */

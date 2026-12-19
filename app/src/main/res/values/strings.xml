@@ -153,6 +153,8 @@
     <string name="theme_dark">Dark</string>
     <string name="app_lock">App lock</string>
     <string name="app_lock_note">Locks the screens. New messages are still read while locked.</string>
+    <string name="block_screenshots">Block screenshots</string>
+    <string name="block_screenshots_note">Also hides Daftar in recent apps</string>
     <string name="lock_needs_pin">Set a screen lock on the phone first</string>
     <string name="unlock">Unlock</string>
     <string name="backup">Back up</string>
