@@ -42,10 +42,10 @@ class Settings(context: Context) {
     /** Check-ins ignored in a row. */
     var ignoredCheckIns by number("ignoredCheckIns", 0)
 
-    /** Cards on Home, in order, as names. Null until the user changes them. */
-    var homeCards: String?
-        get() = preferences.getString("homeCards", null)
-        set(value) = preferences.edit { putString("homeCards", value) }
+    /** Tiles on Home, in order, with their sizes. Null until the user changes them. */
+    var homeTiles: String?
+        get() = preferences.getString("homeTiles", null)
+        set(value) = preferences.edit { putString("homeTiles", value) }
 
     /** Kinds of access the app has had, so losing one can be told from never having it. */
     var knownAccess by names("knownAccess")

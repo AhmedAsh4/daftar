@@ -1,10 +1,14 @@
 package dev.ahmedashraaff.daftar.ui
 
-import dev.ahmedashraaff.daftar.ui.HomeCard.ACCOUNTS
-import dev.ahmedashraaff.daftar.ui.HomeCard.BUDGETS
+import dev.ahmedashraaff.daftar.ui.HomeCard.CASH
+import dev.ahmedashraaff.daftar.ui.HomeCard.MONEY_IN
+import dev.ahmedashraaff.daftar.ui.HomeCard.MONEY_OUT
+import dev.ahmedashraaff.daftar.ui.HomeCard.NET_WORTH
 import dev.ahmedashraaff.daftar.ui.HomeCard.RECENT
-import dev.ahmedashraaff.daftar.ui.HomeCard.SPENDING
+import dev.ahmedashraaff.daftar.ui.HomeCard.SPENT
+import dev.ahmedashraaff.daftar.ui.HomeCard.TOP_CATEGORIES
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.YearMonth
@@ -12,56 +16,81 @@ import java.time.ZoneOffset
 
 class HomeCardsTest {
 
+    private fun small(card: HomeCard) = Tile(card, isWide = false)
+    private fun wide(card: HomeCard) = Tile(card, isWide = true)
+
     @Test
-    fun startsWithWhatHomeShowedBefore() {
-        assertEquals(DEFAULT_CARDS, readCards(null))
+    fun startsWithTheUsualTiles() {
+        assertEquals(DEFAULT_TILES, readTiles(null))
     }
 
     @Test
-    fun keepsTheOrderAndAnEmptyHome() {
-        val cards = listOf(RECENT, BUDGETS, SPENDING)
-        assertEquals(cards, readCards(writeCards(cards)))
-        assertEquals(emptyList<HomeCard>(), readCards(""))
+    fun keepsTheOrderTheSizesAndAnEmptyHome() {
+        val tiles = listOf(wide(RECENT), small(CASH), wide(SPENT), small(NET_WORTH))
+        assertEquals("RECENT:wide,CASH,SPENT:wide,NET_WORTH", writeTiles(tiles))
+        assertEquals(tiles, readTiles(writeTiles(tiles)))
+        assertEquals(emptyList<Tile>(), readTiles(""))
     }
 
     @Test
     fun skipsNamesItDoesNotKnowAndRepeats() {
-        assertEquals(listOf(RECENT, SPENDING), readCards("RECENT,GOALS,SPENDING,RECENT"))
+        assertEquals(listOf(wide(RECENT), small(CASH)), readTiles("RECENT:wide,GOALS,CASH,RECENT"))
     }
 
     @Test
-    fun movesACardAndStopsAtTheEnds() {
-        val cards = listOf(SPENDING, ACCOUNTS, RECENT)
-        assertEquals(listOf(ACCOUNTS, SPENDING, RECENT), cards.moved(ACCOUNTS, -1))
-        assertEquals(listOf(SPENDING, RECENT, ACCOUNTS), cards.moved(ACCOUNTS, 1))
-        assertEquals(cards, cards.moved(SPENDING, -1))
-        assertEquals(cards, cards.moved(RECENT, 1))
-        assertEquals(cards, cards.moved(BUDGETS, 1))
-    }
-
-    private val heights = mapOf(SPENDING to 100, ACCOUNTS to 60, RECENT to 200)
-
-    @Test
-    fun staysPutUntilHalfWayOverTheNextCard() {
-        val cards = listOf(SPENDING, ACCOUNTS, RECENT)
-        assertEquals(cards to 30f, cards.dragged(SPENDING, 30f, heights))
-        assertEquals(cards to -10f, cards.dragged(ACCOUNTS, -10f, heights))
+    fun givesEachTileASizeItCanHave() {
+        assertEquals(listOf(wide(TOP_CATEGORIES), small(CASH)), readTiles("TOP_CATEGORIES,CASH:wide"))
     }
 
     @Test
-    fun passesCardsAndKeepsTheRestOfTheDrag() {
-        val cards = listOf(SPENDING, ACCOUNTS, RECENT)
-        assertEquals(listOf(ACCOUNTS, SPENDING, RECENT) to -25f, cards.dragged(SPENDING, 35f, heights))
-        assertEquals(listOf(ACCOUNTS, RECENT, SPENDING) to 0f, cards.dragged(SPENDING, 260f, heights))
-        assertEquals(listOf(RECENT, SPENDING, ACCOUNTS) to 10f, cards.dragged(RECENT, -150f, heights))
+    fun movesATileAndStopsAtTheEnds() {
+        val tiles = listOf(wide(SPENT), small(CASH), wide(RECENT))
+        assertEquals(listOf(small(CASH), wide(SPENT), wide(RECENT)), tiles.moved(CASH, -1))
+        assertEquals(listOf(small(CASH), wide(SPENT), wide(RECENT)), tiles.movedTo(CASH, -5))
+        assertEquals(listOf(wide(SPENT), wide(RECENT), small(CASH)), tiles.movedTo(CASH, 9))
+        assertEquals(tiles, tiles.moved(NET_WORTH, 1))
     }
 
     @Test
-    fun stopsAtTheEndsAndWithoutHeights() {
-        val cards = listOf(SPENDING, ACCOUNTS, RECENT)
-        assertEquals(cards to -500f, cards.dragged(SPENDING, -500f, heights))
-        assertEquals(cards to 500f, cards.dragged(RECENT, 500f, heights))
-        assertEquals(cards to 80f, cards.dragged(SPENDING, 80f, emptyMap()))
+    fun resizesOnlyWhatCanChangeSize() {
+        val tiles = listOf(wide(SPENT), small(CASH), wide(RECENT))
+        assertEquals(listOf(small(SPENT), small(CASH), wide(RECENT)), tiles.resized(SPENT))
+        assertEquals(tiles, tiles.resized(CASH))
+        assertEquals(tiles, tiles.resized(RECENT))
+    }
+
+    @Test
+    fun addsAtTheEndOnceAndRemoves() {
+        val tiles = listOf(small(CASH))
+        assertEquals(listOf(small(CASH), wide(TOP_CATEGORIES)), tiles.added(TOP_CATEGORIES))
+        assertEquals(listOf(small(CASH), small(MONEY_IN)), tiles.added(MONEY_IN))
+        assertEquals(tiles, tiles.added(CASH))
+        assertEquals(emptyList<Tile>(), tiles.removed(CASH))
+    }
+
+    @Test
+    fun pairsSmallTilesAndKeepsWideOnesAlone() {
+        val tiles = listOf(wide(SPENT), small(MONEY_IN), small(MONEY_OUT), small(CASH), wide(RECENT), small(NET_WORTH))
+        assertEquals(
+            listOf(listOf(wide(SPENT)), listOf(small(MONEY_IN), small(MONEY_OUT)), listOf(small(CASH)), listOf(wide(RECENT)), listOf(small(NET_WORTH))),
+            tileRows(tiles),
+        )
+    }
+
+    @Test
+    fun findsTheTileUnderADraggedOne() {
+        val spots = listOf(Spot(0f, 0f, 400f, 100f), Spot(0f, 110f, 195f, 200f), null, Spot(205f, 110f, 400f, 200f))
+        assertEquals(0, dropIndex(200f, 50f, spots))
+        assertEquals(3, dropIndex(300f, 150f, spots))
+        assertNull(dropIndex(200f, 150f, spots))
+        assertNull(dropIndex(50f, 105f, spots))
+    }
+
+    @Test
+    fun comparesInWholePercent() {
+        assertEquals(25, percentChange(12_500, 10_000))
+        assertEquals(-8, percentChange(9_200, 10_000))
+        assertNull(percentChange(5_000, 0))
     }
 
     private fun millis(day: LocalDate) = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
