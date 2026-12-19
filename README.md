@@ -19,7 +19,7 @@
 - **Budgets:** for the month and for each category, with a warning at 80% and 100%.
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Installments:** what is still to be paid, and what is due this month.
-- **Voice entry:** with an optional model that runs on the phone.
+- **Voice entry:** with an optional model that runs on the phone. Say "spent 250 on groceries yesterday from my card", in Arabic, English or both, and the amount, kind, account, place, category and day are filled in for you to check.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 
 ## Banks

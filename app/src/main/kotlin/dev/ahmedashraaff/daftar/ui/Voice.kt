@@ -32,7 +32,6 @@ import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.model.ModelKind
 import dev.ahmedashraaff.daftar.model.recordSpeech
 import dev.ahmedashraaff.daftar.model.transcribe
-import dev.ahmedashraaff.daftar.notify.separateItems
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,7 +62,7 @@ fun VoiceButton(onText: (String) -> Unit) {
             val text = samples?.let { withContext(Dispatchers.Default) { transcribe(model, it, language) } }
             state = Listening.NO
             if (text.isNullOrBlank()) Toast.makeText(context, R.string.not_heard, Toast.LENGTH_LONG).show()
-            else give(separateItems(text))
+            else give(text.trim())
         }
     }
 
