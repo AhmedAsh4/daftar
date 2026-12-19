@@ -76,6 +76,38 @@
     <string name="recent">Recent</string>
     <string name="all_transactions">All transactions</string>
     <string name="no_transactions">No transactions yet</string>
+    <string name="card_spending">Spent</string>
+    <string name="card_compare">Compared with the month before</string>
+    <string name="card_top_categories">Top categories</string>
+    <string name="card_budgets">Category limits</string>
+    <string name="card_accounts">Balances now</string>
+    <string name="card_net_worth">Net worth now</string>
+    <string name="came_in">In</string>
+    <string name="went_out">Out</string>
+    <string name="difference">Difference</string>
+    <string name="same_days_of">Same days of %1$s</string>
+    <string name="spent_more">%1$s more than the month before</string>
+    <string name="spent_less">%1$s less than the month before</string>
+    <string name="spent_same">The same as the month before</string>
+    <string name="share_of_spending">%1$s%% of spending</string>
+    <string name="no_limits">No category limits yet</string>
+    <string name="no_balances">No balances known yet</string>
+    <string name="due_this_month">Due this month</string>
+    <string name="home_cards">Home tiles</string>
+    <string name="arrange_cards">Add or arrange tiles</string>
+    <string name="on_home">On Home</string>
+    <string name="not_on_home">More tiles</string>
+    <string name="move_up">Move %1$s earlier</string>
+    <string name="move_down">Move %1$s later</string>
+    <string name="hide_card">Take %1$s off Home</string>
+    <string name="show_card">Put %1$s on Home</string>
+    <string name="default_cards">Back to the usual tiles</string>
+    <string name="no_cards">Home has no tiles</string>
+    <string name="share_of_limit">%1$s%% of limit</string>
+    <string name="card_compare_short">Vs last month</string>
+    <string name="tiles_hint">Tap a tile to take it off Home or put it back. Hold a tile, then drag it to move it.</string>
+    <string name="tile_wide">Wide</string>
+    <string name="tile_small">Small</string>
     <string name="allow_sms">Read bank messages</string>
     <string name="allow_notifications">Read app notifications</string>
 
@@ -206,7 +238,6 @@
     <!-- Installments -->
     <string name="installments">Installments</string>
     <string name="installment">Installment</string>
-    <string name="installments_due">Installments still due this month</string>
     <string name="no_installments">No installments</string>
     <string name="left_to_pay">Left to pay</string>
     <string name="next_and_left">%1$s, %2$s</string>
