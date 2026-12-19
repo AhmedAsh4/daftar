@@ -56,11 +56,11 @@ class ModelDownloads(private val app: DaftarApp) {
     @Synchronized
     fun progress(kind: ModelKind): Download? {
         val id = id(kind) ?: return null
+        val size = RECOMMENDED.firstOrNull { model -> model.kind == kind }?.size ?: return null
         return service.query(DownloadManager.Query().setFilterById(id))?.use {
             if (!it.moveToFirst()) return@use null
             fun number(column: String) = it.getLong(it.getColumnIndexOrThrow(column))
             val status = number(DownloadManager.COLUMN_STATUS).toInt()
-            val size = RECOMMENDED.first { model -> model.kind == kind }.size
             Download(
                 share = (number(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR).toFloat() / size).coerceIn(0f, 1f),
                 isWaiting = status == DownloadManager.STATUS_PAUSED || status == DownloadManager.STATUS_PENDING,
@@ -79,10 +79,15 @@ class ModelDownloads(private val app: DaftarApp) {
         file(kind)?.delete()
     }
 
-    /** Puts every finished download to use. */
-    fun setUp() = RECOMMENDED.forEach { model ->
-        val download = progress(model.kind) ?: return@forEach
-        if (!download.isFinished && !download.hasFailed) return@forEach
+    /** Puts every finished download to use, and drops one of a model that is no longer offered. */
+    fun setUp() {
+        ModelKind.entries.filter { kind -> RECOMMENDED.none { it.kind == kind } && id(kind) != null }.forEach(::cancel)
+        RECOMMENDED.forEach(::putToUse)
+    }
+
+    private fun putToUse(model: OnlineModel) {
+        val download = progress(model.kind) ?: return
+        if (!download.isFinished && !download.hasFailed) return
         val file = file(model.kind)
         if (download.hasFailed || file == null) app.models.report(model.kind, ImportProblem.DOWNLOAD_FAILED)
         else app.models.import(model, file)

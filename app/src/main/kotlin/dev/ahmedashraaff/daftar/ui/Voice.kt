@@ -48,7 +48,9 @@ fun VoiceButton(onText: (String) -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
-    val language = if (locale.language == "ar") "ar" else "auto"
+    // Arabic even when the app is in English: on test recordings that mix Egyptian Arabic and English, the Egyptian
+    // model got fewer words wrong told "ar" than left to guess, English phrases included.
+    val language = "ar"
     val isDone = remember { AtomicBoolean(true) }
     val give by rememberUpdatedState(onText)
     var state by remember { mutableStateOf(Listening.NO) }
