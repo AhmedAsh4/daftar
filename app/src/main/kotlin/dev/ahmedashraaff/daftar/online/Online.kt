@@ -12,9 +12,9 @@ data class OnlineModel(val kind: ModelKind, val name: String, val address: Strin
 
 val RECOMMENDED = listOf(
     OnlineModel(
-        ModelKind.VOICE, "ggml-small-q5_1.bin",
-        "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin",
-        190_085_487, "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+        ModelKind.VOICE, "ggml-base-q5_1.bin",
+        "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin",
+        59_707_625, "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
     ),
     OnlineModel(
         ModelKind.READER, "qwen2.5-1.5b-instruct-q4_k_m.gguf",

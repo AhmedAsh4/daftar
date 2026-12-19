@@ -90,7 +90,7 @@ Both are optional, and Daftar works without them. It comes with the programs tha
 | For | File |
 | --- | --- |
 | Message reading | An instruction-tuned language model as `.gguf`, 1 to 2 GB or smaller |
-| Voice entry | A whisper.cpp model, `ggml-*.bin`. The smallest ones are weak at Egyptian Arabic, so try `small` first. |
+| Voice entry | A whisper.cpp model, `ggml-*.bin`. Settings recommends `base`, which is small and quick. `small` and the Egyptian fine-tunes may hear Egyptian Arabic better, and you can add any of them yourself. |
 
 The language model only looks at messages no parser could read. It can answer with nothing but an amount and a place that stand in the message. You still confirm every one.
 
