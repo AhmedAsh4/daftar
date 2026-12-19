@@ -1,6 +1,7 @@
 """Compares speech models on Egyptian Arabic, English and the two mixed, for voice entry.
 
     python bench.py convert                 # turn the candidate models into whisper.cpp files
+    python bench.py convert --local base=FOLDER   # and a model already on disk, from its folder
     python bench.py run CLIPS [MODEL ...]   # score each model on your own recordings
 
 The app runs whisper.cpp models (ggml-*.bin). The Egyptian fine-tunes on Hugging Face are only published as
@@ -125,7 +126,22 @@ def tokenizer_files(source):
         added.write_text(json.dumps(tokens, ensure_ascii=False), encoding="utf-8")
 
 
-def convert(_args):
+def local_model(folder):
+    """A model already on disk, as a Transformers folder or a Hugging Face cache folder (models--org--name),
+    copied into WORK so the converter's extra files never land in someone else's cache."""
+    folder = Path(folder)
+    snapshots = folder / "snapshots"
+    if snapshots.is_dir():
+        found = [s for s in snapshots.iterdir() if (s / "config.json").exists()]
+        if not found:
+            sys.exit(f"no model in {snapshots}")
+        folder = max(found, key=lambda s: s.stat().st_mtime)
+    if not (folder / "config.json").exists():
+        sys.exit(f"{folder} is not a Transformers model folder")
+    return folder
+
+
+def convert(args):
     from huggingface_hub import snapshot_download
     WORK.mkdir(parents=True, exist_ok=True)
     download(BASELINE[1], WORK / BASELINE[0])
@@ -134,12 +150,17 @@ def convert(_args):
     if not openai.exists():
         run(["git", "clone", "--depth", "1", "https://github.com/openai/whisper", openai])
     quantize = tool("whisper-quantize") if (WHISPER_CPP / "build").exists() else None
-    for name, repo in CANDIDATES.items():
+    local = dict(entry.split("=", 1) for entry in args.local)
+    for name, repo in {**CANDIDATES, **local}.items():
         out = WORK / f"ggml-{name}-q5_1.bin"
         if out.exists():
             continue
-        # Only what the converter reads: the weights in one format, and the settings and tokenizer.
-        source = Path(snapshot_download(repo, local_dir=WORK / "hf" / name, allow_patterns=["*.json", "*.txt", "*.safetensors"]))
+        if name in local:
+            source = WORK / "hf" / name
+            shutil.copytree(local_model(repo), source, dirs_exist_ok=True)
+        else:
+            # Only what the converter reads: the weights in one format, and the settings and tokenizer.
+            source = Path(snapshot_download(repo, local_dir=WORK / "hf" / name, allow_patterns=["*.json", "*.txt", "*.safetensors"]))
         tokenizer_files(source)
         full = WORK / name
         full.mkdir(exist_ok=True)
@@ -224,7 +245,10 @@ def main():
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("convert", help="download and convert the candidate models").set_defaults(go=convert)
+    converting = commands.add_parser("convert", help="download and convert the candidate models")
+    converting.add_argument("--local", nargs="*", default=[], metavar="NAME=FOLDER",
+                            help="also convert models already on disk, such as base=F:\\models\\models--openai--whisper-base")
+    converting.set_defaults(go=convert)
     scoring = commands.add_parser("run", help="score models on your recordings")
     scoring.add_argument("clips", help="folder with the recordings and phrases.tsv")
     scoring.add_argument("models", nargs="*", help="ggml .bin files; default: everything `convert` made")
