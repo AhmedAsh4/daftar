@@ -27,6 +27,9 @@ class Settings(context: Context) {
     var isOnboarded by flag("onboarded", false)
     var isLocked by flag("lock", false)
 
+    /** Off by default: the user decides when a screenshot of their money is fine. */
+    var blocksScreenshots by flag("blocksScreenshots", false)
+
     /** Apps whose notifications are read. Empty until the user picks some. */
     var notificationApps by names("notificationApps")
 

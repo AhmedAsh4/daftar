@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Screenshot
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.AlertDialog
@@ -71,6 +72,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
     var isCheckInOn by remember { mutableStateOf(settings.isCheckInOn) }
     var checkInAt by remember { mutableStateOf(settings.checkInAt) }
     var isLocked by remember { mutableStateOf(settings.isLocked) }
+    var blocksScreenshots by remember { mutableStateOf(settings.blocksScreenshots) }
     var dialog by remember { mutableStateOf<Int?>(null) }
     val needsPin = !context.getSystemService(KeyguardManager::class.java).isDeviceSecure
 
@@ -132,6 +134,10 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit) {
                         isLocked = wanted
                         activity.setLocked(wanted)
                     }
+                }
+                Toggle(stringResource(R.string.block_screenshots), Icons.Filled.Screenshot, blocksScreenshots, stringResource(R.string.block_screenshots_note)) {
+                    blocksScreenshots = it
+                    (activity as? MainActivity)?.setBlocksScreenshots(it)
                 }
                 HorizontalDivider()
                 Line(stringResource(R.string.backup), icon = Icons.Filled.Save, onClick = { open(Screen.BACKUP) })
