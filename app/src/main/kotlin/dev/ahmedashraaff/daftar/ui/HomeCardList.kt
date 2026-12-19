@@ -3,6 +3,7 @@ package dev.ahmedashraaff.daftar.ui
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import kotlin.math.abs
 
 /** Cards the user can put on Home, each about the month on screen unless its name says now. */
 enum class HomeCard { SPENDING, CASH_FLOW, COMPARE, TOP_CATEGORIES, BUDGETS, ACCOUNTS, NET_WORTH, INSTALLMENTS, RECENT }
@@ -23,6 +24,25 @@ fun List<HomeCard>.moved(card: HomeCard, by: Int): List<HomeCard> {
     val from = indexOf(card).takeIf { it >= 0 } ?: return this
     val to = (from + by).coerceIn(0, lastIndex)
     return toMutableList().apply { add(to, removeAt(from)) }
+}
+
+/**
+ * Where [card] lands after being dragged [offset] pixels down (up when negative), passing each
+ * neighbour once it is more than half way over it. Also gives what is left of the drag, so the
+ * card stays under the finger. [heights] are the rows' heights in pixels.
+ */
+fun List<HomeCard>.dragged(card: HomeCard, offset: Float, heights: Map<HomeCard, Int>): Pair<List<HomeCard>, Float> {
+    var cards = this
+    var left = offset
+    while (true) {
+        val at = cards.indexOf(card).takeIf { it >= 0 } ?: return cards to left
+        val down = left > 0
+        val neighbour = cards.getOrNull(if (down) at + 1 else at - 1) ?: return cards to left
+        val height = heights[neighbour]?.takeIf { it > 0 } ?: return cards to left
+        if (abs(left) <= height / 2f) return cards to left
+        cards = cards.moved(card, if (down) 1 else -1)
+        left -= if (down) height else -height
+    }
 }
 
 /**

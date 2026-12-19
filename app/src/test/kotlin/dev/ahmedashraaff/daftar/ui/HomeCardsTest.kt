@@ -39,6 +39,31 @@ class HomeCardsTest {
         assertEquals(cards, cards.moved(BUDGETS, 1))
     }
 
+    private val heights = mapOf(SPENDING to 100, ACCOUNTS to 60, RECENT to 200)
+
+    @Test
+    fun staysPutUntilHalfWayOverTheNextCard() {
+        val cards = listOf(SPENDING, ACCOUNTS, RECENT)
+        assertEquals(cards to 30f, cards.dragged(SPENDING, 30f, heights))
+        assertEquals(cards to -10f, cards.dragged(ACCOUNTS, -10f, heights))
+    }
+
+    @Test
+    fun passesCardsAndKeepsTheRestOfTheDrag() {
+        val cards = listOf(SPENDING, ACCOUNTS, RECENT)
+        assertEquals(listOf(ACCOUNTS, SPENDING, RECENT) to -25f, cards.dragged(SPENDING, 35f, heights))
+        assertEquals(listOf(ACCOUNTS, RECENT, SPENDING) to 0f, cards.dragged(SPENDING, 260f, heights))
+        assertEquals(listOf(RECENT, SPENDING, ACCOUNTS) to 10f, cards.dragged(RECENT, -150f, heights))
+    }
+
+    @Test
+    fun stopsAtTheEndsAndWithoutHeights() {
+        val cards = listOf(SPENDING, ACCOUNTS, RECENT)
+        assertEquals(cards to -500f, cards.dragged(SPENDING, -500f, heights))
+        assertEquals(cards to 500f, cards.dragged(RECENT, 500f, heights))
+        assertEquals(cards to 80f, cards.dragged(SPENDING, 80f, emptyMap()))
+    }
+
     private fun millis(day: LocalDate) = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
     @Test
