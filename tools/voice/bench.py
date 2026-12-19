@@ -32,13 +32,14 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 WHISPER_CPP = ROOT / "native" / "whisper.cpp"
 WORK = ROOT / "private" / "voice"
-# The model the app recommends today, from online/Online.kt. Downloaded as is, not converted.
+# Plain whisper small, which every candidate starts from. Downloaded as is, not converted.
 BASELINE = ("ggml-small-q5_1.bin",
             "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin")
-# The candidates from issue #1. All are fine-tunes of openai/whisper-small.
+# The candidates from issue #1. All are fine-tunes of openai/whisper-small. MAdel121/whisper-small-egyptian-arabic
+# was one too, but its model.safetensors is byte for byte openai/whisper-small's (same SHA256, 1d773488...),
+# so it scored exactly like plain small.
 CANDIDATES = {
     "code-switched": "IbrahimAmin/code-switched-egyptian-arabic-whisper-small",
-    "egyptian-madel": "MAdel121/whisper-small-egyptian-arabic",
     "egyptian-hamdi": "itshamdi404/Egy_Arabic_whisper-small",
 }
 # "auto" is what the app uses when its language is English, "ar" when it is Arabic.
@@ -339,6 +340,15 @@ def score(args):
                 rows.append([model.name, language, name, said, heard])
             table.append((model.name, language, words / total_words, letters / total_letters,
                           statistics.mean(seconds), model.stat().st_size / 1e6))
+    # Two models that write the same thing for every clip are most likely the same weights.
+    heard = {}
+    for model, language, _, _, text in rows:
+        heard.setdefault((model, language), []).append(text)
+    seen = {}
+    for (model, language), texts in heard.items():
+        twin = seen.setdefault((language, tuple(texts)), model)
+        if twin != model:
+            print(f"{model} wrote exactly what {twin} wrote for every clip ({language}), so it is most likely the same model", flush=True)
     with open(clips / "results.tsv", "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
         writer.writerow(["model", "language", "clip", "said", "heard"])
