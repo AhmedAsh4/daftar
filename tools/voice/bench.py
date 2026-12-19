@@ -11,6 +11,8 @@ quantises it to q5_1, the same size and kind as the model the app recommends tod
 CLIPS is a folder of recordings with one line of text each, in CLIPS/phrases.tsv: file name, tab, what was said.
 Where more than one spelling is right for the app, list them with " | ": "دفعت 50 جنيه cash | دفعت 50 جنيه كاش".
 The best match counts, so a model is not marked down for writing "كاش" where you wrote "cash".
+Before scoring, both sides lose marks, punctuation and sounds in brackets, and numbers in words become digits,
+so "خمسين" matches "50" and "twelve hundred" matches "1200".
 phrases.tsv beside this script has phrases to read out: copy it into CLIPS and name each recording by its
 number (01.m4a, 02.mp3, ...). Recording only some of them is fine. Record them on the phone, in a normal room, as you would
 talk to the app. Your recordings are your voice, so keep them out of the repository (private/ is a good place).
@@ -47,11 +49,108 @@ SAME = str.maketrans("أإآىةگ٠١٢٣٤٥٦٧٨٩", "ااايهك0123456789
 NOT_WORD = re.compile(r"[^\w\s]")
 
 
+NOISE = re.compile(r"\[[^\]]*\]|\([^)]*\)")  # whisper's [Music], (موسيقى) and the like
+THOUSANDS = re.compile(r"(?<=\d)[,٬](?=\d{3}\b)")
+# Letters stuck to digits or to the other script: "ب350", "للtaxi". Split both sides the same way.
+JOINED = re.compile(r"(?<=[^\W\d_])(?=\d)|(?<=\d)(?=[^\W\d_])|(?<=[\u0600-\u06ff])(?=[a-z])|(?<=[a-z])(?=[\u0600-\u06ff])")
+
+
+def spellings(table):
+    return {word: value for words, value in table for word in words.split()}
+
+
+# Number words, Egyptian and standard Arabic and English, already normalised (one alef, ه for ة, ي for ى).
+NUMBERS = spellings([
+    ("صفر zero", 0), ("واحد واحده one", 1), ("اتنين اثنين اثنان two", 2),
+    ("تلاته تلات ثلاثه ثلاث three", 3), ("اربعه اربع four", 4), ("خمسه خمس five", 5),
+    ("سته ست six", 6), ("سبعه سبع seven", 7), ("تمنيه تمانيه ثمانيه ثماني ثمان eight", 8),
+    ("تسعه تسع nine", 9), ("عشره عشر ten", 10), ("حداشر احداشر احدعشر eleven", 11),
+    ("اتناشر اثناعشر twelve", 12), ("تلتاشر thirteen", 13), ("اربعتاشر arbatashar fourteen", 14),
+    ("خمستاشر fifteen", 15), ("ستاشر sixteen", 16), ("سبعتاشر seventeen", 17),
+    ("تمنتاشر eighteen", 18), ("تسعتاشر nineteen", 19),
+    ("عشرين عشرون twenty", 20), ("تلاتين ثلاثين ثلاثون thirty", 30), ("اربعين اربعون forty", 40),
+    ("خمسين خمسون fifty", 50), ("ستين ستون sixty", 60), ("سبعين سبعون seventy", 70),
+    ("تمانين ثمانين ثمانون eighty", 80), ("تسعين تسعون ninety", 90),
+    ("ميه مايه مائه مئه", 100), ("ميتين مايتين مائتين مئتين مائتان", 200),
+    ("تلتميه ثلاثمائه ثلاثمئه", 300), ("ربعميه اربعمائه اربعمئه", 400), ("خمسميه خمسمائه خمسمئه", 500),
+    ("ستميه ستمائه ستمئه", 600), ("سبعميه سبعمائه سبعمئه", 700), ("تمنميه ثمانمائه ثمانمئه", 800),
+    ("تسعميه تسعمائه تسعمئه", 900), ("الفين الفان", 2000),
+])
+TIMES = spellings([("hundred", 100), ("الف thousand", 1000), ("الاف تلاف", 1000), ("مليون million", 10 ** 6)])
+JOINS = {"و", "and"}
+
+
+def number(word):
+    """The value of one number word or digits, None otherwise. "وخمسين" is "و" and "خمسين"."""
+    if word.isdigit():
+        return int(word)
+    if word in NUMBERS:
+        return NUMBERS[word]
+    if word.startswith("و") and word[1:] in NUMBERS:
+        return NUMBERS[word[1:]]
+    return None
+
+
+def fits(so_far, value):
+    """Whether [value] can be the next part of a number below 1000 that is [so_far] up to now. Arabic puts the
+    ones before the tens ("خمسة وعشرين"), English the other way ("twenty five")."""
+    ones, tens = so_far % 10, so_far // 10 % 10
+    if value < 10:
+        return ones == 0
+    if value == 10:
+        return ones > 0 and tens == 0  # "خمسة عشر"
+    if value < 20:
+        return so_far % 100 == 0
+    if value < 100:
+        return tens == 0
+    return value == 100 and 0 < so_far < 10 or so_far == 0
+
+
+def numbers_as_digits(words):
+    """"ميتين وخمسين" and "two hundred fifty" become "250", and "15 الف" becomes "15000", so a model is
+    not marked down for writing a number in words when the phrase has it in digits, or the other way."""
+    out, total, current, inside = [], 0, 0, False
+
+    def close():
+        nonlocal total, current, inside
+        if inside:
+            out.append(str(total + current))
+        total, current, inside = 0, 0, False
+
+    for i, word in enumerate(words):
+        times = TIMES.get(word)
+        value = number(word)
+        if inside and word in JOINS and i + 1 < len(words) and number(words[i + 1]) is not None:
+            continue
+        if times and inside:
+            if times == 100:
+                current = (current or 1) * 100
+            else:
+                total, current = total + (current or 1) * times, 0
+        elif times and word not in ("hundred",):
+            total, inside = times, True  # "الف جنيه" on its own is 1000
+        elif value is not None:
+            if inside and (word.isdigit() or not fits(current % 1000, value)):
+                close()  # two numbers in a row, like "50 60"
+            if value == 100 and 0 < current < 10:
+                current *= 100  # "تلات ميه"
+            else:
+                current += value
+            inside = True
+        else:
+            close()
+            out.append(word)
+    close()
+    return out
+
+
 def normalise(text):
-    """What counts as the same word: no marks, one alef, ه for ة, ي for ى, Latin digits, lower case."""
+    """What counts as the same word: no marks, one alef, ه for ة, ي for ى, Latin digits, lower case,
+    numbers as digits, and no sounds in brackets."""
     text = unicodedata.normalize("NFKC", text)
-    text = MARKS.sub("", text.lower()).translate(SAME)
-    return " ".join(NOT_WORD.sub(" ", text).split())
+    text = MARKS.sub("", NOISE.sub(" ", text).lower()).translate(SAME)
+    text = JOINED.sub(" ", THOUSANDS.sub("", text))
+    return " ".join(numbers_as_digits(NOT_WORD.sub(" ", text).split()))
 
 
 def distance(said, heard):
@@ -151,23 +250,35 @@ def convert(args):
         run(["git", "clone", "--depth", "1", "https://github.com/openai/whisper", openai])
     quantize = tool("whisper-quantize") if (WHISPER_CPP / "build").exists() else None
     local = dict(entry.split("=", 1) for entry in args.local)
+    failed = []
     for name, repo in {**CANDIDATES, **local}.items():
         out = WORK / f"ggml-{name}-q5_1.bin"
         if out.exists():
             continue
-        if name in local:
-            source = WORK / "hf" / name
-            shutil.copytree(local_model(repo), source, dirs_exist_ok=True)
-        else:
-            # Only what the converter reads: the weights in one format, and the settings and tokenizer.
-            source = Path(snapshot_download(repo, local_dir=WORK / "hf" / name, allow_patterns=["*.json", "*.txt", "*.safetensors"]))
-        tokenizer_files(source)
-        full = WORK / name
-        full.mkdir(exist_ok=True)
-        run([sys.executable, WHISPER_CPP / "models" / "convert-h5-to-ggml.py", source, openai, full])
-        quantize = quantize or tool("whisper-quantize")
-        run([quantize, full / "ggml-model.bin", out, "q5_1"])
-        print("wrote", out, flush=True)
+        try:
+            if name in local:
+                source = WORK / "hf" / name
+                shutil.copytree(local_model(repo), source, dirs_exist_ok=True)
+            else:
+                # Only what the converter reads: the weights in one format, and the settings and tokenizer.
+                # Files already downloaded are kept, so running convert again downloads only what is missing.
+                folder = WORK / "hf" / name
+                source = Path(snapshot_download(repo, local_dir=folder, allow_patterns=["*.json", "*.txt", "*.safetensors"]))
+                if not list(source.glob("*.safetensors")):
+                    snapshot_download(repo, local_dir=folder, allow_patterns=["pytorch_model*.bin"])
+            tokenizer_files(source)
+            full = WORK / name
+            full.mkdir(exist_ok=True)
+            run([sys.executable, WHISPER_CPP / "models" / "convert-h5-to-ggml.py", source, openai, full])
+            quantize = quantize or tool("whisper-quantize")
+            run([quantize, full / "ggml-model.bin", out, "q5_1"])
+            print("wrote", out, flush=True)
+        except (Exception, SystemExit) as error:
+            # One model failing should not stop the others.
+            failed.append(name)
+            print(f"\ncould not convert {name}: {error}\n", file=sys.stderr, flush=True)
+    if failed:
+        sys.exit(f"could not convert {', '.join(failed)}; the lines above each name say why")
 
 
 def find(clips, name):
