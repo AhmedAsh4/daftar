@@ -139,6 +139,18 @@
     <string name="restore_transaction">It did happen</string>
     <string name="discard_changes">Leave without saving?</string>
     <string name="discard">Leave</string>
+    <string name="not_an_amount">Not an amount or a sum</string>
+    <string name="divided_by_zero">Cannot divide by zero</string>
+    <string name="key_plus">Plus</string>
+    <string name="key_minus">Minus</string>
+    <string name="key_times">Times</string>
+    <string name="key_divided_by">Divided by</string>
+    <string name="key_equals">Work out the sum</string>
+    <string name="key_point">Point</string>
+    <string name="key_delete">Delete, hold to clear</string>
+    <string name="done">Done</string>
+    <string name="type_amount">Type the amount</string>
+    <string name="keypad_hint">Done shows the rest of the form</string>
 
     <!-- Review -->
     <string name="nothing_to_review">Nothing to review</string>
