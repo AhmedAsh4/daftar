@@ -85,12 +85,12 @@ It then learns from your answers in Review, on the phone. The shipped weights ne
 
 ## Offline models
 
-Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with the models. Settings, Offline models downloads the recommended ones from Hugging Face over Wi-Fi, checks them and sets them up. You can also add a file of your own:
+Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with the models. Settings, Offline models downloads the recommended reading model from Hugging Face over Wi-Fi, checks it and sets it up. The voice model is added by hand, and so can any other file:
 
 | For | File |
 | --- | --- |
 | Message reading | An instruction-tuned language model as `.gguf`, 1 to 2 GB or smaller |
-| Voice entry | A whisper.cpp model, `ggml-*.bin`. The smallest ones are weak at Egyptian Arabic, so try `small` first. |
+| Voice entry | A whisper.cpp model, `ggml-*.bin`. [itshamdi404/Egy_Arabic_whisper-small](https://huggingface.co/itshamdi404/Egy_Arabic_whisper-small) got the fewest words wrong on Egyptian Arabic mixed with English. It is not published as a whisper.cpp file, so convert it with `python tools/voice/bench.py convert`. Daftar always listens in Arabic, which suited it best. |
 
 The language model only looks at messages no parser could read. It can answer with nothing but an amount and a place that stand in the message. You still confirm every one.
 

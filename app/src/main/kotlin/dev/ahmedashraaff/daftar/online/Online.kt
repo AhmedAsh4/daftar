@@ -10,12 +10,9 @@ import java.net.URL
 /** A model that Daftar can fetch by itself. The address names one exact version, and [sha256] is checked as well. */
 data class OnlineModel(val kind: ModelKind, val name: String, val address: String, val size: Long, val sha256: String)
 
+// No voice model: the one that did best on Egyptian Arabic, a fine-tune of whisper small, is not published as a
+// whisper.cpp file. It is converted with tools/voice/bench.py and added by hand under Offline models.
 val RECOMMENDED = listOf(
-    OnlineModel(
-        ModelKind.VOICE, "ggml-small-q5_1.bin",
-        "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin",
-        190_085_487, "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
-    ),
     OnlineModel(
         ModelKind.READER, "qwen2.5-1.5b-instruct-q4_k_m.gguf",
         "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
