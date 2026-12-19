@@ -105,6 +105,26 @@ def download(url, path):
         part.rename(path)
 
 
+def tokenizer_files(source):
+    """whisper.cpp's converter reads vocab.json and added_tokens.json. Newer Transformers keep both inside
+    tokenizer.json and tokenizer_config.json instead, so write them out from there when they are missing."""
+    import json
+    vocab, added = source / "vocab.json", source / "added_tokens.json"
+    fast = source / "tokenizer.json"
+    fast = json.loads(fast.read_text(encoding="utf-8")) if fast.exists() else {}
+    if not vocab.exists():
+        if not fast.get("model", {}).get("vocab"):
+            sys.exit(f"{source} has neither vocab.json nor a vocabulary in tokenizer.json")
+        vocab.write_text(json.dumps(fast["model"]["vocab"], ensure_ascii=False), encoding="utf-8")
+    if not added.exists():
+        tokens = {token["content"]: token["id"] for token in fast.get("added_tokens", [])}
+        config = source / "tokenizer_config.json"
+        if not tokens and config.exists():
+            decoder = json.loads(config.read_text(encoding="utf-8")).get("added_tokens_decoder", {})
+            tokens = {token["content"]: int(id) for id, token in decoder.items()}
+        added.write_text(json.dumps(tokens, ensure_ascii=False), encoding="utf-8")
+
+
 def convert(_args):
     from huggingface_hub import snapshot_download
     WORK.mkdir(parents=True, exist_ok=True)
@@ -118,7 +138,9 @@ def convert(_args):
         out = WORK / f"ggml-{name}-q5_1.bin"
         if out.exists():
             continue
-        source = Path(snapshot_download(repo, local_dir=WORK / "hf" / name))
+        # Only what the converter reads: the weights in one format, and the settings and tokenizer.
+        source = Path(snapshot_download(repo, local_dir=WORK / "hf" / name, allow_patterns=["*.json", "*.txt", "*.safetensors"]))
+        tokenizer_files(source)
         full = WORK / name
         full.mkdir(exist_ok=True)
         run([sys.executable, WHISPER_CPP / "models" / "convert-h5-to-ggml.py", source, openai, full])
@@ -191,6 +213,10 @@ def score(args):
 
 
 def main():
+    # Windows consoles are not UTF-8 by default, and transcripts are Arabic.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("convert", help="download and convert the candidate models").set_defaults(go=convert)
