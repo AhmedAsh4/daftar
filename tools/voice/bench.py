@@ -11,7 +11,7 @@ CLIPS is a folder of recordings with one line of text each, in CLIPS/phrases.tsv
 Where more than one spelling is right for the app, list them with " | ": "دفعت 50 جنيه cash | دفعت 50 جنيه كاش".
 The best match counts, so a model is not marked down for writing "كاش" where you wrote "cash".
 phrases.tsv beside this script has phrases to read out: copy it into CLIPS and name each recording by its
-number (01.m4a, 02.m4a, ...). Record them on the phone, in a normal room, as you would
+number (01.m4a, 02.mp3, ...). Recording only some of them is fine. Record them on the phone, in a normal room, as you would
 talk to the app. Your recordings are your voice, so keep them out of the repository (private/ is a good place).
 Any format ffmpeg reads works; clips are turned into 16 kHz mono WAV before scoring.
 
@@ -177,9 +177,14 @@ def score(args):
     with open(clips / "phrases.tsv", encoding="utf-8") as file:
         phrases = [row for row in csv.reader(file, delimiter="\t") if row and not row[0].startswith("#")]
     found = {name: find(clips, name) for name, _ in phrases}
+    # Recording only some of the phrases is fine: the ones without a clip are left out of the scores.
     missing = [name for name, clip in found.items() if clip is None]
+    phrases = [(name, said) for name, said in phrases if found[name] is not None]
+    found = {name: clip for name, clip in found.items() if clip is not None}
+    if not phrases:
+        sys.exit(f"no recordings found in {clips}: name them by their number, like 01.mp3")
     if missing:
-        sys.exit(f"not found in {clips}: {', '.join(missing)}")
+        print(f"no recording for {', '.join(missing)}, so scoring {len(phrases)} clips", flush=True)
     models = [Path(m) for m in args.models] or sorted(WORK.glob("ggml-*.bin"))
     if not models:
         sys.exit("no models: run `python bench.py convert` first, or name the .bin files")
