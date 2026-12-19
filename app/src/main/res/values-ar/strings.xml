@@ -76,6 +76,38 @@
     <string name="recent">الأحدث</string>
     <string name="all_transactions">كل المعاملات</string>
     <string name="no_transactions">لا توجد معاملات بعد</string>
+    <string name="card_spending">المصروف</string>
+    <string name="card_compare">مقارنة بالشهر الذي قبله</string>
+    <string name="card_top_categories">أكثر الفئات صرفًا</string>
+    <string name="card_budgets">حدود الفئات</string>
+    <string name="card_accounts">الأرصدة الآن</string>
+    <string name="card_net_worth">صافي الثروة الآن</string>
+    <string name="came_in">داخل</string>
+    <string name="went_out">خارج</string>
+    <string name="difference">الفرق</string>
+    <string name="same_days_of">نفس الأيام من %1$s</string>
+    <string name="spent_more">أكثر من الشهر الذي قبله بـ %1$s</string>
+    <string name="spent_less">أقل من الشهر الذي قبله بـ %1$s</string>
+    <string name="spent_same">نفس مصروف الشهر الذي قبله</string>
+    <string name="share_of_spending">%1$s٪ من المصروف</string>
+    <string name="no_limits">لا توجد حدود للفئات بعد</string>
+    <string name="no_balances">لا توجد أرصدة معروفة بعد</string>
+    <string name="due_this_month">المستحق هذا الشهر</string>
+    <string name="home_cards">بطاقات الرئيسية</string>
+    <string name="arrange_cards">إضافة البطاقات وترتيبها</string>
+    <string name="on_home">على الرئيسية</string>
+    <string name="not_on_home">بطاقات أخرى</string>
+    <string name="move_up">تحريك %1$s للأمام</string>
+    <string name="move_down">تحريك %1$s للخلف</string>
+    <string name="hide_card">إزالة %1$s من الرئيسية</string>
+    <string name="show_card">إضافة %1$s إلى الرئيسية</string>
+    <string name="default_cards">العودة إلى البطاقات المعتادة</string>
+    <string name="no_cards">لا توجد بطاقات على الرئيسية</string>
+    <string name="share_of_limit">%1$s٪ من الحد</string>
+    <string name="card_compare_short">مقارنة بالشهر السابق</string>
+    <string name="tiles_hint">اضغط على بطاقة لإزالتها من الرئيسية أو إعادتها. اضغط مطولًا على بطاقة ثم اسحبها لتحريكها.</string>
+    <string name="tile_wide">عريضة</string>
+    <string name="tile_small">صغيرة</string>
     <string name="allow_sms">قراءة رسائل البنك</string>
     <string name="allow_notifications">قراءة إشعارات التطبيقات</string>
 
@@ -102,6 +134,18 @@
     <string name="restore_transaction">حدثت فعلًا</string>
     <string name="discard_changes">الخروج بدون حفظ؟</string>
     <string name="discard">خروج</string>
+    <string name="not_an_amount">ليس مبلغًا ولا عملية حسابية</string>
+    <string name="divided_by_zero">لا يمكن القسمة على صفر</string>
+    <string name="key_plus">زائد</string>
+    <string name="key_minus">ناقص</string>
+    <string name="key_times">ضرب</string>
+    <string name="key_divided_by">قسمة</string>
+    <string name="key_equals">احسب الناتج</string>
+    <string name="key_point">فاصلة عشرية</string>
+    <string name="key_delete">حذف، اضغط مطولًا لمسح الكل</string>
+    <string name="done">تم</string>
+    <string name="type_amount">كتابة المبلغ</string>
+    <string name="keypad_hint">اضغط تم لرؤية باقي الحقول</string>
 
     <!-- Review -->
     <string name="nothing_to_review">لا يوجد ما يحتاج مراجعة</string>
@@ -194,7 +238,6 @@
     <!-- Installments -->
     <string name="installments">الأقساط</string>
     <string name="installment">قسط</string>
-    <string name="installments_due">أقساط باقية هذا الشهر</string>
     <string name="no_installments">لا توجد أقساط</string>
     <string name="left_to_pay">الباقي للسداد</string>
     <string name="next_and_left">%1$s، %2$s</string>
