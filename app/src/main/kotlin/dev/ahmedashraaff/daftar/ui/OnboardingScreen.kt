@@ -6,8 +6,10 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -119,10 +121,13 @@ private fun StepPage(
     content: @Composable ColumnScope.() -> Unit = {},
 ) = Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     Column(Modifier.safeDrawingPadding().imePadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(title, Modifier.padding(top = 32.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-            if (detail != null) Text(detail, style = MaterialTheme.typography.bodyLarge)
-            content()
+        KeypadBox(Modifier.weight(1f)) { keypad ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(title, Modifier.padding(top = 32.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                if (detail != null) Text(detail, style = MaterialTheme.typography.bodyLarge)
+                content()
+                if (keypad.isOpen) Spacer(Modifier.height(KEYPAD_ROOM))
+            }
         }
         if (button != null) MainButton(button, onButton, isOn = isOn)
         if (onSkip != null) TextButton(onSkip, Modifier.fillMaxWidth()) { Text(stringResource(R.string.not_now)) }

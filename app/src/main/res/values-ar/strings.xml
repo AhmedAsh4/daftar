@@ -102,6 +102,18 @@
     <string name="restore_transaction">حدثت فعلًا</string>
     <string name="discard_changes">الخروج بدون حفظ؟</string>
     <string name="discard">خروج</string>
+    <string name="not_an_amount">ليس مبلغًا ولا عملية حسابية</string>
+    <string name="divided_by_zero">لا يمكن القسمة على صفر</string>
+    <string name="key_plus">زائد</string>
+    <string name="key_minus">ناقص</string>
+    <string name="key_times">ضرب</string>
+    <string name="key_divided_by">قسمة</string>
+    <string name="key_equals">احسب الناتج</string>
+    <string name="key_point">فاصلة عشرية</string>
+    <string name="key_delete">حذف، اضغط مطولًا لمسح الكل</string>
+    <string name="done">تم</string>
+    <string name="type_amount">كتابة المبلغ</string>
+    <string name="keypad_hint">اضغط تم لرؤية باقي الحقول</string>
 
     <!-- Review -->
     <string name="nothing_to_review">لا يوجد ما يحتاج مراجعة</string>
