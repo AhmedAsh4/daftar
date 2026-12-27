@@ -57,6 +57,11 @@ fun typeKey(text: String, key: String, currency: String = "EGP"): String {
     }
 }
 
+/** [text] as it is shown while it is typed: "1240+35" as "1,240+35". */
+fun grouped(text: String): String = WHOLE_PART.replace(text) { it.value.reversed().chunked(3).joinToString(",").reversed() }
+
+private val WHOLE_PART = Regex("""(?<![\d.])\d+""")
+
 /**
  * Reads one amount, or + − × ÷ between amounts with × and ÷ first, in either kind of digits.
  * A minus is only allowed before the first number. Each number keeps the rules of a single amount:

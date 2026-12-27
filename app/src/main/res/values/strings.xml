@@ -24,6 +24,9 @@
     <string name="received">Received</string>
     <string name="balance_correction">Balance correction</string>
     <string name="uncategorised">Uncategorised</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="tomorrow">Tomorrow</string>
     <string name="from_to">From %1$s to %2$s</string>
     <string name="to_account">To %1$s</string>
     <string name="amount_and_name">%1$s, %2$s</string>
@@ -40,6 +43,11 @@
     <string name="not_now">Not now</string>
     <string name="allow">Allow</string>
     <string name="clear">Clear</string>
+    <string name="close">Close</string>
+    <string name="more">More</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="off">Off</string>
 
     <!-- Notifications -->
     <string name="evening_check_in">Evening cash check-in</string>
@@ -67,70 +75,42 @@
     <string name="lost_notifications">Daftar can no longer read app notifications</string>
 
     <!-- Home -->
-    <string name="spent_in">Spent in %1$s</string>
-    <string name="not_counted_yet">Not counted yet</string>
     <string name="cash_in_hand">Cash in hand</string>
-    <string name="cash_not_itemised">Cash withdrawn, not itemised</string>
     <string name="no_rate_for">No rate for %1$s</string>
-    <string name="to_review">To review</string>
-    <string name="recent">Recent</string>
-    <string name="all_transactions">All transactions</string>
+    <string name="recent">Latest</string>
     <string name="no_transactions">No transactions yet</string>
     <string name="card_spending">Spent</string>
-    <string name="card_compare">Compared with the month before</string>
     <string name="card_top_categories">Top categories</string>
-    <string name="card_budgets">Category limits</string>
-    <string name="card_accounts">Balances now</string>
-    <string name="card_net_worth">Net worth now</string>
-    <string name="came_in">In</string>
-    <string name="went_out">Out</string>
-    <string name="difference">Difference</string>
-    <string name="same_days_of">Same days of %1$s</string>
-    <string name="spent_more">%1$s more than the month before</string>
-    <string name="spent_less">%1$s less than the month before</string>
-    <string name="spent_same">The same as the month before</string>
-    <string name="share_of_spending">%1$s%% of spending</string>
-    <string name="no_limits">No category limits yet</string>
-    <string name="no_balances">No balances known yet</string>
-    <string name="due_this_month">Due this month</string>
     <string name="home_cards">Home tiles</string>
-    <string name="arrange_cards">Add or arrange tiles</string>
-    <string name="on_home">On Home</string>
-    <string name="not_on_home">More tiles</string>
     <string name="move_up">Move %1$s earlier</string>
     <string name="move_down">Move %1$s later</string>
     <string name="hide_card">Take %1$s off Home</string>
     <string name="show_card">Put %1$s on Home</string>
-    <string name="default_cards">Back to the usual tiles</string>
-    <string name="no_cards">Home has no tiles</string>
-    <string name="share_of_limit">%1$s%% of limit</string>
     <string name="card_compare_short">Vs last month</string>
-    <string name="tiles_hint">Tap a tile to take it off Home or put it back. Hold a tile, then drag it to move it.</string>
-    <string name="tile_wide">Wide</string>
-    <string name="tile_small">Small</string>
+    <string name="vs_month">Vs %1$s</string>
+    <string name="make_smaller">Make %1$s smaller</string>
+    <string name="make_bigger">Make %1$s bigger</string>
     <string name="allow_sms">Read bank messages</string>
-    <string name="allow_notifications">Read app notifications</string>
+    <string name="allow_alerts">Allow notifications</string>
 
     <!-- Transactions -->
     <string name="search">Search</string>
+    <string name="filter">Filter</string>
     <string name="filter_all">All</string>
     <string name="nothing_found">Nothing found</string>
 
     <!-- One transaction -->
     <string name="add_transaction">Add transaction</string>
-    <string name="transaction">Transaction</string>
-    <string name="check_payment">Check this payment</string>
     <string name="amount">Amount</string>
     <string name="currency">Currency</string>
     <string name="from_account">From</string>
     <string name="to_account_field">To</string>
     <string name="unknown_account">Not known</string>
-    <string name="where">Where or what</string>
-    <string name="from_whom">From whom</string>
+    <string name="where">Where</string>
     <string name="date">Date</string>
-    <string name="messages_about_this">Messages</string>
     <string name="split">These are different payments</string>
     <string name="merge_with">Same as another transaction</string>
+    <string name="message">Message</string>
     <string name="restore_transaction">It did happen</string>
     <string name="discard_changes">Leave without saving?</string>
     <string name="discard">Leave</string>
@@ -140,30 +120,37 @@
     <string name="key_minus">Minus</string>
     <string name="key_times">Times</string>
     <string name="key_divided_by">Divided by</string>
-    <string name="key_equals">Work out the sum</string>
     <string name="key_point">Point</string>
     <string name="key_delete">Delete, hold to clear</string>
     <string name="done">Done</string>
+    <string name="close_keypad">Close the keypad</string>
     <string name="type_amount">Type the amount</string>
-    <string name="keypad_hint">Done shows the rest of the form</string>
 
     <!-- Review -->
     <string name="nothing_to_review">Nothing to review</string>
     <string name="same_payment">Same payment</string>
-    <string name="different_payments">Different payments</string>
+    <string name="different_payments">Different</string>
     <string name="is_this_the_same">Are these the same payment?</string>
-    <string name="looks_like_payments">Look like payments</string>
+    <string name="was_it_a_payment">Was this a payment?</string>
     <string name="paid_back_or_income">Paying you back, or income?</string>
     <string name="paying_me_back">Paying me back</string>
+    <string name="what_did_they_pay_back">What did %1$s pay back?</string>
+    <string name="what_was_paid_back">What was paid back?</string>
+    <string name="no_purchase">No purchase</string>
+    <string name="yours">Yours %1$s</string>
+    <string name="pays_back">Pays back</string>
     <string name="income">Income</string>
     <string name="not_a_payment">Not a payment</string>
     <string name="found_in_history">Found in your history</string>
     <string name="add_all">Add all</string>
-    <string name="none_are_payments">None are payments</string>
+    <plurals name="payments">
+        <item quantity="one">%1$s payment</item>
+        <item quantity="other">%1$s payments</item>
+    </plurals>
+    <string name="none_are_payments">Not payments</string>
     <string name="already_counted">Already counted</string>
     <string name="confirm_all">All correct</string>
-    <string name="confirm_all_question">Mark all %1$s as correct?</string>
-    <string name="other_messages_with_amounts">Other messages with an amount</string>
+    <string name="more_of_them">%1$s more</string>
     <string name="ignored_messages">Ignored messages</string>
 
     <!-- Messages -->
@@ -172,37 +159,61 @@
     <string name="this_was_a_payment">This was a payment</string>
     <string name="never_from_sender">Never payments</string>
     <string name="no_messages">No messages</string>
-    <string name="show_original">Show</string>
-    <string name="hide">Hide</string>
+
+    <!-- Spending charts -->
+    <string name="spending_page">Spending</string>
+    <string name="pace">Pace</string>
+    <string name="months">Months</string>
+    <string name="days">Days</string>
+    <string name="less_than">%1$s less than %2$s</string>
+    <string name="more_than">%1$s more than %2$s</string>
+    <string name="same_as">Same as %1$s</string>
+    <string name="less_by_now">%1$s less than %2$s by now</string>
+    <string name="more_by_now">%1$s more than %2$s by now</string>
+    <string name="same_by_now">Same as %1$s by now</string>
+    <string name="month_by_now">%1$s by now</string>
+    <string name="since_day">Since %1$s</string>
+    <string name="usual_month">A usual month is %1$s</string>
+    <string name="so_far">so far</string>
+    <string name="most_on">Most on %1$s, %2$s</string>
+    <string name="amount_on">%1$s: %2$s</string>
+    <string name="two_things">%1$s, %2$s</string>
+    <string name="nothing_spent">nothing</string>
+    <string name="limit_of">Limit %1$s</string>
+    <string name="shade_less">Less</string>
+    <string name="shade_more">More</string>
+    <string name="where_it_went">Where it went</string>
 
     <!-- Budgets -->
     <string name="whole_month">Whole month</string>
-    <string name="monthly_limit">Monthly limit</string>
     <string name="set_limit">Set a limit</string>
+    <string name="left">left</string>
+    <string name="left_this_month">left this month</string>
+    <string name="over">over</string>
+    <string name="spent">spent</string>
 
     <!-- Cash -->
     <string name="how_much_cash">How much cash do you have?</string>
+    <string name="count_cash">Count cash</string>
     <string name="cannot_read_reply">Write one amount for each item, such as: lunch 120, taxi 40</string>
     <string name="count_as_spending">Count %1$s as spending</string>
-    <string name="extra_cash">%1$s more than expected. Only the balance will change.</string>
 
     <!-- Settings -->
     <string name="notification_apps">Notification apps</string>
+    <string name="banks_and_apps">Banks and apps</string>
+    <string name="other_apps">Other apps</string>
     <string name="exchange_rates">Exchange rates</string>
-    <string name="check_in_time">Check-in time</string>
     <string name="language">Language</string>
     <string name="like_phone">Same as phone</string>
     <string name="theme">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="app_lock">App lock</string>
-    <string name="app_lock_note">Locks the screens. New messages are still read while locked.</string>
     <string name="lock_needs_pin">Set a screen lock on the phone first</string>
     <string name="unlock">Unlock</string>
     <string name="backup">Back up</string>
     <string name="restore">Restore a backup</string>
     <string name="share_unreadable">Share an unreadable message</string>
-    <string name="supported_banks">Banks</string>
     <string name="bank_checked">Checked on a real phone</string>
     <string name="bank_not_checked">Not yet checked on a real phone</string>
     <string name="battery">Let Daftar run in the background</string>
@@ -217,6 +228,8 @@
     <string name="type_bank">Bank account</string>
     <string name="type_card">Credit card</string>
     <string name="type_wallet">Wallet</string>
+    <string name="new_account">New account</string>
+    <string name="new_category">New category</string>
     <string name="merge_into">This is the same account as</string>
     <string name="merge_question">Move everything from %1$s to %2$s? This cannot be undone.</string>
     <string name="merge">Move</string>
@@ -235,20 +248,55 @@
     <string name="without_accounts">Without %1$s</string>
     <string name="list_comma">", "</string>
 
-    <!-- Installments -->
+    <!-- What repeats: bills and installments -->
     <string name="installments">Installments</string>
-    <string name="installment">Installment</string>
-    <string name="no_installments">No installments</string>
-    <string name="left_to_pay">Left to pay</string>
+    <string name="bills">Bills</string>
+    <string name="bills_and_installments">Bills and installments</string>
+    <string name="no_bills">No bills yet</string>
+    <string name="coming_up">Coming up</string>
+    <string name="next_30_days">Next 30 days</string>
     <string name="next_and_left">%1$s, %2$s</string>
+    <string name="due_day">Due %1$s</string>
     <string name="paid_off">Paid off</string>
-    <string name="monthly_amount">Monthly amount</string>
-    <string name="number_of_months">Number of months</string>
-    <string name="first_payment">First payment</string>
-    <string name="remove_question">Remove %1$s?</string>
+    <string name="next_payment">Next payment</string>
+    <string name="repeats">Repeats</string>
+    <string name="repeats_never">Never</string>
+    <string name="every_week">Every week</string>
+    <string name="every_month">Every month</string>
+    <string name="every_3_months">Every 3 months</string>
+    <string name="every_year">Every year</string>
+    <string name="ends">Ends</string>
+    <string name="no_end">Never</string>
+    <string name="after_payments">After a number of payments</string>
+    <string name="how_many_left">How many payments are left?</string>
+    <string name="on_the_day">On the day</string>
+    <string name="write_it_down">Write it down</string>
+    <string name="wait_for_the_bank">Wait for the bank</string>
+    <string name="ask_me">Ask me</string>
+    <string name="remind_day_before">Remind me the day before</string>
+    <string name="past_payments">Past payments</string>
+    <string name="paid">Paid</string>
+    <string name="skip_this_time">Skip this time</string>
+    <string name="skipped">Skipped</string>
+    <string name="removed">Removed</string>
+    <string name="not_yet">Not yet</string>
+    <string name="not_paid">Not paid</string>
+    <string name="does_it_repeat">Does this repeat every month?</string>
+    <string name="no_message_came">No message came. Did you pay it?</string>
+    <string name="did_you_pay_it">Did you pay it?</string>
+    <string name="is_this_your_bill">Is this your %1$s bill?</string>
+    <string name="did_you_pay">Did you pay %1$s, %2$s?</string>
+    <string name="bill_tomorrow">%1$s tomorrow, %2$s</string>
+    <string name="written_from">Written down from %1$s</string>
+    <string name="written_down">Written down</string>
+    <string name="was_amount">Was %1$s</string>
     <plurals name="payments_left">
         <item quantity="one">%1$s payment left</item>
         <item quantity="other">%1$s payments left</item>
+    </plurals>
+    <plurals name="payments_left_short">
+        <item quantity="one">%1$s left</item>
+        <item quantity="other">%1$s left</item>
     </plurals>
     <string name="no_apps">No apps found</string>
 
@@ -266,34 +314,63 @@
     <string name="backup_too_new">This backup is from a newer version of Daftar</string>
     <string name="choose_backup">Choose the backup file</string>
 
+    <!-- Import and export -->
+    <string name="csv_import">Import</string>
+    <string name="csv_export">Export</string>
+    <string name="csv_choose">Choose the file</string>
+    <string name="csv_how">In Wallet, open the menu, then Others, Export, CSV.</string>
+    <string name="older_messages">Last 90 days of messages</string>
+    <string name="older_question">Add the payments in the last 90 days of messages?</string>
+    <string name="older_reading">Adding older payments</string>
+    <string name="csv_before">Imported before</string>
+    <string name="csv_to_add">To add</string>
+    <string name="csv_stops_at">Stops at</string>
+    <string name="csv_no_account">No account</string>
+    <string name="csv_leave_out">Leave out</string>
+    <string name="csv_wallet_categories">Wallet’s categories</string>
+    <string name="csv_matched">%1$s matched</string>
+    <string name="csv_until">%1$s, until %2$s</string>
+    <string name="csv_since">Daftar has its own record from there, so nothing counts twice.</string>
+    <string name="csv_since_each">Each account stops where Daftar’s own record starts, so nothing counts twice.</string>
+    <string name="csv_may_be_there">%1$s of these may already be in Daftar.</string>
+    <string name="csv_add">Add %1$s</string>
+    <string name="csv_added">Added: %1$s</string>
+    <string name="csv_not_added">Nothing was added. Try again.</string>
+    <string name="csv_removed">Import removed</string>
+    <string name="csv_remove_question">Remove %1$s?</string>
+    <string name="csv_wrong_file">Daftar can’t read this file</string>
+    <string name="csv_wrong_file_detail">It reads the CSV from Wallet, and its own.</string>
+    <string name="csv_choose_another">Choose another</string>
+    <string name="csv_nothing_new">Nothing new in this file</string>
+    <string name="csv_nothing_new_detail">Everything in it is already in Daftar.</string>
+    <string name="csv_unreadable">Lines that could not be read, and are left out: %1$s</string>
+    <string name="csv_in_file">Payments in the file</string>
+    <string name="csv_dates">Dates</string>
+    <string name="csv_all">All</string>
+    <string name="csv_plain">Anyone who gets this file can read it. To move to another phone, use Back up.</string>
+    <string name="csv_save">Save the file</string>
+    <string name="csv_saved">File saved</string>
+    <string name="csv_not_saved">The file was not saved</string>
+
     <!-- Sharing a message -->
     <string name="share_instructions">The digits are already changed. Remove names before you share.</string>
     <string name="share">Share</string>
     <string name="choose_message">Choose a message</string>
 
     <!-- Onboarding -->
-    <string name="welcome_sms">Daftar reads bank messages and writes down what you spend</string>
-    <string name="welcome_sms_detail">It starts with the last 90 days. Everything stays on this phone. Daftar goes online only to fetch exchange rates, and models if you ask for them.</string>
-    <string name="welcome_apps">Some payments only show up as notifications</string>
-    <string name="welcome_apps_detail">Daftar reads only the apps you choose.</string>
+    <string name="welcome_sms">Daftar reads your bank messages and writes down what you spend</string>
+    <string name="welcome_sms_detail">Everything stays on this phone.</string>
     <string name="open_access_settings">Open notification access</string>
     <string name="restricted_title">If the switch is grey</string>
     <string name="restricted_step_1">Open App info for Daftar</string>
     <string name="restricted_step_2">Tap the three dots at the top</string>
     <string name="restricted_step_3">Tap Allow restricted settings</string>
     <string name="open_app_info">Open App info</string>
-    <string name="welcome_cash">How much cash do you have now?</string>
-    <string name="welcome_alerts">Fix a mistake without opening the app</string>
-    <string name="welcome_alerts_detail">Daftar shows each new transaction, and asks about cash once in the evening.</string>
-    <string name="welcome_battery">Some phones stop apps that run in the background</string>
-    <string name="welcome_battery_detail">Let Daftar keep running, or new transactions will show up late.</string>
-    <string name="welcome_lock">Lock Daftar?</string>
 
     <!-- Cannot open the data -->
     <string name="backup_type_again">Type the passphrase again. The chosen file is still empty.</string>
     <string name="messages_from">Messages from</string>
     <string name="models">Offline models</string>
-    <string name="recommended_models">Recommended offline models</string>
     <string name="own_models">From a file</string>
     <string name="download">Download</string>
     <string name="waiting_for_wifi">Waiting for Wi-Fi</string>
@@ -314,4 +391,18 @@
     <string name="not_heard">Nothing was understood</string>
     <string name="no_app_for_this">This phone has no app that can do this</string>
     <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
+
+    <!-- Widget on the home screen -->
+    <string name="widget_about">What is left this month, and a quick way to add to your top categories</string>
+    <string name="widget_left">Left this month</string>
+    <string name="widget_spent">Spent this month</string>
+    <string name="widget_over">Over budget</string>
+    <string name="widget_month">%1$s: %2$s. %3$s: %4$s</string>
+    <string name="widget_hidden">Amounts are hidden. Opens Daftar</string>
+    <string name="widget_add_to">Add to %1$s</string>
+    <string name="show_widget_amounts">Show amounts on widget</string>
+    <!-- Only for the picture in the phone's list of widgets -->
+    <string name="widget_sample_1">Groceries</string>
+    <string name="widget_sample_2">Shopping</string>
+    <string name="widget_sample_3">Transport</string>
 </resources>

@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import androidx.core.content.edit
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import java.util.Locale
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -27,6 +30,9 @@ class Settings(context: Context) {
     var isOnboarded by flag("onboarded", false)
     var isLocked by flag("lock", false)
 
+    /** Whether the home screen widget still shows amounts while the app is locked. */
+    var showsWidgetAmounts by flag("widgetAmounts", false)
+
     /** Apps whose notifications are read. Empty until the user picks some. */
     var notificationApps by names("notificationApps")
 
@@ -44,8 +50,8 @@ class Settings(context: Context) {
 
     /** Tiles on Home, in order, with their sizes. Null until the user changes them. */
     var homeTiles: String?
-        get() = preferences.getString("homeTiles", null)
-        set(value) = preferences.edit { putString("homeTiles", value) }
+        get() = preferences.getString("tiles", null)
+        set(value) = preferences.edit { putString("tiles", value) }
 
     /** Kinds of access the app has had, so losing one can be told from never having it. */
     var knownAccess by names("knownAccess")
@@ -54,6 +60,11 @@ class Settings(context: Context) {
     var hasReadSms by flag("hasReadSms", false)
 
     var lastVersion by number("lastVersion", 0)
+
+    /** Which transactions came from which file, so an import can be taken back. Written at once, for the same reason as the next two. */
+    var imports: Set<String>
+        get() = preferences.getStringSet("imports", null).orEmpty()
+        set(value) = preferences.edit(commit = true) { putStringSet("imports", value) }
 
     /** What the language model has read, so it reads nothing twice. Written at once, like the next one. */
     var readByModel: Set<String>
@@ -64,6 +75,14 @@ class Settings(context: Context) {
     var readerCrashes: Int
         get() = preferences.getInt("readerCrashes", 0)
         set(value) = preferences.edit(commit = true) { putInt("readerCrashes", value) }
+
+    /** Something now, and again whenever one of [keys] was written. */
+    fun changes(keys: Set<String>): Flow<Unit> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key in keys) trySend(Unit) }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private fun flag(key: String, default: Boolean) =
         property({ getBoolean(key, default) }) { putBoolean(key, it) }

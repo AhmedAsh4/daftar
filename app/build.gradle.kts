@@ -13,8 +13,8 @@ android {
         applicationId = "dev.ahmedashraaff.daftar"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Unoptimised inference would take minutes, also in a debug build.
         externalNativeBuild.cmake {
@@ -36,6 +36,15 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        // A debug build that installs beside Daftar as an app of its own, with its own data.
+        create("preview") {
+            isDebuggable = true
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            signingConfig = signingConfigs.getByName("debug")
+            ndk { abiFilters += "arm64-v8a" }
+            externalNativeBuild.cmake { abiFilters("arm64-v8a") }
         }
     }
 

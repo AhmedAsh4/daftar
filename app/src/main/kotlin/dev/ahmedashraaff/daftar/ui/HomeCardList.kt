@@ -1,26 +1,24 @@
 package dev.ahmedashraaff.daftar.ui
 
+import dev.ahmedashraaff.daftar.data.Category
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
 /**
- * Tiles the user can put on Home, each about the month on screen unless its name says now.
+ * Tiles the user can put on Home, about this month or about now.
  * A number fits a small tile, half the width; a list needs a wide one.
  */
 enum class HomeCard(val canBeSmall: Boolean = true, val canBeWide: Boolean = true) {
-    SPENT,
-    MONEY_IN(canBeWide = false),
-    MONEY_OUT(canBeWide = false),
-    LEFT_OVER(canBeWide = false),
-    CASH(canBeWide = false),
-    NET_WORTH,
-    COMPARE,
-    INSTALLMENTS,
-    TOP_CATEGORIES(canBeSmall = false),
-    BUDGETS(canBeSmall = false),
     ACCOUNTS(canBeSmall = false),
+    SPENT,
     RECENT(canBeSmall = false),
+    NET_WORTH(canBeWide = false),
+    MONEY_IN(canBeWide = false),
+    COMPARE(canBeWide = false),
+    CASH(canBeWide = false),
+    TOP_CATEGORIES(canBeSmall = false),
+    COMING_UP(canBeSmall = false),
     ;
 
     /** The size a tile has when it is added. */
@@ -29,16 +27,8 @@ enum class HomeCard(val canBeSmall: Boolean = true, val canBeWide: Boolean = tru
 
 data class Tile(val card: HomeCard, val isWide: Boolean)
 
-/** Spending on top, then the numbers people look at most, then where the money went and the last transactions. */
-val DEFAULT_TILES = listOf(
-    Tile(HomeCard.SPENT, isWide = true),
-    Tile(HomeCard.MONEY_IN, isWide = false),
-    Tile(HomeCard.MONEY_OUT, isWide = false),
-    Tile(HomeCard.CASH, isWide = false),
-    Tile(HomeCard.NET_WORTH, isWide = false),
-    Tile(HomeCard.TOP_CATEGORIES, isWide = true),
-    Tile(HomeCard.RECENT, isWide = true),
-)
+/** What there is, then where it went. */
+val DEFAULT_TILES = listOf(Tile(HomeCard.ACCOUNTS, isWide = true), Tile(HomeCard.SPENT, isWide = true))
 
 /** The tiles in [saved] order, as "SPENT:wide,CASH". Null means never changed. Names a newer or older version wrote are skipped. */
 fun readTiles(saved: String?): List<Tile> {
@@ -114,8 +104,14 @@ fun comparedRange(month: YearMonth, today: LocalDate, zone: ZoneId = ZoneId.syst
     return from to end.atStartOfDay(zone).toInstant().toEpochMilli()
 }
 
+/** [byCategory] with what was spent on a category's children added to its own. */
+fun byParent(byCategory: Map<Long?, Long>, categories: List<Category>): Map<Long?, Long> {
+    val parents = categories.associate { it.id to it.parentId }
+    return byCategory.entries.groupBy({ (id, _) -> parents[id] ?: id }) { it.value }.mapValues { it.value.sum() }
+}
+
 /** The [count] biggest amounts of [byCategory], biggest first. Money back that outweighs spending is left out. */
-fun topSpending(byCategory: Map<Long?, Long>, count: Int = 5): List<Pair<Long?, Long>> =
+fun topSpending(byCategory: Map<Long?, Long>, count: Int = 3): List<Pair<Long?, Long>> =
     byCategory.filterValues { it > 0 }.toList().sortedByDescending { it.second }.take(count)
 
 /** How much [now] differs from [before], as a whole percentage, or null when there was nothing before to compare with. */

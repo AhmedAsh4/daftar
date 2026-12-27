@@ -47,6 +47,25 @@
             </intent-filter>
         </activity>
 
+        <!-- Slides up over the phone's home screen from a button of the widget. -->
+        <activity
+            android:name=".widget.QuickAddActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Daftar.Over" />
+
+        <receiver
+            android:name=".widget.HomeWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_widget" />
+        </receiver>
+
         <!-- Only the system holds BROADCAST_SMS, so other apps cannot fake an incoming SMS. -->
         <receiver
             android:name=".capture.SmsReceiver"

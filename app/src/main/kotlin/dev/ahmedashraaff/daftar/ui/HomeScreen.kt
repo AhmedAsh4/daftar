@@ -1,515 +1,546 @@
 package dev.ahmedashraaff.daftar.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.DashboardCustomize
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.QuestionMark
-import androidx.compose.material.icons.filled.Sms
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloseFullscreen
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.AccountRow
 import dev.ahmedashraaff.daftar.data.AccountType
-import dev.ahmedashraaff.daftar.data.Budget
+import dev.ahmedashraaff.daftar.data.BillPlan
 import dev.ahmedashraaff.daftar.data.Category
-import dev.ahmedashraaff.daftar.data.OVERALL
-import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.TransactionRow
-import dev.ahmedashraaff.daftar.data.digitsOf
-import dev.ahmedashraaff.daftar.data.dueThisMonth
-import dev.ahmedashraaff.daftar.data.spentOn
+import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.coming
+import dev.ahmedashraaff.daftar.data.owedMinor
+import dev.ahmedashraaff.daftar.data.plans
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
-import java.math.BigDecimal
-import java.math.RoundingMode
-import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.YearMonth
-import java.util.Locale
+import kotlin.math.abs
+import kotlinx.coroutines.flow.map
 
-private const val RECENT = 8
+private const val RECENT = 3
 
-/** Home: what needs the user first, then the tiles they chose, in their order, two to a row where they fit. */
+/** Home: the accounts and where this month went, or the tiles the user put there instead. Holding one starts arranging them. */
 @Composable
-fun HomeScreen(month: YearMonth, onMonth: (YearMonth) -> Unit, open: (String) -> Unit, openTab: (String) -> Unit) {
+fun HomeScreen(
+    isArranging: Boolean,
+    onArranging: (Boolean) -> Unit,
+    onFilter: (Filter) -> Unit,
+    open: (String) -> Unit,
+    openTab: (String) -> Unit,
+) {
     val app = LocalApp.current
     val context = LocalContext.current
     val access = rememberAccess()
     val askForSms = rememberSmsRequest()
-    // Read each time Home is shown, so it follows what the tiles screen saved.
-    val tiles = readTiles(app.settings.homeTiles)
+    var tiles by remember { mutableStateOf(readTiles(app.settings.homeTiles)) }
     val today = LocalDate.now()
+    val month = YearMonth.from(today)
     val rows = observe(month) { rows(month.startMillis(), month.plusMonths(1).startMillis()) }
     val before = if (tiles.any { it.card == HomeCard.COMPARE }) {
         observe(month, today) { comparedRange(month, today).let { (from, until) -> rows(from, until) } }
     } else {
         emptyList()
     }
+    val links = observe { repayments() }
     val accounts = observe { accounts() }
-    val toReview = observe { toReview() }.orEmpty().size
-    val unsure = observe { unsureSenders() }.orEmpty().sumOf { it.count }
-    val plans = observe { installments() }
-    val budgets = observe { budgets() }
+    val plans = observe { plans() }
     val categories = observe { categories() }
     val rates = observe { rates() }
+    fun save(new: List<Tile>) {
+        tiles = new
+        app.settings.homeTiles = writeTiles(new)
+    }
+    BackHandler(isArranging) { onArranging(false) }
 
     Page(
         stringResource(R.string.app_name),
         actions = {
-            IconButton({ open(Screen.HOME_CARDS) }) { Icon(Icons.Filled.DashboardCustomize, stringResource(R.string.arrange_cards)) }
+            if (isArranging) TextButton({ onArranging(false) }) { Text(stringResource(R.string.done), style = MaterialTheme.typography.titleMedium) }
+            else IconButton({ open(Screen.SETTINGS) }) { Icon(Icons.Filled.Settings, stringResource(R.string.settings)) }
         },
-        floatingButton = { AddButton { open(Screen.edit(0)) } },
+        floatingButton = { if (!isArranging) AddButton { open(Screen.edit(0)) } },
     ) { padding ->
-        if (rows == null || before == null || accounts == null || plans == null || budgets == null || categories == null || rates == null) {
+        if (rows == null || before == null || links == null || accounts == null || plans == null || categories == null || rates == null) {
             return@Page
         }
         val cash = accounts.cash()
-        val totals = totalsOf(rows.map { it.transaction }, cash?.account)
+        val shares = sharesOf(links)
+        val totals = totalsOf(rows.map { it.transaction }, cash?.account, shares)
+        val prices = rates.associate { it.currency to it.egpRateMicros }
         val board = Board(
             month = month,
-            today = today,
             totals = totals,
             rows = rows,
-            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null).spentMinor,
+            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null, shares = shares).spentMinor,
             accounts = accounts,
-            dueMinor = plans.dueThisMonth(today),
-            owedMinor = plans.sumOf { it.leftMinor(today) },
-            budgets = budgets,
+            worthMinor = worthOf(accounts, prices, plans.owedMinor(prices)).totalMinor,
             categories = categories,
-            rates = rates.associate { it.currency to it.egpRateMicros },
+            coming = plans.coming().take(RECENT),
+            isStill = !isArranging,
+            onFilter = onFilter,
             open = open,
             openTab = openTab,
         )
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             // Only what was switched off again is worth a warning. What was never allowed is a choice.
-            if (!access.sms && app.settings.hasReadSms) {
-                item { Line(stringResource(R.string.allow_sms), icon = Icons.Filled.Sms, onClick = askForSms) }
+            if (!isArranging && !access.sms && app.settings.hasReadSms) Lost(R.string.lost_sms, askForSms)
+            if (!isArranging && !access.notifications && app.settings.notificationApps.isNotEmpty()) {
+                Lost(R.string.lost_notifications) { context.opening { context.startActivity(notificationAccess(context)) } }
             }
-            if (!access.notifications && app.settings.notificationApps.isNotEmpty()) {
-                item {
-                    Line(stringResource(R.string.allow_notifications), icon = Icons.Filled.NotificationsActive, onClick = {
-                        context.opening { context.startActivity(notificationAccess(context)) }
-                    })
-                }
-            }
-            item { MonthSwitch(month, onMonth, formatMonth(month, locale)) }
-            // What waits on the user stays above the tiles, whichever tiles they chose.
-            items(totals.foreignSpending.toList(), key = { "foreign ${it.first}" }) { (currency, amount) ->
-                Line(stringResource(R.string.no_rate_for, currency), onClick = { open(Screen.RATES) }) {
-                    Amount(amount, currency, DaftarTheme.semantic.pending)
-                }
-            }
-            if (totals.uncountedCount > 0) {
-                item {
-                    Line(stringResource(R.string.not_counted_yet), onClick = { openTab(Screen.REVIEW) }) {
-                        Amount(totals.uncountedMinor, color = DaftarTheme.semantic.pending)
+            Tiles(tiles, isArranging, { tiles = it }, ::save, { onArranging(true) }) { board.Show(it) }
+            if (isArranging) MoreTiles(HomeCard.entries.filter { card -> tiles.none { it.card == card } }) { save(tiles.added(it)) }
+        }
+    }
+}
+
+@Composable
+private fun Lost(what: Int, onFix: () -> Unit) = Block {
+    Line(stringResource(what), icon = { Icon(Icons.Filled.Error, null, tint = MaterialTheme.colorScheme.error) }, onClick = onFix)
+}
+
+/**
+ * The tiles as Home lays them out. Holding one lifts it, to be dragged to its new place. While [isArranging], each has
+ * buttons to change its size and take it off. Screen readers get the same moves as actions. [onMove] follows a
+ * drag as it goes, and [onSave] keeps what came of it.
+ */
+@Composable
+private fun Tiles(
+    tiles: List<Tile>,
+    isArranging: Boolean,
+    onMove: (List<Tile>) -> Unit,
+    onSave: (List<Tile>) -> Unit,
+    onHold: () -> Unit,
+    content: @Composable (Tile) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    var dragging by remember { mutableStateOf<HomeCard?>(null) }
+    // Where the finger has taken the middle of the dragged tile, in the screen's pixels.
+    var pointer by remember { mutableStateOf(Offset.Zero) }
+    // Where on the tile the finger took hold, from the tile's middle.
+    var grab by remember { mutableStateOf(Offset.Zero) }
+    val spots = remember { mutableStateMapOf<HomeCard, Spot>() }
+    val now by rememberUpdatedState(tiles)
+    val move by rememberUpdatedState(onMove)
+    val keep by rememberUpdatedState(onSave)
+    val hold by rememberUpdatedState(onHold)
+    fun drop() {
+        dragging = null
+        keep(now)
+    }
+
+    TileGrid(tiles, lifted = dragging) { tile ->
+        val card = tile.card
+        val title = stringResource(card.title)
+        val earlier = stringResource(R.string.move_up, title)
+        val later = stringResource(R.string.move_down, title)
+        val isDragged = dragging == card
+        Box(
+            // The tile's place and its finger are read before it is moved, so a drag reads true as it moves.
+            Modifier.fillMaxWidth()
+                .onGloballyPositioned { spots[card] = it.boundsInRoot().let { r -> Spot(r.left, r.top, r.right, r.bottom) } }
+                .semantics {
+                    if (!isArranging) return@semantics
+                    customActions = buildList {
+                        if (tiles.firstOrNull()?.card != card) add(CustomAccessibilityAction(earlier) { keep(now.moved(card, -1)); true })
+                        if (tiles.lastOrNull()?.card != card) add(CustomAccessibilityAction(later) { keep(now.moved(card, 1)); true })
                     }
                 }
-            }
-            if (toReview > 0) {
-                item {
-                    Line(stringResource(R.string.to_review), onClick = { openTab(Screen.REVIEW) }) {
-                        Text(toReview.toString(), style = MaterialTheme.typography.titleMedium)
+                .pointerInput(card) {
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = { start ->
+                            val spot = spots[card]
+                            if (spot != null) {
+                                grab = start - Offset((spot.right - spot.left) / 2, (spot.bottom - spot.top) / 2)
+                                pointer = Offset((spot.left + spot.right) / 2, (spot.top + spot.bottom) / 2)
+                                dragging = card
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                hold()
+                            }
+                        },
+                        onDragEnd = ::drop,
+                        onDragCancel = ::drop,
+                    ) { change, _ ->
+                        val spot = spots[card]
+                        if (dragging == card && spot != null) {
+                            change.consume()
+                            // Where the finger is on screen, wherever the tile's own place has moved to since.
+                            pointer = Offset(spot.left, spot.top) + change.position - grab
+                            val others = now.map { if (it.card == card) null else spots[it.card] }
+                            val target = dropIndex(pointer.x, pointer.y, others)
+                            if (target != null) move(now.movedTo(card, target))
+                        }
                     }
                 }
-            }
-            if (unsure > 0) {
-                item {
-                    Line(stringResource(R.string.other_messages_with_amounts), onClick = { open(Screen.messages(Outcome.UNSURE)) }) {
-                        Text(unsure.toString(), style = MaterialTheme.typography.titleMedium)
+                .graphicsLayer {
+                    val spot = spots[card]
+                    if (isDragged && spot != null) {
+                        translationX = pointer.x - (spot.left + spot.right) / 2
+                        translationY = pointer.y - (spot.top + spot.bottom) / 2
+                        alpha = 0.85f
                     }
-                }
+                },
+        ) {
+            Box(if (isArranging && tile.card != HomeCard.ACCOUNTS) Modifier.border(2.dp, if (isDragged) MarigoldAmber else MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.large) else Modifier) {
+                content(tile)
             }
-            items(tileRows(tiles.filter { board.isShown(it.card) }), key = { row -> row.joinToString { it.card.name } }) { row ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { board.Show(it, Modifier.weight(1f)) }
-                    // A small tile alone keeps its size, so it never stretches to look wide.
-                    if (row.size == 1 && !row[0].isWide) Spacer(Modifier.weight(1f))
-                }
-            }
-            if (tiles.isEmpty()) {
-                item { Detail(stringResource(R.string.no_cards), Modifier.padding(16.dp)) }
-            }
-            item {
-                TextButton({ open(Screen.HOME_CARDS) }, Modifier.padding(horizontal = 4.dp)) {
-                    Text(stringResource(R.string.arrange_cards))
+            if (isArranging) {
+                Row(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-10).dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (card.canBeSmall && card.canBeWide) {
+                        TileButton(
+                            if (tile.isWide) Icons.Filled.CloseFullscreen else Icons.Filled.OpenInFull,
+                            stringResource(if (tile.isWide) R.string.make_smaller else R.string.make_bigger, title),
+                        ) { onSave(tiles.resized(card)) }
+                    }
+                    TileButton(Icons.Filled.Remove, stringResource(R.string.hide_card, title)) { onSave(tiles.removed(card)) }
                 }
             }
         }
     }
 }
 
-/** Everything the tiles are made from, read once for all of them. */
+@Composable
+private fun TileButton(icon: ImageVector, name: String, onClick: () -> Unit) = Box(
+    Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(role = Role.Button, onClick = onClick),
+    contentAlignment = Alignment.Center,
+) { Icon(icon, name, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onPrimary) }
+
+/**
+ * The tiles two to a row, in one layout rather than a row each, so a tile keeps its place in the
+ * composition, and its drag, when it moves to another row.
+ */
+@Composable
+private fun TileGrid(tiles: List<Tile>, lifted: HomeCard?, item: @Composable (Tile) -> Unit) = Layout(
+    content = {
+        tiles.forEach { tile ->
+            key(tile.card) { Box(Modifier.zIndex(if (lifted == tile.card) 1f else 0f)) { item(tile) } }
+        }
+    },
+    modifier = Modifier.fillMaxWidth(),
+) { measurables, constraints ->
+    val width = constraints.maxWidth
+    val space = 12.dp.roundToPx()
+    val below = 16.dp.roundToPx()
+    val half = (width - space) / 2
+    val placed = mutableListOf<Triple<Placeable, Int, Int>>()
+    var y = 0
+    tileRows(tiles).forEach { row ->
+        var x = 0
+        var height = 0
+        row.forEach { tile ->
+            val tileWidth = if (tile.isWide) width else half
+            val placeable = measurables[tiles.indexOf(tile)].measure(Constraints.fixedWidth(tileWidth))
+            placed += Triple(placeable, x, y)
+            x += tileWidth + space
+            height = maxOf(height, placeable.height)
+        }
+        y += height + below
+    }
+    layout(width, (y - below).coerceAtLeast(0)) {
+        placed.forEach { (placeable, px, py) -> placeable.placeRelative(px, py) }
+    }
+}
+
+/** What is not on Home, to be put there with a tap. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MoreTiles(cards: List<HomeCard>, onAdd: (HomeCard) -> Unit) = FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    cards.forEach { card ->
+        val title = stringResource(card.title)
+        Row(
+            Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable(onClickLabel = stringResource(R.string.show_card, title), role = Role.Button) { onAdd(card) }
+                .heightIn(min = 44.dp).padding(start = 12.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+        }
+    }
+}
+
+val HomeCard.title get() = when (this) {
+    HomeCard.ACCOUNTS -> R.string.accounts
+    HomeCard.SPENT -> R.string.card_spending
+    HomeCard.RECENT -> R.string.recent
+    HomeCard.NET_WORTH -> R.string.net_worth
+    HomeCard.MONEY_IN -> R.string.received
+    HomeCard.COMPARE -> R.string.card_compare_short
+    HomeCard.CASH -> R.string.cash_in_hand
+    HomeCard.TOP_CATEGORIES -> R.string.card_top_categories
+    HomeCard.COMING_UP -> R.string.coming_up
+}
+
+/** Everything the tiles are made from, read once for all of them. They open nothing unless [isStill], while they are being arranged. */
 private class Board(
     val month: YearMonth,
-    val today: LocalDate,
     val totals: Totals,
     val rows: List<TransactionRow>,
     val spentBeforeMinor: Long,
     val accounts: List<AccountRow>,
-    val dueMinor: Long,
-    val owedMinor: Long,
-    val budgets: List<Budget>,
+    val worthMinor: Long,
     val categories: List<Category>,
-    val rates: Map<String, Long>,
+    val coming: List<BillPlan>,
+    val isStill: Boolean,
+    val onFilter: (Filter) -> Unit,
     val open: (String) -> Unit,
     val openTab: (String) -> Unit,
 ) {
-    val isThisMonth = month == YearMonth.from(today)
-    val limit = budgets.firstOrNull { it.categoryId == OVERALL }?.limitMinor
-    val cashMinor = accounts.firstOrNull { it.account.type == AccountType.CASH }?.balanceMinor
-
-    /** A tile with nothing in it at all is left out, rather than shown empty. */
-    fun isShown(card: HomeCard) = when (card) {
-        HomeCard.INSTALLMENTS -> owedMinor > 0 || dueMinor > 0
-        HomeCard.CASH -> cashMinor != null
-        else -> true
-    }
+    private fun tap(work: () -> Unit): (() -> Unit)? = work.takeIf { isStill }
 
     @Composable
-    fun Show(tile: Tile, modifier: Modifier) {
-        if (tile.isWide) Wide(tile.card, modifier) else Small(tile.card, modifier)
-    }
-
-    @Composable
-    private fun Small(card: HomeCard, modifier: Modifier) {
-        when (card) {
-            HomeCard.SPENT -> SmallTile(
-                stringResource(R.string.card_spending), whole(totals.spentMinor),
-                limit?.let { stringResource(R.string.share_of_limit, isolate(percentOf(totals.spentMinor, it).toString())) } ?: "EGP",
-                modifier, onClick = { openTab(Screen.BUDGETS) },
-            )
-            HomeCard.MONEY_IN -> SmallTile(
-                stringResource(R.string.came_in), "+" + whole(totals.receivedMinor), "EGP", modifier,
-                DaftarTheme.semantic.income, onClick = { openTab(Screen.TRANSACTIONS) },
-            )
-            HomeCard.MONEY_OUT -> SmallTile(
-                stringResource(R.string.went_out), "−" + whole(totals.spentMinor), "EGP", modifier,
-                DaftarTheme.semantic.expense, onClick = { openTab(Screen.TRANSACTIONS) },
-            )
-            HomeCard.LEFT_OVER -> {
-                val left = totals.receivedMinor - totals.spentMinor
-                SmallTile(
-                    stringResource(R.string.difference), (if (left < 0) "−" else "") + whole(kotlin.math.abs(left)), "EGP", modifier,
-                    if (left < 0) DaftarTheme.semantic.expense else Color.Unspecified, onClick = { openTab(Screen.TRANSACTIONS) },
-                )
+    fun Show(tile: Tile) {
+        when (tile.card) {
+            HomeCard.ACCOUNTS -> Accounts()
+            HomeCard.SPENT ->
+                if (tile.isWide) Ring() else Small(stringResource(R.string.card_spending), formatMoney(totals.spentMinor), tap { open(Screen.SPENDING) })
+            HomeCard.RECENT -> TileCard {
+                Title(tile.card)
+                if (rows.isEmpty()) Text(stringResource(R.string.no_transactions), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
+                rows.take(RECENT).forEach { TransactionLine(it, isSameDay = false, onClick = tap { open(Screen.edit(it.transaction.id)) }) }
             }
-            HomeCard.CASH -> SmallTile(stringResource(R.string.cash_in_hand), whole(cashMinor ?: 0), "EGP", modifier, onClick = { open(Screen.cash()) })
-            HomeCard.NET_WORTH -> SmallTile(
-                stringResource(R.string.net_worth), whole(worthOf(accounts, rates, owedMinor).totalMinor), "EGP", modifier,
-                onClick = { open(Screen.ACCOUNTS) },
+            HomeCard.NET_WORTH -> Small(stringResource(R.string.net_worth), formatMoney(worthMinor), tap { open(Screen.ACCOUNTS) })
+            HomeCard.MONEY_IN -> Small(
+                stringResource(R.string.received), formatMoney(totals.receivedMinor, sign = "+"),
+                tap { onFilter(Filter(type = TransactionType.INCOME)); openTab(Screen.TRANSACTIONS) }, DaftarTheme.semantic.income,
             )
             HomeCard.COMPARE -> {
                 val change = percentChange(totals.spentMinor, spentBeforeMinor)
-                val previous = formatMonth(month.minusMonths(1), locale)
-                SmallTile(
-                    stringResource(R.string.card_compare_short),
-                    change?.let { isolate((if (it > 0) "+" else if (it < 0) "−" else "") + kotlin.math.abs(it) + "%") } ?: "–",
-                    if (isThisMonth) stringResource(R.string.same_days_of, previous) else previous,
-                    modifier,
+                Small(
+                    stringResource(R.string.vs_month, formatMonth(month.minusMonths(1), locale)),
+                    change?.let { isolate((if (it > 0) "+" else if (it < 0) "−" else "") + abs(it) + "%") } ?: "–",
+                    tap { open(Screen.SPENDING) },
                     when {
                         change == null || change == 0 -> Color.Unspecified
-                        change > 0 -> DaftarTheme.semantic.expense
+                        change > 0 -> MaterialTheme.colorScheme.error
                         else -> DaftarTheme.semantic.income
                     },
                 )
             }
-            HomeCard.INSTALLMENTS -> SmallTile(
-                stringResource(R.string.installments), whole(dueMinor), stringResource(R.string.due_this_month), modifier,
-                onClick = { open(Screen.INSTALLMENTS) },
-            )
-            // These are lists, which only come wide. A saved small one is read as wide.
-            HomeCard.TOP_CATEGORIES, HomeCard.BUDGETS, HomeCard.ACCOUNTS, HomeCard.RECENT -> Wide(card, modifier)
-        }
-    }
-
-    @Composable
-    private fun Wide(card: HomeCard, modifier: Modifier) {
-        when (card) {
-            HomeCard.SPENT -> Spending(modifier)
-            HomeCard.COMPARE -> Compare(modifier)
-            HomeCard.TOP_CATEGORIES -> TopCategories(modifier)
-            HomeCard.BUDGETS -> Limits(modifier)
-            HomeCard.ACCOUNTS -> Balances(modifier)
-            HomeCard.NET_WORTH -> NetWorth(modifier)
-            HomeCard.INSTALLMENTS -> Installments(modifier)
-            HomeCard.RECENT -> Recent(modifier)
-            // Single numbers only come small.
-            HomeCard.MONEY_IN, HomeCard.MONEY_OUT, HomeCard.LEFT_OVER, HomeCard.CASH -> Small(card, modifier)
-        }
-    }
-
-    @Composable
-    private fun Spending(modifier: Modifier) = DashCard(stringResource(R.string.card_spending), modifier, { openTab(Screen.BUDGETS) }) {
-        Column(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(formatAmount(totals.spentMinor, "EGP"), style = MaterialTheme.typography.displaySmall)
-            if (limit != null) {
-                LimitBar(totals.spentMinor, limit)
-                Detail(stringResource(R.string.amount_of_limit, formatAmount(totals.spentMinor, "EGP"), formatAmount(limit, "EGP")))
+            HomeCard.CASH -> {
+                val cash = accounts.cash()
+                Small(stringResource(R.string.cash_in_hand), formatMoney(cash?.balanceMinor ?: 0), tap { cash?.let { open(Screen.account(it.account.id)) } })
             }
-            if (totals.cashNotItemisedMinor > 0) {
-                Detail(stringResource(R.string.cash_not_itemised) + ": " + formatAmount(totals.cashNotItemisedMinor, "EGP"))
-            }
-        }
-    }
-
-    @Composable
-    private fun Compare(modifier: Modifier) = DashCard(stringResource(R.string.card_compare), modifier) {
-        val previous = formatMonth(month.minusMonths(1), locale)
-        Line(formatMonth(month, locale)) { Amount(totals.spentMinor) }
-        Line(if (isThisMonth) stringResource(R.string.same_days_of, previous) else previous) { Amount(spentBeforeMinor) }
-        val change = totals.spentMinor - spentBeforeMinor
-        val text = when {
-            change > 0 -> stringResource(R.string.spent_more, formatAmount(change, "EGP"))
-            change < 0 -> stringResource(R.string.spent_less, formatAmount(-change, "EGP"))
-            else -> stringResource(R.string.spent_same)
-        }
-        Detail(text, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
-    }
-
-    @Composable
-    private fun TopCategories(modifier: Modifier) = DashCard(stringResource(R.string.card_top_categories), modifier, { openTab(Screen.BUDGETS) }) {
-        val resources = LocalContext.current.resources
-        val top = topSpending(totals.byCategory)
-        if (top.isEmpty()) Detail(stringResource(R.string.no_transactions), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
-        top.forEach { (id, amount) ->
-            val category = categories.firstOrNull { it.id == id }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (category != null) CategoryIcon(category) else RoundIcon(Icons.Filled.QuestionMark, MaterialTheme.colorScheme.onSurfaceVariant)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            category?.name(resources) ?: stringResource(R.string.uncategorised),
-                            Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Amount(amount)
-                    }
-                    val share = if (totals.spentMinor > 0) (amount.toFloat() / totals.spentMinor).coerceIn(0f, 1f) else 0f
-                    ShareBar(share, if (category != null) readable(category.color) else MaterialTheme.colorScheme.onSurfaceVariant)
-                    Detail(stringResource(R.string.share_of_spending, isolate((share * 100).toInt().toString())))
+            HomeCard.TOP_CATEGORIES -> TileCard {
+                Title(tile.card)
+                val top = spending()
+                if (top.isEmpty()) Text(stringResource(R.string.no_transactions), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
+                top.forEach { (category, amount) ->
+                    Line(
+                        category.name(LocalContext.current.resources), icon = { CategoryIcon(category) }, inset = 16.dp,
+                        onClick = tap { onFilter(Filter(categoryId = category.id)); openTab(Screen.TRANSACTIONS) },
+                    ) { Money(amount) }
                 }
             }
-        }
-        Spacer(Modifier.height(8.dp))
-    }
-
-    @Composable
-    private fun Limits(modifier: Modifier) = DashCard(stringResource(R.string.card_budgets), modifier, { openTab(Screen.BUDGETS) }) {
-        val resources = LocalContext.current.resources
-        val limits = budgets.filter { it.categoryId != OVERALL && it.limitMinor > 0 }
-            .mapNotNull { budget -> categories.firstOrNull { it.id == budget.categoryId }?.let { it to budget } }
-            .map { (category, budget) -> Triple(category, totals.spentOn(budget, categories), budget.limitMinor) }
-            .sortedByDescending { (_, spent, limit) -> spent.toDouble() / limit }
-        if (limits.isEmpty()) Detail(stringResource(R.string.no_limits), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
-        limits.forEach { (category, spent, limit) ->
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CategoryIcon(category)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(category.name(resources), style = MaterialTheme.typography.bodyLarge)
-                    LimitBar(spent, limit)
-                    Detail(stringResource(R.string.amount_of_limit, formatAmount(spent, "EGP"), formatAmount(limit, "EGP")))
-                }
+            HomeCard.COMING_UP -> TileCard {
+                Title(tile.card, tap { open(Screen.BILLS) })
+                if (coming.isEmpty()) Text(stringResource(R.string.no_bills), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
+                coming.forEach { BillLine(it, categories, color = soft, onClick = tap { open(Screen.bill(it.bill.id)) }) }
             }
         }
-        Spacer(Modifier.height(8.dp))
     }
 
+    /** The three categories most was spent on. What has no category has nothing to name it by, so it is left to the rest. */
+    private fun spending(): List<Pair<Category, Long>> =
+        topSpending(byParent(totals.byCategory, categories).filterKeys { it != null })
+            .mapNotNull { (id, amount) -> categories.firstOrNull { it.id == id }?.let { it to amount } }
+
+    /** Two accounts to a row, each in the colour of its kind. One that never reported a balance is only in the full list. */
     @Composable
-    private fun Balances(modifier: Modifier) = DashCard(stringResource(R.string.card_accounts), modifier) {
-        val resources = LocalContext.current.resources
+    private fun Accounts() = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val known = accounts.filter { it.balanceMinor != null }
-        if (known.isEmpty()) Detail(stringResource(R.string.no_balances), Modifier.padding(horizontal = 16.dp))
-        known.forEach { row ->
-            val isCash = row.account.type == AccountType.CASH
-            Line(
-                if (isCash) stringResource(R.string.cash_in_hand) else row.account.label(resources),
-                onClick = { open(if (isCash) Screen.cash() else Screen.account(row.account.id)) },
-            ) { Amount(row.balanceMinor!!, row.account.currency) }
+            .sortedBy { if (it.account.type == AccountType.GOLD) 2 else if (it.account.type == AccountType.CASH) 1 else 0 }
+        if (known.isNotEmpty()) Title(HomeCard.ACCOUNTS)
+        known.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { AccountTile(it, Modifier.weight(1f), tap { open(Screen.account(it.account.id)) }) }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
-        TextButton({ open(Screen.ACCOUNTS) }, Modifier.padding(horizontal = 4.dp)) { Text(stringResource(R.string.accounts)) }
     }
 
+    /** The month as a ring: the three biggest categories in their colours, everything else in grey. */
     @Composable
-    private fun NetWorth(modifier: Modifier) = DashCard(stringResource(R.string.card_net_worth), modifier, { open(Screen.ACCOUNTS) }) {
-        val resources = LocalContext.current.resources
-        val worth = worthOf(accounts, rates, owedMinor)
-        Text(
-            formatAmount(worth.totalMinor, "EGP"),
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        val unknown = worth.unknown.joinToString(stringResource(R.string.list_comma)) { it.label(resources) }
-        if (unknown.isNotEmpty()) Detail(stringResource(R.string.without_accounts, unknown), Modifier.padding(horizontal = 16.dp))
-        worth.missingRates.forEach {
-            Detail(
-                stringResource(R.string.no_rate_for, currencyName(it, resources)),
-                Modifier.padding(horizontal = 16.dp),
-                DaftarTheme.semantic.pending,
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-    }
-
-    @Composable
-    private fun Installments(modifier: Modifier) = DashCard(stringResource(R.string.installments), modifier, { open(Screen.INSTALLMENTS) }) {
-        Line(stringResource(R.string.due_this_month)) { Amount(dueMinor) }
-        Line(stringResource(R.string.left_to_pay)) { Amount(owedMinor) }
-    }
-
-    @Composable
-    private fun Recent(modifier: Modifier) = DashCard(stringResource(R.string.recent), modifier) {
-        if (rows.isEmpty()) Detail(stringResource(R.string.no_transactions), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
-        rows.take(RECENT).forEach { TransactionLine(it, onClick = { open(Screen.edit(it.transaction.id)) }) }
-        if (rows.isNotEmpty()) {
-            TextButton({ openTab(Screen.TRANSACTIONS) }, Modifier.padding(horizontal = 4.dp)) {
-                Text(stringResource(R.string.all_transactions))
+    private fun Ring() = TileCard(tap { open(Screen.SPENDING) }) {
+        Title(HomeCard.SPENT)
+        val top = spending()
+        val total = totals.spentMinor
+        val named = top.map { (category, amount) -> readable(category.color) to amount }
+        val rest = DaftarTheme.semantic.rest
+        val none = MaterialTheme.colorScheme.surfaceVariant
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp, if (top.isEmpty()) Alignment.CenterHorizontally else Alignment.Start),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(164.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val line = 15.dp.toPx()
+                    val square = Size(size.width - line, size.height - line)
+                    fun part(color: Color, from: Float, sweep: Float) =
+                        drawArc(color, from - 90f, sweep, useCenter = false, topLeft = Offset(line / 2, line / 2), size = square, style = Stroke(line))
+                    // Money back can make the parts more than the whole.
+                    val whole = maxOf(total, named.sumOf { it.second }).toFloat()
+                    if (whole <= 0f) {
+                        part(none, 0f, 360f)
+                    } else {
+                        val gap = if (named.size + (if (whole > named.sumOf { it.second }) 1 else 0) > 1) 2f else 0f
+                        var from = 0f
+                        named.forEach { (color, amount) ->
+                            val sweep = amount / whole * 360f
+                            part(color, from, (sweep - gap).coerceAtLeast(0.5f))
+                            from += sweep
+                        }
+                        if (360f - from > gap) part(rest, from, 360f - from - gap)
+                    }
+                }
+                Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(formatMonth(month, locale), style = MaterialTheme.typography.bodyMedium, color = soft)
+                    val text = formatMoney(total)
+                    Text(text, style = MaterialTheme.typography.headlineSmall.copy(fontSize = if (text.length > 10) 20.sp else 25.sp), maxLines = 1)
+                }
+            }
+            if (top.isNotEmpty()) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    top.forEach { (category, _) ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(9.dp).background(readable(category.color), CircleShape))
+                            Text(category.name(LocalContext.current.resources), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-/** Pounds without piasters, "12,480", for a tile too narrow for the whole amount. The tile says the currency. */
-private fun whole(amountMinor: Long): String {
-    val pounds = BigDecimal.valueOf(amountMinor, digitsOf("EGP")).setScale(0, RoundingMode.HALF_UP)
-    return isolate(NumberFormat.getIntegerInstance(Locale.US).format(pounds))
-}
-
-private fun percentOf(part: Long, whole: Long) = if (whole <= 0) 0 else Math.round(part * 100.0 / whole).toInt()
-
-/** A small tile: one number, with a label over it and a line under it. Tapping it opens where the number comes from. */
 @Composable
-private fun SmallTile(
-    label: String,
-    value: String,
-    detail: String,
-    modifier: Modifier,
-    color: Color = Color.Unspecified,
-    onClick: (() -> Unit)? = null,
-) {
-    val shape = MaterialTheme.shapes.medium
-    Card(
-        modifier.heightIn(min = 88.dp).clip(shape)
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = label, onClick = onClick) else Modifier),
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                value,
-                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-                color = color,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-/** A wide tile on Home. Tapping it opens the screen with the whole story, when there is one. */
-@Composable
-private fun DashCard(title: String, modifier: Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val shape = MaterialTheme.shapes.large
-    Card(
-        modifier.clip(shape).then(if (onClick != null) Modifier.clickable(onClickLabel = title, onClick = onClick) else Modifier),
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+private fun AccountTile(row: AccountRow, modifier: Modifier, onClick: (() -> Unit)?) {
+    val look = row.account.type.look()
+    Column(
+        modifier.clip(MaterialTheme.shapes.medium).background(look.back)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            title,
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
+            row.account.label(LocalContext.current.resources),
+            style = MaterialTheme.typography.bodySmall, color = look.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        content()
+        Money(row.balanceMinor ?: 0, row.account.currency, look.ink, style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, lineHeight = 26.sp))
     }
 }
 
 @Composable
-private fun ShareBar(share: Float, color: Color) = LinearProgressIndicator(
-    progress = { share },
-    modifier = Modifier.fillMaxWidth().height(6.dp),
-    color = color,
-    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-    drawStopIndicator = {},
+private fun TileCard(onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) = Column(
+    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surface)
+        .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+        .padding(vertical = 8.dp),
+    content = content,
 )
 
-/** The month on screen, shared by Home and Budgets. [label] replaces "Spent in …". */
+/** What a tile shows, over its content. */
 @Composable
-fun MonthSwitch(month: YearMonth, onMonth: (YearMonth) -> Unit, label: String? = null) = Row(
-    Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    val previous = month.minusMonths(1)
-    val next = month.plusMonths(1)
-    IconButton({ onMonth(previous) }) {
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, formatMonth(previous, locale))
-    }
-    Text(label ?: stringResource(R.string.spent_in, formatMonth(month, locale)), style = MaterialTheme.typography.bodyLarge)
-    IconButton({ onMonth(next) }, enabled = next <= YearMonth.now()) {
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, formatMonth(next, locale))
+private fun Title(card: HomeCard, onClick: (() -> Unit)? = null) = Text(
+    stringResource(card.title),
+    Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+        .padding(horizontal = 16.dp, vertical = 8.dp),
+    style = MaterialTheme.typography.bodyMedium, color = soft,
+)
+
+/** One number with its name over it. */
+@Composable
+private fun Small(label: String, value: String, onClick: (() -> Unit)?, color: Color = Color.Unspecified) = TileCard(onClick) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            value, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), color = color,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
-
-@Composable
-fun LimitBar(spentMinor: Long, limitMinor: Long) = LinearProgressIndicator(
-    progress = { (spentMinor.toFloat() / limitMinor).coerceIn(0f, 1f) },
-    modifier = Modifier.fillMaxWidth().height(8.dp),
-    color = if (spentMinor >= limitMinor) MaterialTheme.colorScheme.error else MarigoldAmber,
-    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-    drawStopIndicator = {},
-)

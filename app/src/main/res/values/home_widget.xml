@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's looks. It lies on the wallpaper among icons and folders and not in the app, so it is frosted glass like a folder, whatever the theme. -->
+<resources>
+    <!-- A launcher cannot blur what is behind a widget, so this lets through only as much as text can be read on. -->
+    <color name="widget_card">#C8E0E4E3</color>
+    <color name="widget_edge">#E6FFFFFF</color>
+    <color name="widget_ink">#FF16202B</color>
+    <color name="widget_soft">#FF3A4651</color>
+    <color name="widget_track">#2616202B</color>
+    <color name="widget_key">#99FFFFFF</color>
+    <color name="widget_bad">#FF991B1B</color>
+
+    <dimen name="widget_radius">24dp</dimen>
+
+    <style name="WidgetLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/widget_soft</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Gets smaller rather than cut off when an amount is long. -->
+    <style name="WidgetBig">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">14sp</item>
+        <item name="android:autoSizeMaxTextSize">34sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/widget_ink</item>
+    </style>
+
+    <style name="WidgetBar" parent="android:Widget.DeviceDefault.ProgressBar.Horizontal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">8dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:max">1000</item>
+        <item name="android:mirrorForRtl">true</item>
+        <item name="android:minHeight">8dp</item>
+        <item name="android:maxHeight">8dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="WidgetRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+
+    <style name="WidgetName" parent="WidgetLabel">
+        <item name="android:textColor">@color/widget_ink</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Gets smaller rather than cut off too. -->
+    <style name="WidgetCategory" parent="WidgetName">
+        <item name="android:layout_height">22dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:autoSizeStepGranularity">0.5sp</item>
+    </style>
+
+    <style name="WidgetIcon">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:tint">@color/widget_ink</item>
+    </style>
+
+    <!-- All of its row adds, so it can be small. -->
+    <style name="WidgetAdd">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/widget_round</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:src">@drawable/widget_plus</item>
+    </style>
+</resources>

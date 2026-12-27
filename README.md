@@ -16,10 +16,14 @@
 - **Counts each payment once:** two messages about the same payment become one transaction. Money moved between your own accounts becomes a transfer, not spending.
 - **Asks when it is not sure:** nothing it guessed counts until you say so, and it learns from your answers.
 - **Tracks cash:** an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
+- **Shared bills:** say which purchase someone paid you back for, and only your part counts.
 - **Budgets:** for the month and for each category, with a warning at 80% and 100%.
+- **Spending charts:** this month against the last one, month by month, day by day, and by category. They open from the total on Home.
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
-- **Installments:** what is still to be paid, and what is due this month.
+- **Bills and installments:** what is coming up, linked to the bank message that pays it. Cash bills are written down on their day, and payments that repeat are noticed.
+- **Import and export:** brings in your history from Wallet by BudgetBakers, and saves everything as a CSV file a spreadsheet can open.
 - **Voice entry:** with an optional model that runs on the phone. Say "spent 250 on groceries yesterday from my card", in Arabic, English or both, and the amount, kind, account, place, category and day are filled in for you to check.
+- **Home screen widget:** what is left this month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 
 ## Banks
@@ -39,7 +43,7 @@ Is yours missing or wrong? Settings can share a message with its digits replaced
 Daftar needs Android 10 or later and a 64-bit ARM phone.
 
 1. Download the `.apk` file from the [latest release](https://github.com/AhmedAsh4/daftar/releases/latest) and open it on the phone.
-2. Open Daftar. It asks for each permission and can add the payments already in your messages.
+2. Open Daftar and allow SMS access. It starts at zero. To add what is already in your messages, open Settings, then Import.
 3. If Android refuses SMS access, which it does on version 13 and later for apps installed from a file, open App info for Daftar, tap the three dots, then "Allow restricted settings". Then try again in Daftar.
 
 A newer version installs over the old one and keeps your data.
@@ -50,7 +54,7 @@ What Daftar knows stays on your phone, in one database encrypted with SQLCipher.
 
 It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
 
-Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase.
+Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase. A file you export is not encrypted, so anyone who gets it can read it.
 
 ## Permissions
 
@@ -105,6 +109,8 @@ git clone --recurse-submodules https://github.com/AhmedAsh4/daftar.git
 cd daftar
 ./gradlew test :app:assembleDebug
 ```
+
+`./gradlew :app:assemblePreview` builds an app that installs beside Daftar, with its own data. The Preview APK workflow does the same on GitHub.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers adding a bank, the tests and the rules for real messages.
 

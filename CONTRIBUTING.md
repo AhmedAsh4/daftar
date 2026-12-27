@@ -18,7 +18,7 @@ A parser is only added for a message somebody actually received. A guessed forma
 3. Register it in `BankParserFactory`.
 4. Add tests to `BankMessageTest.kt`: every wording you support, and the messages of that bank which must stay unread.
 5. Run `./gradlew :parsers:test`.
-6. Add the bank to `BanksScreen` in the app and to the table in the README. It counts as checked only when the parser has read real messages on somebody's phone.
+6. Add the bank to `SourcesScreen` in the app and to the table in the README. It counts as checked only when the parser has read real messages on somebody's phone.
 
 Files under `com/pennywiseai` come from PennyWise AI. Keep their headers, and mark a changed file as changed.
 
