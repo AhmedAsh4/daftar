@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_card"
     android:contentDescription="@string/app_name"
-    android:theme="@style/HomeWidget">
+    android:theme="@android:style/Theme.DeviceDefault.Light">
 
     <ImageView
         android:layout_width="48dp"

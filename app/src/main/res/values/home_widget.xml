@@ -1,35 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget's colours, the same as in Color.kt. The launcher draws the widget, so they cannot come from there. -->
+<!-- The widget's looks. It lies on the wallpaper among icons and folders and not in the app, so it is frosted glass like a folder, whatever the theme. -->
 <resources>
-    <declare-styleable name="HomeWidget">
-        <attr name="widgetCard" format="color" />
-        <attr name="widgetInk" format="color" />
-        <attr name="widgetSoft" format="color" />
-        <attr name="widgetTrack" format="color" />
-        <attr name="widgetKey" format="color" />
-        <attr name="widgetBad" format="color" />
-    </declare-styleable>
-
-    <style name="HomeWidgetLight" parent="android:Theme.DeviceDefault.Light">
-        <item name="widgetCard">#FFFFFFFF</item>
-        <item name="widgetInk">#FF0F172A</item>
-        <item name="widgetSoft">#FF475569</item>
-        <item name="widgetTrack">#FFE2E8F0</item>
-        <item name="widgetKey">#FFF1F5F9</item>
-        <item name="widgetBad">#FFDC2626</item>
-    </style>
-
-    <style name="HomeWidgetDark" parent="android:Theme.DeviceDefault">
-        <item name="widgetCard">#FF1E293B</item>
-        <item name="widgetInk">#FFF8FAFC</item>
-        <item name="widgetSoft">#FF94A3B8</item>
-        <item name="widgetTrack">#FF334155</item>
-        <item name="widgetKey">#FF334155</item>
-        <item name="widgetBad">#FFF87171</item>
-    </style>
-
-    <!-- Follows the phone. -->
-    <style name="HomeWidget" parent="HomeWidgetLight" />
+    <!-- A launcher cannot blur what is behind a widget, so this lets through only as much as text can be read on. -->
+    <color name="widget_card">#C8E0E4E3</color>
+    <color name="widget_edge">#E6FFFFFF</color>
+    <color name="widget_ink">#FF16202B</color>
+    <color name="widget_soft">#FF3A4651</color>
+    <color name="widget_track">#2616202B</color>
+    <color name="widget_key">#99FFFFFF</color>
+    <color name="widget_bad">#FF991B1B</color>
 
     <dimen name="widget_radius">24dp</dimen>
 
@@ -38,8 +17,8 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textColor">?attr/widgetSoft</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/widget_soft</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <!-- Gets smaller rather than cut off when an amount is long. -->
@@ -53,7 +32,7 @@
         <item name="android:autoSizeMaxTextSize">34sp</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">?attr/widgetInk</item>
+        <item name="android:textColor">@color/widget_ink</item>
     </style>
 
     <style name="WidgetBar" parent="android:Widget.DeviceDefault.ProgressBar.Horizontal">
@@ -77,14 +56,32 @@
     </style>
 
     <style name="WidgetName" parent="WidgetLabel">
-        <item name="android:textColor">?attr/widgetInk</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/widget_ink</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
+    <!-- Gets smaller rather than cut off too. -->
+    <style name="WidgetCategory" parent="WidgetName">
+        <item name="android:layout_height">22dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:autoSizeStepGranularity">0.5sp</item>
+    </style>
+
+    <style name="WidgetIcon">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:tint">@color/widget_ink</item>
+    </style>
+
+    <!-- All of its row adds, so it can be small. -->
     <style name="WidgetAdd">
-        <item name="android:layout_width">40dp</item>
-        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
         <item name="android:background">@drawable/widget_round</item>
         <item name="android:scaleType">center</item>
         <item name="android:src">@drawable/widget_plus</item>
