@@ -48,10 +48,12 @@ import androidx.compose.ui.unit.sp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.OVERALL
+import dev.ahmedashraaff.daftar.data.Share
 import dev.ahmedashraaff.daftar.data.SpendingDays
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.totalsOf
 import java.time.LocalDate
 import java.time.YearMonth
@@ -73,6 +75,7 @@ private enum class Chart(val title: Int) {
 @Composable
 fun SpendingScreen(open: (String) -> Unit, onBack: () -> Unit) {
     val rows = observe { allRows() }
+    val links = observe { repayments() }
     val categories = observe { categories() }
     val budgets = observe { budgets() }
     val today = LocalDate.now()
@@ -83,7 +86,7 @@ fun SpendingScreen(open: (String) -> Unit, onBack: () -> Unit) {
     // The day picked in the open chart. Another chart or month starts without one.
     var picked by rememberSaveable { mutableStateOf<Int?>(null) }
     val onMonth: (YearMonth) -> Unit = { monthText = it.toString(); picked = null }
-    val days = remember(rows) { rows?.let(::spendingDays) }
+    val days = remember(rows, links) { if (rows == null || links == null) null else spendingDays(rows, sharesOf(links)) }
 
     Page(stringResource(R.string.spending_page), onBack, { if (days?.first != null) MonthButton(days, month, now, onMonth) }) { padding ->
         if (rows == null || days == null || categories == null || budgets == null) return@Page
@@ -150,6 +153,7 @@ fun SpendingScreen(open: (String) -> Unit, onBack: () -> Unit) {
 @Composable
 fun CategorySpendingScreen(id: Long, start: YearMonth?, open: (String) -> Unit, onBack: () -> Unit) {
     val rows = observe { allRows() } ?: return
+    val links = observe { repayments() } ?: return
     val categories = observe { categories() } ?: return
     val category = categories.firstOrNull { it.id == id }
     if (id != UNCATEGORISED && category == null) return Missing(onBack)
@@ -158,7 +162,7 @@ fun CategorySpendingScreen(id: Long, start: YearMonth?, open: (String) -> Unit, 
     var monthText by rememberSaveable { mutableStateOf((start ?: now).toString()) }
     val month = YearMonth.parse(monthText)
     val onMonth: (YearMonth) -> Unit = { monthText = it.toString() }
-    val days = remember(rows) { spendingDays(rows) }
+    val days = remember(rows, links) { spendingDays(rows, sharesOf(links)) }
     val family = remember(categories, id) { familyOf(id, categories) }
     val view = View(days, month, today, family)
 
@@ -188,7 +192,8 @@ private fun columnsFor(days: SpendingDays, month: YearMonth, now: YearMonth) =
 private const val UNCATEGORISED = 0L
 
 // The one place the charts get their sums from.
-private fun spendingDays(rows: List<TransactionRow>) = SpendingDays(rows.map { it.transaction }) { totalsOf(it, cash = null) }
+private fun spendingDays(rows: List<TransactionRow>, shares: List<Share>) =
+    SpendingDays(rows.map { it.transaction }) { totalsOf(it, cash = null, shares = shares) }
 
 /** A category with its children, or only null for what has none. */
 private fun familyOf(id: Long, categories: List<Category>): Set<Long?> =

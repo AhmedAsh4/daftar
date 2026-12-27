@@ -14,6 +14,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.net.toUri
 import dev.ahmedashraaff.daftar.R
+import dev.ahmedashraaff.daftar.data.Account
+import dev.ahmedashraaff.daftar.data.BillPlan
+import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.OnDay
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
@@ -23,8 +27,10 @@ import dev.ahmedashraaff.daftar.ui.Screen
 import dev.ahmedashraaff.daftar.ui.accountsText
 import dev.ahmedashraaff.daftar.ui.formatAmount
 import dev.ahmedashraaff.daftar.ui.isolate
+import dev.ahmedashraaff.daftar.ui.label
 import dev.ahmedashraaff.daftar.ui.name
 import dev.ahmedashraaff.daftar.ui.title
+import java.time.LocalDate
 
 /** Everything the app says outside its own screens. Amounts and names stay hidden on a locked phone. */
 class Notifications(private val app: Context) {
@@ -45,8 +51,11 @@ class Notifications(private val app: Context) {
         )
     }
 
-    /** [isAsked] when only the user knows whether the money received was income. */
-    fun review(row: TransactionRow, isAsked: Boolean = false) {
+    /**
+     * [isAsked] when only the user knows whether the money received was income. [expectedMinor] is what a bill was
+     * before, when this payment of it is not the same.
+     */
+    fun review(row: TransactionRow, isAsked: Boolean = false, expectedMinor: Long? = null) {
         val context = context
         val transaction = row.transaction
         val builder = builder(TRANSACTIONS, row)
@@ -61,7 +70,8 @@ class Notifications(private val app: Context) {
         } else {
             val isSpending = transaction.type == TransactionType.EXPENSE
             builder.setContentText(
-                if (isSpending) row.category?.name(context.resources) ?: context.getString(R.string.uncategorised)
+                if (expectedMinor != null) context.getString(R.string.was_amount, formatAmount(expectedMinor, transaction.currency))
+                else if (isSpending) row.category?.name(context.resources) ?: context.getString(R.string.uncategorised)
                 else row.accountsText(context.resources),
             )
             if (isAsked) {
@@ -77,6 +87,42 @@ class Notifications(private val app: Context) {
         }
         show(TRANSACTIONS, transaction.id.toInt(), builder)
     }
+
+    /** A bill that Daftar has written down by itself, because nobody else would tell about it. */
+    fun billWritten(row: TransactionRow) {
+        val context = context
+        val id = row.transaction.id
+        val builder = builder(TRANSACTIONS, row)
+            .setContentText(row.accountsText(context.resources)?.let { context.getString(R.string.written_from, it) } ?: context.getString(R.string.written_down))
+            .setSubText(null)
+            .setContentIntent(open(Screen.edit(id)))
+            .setOnlyAlertOnce(true)
+            .addAction(0, context.getString(R.string.correct), act(ActionReceiver.CORRECT, id))
+            .addAction(0, context.getString(R.string.change), open(Screen.edit(id)))
+            .addAction(0, context.getString(R.string.not_paid), act(ActionReceiver.DID_NOT_HAPPEN, id))
+        show(TRANSACTIONS, id.toInt(), builder)
+    }
+
+    /** Reminds of a payment of [plan] tomorrow, or asks whether the one due by [today] is paid. */
+    fun billDue(plan: BillPlan, category: Category?, account: Account?, today: LocalDate) {
+        val context = context
+        val bill = plan.bill
+        val day = plan.next ?: return
+        val name = isolate(bill.label(category, context.resources))
+        val amount = formatAmount(bill.amountMinor, bill.currency)
+        val isAsked = bill.onDay == OnDay.ASK && day <= today
+        val builder = builder(ALERTS)
+            .setContentTitle(context.getString(if (isAsked) R.string.did_you_pay else R.string.bill_tomorrow, name, amount))
+            .setContentText(account?.let { isolate(it.label(context.resources)) })
+            .setContentIntent(open(Screen.bill(bill.id)))
+        if (isAsked) {
+            builder.addAction(0, context.getString(R.string.paid), act(ActionReceiver.BILL_PAID, bill.id, day))
+            builder.addAction(0, context.getString(R.string.not_yet), act(ActionReceiver.BILL_NOT_YET, bill.id, day))
+        }
+        show(BILL, bill.id.toInt(), builder)
+    }
+
+    fun cancelBill(billId: Long) = manager.cancel(BILL, billId.toInt())
 
     /** Asks what it was instead, in the place of the notification that was answered. */
     fun askNotSpending(row: TransactionRow) {
@@ -190,6 +236,11 @@ class Notifications(private val app: Context) {
             .putExtra(ActionReceiver.TRANSACTION, transactionId),
     )
 
+    private fun act(action: String, billId: Long, day: LocalDate): PendingIntent = broadcast(
+        Intent(app, ActionReceiver::class.java).setAction(action).setData("daftar:bill/$billId".toUri())
+            .putExtra(ActionReceiver.BILL, billId).putExtra(ActionReceiver.DAY, day.toEpochDay()),
+    )
+
     private fun broadcast(intent: Intent) =
         PendingIntent.getBroadcast(app, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
@@ -204,5 +255,6 @@ class Notifications(private val app: Context) {
         private const val TRANSACTIONS = "transactions"
         private const val CASH = "cash"
         private const val ALERTS = "alerts"
+        private const val BILL = "bill"
     }
 }

@@ -3,6 +3,7 @@ package dev.ahmedashraaff.daftar.data
 import androidx.room.withTransaction
 import dev.ahmedashraaff.daftar.capture.Booking
 import java.time.Instant
+import java.time.LocalDate
 
 /** What the user can say about a transaction. */
 data class Edit(
@@ -14,7 +15,12 @@ data class Edit(
     val merchant: String? = null,
     val categoryId: Long? = null,
     val time: Long,
+    /** For money back, what it repays. */
+    val purchaseIds: Set<Long> = emptySet(),
 )
+
+/** Takes back what was just done. */
+typealias Undo = suspend () -> Unit
 
 /** Everything the user does to the ledger by hand. */
 class Corrections(private val database: DaftarDatabase) {
@@ -22,6 +28,7 @@ class Corrections(private val database: DaftarDatabase) {
     private val dao = database.ledger()
     private val books = database.books()
     private val booking = Booking(dao)
+    private val bills = BillBook(dao)
 
     suspend fun confirm(ids: List<Long>) = database.withTransaction {
         ids.mapNotNull { dao.transaction(it) }
@@ -44,13 +51,52 @@ class Corrections(private val database: DaftarDatabase) {
         same.map { it.id }
     }
 
+    /** Money received as [ids] repays [purchaseIds] and nothing else, or no purchase but something in [categoryId]. */
+    suspend fun repay(ids: List<Long>, purchaseIds: Set<Long>, categoryId: Long? = null) = database.withTransaction {
+        ids.mapNotNull { dao.transaction(it) }
+            // It may have become half of a transfer since the question was shown.
+            .filter { it.isCounted && (it.type == TransactionType.INCOME || it.type == TransactionType.REFUND) }
+            .forEach {
+                val paidBack = it.copy(type = TransactionType.REFUND, state = TransactionState.CONFIRMED, categoryId = categoryId ?: it.categoryId)
+                dao.update(booking.completed(paidBack))
+                link(it.id, purchaseIds)
+            }
+    }
+
+    private suspend fun link(refundId: Long, purchaseIds: Set<Long>) {
+        dao.deleteRepayments(refundId)
+        if (dao.transaction(refundId)?.type != TransactionType.REFUND) return
+        purchaseIds.filter { dao.transaction(it)?.type == TransactionType.EXPENSE }.forEach { dao.insert(Repayment(refundId, it)) }
+    }
+
     suspend fun add(edit: Edit): Long = database.withTransaction {
-        val blank = Transaction(
+        dao.insert(typed(edit)).also {
+            rememberCategory(edit)
+            link(it, edit.purchaseIds)
+            bills.link(it, isHeard = false)
+        }
+    }
+
+    /** Cash the user says they spent. Null when it is a bill that is written down already, and so counted. */
+    suspend fun addCash(amountMinor: Long, words: String?, time: Long): Long? = database.withTransaction {
+        val cash = cashAccount()
+        val edit = Edit(amountMinor, accountId = cash.id, merchant = words, time = time)
+        val known = bills.writtenDown(typed(edit), isHeard = false, byNameOnly = true)
+            // The same words with another amount could be a second purchase, unless nobody has looked at the first yet.
+            ?.takeIf { it.accountId == cash.id && (it.amountMinor == amountMinor || it.state == TransactionState.UNREVIEWED) }
+            ?: return@withTransaction add(edit)
+        val told = known.copy(amountMinor = amountMinor, state = TransactionState.CONFIRMED)
+        dao.update(told)
+        bills.follow(told)
+        null
+    }
+
+    private suspend fun typed(edit: Edit) = booking.completed(
+        Transaction(
             accountId = null, amountMinor = 0, currency = edit.currency, type = edit.type,
             merchant = null, time = edit.time, state = TransactionState.CONFIRMED,
-        )
-        dao.insert(booking.completed(blank.with(edit))).also { rememberCategory(edit) }
-    }
+        ).with(edit),
+    )
 
     /** Cash is [leftMinor] now, not [expectedMinor]. Only cash the user says they spent becomes spending. */
     suspend fun setCash(expectedMinor: Long, leftMinor: Long, isSpent: Boolean) = database.withTransaction {
@@ -72,25 +118,30 @@ class Corrections(private val database: DaftarDatabase) {
     /** Saves what the user entered as the truth. Returns the transaction's id, which changes when it joins another one. */
     suspend fun edit(id: Long, edit: Edit): Long = database.withTransaction {
         val old = dao.transaction(id) ?: return@withTransaction id
-        dao.update(booking.completed(old.with(edit).copy(state = TransactionState.CONFIRMED, duplicateOfId = null)))
+        val new = booking.completed(old.with(edit).copy(state = TransactionState.CONFIRMED, duplicateOfId = null))
+        dao.update(new)
         rememberCategory(edit)
-        if (old.state != TransactionState.NEEDS_CHECK || old.duplicateOfId != null) return@withTransaction id
+        link(id, edit.purchaseIds)
+        bills.follow(new)
+        if (old.state != TransactionState.NEEDS_CHECK || old.duplicateOfId != null) return@withTransaction id.also { linkBill(it) }
         rememberAccount(id, edit)
-        booking.rebook(id)
+        booking.rebook(id).also { linkBill(it) }
     }
+
+    private suspend fun linkBill(id: Long) = bills.link(id, isHeard = dao.messagesOf(listOf(id)).isNotEmpty())
 
     /** Not spending after all, but a move between the user's accounts. Money that came in stays in its account. */
     suspend fun makeTransfer(id: Long, toAccountId: Long?) = database.withTransaction {
         val old = dao.transaction(id) ?: return@withTransaction
         val cameIn = toAccountId == null && (old.type == TransactionType.INCOME || old.type == TransactionType.REFUND)
-        dao.update(
-            old.copy(
-                type = TransactionType.TRANSFER, categoryId = null,
-                accountId = old.accountId.takeIf { !cameIn },
-                otherAccountId = if (cameIn) old.accountId else toAccountId,
-                state = TransactionState.CONFIRMED, duplicateOfId = null,
-            ),
+        val new = old.copy(
+            type = TransactionType.TRANSFER, categoryId = null,
+            accountId = old.accountId.takeIf { !cameIn },
+            otherAccountId = if (cameIn) old.accountId else toAccountId,
+            state = TransactionState.CONFIRMED, duplicateOfId = null,
         )
+        dao.update(new)
+        bills.follow(new)
     }
 
     suspend fun makeWithdrawal(id: Long) = makeTransfer(id, cashAccount().id)
@@ -102,9 +153,12 @@ class Corrections(private val database: DaftarDatabase) {
             .forEach { dao.update(it.copy(state = TransactionState.DISMISSED, duplicateOfId = null)) }
     }
 
-    /** Takes back a [dismiss] from a moment ago. */
+    /** Takes back what was answered in Review a moment ago. Nothing asked about there repays a purchase yet. */
     suspend fun putBack(transactions: List<Transaction>) = database.withTransaction {
-        transactions.forEach { old -> dao.update(old.copy(duplicateOfId = old.duplicateOfId?.takeIf { dao.transaction(it) != null })) }
+        transactions.forEach { old ->
+            dao.deleteRepayments(old.id)
+            dao.update(old.copy(duplicateOfId = old.duplicateOfId?.takeIf { dao.transaction(it) != null }))
+        }
     }
 
     suspend fun restore(id: Long) = database.withTransaction {
@@ -119,6 +173,7 @@ class Corrections(private val database: DaftarDatabase) {
             booking.merge(keep = original, other = id)
         } else {
             dao.update(counted(transaction))
+            linkBill(id)
         }
     }
 
@@ -163,7 +218,7 @@ class Corrections(private val database: DaftarDatabase) {
         ids.forEach { id ->
             val guess = dao.transaction(id)?.takeIf { it.state == TransactionState.NEEDS_CHECK } ?: return@forEach
             dao.update(counted(guess))
-            if (guess.duplicateOfId == null) booking.rebook(id)
+            linkBill(if (guess.duplicateOfId == null) booking.rebook(id) else id)
         }
     }
 
@@ -192,6 +247,7 @@ class Corrections(private val database: DaftarDatabase) {
         dao.moveMoneyOut(fromId, toId)
         dao.moveMoneyIn(fromId, toId)
         dao.moveLinks(fromId, toId)
+        dao.moveBills(fromId, toId)
         if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: 0)) {
             dao.update(to.copy(reportedBalanceMinor = from.reportedBalanceMinor, reportedBalanceAt = from.reportedBalanceAt))
         }
@@ -206,6 +262,105 @@ class Corrections(private val database: DaftarDatabase) {
     suspend fun deleteCategory(id: Long) = database.withTransaction {
         books.deleteBudget(id)
         books.deleteCategory(id)
+    }
+
+    suspend fun save(bill: Bill): Long = database.withTransaction {
+        if (bill.id == 0L) dao.insert(bill) else { dao.update(bill); bill.id }
+    }
+
+    /** Payments [ids], newest first, are the first ones of a new bill. Returns its id, or null when they pay one already. */
+    suspend fun repeat(ids: List<Long>, every: Repeat): Long? = database.withTransaction {
+        val payments = ids.mapNotNull { dao.transaction(it) }.filter { it.type == TransactionType.EXPENSE && it.amountMinor > 0 }
+        val last = payments.firstOrNull() ?: return@withTransaction null
+        val linked = dao.billPayments().mapNotNull { it.payment.transactionId }
+        if (last.id in linked) return@withTransaction null
+        val isHeard = dao.messagesOf(listOf(last.id)).isNotEmpty()
+        val id = dao.insert(
+            Bill(
+                name = last.merchant.orEmpty(), amountMinor = last.amountMinor, currency = last.currency,
+                accountId = last.accountId, categoryId = last.categoryId, every = every, firstDay = last.localDay().toEpochDay(),
+                onDay = usualOnDay(last.accountId?.let { dao.account(it) }?.type),
+                shop = last.merchant?.takeIf { isHeard }?.let(::merchantKey)?.ifEmpty { null },
+            ),
+        )
+        payments.filter { it.id !in linked }.distinctBy { it.localDay() }
+            .forEach { dao.save(BillPayment(id, it.localDay().toEpochDay(), it.id, it.amountMinor)) }
+        id
+    }
+
+    /** Payments at the shop of [merchant] do not repeat, however regular they look. */
+    suspend fun isOneOff(merchant: String): Undo {
+        val shop = OneOffMerchant(merchantKey(merchant))
+        dao.save(shop)
+        return { dao.delete(shop) }
+    }
+
+    /** The next payment of a bill was made [at] this moment, or the one due on [day] on that day itself. */
+    suspend fun payBill(id: Long, day: LocalDate? = null, at: Long = System.currentTimeMillis()): Undo = changeBill(id) { plan ->
+        val due = day ?: plan.next ?: return@changeBill null
+        if (plan.on(due)?.isSettled == true) return@changeBill null
+        val time = if (day == null) at else minOf(day.noon(), at)
+        val payment = booking.completed(plan.bill.payment(time, TransactionState.CONFIRMED))
+        dao.insert(payment).also { bills.settle(plan.bill, due, payment.copy(id = it)) }
+    }
+
+    /** Leaves out the next payment. One of an installment still has to be paid, so it is added at the end. */
+    suspend fun skipBill(id: Long): Undo = changeBill(id) { plan ->
+        val day = plan.next ?: return@changeBill null
+        dao.save(BillPayment(id, day.toEpochDay(), null, plan.bill.amountMinor))
+        dao.update(plan.bill.copy(payments = plan.bill.payments?.plus(1), askAgainOn = 0))
+        null
+    }
+
+    /** Removes a bill. Its payments stay, as they are what was really spent. */
+    suspend fun removeBill(id: Long): Undo = changeBill(id) { plan -> dao.delete(plan.bill); null }
+
+    /** The user has not paid a bill yet, and is asked again in a few days. */
+    suspend fun notYet(id: Long, today: LocalDate = LocalDate.now()): Undo = changeBill(id) { plan ->
+        dao.update(plan.bill.copy(askAgainOn = today.plusDays(DAYS_TO_WAIT).toEpochDay()))
+        null
+    }
+
+    /** Answers "is this your bill?" about payment [paymentId] and what was due on [day]. */
+    suspend fun settleBill(id: Long, day: LocalDate, paymentId: Long, isIt: Boolean): Undo {
+        // Written down before, by hand or by Daftar. Both are the same payment, so only one may count.
+        val written = database.withTransaction { bills.plans() }.firstOrNull { it.bill.id == id }?.on(day)?.takeIf { it.isUnheard }?.payment?.transactionId
+        return changeBill(id, listOfNotNull(paymentId, written)) { plan ->
+            if (!isIt) {
+                dao.save(BillRefusal(id, paymentId))
+                return@changeBill null
+            }
+            if (written != null && written != paymentId) booking.merge(keep = paymentId, other = written)
+            val payment = dao.transaction(paymentId)?.copy(state = TransactionState.CONFIRMED) ?: return@changeBill null
+            dao.update(payment)
+            val isHeard = dao.messagesOf(listOf(paymentId)).isNotEmpty()
+            bills.settle(plan.bill, day, payment, shop = payment.merchant?.takeIf { isHeard }?.let(::merchantKey)?.ifEmpty { null })
+            null
+        }
+    }
+
+    /** Writes down the payments due by now that nobody else will tell about. Returns the new transactions. */
+    suspend fun writeDueBills(today: LocalDate = LocalDate.now(), now: Long = System.currentTimeMillis()): List<Long> =
+        database.withTransaction { bills.writeDue(today, now, booking::completed) }
+
+    /** Does [work], which may return a transaction it added, and can put the bill and the [touched] payments back as they were. */
+    private suspend fun changeBill(id: Long, touched: List<Long> = emptyList(), work: suspend (BillPlan) -> Long?): Undo = database.withTransaction {
+        val before = bills.plans().firstOrNull { it.bill.id == id } ?: return@withTransaction {}
+        val refusals = dao.refusals(id)
+        val transactions = touched.mapNotNull { dao.transaction(it) }
+        val messages = dao.messagesOf(touched)
+        val added = work(before)
+        suspend {
+            database.withTransaction {
+                undo(listOfNotNull(added))
+                dao.bill(id)?.let { dao.delete(it) }
+                transactions.forEach { if (dao.transaction(it.id) == null) dao.insert(it) else dao.update(it) }
+                messages.forEach { dao.update(it) }
+                dao.insert(before.bill)
+                before.paid.map { it.payment }.filter { it.transactionId == null || dao.transaction(it.transactionId) != null }.forEach { dao.save(it) }
+                refusals.filter { dao.transaction(it.transactionId) != null }.forEach { dao.save(it) }
+            }
+        }
     }
 
     private fun Transaction.with(edit: Edit): Transaction {

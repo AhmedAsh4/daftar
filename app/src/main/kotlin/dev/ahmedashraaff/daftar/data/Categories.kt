@@ -24,6 +24,9 @@ val STARTER_CATEGORIES: List<Category> = listOf(
 private fun starter(en: String, ar: String, icon: String, color: Long, parentId: Long? = null) =
     Category(nameEn = en, nameAr = ar, icon = icon, color = color.toInt(), parentId = parentId)
 
+/** Where money to and from a person goes as long as nobody has said what it was for. */
+val PEOPLE_ID: Long = STARTER_CATEGORIES.first { it.nameEn == "People" }.id
+
 /** A merchant without branch numbers, punctuation and case, so every visit counts as the same shop. */
 fun merchantKey(merchant: String): String =
     merchant.lowercase().replace(NOT_LETTERS, " ").trim().take(60)
@@ -32,7 +35,7 @@ fun merchantKey(merchant: String): String =
 fun starterCategoryId(merchant: String): Long? {
     // Banks shorten a top-up to "Mobile R*******", which is no person.
     if (HIDDEN_NAME in merchant && !merchant.startsWith("Mobile ", ignoreCase = true)) {
-        return STARTER_CATEGORIES.first { it.nameEn == "People" }.id
+        return PEOPLE_ID
     }
     // Who took the payment says nothing about the shop named after it, as in "FAWRYPF*TEST CAFE".
     val key = " ${merchantKey(merchant.replace(PROCESSOR, ""))} "

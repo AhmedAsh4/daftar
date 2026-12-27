@@ -27,7 +27,7 @@ class SpendingDaysTest {
         time = LocalDateTime.parse("${date}T$time").atZone(zone).toInstant().toEpochMilli(), state = state,
     )
 
-    private fun totals(all: List<Transaction>) = totalsOf(all, cash = null)
+    private fun totals(all: List<Transaction>) = totalsOf(all, cash = null, shares = emptyList())
 
     private fun days(vararg all: Transaction) = SpendingDays(all.toList(), zone, ::totals)
 
@@ -44,6 +44,17 @@ class SpendingDaysTest {
         assertEquals(month.spentMinor, days.inMonth(december))
         assertEquals(month.byCategory.filterValues { it != 0L }, days.byCategory(december))
         assertEquals(month.spentMinor, days.running(december).last())
+    }
+
+    @Test
+    fun `money back lowers the day of the purchase it repays`() {
+        val dinner = on("2026-11-20", 30_000).copy(id = 1)
+        val payback = on("2026-12-02", 20_000, category = null, type = TransactionType.REFUND).copy(id = 2)
+        val shares = listOf(Share(payback, dinner, 20_000))
+        val days = SpendingDays(listOf(dinner, payback, on("2026-12-03", 500)), zone) { totalsOf(it, cash = null, shares = shares) }
+        assertEquals(10_000, days.on(LocalDate.of(2026, 11, 20)))
+        assertEquals(500, days.inMonth(december))
+        assertEquals(mapOf<Long?, Long>(1L to 500L), days.byCategory(december))
     }
 
     @Test

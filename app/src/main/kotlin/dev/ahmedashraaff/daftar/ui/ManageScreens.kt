@@ -56,10 +56,11 @@ import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.GOLD
 import dev.ahmedashraaff.daftar.data.STARTER_CATEGORIES
 import dev.ahmedashraaff.daftar.data.TransactionState
+import dev.ahmedashraaff.daftar.data.owedMinor
+import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -71,11 +72,12 @@ fun AccountsScreen(open: (String) -> Unit, onBack: () -> Unit) {
     val resources = LocalContext.current.resources
     val accounts = observe { accounts() }
     val rates = observe { rates() }
-    val plans = observe { installments() }
+    val plans = observe { plans() }
     Page(stringResource(R.string.accounts), onBack, { PlusButton { open(Screen.accountForm(0)) } }) { padding ->
         if (accounts == null || rates == null || plans == null) return@Page
-        val owed = plans.sumOf { it.leftMinor(LocalDate.now()) }
-        val worth = worthOf(accounts, rates.associate { it.currency to it.egpRateMicros }, owed)
+        val prices = rates.associate { it.currency to it.egpRateMicros }
+        val owed = plans.owedMinor(prices)
+        val worth = worthOf(accounts, prices, owed)
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -102,7 +104,7 @@ fun AccountsScreen(open: (String) -> Unit, onBack: () -> Unit) {
                     }
                 }
             }
-            if (owed > 0) Block { Line(stringResource(R.string.installments), onClick = { open(Screen.INSTALLMENTS) }) { Money(-owed) } }
+            if (owed > 0) Block { Line(stringResource(R.string.installments), onClick = { open(Screen.BILLS) }) { Money(-owed) } }
         }
     }
 }

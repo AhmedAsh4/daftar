@@ -2,15 +2,16 @@ package dev.ahmedashraaff.daftar.capture
 
 import android.util.Log
 import androidx.room.withTransaction
+import dev.ahmedashraaff.daftar.data.BillBook
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.parsers.isBankSender
-import kotlinx.coroutines.CancellationException
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 
 /** A message as it reached the app, before anything is known about it. */
 data class Captured(
@@ -139,6 +140,7 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
                 outcome = Outcome.RECORDED,
             ),
         )
+        BillBook(dao).link(transactionId, isHeard = true)
         return transactionId
     }
 
