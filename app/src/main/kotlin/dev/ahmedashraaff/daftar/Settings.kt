@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import androidx.core.content.edit
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import java.util.Locale
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -26,6 +29,9 @@ class Settings(context: Context) {
 
     var isOnboarded by flag("onboarded", false)
     var isLocked by flag("lock", false)
+
+    /** Whether the home screen widget still shows amounts while the app is locked. */
+    var showsWidgetAmounts by flag("widgetAmounts", false)
 
     /** Apps whose notifications are read. Empty until the user picks some. */
     var notificationApps by names("notificationApps")
@@ -64,6 +70,14 @@ class Settings(context: Context) {
     var readerCrashes: Int
         get() = preferences.getInt("readerCrashes", 0)
         set(value) = preferences.edit(commit = true) { putInt("readerCrashes", value) }
+
+    /** Something now, and again whenever one of [keys] was written. */
+    fun changes(keys: Set<String>): Flow<Unit> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key in keys) trySend(Unit) }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private fun flag(key: String, default: Boolean) =
         property({ getBoolean(key, default) }) { putBoolean(key, it) }
