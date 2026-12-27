@@ -380,6 +380,7 @@ private class Board(
             HomeCard.SPENT ->
                 if (tile.isWide) Ring() else Small(stringResource(R.string.card_spending), formatMoney(totals.spentMinor), tap { open(Screen.SPENDING) })
             HomeCard.RECENT -> TileCard {
+                Title(tile.card)
                 if (rows.isEmpty()) Text(stringResource(R.string.no_transactions), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
                 rows.take(RECENT).forEach { TransactionLine(it, isSameDay = false, onClick = tap { open(Screen.edit(it.transaction.id)) }) }
             }
@@ -406,6 +407,7 @@ private class Board(
                 Small(stringResource(R.string.cash_in_hand), formatMoney(cash?.balanceMinor ?: 0), tap { cash?.let { open(Screen.account(it.account.id)) } })
             }
             HomeCard.TOP_CATEGORIES -> TileCard {
+                Title(tile.card)
                 val top = spending()
                 if (top.isEmpty()) Text(stringResource(R.string.no_transactions), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
                 top.forEach { (category, amount) ->
@@ -416,12 +418,7 @@ private class Board(
                 }
             }
             HomeCard.COMING_UP -> TileCard {
-                Text(
-                    stringResource(R.string.coming_up),
-                    Modifier.fillMaxWidth().then(tap { open(Screen.BILLS) }?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium, color = soft,
-                )
+                Title(tile.card, tap { open(Screen.BILLS) })
                 if (coming.isEmpty()) Text(stringResource(R.string.no_bills), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
                 coming.forEach { BillLine(it, categories, color = soft, onClick = tap { open(Screen.bill(it.bill.id)) }) }
             }
@@ -438,6 +435,7 @@ private class Board(
     private fun Accounts() = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val known = accounts.filter { it.balanceMinor != null }
             .sortedBy { if (it.account.type == AccountType.GOLD) 2 else if (it.account.type == AccountType.CASH) 1 else 0 }
+        if (known.isNotEmpty()) Title(HomeCard.ACCOUNTS)
         known.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { AccountTile(it, Modifier.weight(1f), tap { open(Screen.account(it.account.id)) }) }
@@ -449,6 +447,7 @@ private class Board(
     /** The month as a ring: the three biggest categories in their colours, everything else in grey. */
     @Composable
     private fun Ring() = TileCard(tap { open(Screen.SPENDING) }) {
+        Title(HomeCard.SPENT)
         val top = spending()
         val total = totals.spentMinor
         val named = top.map { (category, amount) -> readable(category.color) to amount }
@@ -523,6 +522,15 @@ private fun TileCard(onClick: (() -> Unit)? = null, content: @Composable ColumnS
         .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
         .padding(vertical = 8.dp),
     content = content,
+)
+
+/** What a tile shows, over its content. */
+@Composable
+private fun Title(card: HomeCard, onClick: (() -> Unit)? = null) = Text(
+    stringResource(card.title),
+    Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+        .padding(horizontal = 16.dp, vertical = 8.dp),
+    style = MaterialTheme.typography.bodyMedium, color = soft,
 )
 
 /** One number with its name over it. */
