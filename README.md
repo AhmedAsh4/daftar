@@ -106,6 +106,8 @@ cd daftar
 ./gradlew test :app:assembleDebug
 ```
 
+`./gradlew :app:assemblePreview` builds an app that installs beside Daftar, with its own data. The Preview APK workflow does the same on GitHub.
+
 [CONTRIBUTING.md](CONTRIBUTING.md) covers adding a bank, the tests and the rules for real messages.
 
 ## License

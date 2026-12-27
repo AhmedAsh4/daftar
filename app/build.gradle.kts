@@ -37,6 +37,15 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
+        // A debug build that installs beside Daftar as an app of its own, with its own data.
+        create("preview") {
+            isDebuggable = true
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            signingConfig = signingConfigs.getByName("debug")
+            ndk { abiFilters += "arm64-v8a" }
+            externalNativeBuild.cmake { abiFilters("arm64-v8a") }
+        }
     }
 
     buildFeatures {
