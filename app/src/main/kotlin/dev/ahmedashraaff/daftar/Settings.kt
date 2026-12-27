@@ -61,6 +61,11 @@ class Settings(context: Context) {
 
     var lastVersion by number("lastVersion", 0)
 
+    /** Which transactions came from which file, so an import can be taken back. Written at once, for the same reason as the next two. */
+    var imports: Set<String>
+        get() = preferences.getStringSet("imports", null).orEmpty()
+        set(value) = preferences.edit(commit = true) { putStringSet("imports", value) }
+
     /** What the language model has read, so it reads nothing twice. Written at once, like the next one. */
     var readByModel: Set<String>
         get() = preferences.getStringSet("readByModel", null).orEmpty()

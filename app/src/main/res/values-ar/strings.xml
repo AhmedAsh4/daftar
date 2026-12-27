@@ -326,6 +326,41 @@
     <string name="backup_too_new">هذه النسخة من إصدار أحدث من دفتر</string>
     <string name="choose_backup">اختر ملف النسخة</string>
 
+    <!-- Import and export -->
+    <string name="csv_import">استيراد</string>
+    <string name="csv_export">تصدير</string>
+    <string name="csv_choose">اختر الملف</string>
+    <string name="csv_how">في Wallet افتح القائمة ثم Others ثم Export ثم CSV.</string>
+    <string name="csv_before">استوردته من قبل</string>
+    <string name="csv_to_add">سيُضاف</string>
+    <string name="csv_stops_at">يتوقف عند</string>
+    <string name="csv_no_account">بدون حساب</string>
+    <string name="csv_leave_out">بدون إضافة</string>
+    <string name="csv_wallet_categories">تصنيفات Wallet</string>
+    <string name="csv_matched">تم ربط %1$s</string>
+    <string name="csv_until">%1$s، حتى %2$s</string>
+    <string name="csv_since">لدى دفتر سجله الخاص من هذا التاريخ، فلا يُحسب شيء مرتين.</string>
+    <string name="csv_since_each">يتوقف كل حساب حيث يبدأ سجل دفتر، فلا يُحسب شيء مرتين.</string>
+    <string name="csv_may_be_there">قد يكون %1$s منها موجودًا في دفتر بالفعل.</string>
+    <string name="csv_add">إضافة %1$s</string>
+    <string name="csv_added">تمت الإضافة: %1$s</string>
+    <string name="csv_not_added">لم يُضف شيء. حاول مرة أخرى.</string>
+    <string name="csv_removed">تمت إزالة الاستيراد</string>
+    <string name="csv_remove_question">إزالة %1$s؟</string>
+    <string name="csv_wrong_file">لا يستطيع دفتر قراءة هذا الملف</string>
+    <string name="csv_wrong_file_detail">يقرأ ملف CSV من Wallet، وملفه هو.</string>
+    <string name="csv_choose_another">اختر ملفًا آخر</string>
+    <string name="csv_nothing_new">لا جديد في هذا الملف</string>
+    <string name="csv_nothing_new_detail">كل ما فيه موجود في دفتر بالفعل.</string>
+    <string name="csv_unreadable">سطور لم تُقرأ ولن تُضاف: %1$s</string>
+    <string name="csv_in_file">الدفعات في الملف</string>
+    <string name="csv_dates">التواريخ</string>
+    <string name="csv_all">الكل</string>
+    <string name="csv_plain">أي شخص يصل إليه هذا الملف يستطيع قراءته. للانتقال إلى هاتف آخر، استخدم النسخة الاحتياطية.</string>
+    <string name="csv_save">حفظ الملف</string>
+    <string name="csv_saved">تم حفظ الملف</string>
+    <string name="csv_not_saved">لم يُحفظ الملف</string>
+
     <!-- Sharing a message -->
     <string name="share_instructions">تم تغيير الأرقام بالفعل. احذف الأسماء قبل المشاركة.</string>
     <string name="share">مشاركة</string>

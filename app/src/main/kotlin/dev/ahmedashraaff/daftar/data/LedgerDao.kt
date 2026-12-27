@@ -75,6 +75,28 @@ interface LedgerDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun transaction(id: Long): Transaction?
 
+    @Query("SELECT * FROM transactions")
+    suspend fun transactions(): List<Transaction>
+
+    @Query("SELECT DISTINCT transactionId FROM messages WHERE transactionId IS NOT NULL")
+    suspend fun idsWithMessages(): List<Long>
+
+    @Query(
+        """
+        DELETE FROM transactions WHERE id BETWEEN :first AND :last
+            AND id NOT IN (SELECT transactionId FROM messages WHERE transactionId IS NOT NULL)
+        """,
+    )
+    suspend fun deleteWithoutMessages(first: Long, last: Long)
+
+    @Query(
+        """
+        SELECT EXISTS (SELECT 1 FROM transactions WHERE accountId = :accountId OR otherAccountId = :accountId)
+            OR EXISTS (SELECT 1 FROM account_links WHERE accountId = :accountId)
+        """,
+    )
+    suspend fun isUsed(accountId: Long): Boolean
+
     @Query("SELECT * FROM transactions WHERE amountMinor = :amountMinor AND currency = :currency AND state != 'DISMISSED' AND duplicateOfId IS NULL")
     suspend fun transactionsOf(amountMinor: Long, currency: String): List<Transaction>
 
