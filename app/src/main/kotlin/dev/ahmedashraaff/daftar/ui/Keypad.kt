@@ -119,11 +119,11 @@ private fun KeypadSlot(host: KeypadHost, modifier: Modifier) {
 
 /**
  * The amount of a form, big and alone. Tapping it brings up the keypad from [KeypadBox] for typing digits
- * and + − × ÷. It comes up by itself when there is no amount yet.
+ * and + − × ÷. It comes up by itself when there is no amount yet. [isAbout] when the amount is only a guess.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KeypadAmount(text: String, onText: (String) -> Unit, currency: String, onCurrency: () -> Unit) {
+fun KeypadAmount(text: String, onText: (String) -> Unit, currency: String, isAbout: Boolean = false, onCurrency: () -> Unit) {
     val host = LocalKeypadHost.current
     val owner = remember { Any() }
     var isOpen by rememberSaveable { mutableStateOf(text.isEmpty()) }
@@ -153,6 +153,7 @@ fun KeypadAmount(text: String, onText: (String) -> Unit, currency: String, onCur
     TypedAmount(
         text, currency, isTyping = isOpen,
         Modifier.clip(MaterialTheme.shapes.large).clickable(onClickLabel = stringResource(R.string.type_amount), role = Role.Button) { isOpen = true },
+        isAbout = isAbout && !isOpen,
     )
 }
 
@@ -164,6 +165,7 @@ fun TypedAmount(
     isTyping: Boolean,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.displayLarge,
+    isAbout: Boolean = false,
 ) {
     val typed = readSum(text, currency)
     val isError = typed == Typed.Wrong || typed == Typed.DividedByZero
@@ -181,6 +183,7 @@ fun TypedAmount(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                if (isAbout) Text("≈", style = style.copy(fontWeight = FontWeight.Medium), color = soft)
                 Text(
                     shown,
                     Modifier.weight(1f, fill = false),

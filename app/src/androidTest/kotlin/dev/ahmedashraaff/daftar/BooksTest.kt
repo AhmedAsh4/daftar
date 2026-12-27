@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar
 
 import android.net.Uri
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.capture.Captured
@@ -12,23 +13,32 @@ import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Backup
+import dev.ahmedashraaff.daftar.data.Bill
 import dev.ahmedashraaff.daftar.data.Budget
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Edit
-import dev.ahmedashraaff.daftar.data.Installment
+import dev.ahmedashraaff.daftar.data.OnDay
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.PEOPLE_ID
 import dev.ahmedashraaff.daftar.data.Repayment
+import dev.ahmedashraaff.daftar.data.Repeat
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.noon
+import dev.ahmedashraaff.daftar.data.owedMinor
+import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -40,8 +50,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.Instant
 
 /** What the user does with the ledger, on the real encrypted database. Every message is invented. */
 @RunWith(AndroidJUnit4::class)
@@ -345,17 +353,24 @@ class BooksTest {
         message(purchase, "CA-Egypt")
         // What the first version left behind: no such table, and its own version and fingerprint.
         database.openHelper.writableDatabase.run {
+            dropBills()
             execSQL("DROP TABLE repayments")
-            execSQL("DROP TABLE installments")
             execSQL("UPDATE room_master_table SET identity_hash = 'abea0605c78a3d4d24902051d5608e72'")
             version = 1
         }
         database.close()
         database = DaftarDatabase.open(context)
         assertEquals(24550L, spent())
-        database.books().save(Installment(name = "Fridge", monthlyMinor = 100_000, firstDay = 20_000, months = 3))
-        assertEquals("Fridge", database.books().installments().first().single().name)
+        assertTrue(plans().isEmpty())
     }
+
+    private fun SupportSQLiteDatabase.dropBills() =
+        listOf("bill_refusals", "bill_payments", "bills", "one_off_merchants").forEach { execSQL("DROP TABLE $it") }
+
+    private fun SupportSQLiteDatabase.createInstallments() = execSQL(
+        "CREATE TABLE `installments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
+            "`monthlyMinor` INTEGER NOT NULL, `firstDay` INTEGER NOT NULL, `months` INTEGER NOT NULL)",
+    )
 
     @Test
     fun aPaybackLowersThePurchaseItRepaysAndFollowsIt() = runBlocking {
@@ -452,6 +467,8 @@ class BooksTest {
     fun dataFromBeforeRepaymentsIsKept() = runBlocking {
         message(purchase, "CA-Egypt")
         database.openHelper.writableDatabase.run {
+            dropBills()
+            createInstallments()
             execSQL("DROP TABLE repayments")
             execSQL("UPDATE room_master_table SET identity_hash = '06d0665ca6d22fb79668efdaaf37f7b6'")
             version = 2
@@ -463,6 +480,171 @@ class BooksTest {
         val back = corrections.add(Edit(4550, type = TransactionType.REFUND, accountId = null, time = start.toEpochMilli()))
         corrections.repay(listOf(back), setOf(rows().first { it.transaction.id != back }.transaction.id))
         assertEquals(1, database.books().repayments().first().size)
+    }
+
+    @Test
+    fun installmentsBecomeBillsWithTheSamePaymentsLeft() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val today = LocalDate.now()
+        database.openHelper.writableDatabase.run {
+            dropBills()
+            createInstallments()
+            fun add(id: Int, name: String, amount: Int, first: LocalDate, months: Int) =
+                execSQL("INSERT INTO installments VALUES ($id, '$name', $amount, ${first.toEpochDay()}, $months)")
+            add(3, "Fridge", 100_000, today.minusMonths(2).plusDays(3), 12)
+            add(5, "Phone", 92_000, today.minusMonths(8), 6)
+            add(6, "Car", 700_000, today.plusMonths(1), 24)
+            execSQL("UPDATE room_master_table SET identity_hash = '92dbd9a02760f43bec0ece9e67f7c279'")
+            version = 3
+        }
+        database.close()
+        database = DaftarDatabase.open(context)
+        assertEquals(24550L, spent())
+        assertEquals(listOf("Fridge" to 10, "Phone" to 0, "Car" to 24), plans().map { it.bill.name to it.left })
+        assertEquals(listOf(3L, 5L, 6L), plans().map { it.bill.id })
+        assertEquals(10 * 100_000L + 24 * 700_000L, plans().owedMinor(emptyMap()))
+    }
+
+    private fun plans() = runBlocking { database.books().plans().first() }
+    private fun plan() = plans().single()
+    private val day = start.atZone(ZoneId.systemDefault()).toLocalDate()
+
+    private fun bill(name: String, amountMinor: Long, first: LocalDate = day, accountId: Long? = null, onDay: OnDay = OnDay.WAIT, payments: Int? = null) = runBlocking {
+        corrections.save(Bill(name = name, amountMinor = amountMinor, accountId = accountId, firstDay = first.toEpochDay(), payments = payments, onDay = onDay))
+    }
+
+    @Test
+    fun aMessagePaysTheBillItIsForAndItsAmountIsExpectedNext() = runBlocking {
+        val id = bill("Test Shop", 20000)
+        message(purchase.replace("TEST MARKET", "TEST SHOP 12"), "CA-Egypt")
+        assertEquals(24550L, spent())
+        assertEquals(day.plusMonths(1), plan().next)
+        assertEquals(24550L, plan().bill.amountMinor)
+        assertEquals(20000L, plan().history.single().payment.expectedMinor)
+        // It did not happen after all, so the bill waits for the real one.
+        corrections.dismiss(listOf(rows().single().transaction.id))
+        assertEquals(day, plan().next)
+        corrections.restore(rows().single().transaction.id)
+        assertEquals(day.plusMonths(1), plan().next)
+        // Without the bill, the payment is still what was spent.
+        val undo = corrections.removeBill(id)
+        assertTrue(plans().isEmpty())
+        assertEquals(24550L, spent())
+        undo()
+        assertEquals(day.plusMonths(1), plan().next)
+    }
+
+    @Test
+    fun aBillPaidByHandIsCountedOnceWhenItsMessageComesDaysLater() = runBlocking {
+        val id = bill("Test Shop", 24000, day.minusDays(3))
+        corrections.payBill(id, at = start.minusSeconds(3 * 86_400).toEpochMilli())
+        assertEquals(24000L, spent())
+        message(purchase.replace("TEST MARKET", "TEST SHOP 12"), "CA-Egypt")
+        val only = rows().single()
+        assertEquals(24550L, only.transaction.amountMinor)
+        assertEquals("Test Shop", only.transaction.merchant)
+        assertEquals("4321", only.accountLast4)
+        assertEquals(1, only.messageCount)
+        assertEquals(24550L, plan().bill.amountMinor)
+        assertEquals(1, plan().history.size)
+        // The next message is a purchase of its own.
+        message(purchase.replace("TEST MARKET", "TEST SHOP 12").replace("245.50", "245.60"), "CA-Egypt", minute = 60)
+        assertEquals(2, rows().size)
+    }
+
+    @Test
+    fun cashBillsAreWrittenDownOnceAndNotAgainWhenTheUserSaysNo() = runBlocking {
+        val cash = corrections.cashAccount().id
+        bill("Rent", 450_000, day.minusMonths(1), cash, OnDay.WRITE)
+        val now = start.toEpochMilli()
+        val (first, second) = corrections.writeDueBills(day, now)
+        assertTrue(corrections.writeDueBills(day, now).isEmpty())
+        assertEquals(900_000L, spent())
+        assertEquals(TransactionState.UNREVIEWED, row(second).transaction.state)
+        assertTrue(row(second).transaction.time <= now)
+
+        // The evening question. Rent is in the books already, lunch is not.
+        assertNull(corrections.addCash(460_000, "rent", now))
+        assertTrue(corrections.addCash(12_000, "lunch", now) != null)
+        assertEquals(450_000L + 460_000 + 12_000, spent())
+        assertEquals(460_000L, plan().bill.amountMinor)
+
+        corrections.dismiss(listOf(first))
+        assertTrue(corrections.writeDueBills(day, now).isEmpty())
+        assertEquals(day.minusMonths(1), plan().next)
+    }
+
+    @Test
+    fun cashTypedInFirstPaysTheBill() = runBlocking {
+        val cash = corrections.cashAccount().id
+        bill("Rent", 450_000, day, cash, OnDay.WRITE)
+        corrections.addCash(450_000, "rent", start.toEpochMilli())
+        assertTrue(corrections.writeDueBills(day, start.toEpochMilli()).isEmpty())
+        assertEquals(450_000L, spent())
+    }
+
+    @Test
+    fun yesTeachesTheBanksNameAndCountsAPaymentWrittenDownBeforeOnce() = runBlocking {
+        val id = bill("Gym", 24550)
+        corrections.payBill(id, at = start.minusSeconds(86_400).toEpochMilli())
+        message(purchase.replace("TEST MARKET", "FITNESS HUB"), "CA-Egypt")
+        assertEquals(2, rows().size)
+        val heard = rows().single { it.messageCount == 1 }.transaction
+        val undo = corrections.settleBill(id, day, heard.id, isIt = true)
+        assertEquals(heard.id, rows().single().transaction.id)
+        assertEquals("fitness hub", plan().bill.shop)
+        assertEquals(24550L, spent())
+        undo()
+        assertEquals(2, rows().size)
+        assertEquals(1, row(heard.id).messageCount)
+        assertNull(plan().bill.shop)
+        assertEquals(1, plan().history.size)
+
+        corrections.settleBill(id, day, heard.id, isIt = false)
+        assertEquals(setOf(heard.id), database.books().billRefusals().first().map { it.transactionId }.toSet())
+    }
+
+    @Test
+    fun whatIsDoneToABillCanBeTakenBack() = runBlocking {
+        val id = bill("Laptop", 185_000, day, payments = 7)
+        val before = plan()
+        val pay = corrections.payBill(id)
+        assertEquals(6, plan().left)
+        pay()
+        assertEquals(before, plan())
+        assertTrue(rows().isEmpty())
+        // The payment that was skipped still has to be made, so it comes at the end.
+        val skip = corrections.skipBill(id)
+        assertEquals(day.plusMonths(1) to 7, plan().next to plan().left)
+        skip()
+        assertEquals(before, plan())
+        val later = corrections.notYet(id, day)
+        assertEquals(day.plusDays(3).toEpochDay(), plan().bill.askAgainOn)
+        later()
+        assertEquals(before, plan())
+    }
+
+    @Test
+    fun aPaymentThatRepeatsBecomesABill() = runBlocking {
+        val cash = corrections.cashAccount().id
+        fun pay(months: Long) = runBlocking {
+            corrections.add(Edit(40_000, accountId = cash, merchant = "Cleaning", categoryId = 7, time = day.minusMonths(months).noon()))
+        }
+        val ids = listOf(pay(0), pay(1), pay(2))
+        val id = corrections.repeat(ids, Repeat.MONTH)!!
+        assertEquals(id, plan().bill.id)
+        assertEquals(OnDay.WRITE to day.plusMonths(1), plan().bill.onDay to plan().next)
+        assertEquals(ids, plan().history.map { it.payment.transactionId })
+        assertNull(corrections.repeat(ids, Repeat.MONTH))
+        // A changed amount is what the next one costs, but only from the last payment.
+        corrections.edit(ids[1], Edit(30_000, accountId = cash, merchant = "Cleaning", categoryId = 7, time = day.minusMonths(1).noon()))
+        assertEquals(40_000L, plan().bill.amountMinor)
+        corrections.edit(ids[0], Edit(45_000, accountId = cash, merchant = "Cleaning", categoryId = 7, time = day.noon()))
+        assertEquals(45_000L, plan().bill.amountMinor)
+        corrections.makeTransfer(ids[0], null)
+        assertEquals(2, plan().history.size)
+        corrections.deleteCategory(7)
+        assertNull(plan().bill.categoryId)
     }
 
     @Test

@@ -19,7 +19,7 @@
 - **Shared bills:** say which purchase someone paid you back for, and only your part counts.
 - **Budgets:** for the month and for each category, with a warning at 80% and 100%.
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
-- **Installments:** what is still to be paid, and what is due this month.
+- **Bills and installments:** what is coming up, linked to the bank message that pays it. Cash bills are written down on their day, and payments that repeat are noticed.
 - **Voice entry:** with an optional model that runs on the phone.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 

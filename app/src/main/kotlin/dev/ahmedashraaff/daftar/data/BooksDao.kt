@@ -123,11 +123,26 @@ interface BooksDao {
     @Upsert suspend fun save(category: Category)
     @Upsert suspend fun save(budget: Budget)
     @Upsert suspend fun save(rate: CurrencyRate)
-    @Upsert suspend fun save(installment: Installment)
-    @Delete suspend fun delete(installment: Installment)
 
-    @Query("SELECT * FROM installments ORDER BY id")
-    fun installments(): Flow<List<Installment>>
+    @Query("SELECT * FROM bills ORDER BY id")
+    fun bills(): Flow<List<Bill>>
+
+    @Query(PAID_BILLS)
+    fun billPayments(): Flow<List<PaidBill>>
+
+    @Query("SELECT * FROM bill_refusals")
+    fun billRefusals(): Flow<List<BillRefusal>>
+
+    @Query("SELECT merchant FROM one_off_merchants")
+    fun oneOffMerchants(): Flow<List<String>>
+
+    @Query(
+        """
+        SELECT t.*, EXISTS (SELECT 1 FROM messages m WHERE m.transactionId = t.id) AS isHeard FROM transactions t
+        WHERE t.type = 'EXPENSE' AND t.state != 'DISMISSED' AND t.duplicateOfId IS NULL AND t.time >= :from ORDER BY t.time DESC
+        """,
+    )
+    fun spentSince(from: Long): Flow<List<Spent>>
 
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun deleteCategory(id: Long)
@@ -142,6 +157,12 @@ interface BooksDao {
     @Query("SELECT * FROM transactions WHERE categoryId IS NULL AND merchant IS NOT NULL AND type IN ('EXPENSE', 'REFUND')")
     suspend fun uncategorised(): List<Transaction>
 }
+
+/** Every payment of a bill, with what is known about its transaction. */
+const val PAID_BILLS = """
+    SELECT p.*, t.amountMinor AS amountMinor, t.time AS time, t.state AS state,
+        EXISTS (SELECT 1 FROM messages m WHERE m.transactionId = p.transactionId) AS isHeard
+    FROM bill_payments p LEFT JOIN transactions t ON t.id = p.transactionId"""
 
 private const val ROWS = """
     SELECT t.*,

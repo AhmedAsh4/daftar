@@ -3,6 +3,7 @@ package dev.ahmedashraaff.daftar.capture
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountLink
 import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.BillBook
 import dev.ahmedashraaff.daftar.data.LedgerDao
 import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.Source
@@ -24,6 +25,8 @@ data class Draft(val transaction: Transaction, val reference: String?, val isMon
 
 /** Turns messages into transactions and decides which are about the same payment. Call it inside a database transaction. */
 class Booking(private val dao: LedgerDao) {
+
+    private val bills = BillBook(dao)
 
     /** What a bank parser reads, or null. Brings the account's type and balance up to date. */
     suspend fun parsed(source: Source, sender: String, text: String, arrivedAt: Instant): Draft? {
@@ -62,6 +65,18 @@ class Booking(private val dao: LedgerDao) {
     /** Saves [draft], or folds it into the transaction it belongs to. Returns that transaction's id. */
     suspend fun book(draft: Draft, sender: String): Long {
         val new = draft.transaction
+        bills.writtenDown(new, isHeard = true)?.let { old ->
+            // The bank knows better what was paid and when. The user knows better what it was for.
+            if (!new.isGuess) {
+                val told = old.copy(
+                    accountId = new.accountId ?: old.accountId, amountMinor = new.amountMinor, egpRateMicros = new.egpRateMicros,
+                    categoryId = old.categoryId ?: new.categoryId, time = new.time, isCardPurchase = new.isCardPurchase,
+                )
+                dao.update(told)
+                bills.follow(told)
+            }
+            return old.id
+        }
         val known = sameAmount(new)
         val payment = payment(new, setOf(sender), setOfNotNull(draft.reference), setOf(draft.isMoneyOut))
         // Only after matching, because money paid back is never half of a transfer.
@@ -135,6 +150,7 @@ class Booking(private val dao: LedgerDao) {
         dao.moveDuplicates(other, keep)
         dao.moveRefund(other, keep)
         dao.movePurchase(other, keep)
+        dao.moveBillPayment(other, keep)
         dao.delete(gone)
         return keep
     }

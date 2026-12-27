@@ -4,6 +4,7 @@ import android.content.res.Resources
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.Bill
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.GOLD
 import dev.ahmedashraaff.daftar.data.TransactionRow
@@ -39,6 +40,10 @@ fun TransactionRow.accountsText(resources: Resources): String? {
         else -> from
     }
 }
+
+/** A bill made from a payment without a name goes by its category. */
+fun Bill.label(category: Category?, resources: Resources): String =
+    name.ifEmpty { category?.name(resources) ?: resources.getString(R.string.spending) }
 
 fun Account.label(resources: Resources): String = accountLabel(resources, name, last4, type).orEmpty()
 

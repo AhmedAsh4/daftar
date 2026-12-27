@@ -15,24 +15,26 @@ import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.alertDue
 import dev.ahmedashraaff.daftar.data.answerAbout
 import dev.ahmedashraaff.daftar.data.isUncheckedIncome
+import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.model.Models
 import dev.ahmedashraaff.daftar.model.ReadWorker
+import dev.ahmedashraaff.daftar.notify.BillWorker
 import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.Notifications
 import dev.ahmedashraaff.daftar.online.ModelDownloads
 import dev.ahmedashraaff.daftar.online.RateWorker
 import dev.ahmedashraaff.daftar.ui.name
+import java.time.Duration
+import java.time.Instant
+import java.time.YearMonth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
-import java.time.Duration
-import java.time.Instant
-import java.time.YearMonth
 
 class DaftarApp : Application() {
 
@@ -58,6 +60,7 @@ class DaftarApp : Application() {
         CatchUpWorker.runDaily(this)
         RateWorker.runDaily(this)
         CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
+        BillWorker.schedule(this)
     }
 
     /** Records a message and tells the user about it, unless it is old news. */
@@ -70,7 +73,9 @@ class DaftarApp : Application() {
         database.books().row(id).first()?.takeIf { it.transaction.state != TransactionState.CONFIRMED }?.let { row ->
             val isAsked = row.transaction.isUncheckedIncome &&
                 database.books().moneyIn().first().answerAbout(row.transaction.merchant) != TransactionType.INCOME
-            notifications.review(row, isAsked)
+            val plan = database.books().plans().first().firstOrNull { plan -> plan.paid.any { it.payment.transactionId == id } }
+            val expected = plan?.takeIf { !it.isVarying }?.paid?.first { it.payment.transactionId == id }?.payment?.expectedMinor
+            notifications.review(row, isAsked, expected.takeIf { it != row.transaction.amountMinor })
         }
         checkBudgets()
     }
