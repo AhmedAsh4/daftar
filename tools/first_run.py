@@ -19,7 +19,7 @@ def nodes():
 def tap(name, times=15):
     for _ in range(times):
         for text, x, y in nodes():
-            if text == name:
+            if text.lower() == name.lower():
                 adb("shell", "input", "tap", str(x), str(y)); time.sleep(2); return
         time.sleep(1)
     sys.exit(f"::error title=First run::no {name!r} on: {[n[0] for n in nodes()]}")
@@ -37,15 +37,24 @@ adb("root", check=False); time.sleep(4); adb("wait-for-device")
 yesterday = datetime.datetime.now() - datetime.timedelta(days=1)
 text = f"خصم 245.50 جم  من بطاقة ***4321 في {yesterday:%d/%m} TEST MARKET الرصيد المتاح جم 9,754.50 يمكنك متابعة"
 at = int(yesterday.timestamp() * 1000)
-adb("shell", f"content insert --uri content://sms/inbox --bind address:s:CA-Egypt --bind body:s:'{text}' --bind date:l:{at} --bind date_sent:l:{at} --bind type:i:1 --bind read:i:1")
-print("::notice title=Messages in the inbox::" + str(adb("shell", "content query --uri content://sms/inbox --projection address").count("CA-Egypt")))
+def inbox(): return subprocess.run(["adb", "shell", "content query --uri content://sms/inbox --projection address:date"], capture_output=True, text=True)
+adb("shell", "appops set com.android.shell WRITE_SMS allow", check=False); adb("shell", "appops set --uid 0 WRITE_SMS allow", check=False)
+put = subprocess.run(["adb", "shell", f"content insert --uri content://sms/inbox --bind address:s:CA-Egypt --bind body:s:'{text}' --bind date:l:{at} --bind date_sent:l:{at} --bind type:i:1 --bind read:i:1"], capture_output=True, text=True)
+seen = inbox()
+print("::notice title=Messages in the inbox::" + " ".join((seen.stdout + seen.stderr + " insert: " + put.stdout + put.stderr).split())[:600])
+if "CA-Egypt" not in seen.stdout: sys.exit("::error title=First run::the message is not in the inbox")
 adb("uninstall", APP, check=False)
 adb("install", sys.argv[1])
 adb("shell", "am", "start", "-n", f"{APP}/.ui.MainActivity")
 screen("language", ["English"]); tap("English")
 screen("messages", ["Daftar reads your bank", "Everything stays", "Allow", "Not now"]); tap("Allow")
-screen("Android asks about SMS", ["SMS"]); tap("Allow")
-screen("Android asks about notifications", ["notifications"]); tap("Allow")
+asked = []
+for _ in range(8):
+    question = next((n[0] for n in nodes() if n[0].startswith("Allow Daftar")), None)
+    if question: asked.append(question); tap("Allow")
+    elif len(asked) == 2: break
+    else: time.sleep(1)
+print(f"::notice title=Android asked::{' | '.join(asked)}")
 screen("Home at zero", ["Cash"], ["245", "9,754"])
 time.sleep(10)
 adb("shell", "am", "force-stop", APP); adb("shell", "am", "start", "-n", f"{APP}/.ui.MainActivity"); time.sleep(10)

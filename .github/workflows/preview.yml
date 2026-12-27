@@ -68,10 +68,10 @@ jobs:
           for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
           echo "::error title=Emulator::$($adb devices | tail -n +2 | tr '\n' ' ') $(tail -n 12 emulator.log | cut -c1-200 | tr '\n' '|')"
           exit 1
-      - name: The first run
-        run: PATH=$ANDROID_HOME/platform-tools:$PATH python3 tools/first_run.py app/build/outputs/apk/debug/app-debug.apk
-      - if: always()
-        run: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=dev.ahmedashraaff.daftar.BooksTest,dev.ahmedashraaff.daftar.LedgerTest,dev.ahmedashraaff.daftar.ImportsTest
+      - run: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=dev.ahmedashraaff.daftar.BooksTest,dev.ahmedashraaff.daftar.LedgerTest,dev.ahmedashraaff.daftar.ImportsTest
       - name: Test results
         if: always()
         run: python3 tools/test_results.py "Tests on Android" app/build/outputs/androidTest-results/connected
+      - name: The first run
+        if: always()
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH python3 tools/first_run.py $(find app/build/outputs/apk/debug -name '*.apk')
