@@ -78,7 +78,11 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
                 Line(stringResource(R.string.evening_check_in), onClick = { dialog = R.string.evening_check_in }) {
                     Value(if (isCheckInOn) formatTime(checkInAt) else stringResource(R.string.off), isSoft = true)
                 }
+            }
+            Block {
                 Line(stringResource(R.string.backup), onClick = { open(Screen.BACKUP) })
+                Line(stringResource(R.string.csv_import), onClick = { open(Screen.IMPORT) })
+                Line(stringResource(R.string.csv_export), onClick = { open(Screen.EXPORT) })
             }
             Block {
                 Line(stringResource(R.string.language), onClick = { dialog = R.string.language }) {

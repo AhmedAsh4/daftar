@@ -249,6 +249,41 @@
     <string name="backup_too_new">This backup is from a newer version of Daftar</string>
     <string name="choose_backup">Choose the backup file</string>
 
+    <!-- Import and export -->
+    <string name="csv_import">Import</string>
+    <string name="csv_export">Export</string>
+    <string name="csv_choose">Choose the file</string>
+    <string name="csv_how">In Wallet, open the menu, then Others, Export, CSV.</string>
+    <string name="csv_before">Imported before</string>
+    <string name="csv_to_add">To add</string>
+    <string name="csv_stops_at">Stops at</string>
+    <string name="csv_no_account">No account</string>
+    <string name="csv_leave_out">Leave out</string>
+    <string name="csv_wallet_categories">Wallet’s categories</string>
+    <string name="csv_matched">%1$s matched</string>
+    <string name="csv_until">%1$s, until %2$s</string>
+    <string name="csv_since">Daftar has its own record from there, so nothing counts twice.</string>
+    <string name="csv_since_each">Each account stops where Daftar’s own record starts, so nothing counts twice.</string>
+    <string name="csv_may_be_there">%1$s of these may already be in Daftar.</string>
+    <string name="csv_add">Add %1$s</string>
+    <string name="csv_added">Added: %1$s</string>
+    <string name="csv_not_added">Nothing was added. Try again.</string>
+    <string name="csv_removed">Import removed</string>
+    <string name="csv_remove_question">Remove %1$s?</string>
+    <string name="csv_wrong_file">Daftar can’t read this file</string>
+    <string name="csv_wrong_file_detail">It reads the CSV from Wallet, and its own.</string>
+    <string name="csv_choose_another">Choose another</string>
+    <string name="csv_nothing_new">Nothing new in this file</string>
+    <string name="csv_nothing_new_detail">Everything in it is already in Daftar.</string>
+    <string name="csv_unreadable">Lines that could not be read, and are left out: %1$s</string>
+    <string name="csv_in_file">Payments in the file</string>
+    <string name="csv_dates">Dates</string>
+    <string name="csv_all">All</string>
+    <string name="csv_plain">Anyone who gets this file can read it. To move to another phone, use Back up.</string>
+    <string name="csv_save">Save the file</string>
+    <string name="csv_saved">File saved</string>
+    <string name="csv_not_saved">The file was not saved</string>
+
     <!-- Sharing a message -->
     <string name="share_instructions">The digits are already changed. Remove names before you share.</string>
     <string name="share">Share</string>

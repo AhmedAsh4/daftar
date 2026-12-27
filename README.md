@@ -19,6 +19,7 @@
 - **Budgets:** for the month and for each category, with a warning at 80% and 100%.
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Installments:** what is still to be paid, and what is due this month.
+- **Import and export:** brings in your history from Wallet by BudgetBakers, and saves everything as a CSV file a spreadsheet can open.
 - **Voice entry:** with an optional model that runs on the phone.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 
@@ -50,7 +51,7 @@ What Daftar knows stays on your phone, in one database encrypted with SQLCipher.
 
 It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
 
-Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase.
+Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase. A file you export is not encrypted, so anyone who gets it can read it.
 
 ## Permissions
 

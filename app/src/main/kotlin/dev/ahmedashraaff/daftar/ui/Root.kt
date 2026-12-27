@@ -69,6 +69,8 @@ object Screen {
     const val SOURCES = "sources"
     const val BACKUP = "backup"
     const val RESTORE = "restore"
+    const val IMPORT = "import"
+    const val EXPORT = "export"
     const val MESSAGES = "messages"
     const val MODELS = "models"
     const val INSTALLMENTS = "installments"
@@ -171,6 +173,8 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.SOURCES) { SourcesScreen(back) }
             composable(Screen.BACKUP) { BackupScreen(open, back) }
             composable(Screen.RESTORE) { RestoreScreen(back) }
+            composable(Screen.IMPORT) { ImportScreen(back) }
+            composable(Screen.EXPORT) { ExportScreen(back) }
             composable(Screen.MODELS) { ModelsScreen(back) }
             composable(Screen.INSTALLMENTS) { InstallmentsScreen(open, back) }
             composable("installment/{id}") { InstallmentScreen(it.id(), back) }
