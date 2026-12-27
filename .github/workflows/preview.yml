@@ -23,6 +23,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: ./gradlew :app:assemblePreview --stacktrace
+      - name: The database layout in the repository is the one Room made
+        run: git diff --exit-code -- app/schemas
       - uses: actions/upload-artifact@v7
         with:
           name: daftar-preview
