@@ -56,6 +56,15 @@ fun formatDate(date: LocalDate, locale: Locale, today: LocalDate = LocalDate.now
 fun formatMonth(month: YearMonth, locale: Locale, now: YearMonth = YearMonth.now()): String =
     month.atDay(1).write(if (month.year == now.year) "LLLL" else "LLLL yyyy", locale)
 
+/** "Dec", for under a column. Arabic has no short names for months. */
+fun formatShortMonth(month: YearMonth, locale: Locale): String = month.atDay(1).write("LLL", locale)
+
+/** "15 Dec". */
+fun formatShortDay(date: LocalDate, locale: Locale): String = date.write("d MMM", locale)
+
+/** "1,240", without piasters, where an amount is there to be compared. */
+fun formatRounded(amountMinor: Long): String = formatMoney(Math.round(amountMinor / 100.0) * 100)
+
 private fun LocalDate.write(pattern: String, locale: Locale): String =
     DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.STANDARD).format(this)
 

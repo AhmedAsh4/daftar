@@ -17,6 +17,7 @@
 - **Asks when it is not sure:** nothing it guessed counts until you say so, and it learns from your answers.
 - **Tracks cash:** an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
 - **Budgets:** for the month and for each category, with a warning at 80% and 100%.
+- **Spending charts:** this month against the last one, month by month, day by day, and by category. They open from the total on Home.
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Installments:** what is still to be paid, and what is due this month.
 - **Voice entry:** with an optional model that runs on the phone.

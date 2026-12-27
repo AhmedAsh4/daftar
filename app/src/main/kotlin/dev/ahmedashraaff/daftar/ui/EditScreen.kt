@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -12,14 +11,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -44,14 +40,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.R
@@ -237,26 +230,8 @@ private fun dev.ahmedashraaff.daftar.data.Transaction.toEdit() =
 
 /** The kinds of transaction side by side, the picked one raised. */
 @Composable
-private fun TypeSwitch(selected: TransactionType, onPick: (TransactionType) -> Unit) = Row(
-    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
-) {
-    TYPES.forEach { (type, name) ->
-        val isPicked = type == selected
-        Box(
-            Modifier.weight(1f).clip(MaterialTheme.shapes.small)
-                .then(if (isPicked) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
-                .selectable(isPicked, role = Role.RadioButton) { if (!isPicked) onPick(type) }
-                .heightIn(min = 44.dp).padding(horizontal = 4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                stringResource(name),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (isPicked) FontWeight.SemiBold else FontWeight.Medium),
-                color = if (isPicked) MaterialTheme.colorScheme.onSurface else soft, textAlign = TextAlign.Center, maxLines = 1,
-            )
-        }
-    }
-}
+private fun TypeSwitch(selected: TransactionType, onPick: (TransactionType) -> Unit) =
+    Segments(TYPES.map { (type, name) -> type to stringResource(name) }, selected, onPick)
 
 /** One of the two things a payment is mostly about, as a card of its own. */
 @Composable
