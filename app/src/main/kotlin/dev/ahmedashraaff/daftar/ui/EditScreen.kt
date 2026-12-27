@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.R
+import dev.ahmedashraaff.daftar.capture.readSpoken
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Bill
@@ -66,9 +67,9 @@ import dev.ahmedashraaff.daftar.data.costMinor
 import dev.ahmedashraaff.daftar.data.egpMinor
 import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.sharesOf
-import dev.ahmedashraaff.daftar.notify.readCashReply
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -165,10 +166,31 @@ private fun Form(
         actions = {
             if (row != null) Menu(row, messages, ::change, merge)
             else VoiceButton { said ->
-                val item = readCashReply(said)?.singleOrNull()
-                if (item != null) amount = writeAmount(item.amountMinor, "EGP")
-                // Words that are not one item still go where the user can see and correct them.
-                merchant = if (item == null) said else item.words.orEmpty()
+                val zone = ZoneId.systemDefault()
+                val heard = readSpoken(said, accounts, categories, LocalDate.now(zone))
+                // Only what was said changes. Everything else keeps what the form already had.
+                heard.currency?.let { currency = it }
+                heard.amountMinor?.let { amount = writeAmount(it, currency) }
+                heard.type?.let { new ->
+                    if (type == TransactionType.TRANSFER && new != TransactionType.TRANSFER) { accountId = accountId ?: otherId; otherId = null }
+                    type = new
+                }
+                if (heard.type == TransactionType.TRANSFER) {
+                    accountId = heard.accountId
+                    otherId = heard.otherAccountId
+                } else {
+                    heard.accountId?.let { accountId = it }
+                }
+                heard.categoryId?.let { categoryId = it }
+                heard.date?.let { day ->
+                    val clock = Instant.ofEpochMilli(time).atZone(zone).toLocalTime()
+                    time = day.atTime(clock).atZone(zone).toInstant().toEpochMilli()
+                }
+                // Words that the reader could not place still go where the user can see and correct them.
+                when {
+                    heard.merchant != null -> merchant = heard.merchant
+                    heard.amountMinor == null && heard.type == null && heard.accountId == null -> merchant = said
+                }
             }
         },
         button = stringResource(R.string.save),
