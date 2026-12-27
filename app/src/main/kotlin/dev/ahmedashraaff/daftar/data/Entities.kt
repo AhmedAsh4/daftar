@@ -74,6 +74,18 @@ data class Transaction(
     val duplicateOfId: Long? = null,
 )
 
+/** Money back [refundId] repays purchase [purchaseId]. How much of it goes to each purchase follows from [sharesOf]. */
+@Entity(
+    tableName = "repayments",
+    primaryKeys = ["refundId", "purchaseId"],
+    foreignKeys = [
+        ForeignKey(Transaction::class, ["id"], ["refundId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(Transaction::class, ["id"], ["purchaseId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("purchaseId")],
+)
+data class Repayment(val refundId: Long, val purchaseId: Long)
+
 enum class Source { SMS, NOTIFICATION }
 
 /** [UNSURE] has an amount but does not look like a payment. [IGNORED] is kept for 30 days. */

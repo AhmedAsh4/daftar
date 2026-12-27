@@ -41,12 +41,20 @@ private fun writeNumber(amountMinor: Long, currency: String, isExact: Boolean): 
 
 fun localDate(epochMillis: Long): LocalDate = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
 
-/** "Today", "Yesterday", or a date such as "Sat 26 Dec". Dates have Latin digits in both languages, and a year when it is not this one. */
+/** "Today", "Yesterday", "Tomorrow", or a date such as "Sat 26 Dec". Dates have Latin digits in both languages, and a year when they could be mistaken for another. */
 fun formatDay(date: LocalDate, locale: Locale, resources: Resources, today: LocalDate = LocalDate.now()): String = when (date) {
     today -> resources.getString(R.string.today)
     today.minusDays(1) -> resources.getString(R.string.yesterday)
-    else -> date.write(if (date.year == today.year) "EEE d MMM" else "EEE d MMM yyyy", locale)
+    today.plusDays(1) -> resources.getString(R.string.tomorrow)
+    else -> formatWeekday(date, locale, today)
 }
+
+/** "Sat 26 Dec", also for today and the days next to it, where a word such as "due" comes before it. */
+fun formatWeekday(date: LocalDate, locale: Locale, today: LocalDate = LocalDate.now()): String =
+    // In December, the first of January needs no year.
+    date.write(if (date.year == today.year || (date > today && date < today.plusMonths(MONTHS_AHEAD))) "EEE d MMM" else "EEE d MMM yyyy", locale)
+
+private const val MONTHS_AHEAD = 10L
 
 /** "5 January", for a day still to come. */
 fun formatDate(date: LocalDate, locale: Locale, today: LocalDate = LocalDate.now()): String =
@@ -55,6 +63,15 @@ fun formatDate(date: LocalDate, locale: Locale, today: LocalDate = LocalDate.now
 /** "December", or "December 2025" in another year. */
 fun formatMonth(month: YearMonth, locale: Locale, now: YearMonth = YearMonth.now()): String =
     month.atDay(1).write(if (month.year == now.year) "LLLL" else "LLLL yyyy", locale)
+
+/** "Dec", for under a column. Arabic has no short names for months. */
+fun formatShortMonth(month: YearMonth, locale: Locale): String = month.atDay(1).write("LLL", locale)
+
+/** "15 Dec". */
+fun formatShortDay(date: LocalDate, locale: Locale): String = date.write("d MMM", locale)
+
+/** "1,240", without piasters, where an amount is there to be compared. */
+fun formatRounded(amountMinor: Long): String = formatMoney(Math.round(amountMinor / 100.0) * 100)
 
 private fun LocalDate.write(pattern: String, locale: Locale): String =
     DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.STANDARD).format(this)

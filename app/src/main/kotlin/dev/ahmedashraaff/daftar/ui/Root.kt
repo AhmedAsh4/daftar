@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
@@ -20,6 +21,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -28,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -54,6 +57,8 @@ import dev.ahmedashraaff.daftar.ui.theme.DeepInk
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Addresses of screens, which notifications open too. */
@@ -71,17 +76,21 @@ object Screen {
     const val RESTORE = "restore"
     const val MESSAGES = "messages"
     const val MODELS = "models"
-    const val INSTALLMENTS = "installments"
+    const val BILLS = "bills"
     const val SEARCH = "search"
+    const val SPENDING = "spending"
 
     fun account(id: Long) = "account/$id"
+
+    /** One category in [month]. Id 0 is what has none. */
+    fun spending(categoryId: Long, month: YearMonth) = "spending/$categoryId/$month"
     fun share(messageId: Long) = "share/$messageId"
 
     /** Id 0 is a new one, here and in the next three. */
     fun edit(transactionId: Long) = "edit/$transactionId"
     fun accountForm(id: Long) = "account_form/$id"
     fun category(id: Long) = "category/$id"
-    fun installment(id: Long) = "installment/$id"
+    fun bill(id: Long) = "bill/$id"
     fun cash(isCounting: Boolean = false, text: String = "") = "cash?counting=$isCounting&text=${Uri.encode(text)}"
 }
 
@@ -125,6 +134,7 @@ private fun DaftarApp.canOpenDatabase(): Boolean = try {
 
 @Composable
 private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) -> Unit) {
+    val app = LocalApp.current
     val nav = rememberNavController()
     val current = nav.currentBackStackEntryAsState().value?.destination?.route
     val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
@@ -145,8 +155,23 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
         onRouteOpened()
     }
 
+    // Outlives the screen that asked for something, so its answer shows over the next one.
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalContext.current.resources
+    val doAndTell: DoAndTell = { said, work ->
+        scope.launch {
+            val undo = withContext(NonCancellable) { app.work().also { app.checkBudgets() } }
+            snackbar.offerUndo(resources, said) { app.change { undo() } }
+        }
+    }
+
     // Every page keeps clear of the phone's own bars by itself.
-    Scaffold(bottomBar = { if (TABS.any { it.route == current }) TabBar(current, nav::openTab) }, contentWindowInsets = WindowInsets(0)) { padding ->
+    Scaffold(
+        bottomBar = { if (TABS.any { it.route == current }) TabBar(current, nav::openTab) },
+        snackbarHost = { Told(snackbar, Modifier.navigationBarsPadding()) },
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
         val bottom = Modifier.padding(bottom = padding.calculateBottomPadding())
             .then(if (TABS.any { it.route == current }) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
         NavHost(nav, Screen.HOME, bottom) {
@@ -155,8 +180,12 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.SEARCH) { SearchScreen(open, back) }
             composable(Screen.REVIEW) { ReviewScreen(open) }
             composable(Screen.BUDGETS) { BudgetsScreen(month, onMonth) }
+            composable(Screen.SPENDING) { SpendingScreen(open, back) }
+            composable("spending/{id}/{month}") {
+                CategorySpendingScreen(it.id(), it.arguments?.getString("month")?.let { text -> runCatching { YearMonth.parse(text) }.getOrNull() }, open, back)
+            }
             composable(Screen.SETTINGS) { SettingsScreen(open, onTheme, { isArranging = true; nav.openTab(Screen.HOME) }, back) }
-            composable("edit/{id}") { EditScreen(it.id(), back) { id -> nav.navigate(Screen.edit(id)) { popUpTo("edit/{id}") { inclusive = true } } } }
+            composable("edit/{id}") { EditScreen(it.id(), { bill -> open(Screen.bill(bill)) }, back) { id -> nav.navigate(Screen.edit(id)) { popUpTo("edit/{id}") { inclusive = true } } } }
             composable("cash?counting={counting}&text={text}") {
                 CashScreen(it.arguments?.getString("counting") == "true", it.arguments?.getString("text").orEmpty(), back)
             }
@@ -172,8 +201,8 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.BACKUP) { BackupScreen(open, back) }
             composable(Screen.RESTORE) { RestoreScreen(back) }
             composable(Screen.MODELS) { ModelsScreen(back) }
-            composable(Screen.INSTALLMENTS) { InstallmentsScreen(open, back) }
-            composable("installment/{id}") { InstallmentScreen(it.id(), back) }
+            composable(Screen.BILLS) { BillsScreen(open, back) }
+            composable("bill/{id}") { BillScreen(it.id(), open, doAndTell, back) }
         }
     }
 }
@@ -188,7 +217,7 @@ private fun NavHostController.openTab(route: String) = navigate(route) {
 
 @Composable
 private fun TabBar(current: String?, onOpen: (String) -> Unit) {
-    val toCheck = observe { toReview() }.orEmpty()
+    val toCheck = billQuestions().orEmpty().size + observe { toReview() }.orEmpty()
         .count { it.transaction.state == TransactionState.NEEDS_CHECK && !it.isHistory }
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         TABS.forEach { tab ->

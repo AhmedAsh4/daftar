@@ -16,9 +16,11 @@
 - **Counts each payment once:** two messages about the same payment become one transaction. Money moved between your own accounts becomes a transfer, not spending.
 - **Asks when it is not sure:** nothing it guessed counts until you say so, and it learns from your answers.
 - **Tracks cash:** an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
+- **Shared bills:** say which purchase someone paid you back for, and only your part counts.
 - **Budgets:** for the month and for each category, with a warning at 80% and 100%.
+- **Spending charts:** this month against the last one, month by month, day by day, and by category. They open from the total on Home.
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
-- **Installments:** what is still to be paid, and what is due this month.
+- **Bills and installments:** what is coming up, linked to the bank message that pays it. Cash bills are written down on their day, and payments that repeat are noticed.
 - **Voice entry:** with an optional model that runs on the phone.
 - **Home screen widget:** what is left this month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
@@ -106,6 +108,8 @@ git clone --recurse-submodules https://github.com/AhmedAsh4/daftar.git
 cd daftar
 ./gradlew test :app:assembleDebug
 ```
+
+`./gradlew :app:assemblePreview` builds an app that installs beside Daftar, with its own data. The Preview APK workflow does the same on GitHub.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers adding a bank, the tests and the rules for real messages.
 

@@ -26,6 +26,7 @@
     <string name="uncategorised">Uncategorised</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
+    <string name="tomorrow">Tomorrow</string>
     <string name="from_to">From %1$s to %2$s</string>
     <string name="to_account">To %1$s</string>
     <string name="amount_and_name">%1$s, %2$s</string>
@@ -132,6 +133,11 @@
     <string name="was_it_a_payment">Was this a payment?</string>
     <string name="paid_back_or_income">Paying you back, or income?</string>
     <string name="paying_me_back">Paying me back</string>
+    <string name="what_did_they_pay_back">What did %1$s pay back?</string>
+    <string name="what_was_paid_back">What was paid back?</string>
+    <string name="no_purchase">No purchase</string>
+    <string name="yours">Yours %1$s</string>
+    <string name="pays_back">Pays back</string>
     <string name="income">Income</string>
     <string name="not_a_payment">Not a payment</string>
     <string name="found_in_history">Found in your history</string>
@@ -152,6 +158,30 @@
     <string name="this_was_a_payment">This was a payment</string>
     <string name="never_from_sender">Never payments</string>
     <string name="no_messages">No messages</string>
+
+    <!-- Spending charts -->
+    <string name="spending_page">Spending</string>
+    <string name="pace">Pace</string>
+    <string name="months">Months</string>
+    <string name="days">Days</string>
+    <string name="less_than">%1$s less than %2$s</string>
+    <string name="more_than">%1$s more than %2$s</string>
+    <string name="same_as">Same as %1$s</string>
+    <string name="less_by_now">%1$s less than %2$s by now</string>
+    <string name="more_by_now">%1$s more than %2$s by now</string>
+    <string name="same_by_now">Same as %1$s by now</string>
+    <string name="month_by_now">%1$s by now</string>
+    <string name="since_day">Since %1$s</string>
+    <string name="usual_month">A usual month is %1$s</string>
+    <string name="so_far">so far</string>
+    <string name="most_on">Most on %1$s, %2$s</string>
+    <string name="amount_on">%1$s: %2$s</string>
+    <string name="two_things">%1$s, %2$s</string>
+    <string name="nothing_spent">nothing</string>
+    <string name="limit_of">Limit %1$s</string>
+    <string name="shade_less">Less</string>
+    <string name="shade_more">More</string>
+    <string name="where_it_went">Where it went</string>
 
     <!-- Budgets -->
     <string name="whole_month">Whole month</string>
@@ -218,18 +248,53 @@
     <string name="without_accounts">Without %1$s</string>
     <string name="list_comma">", "</string>
 
-    <!-- Installments -->
+    <!-- What repeats: bills and installments -->
     <string name="installments">Installments</string>
-    <string name="new_installment">New installment</string>
-    <string name="no_installments">No installments</string>
-    <string name="left_to_pay">Left to pay</string>
+    <string name="bills">Bills</string>
+    <string name="bills_and_installments">Bills and installments</string>
+    <string name="no_bills">No bills yet</string>
+    <string name="coming_up">Coming up</string>
+    <string name="next_30_days">Next 30 days</string>
     <string name="next_and_left">%1$s, %2$s</string>
+    <string name="due_day">Due %1$s</string>
     <string name="paid_off">Paid off</string>
-    <string name="monthly_amount">Monthly amount</string>
-    <string name="number_of_months">Number of months</string>
-    <string name="first_payment">First payment</string>
-    <string name="remove_question">Remove %1$s?</string>
+    <string name="next_payment">Next payment</string>
+    <string name="repeats">Repeats</string>
+    <string name="repeats_never">Never</string>
+    <string name="every_week">Every week</string>
+    <string name="every_month">Every month</string>
+    <string name="every_3_months">Every 3 months</string>
+    <string name="every_year">Every year</string>
+    <string name="ends">Ends</string>
+    <string name="no_end">Never</string>
+    <string name="after_payments">After a number of payments</string>
+    <string name="how_many_left">How many payments are left?</string>
+    <string name="on_the_day">On the day</string>
+    <string name="write_it_down">Write it down</string>
+    <string name="wait_for_the_bank">Wait for the bank</string>
+    <string name="ask_me">Ask me</string>
+    <string name="remind_day_before">Remind me the day before</string>
+    <string name="past_payments">Past payments</string>
+    <string name="paid">Paid</string>
+    <string name="skip_this_time">Skip this time</string>
+    <string name="skipped">Skipped</string>
+    <string name="removed">Removed</string>
+    <string name="not_yet">Not yet</string>
+    <string name="not_paid">Not paid</string>
+    <string name="does_it_repeat">Does this repeat every month?</string>
+    <string name="no_message_came">No message came. Did you pay it?</string>
+    <string name="did_you_pay_it">Did you pay it?</string>
+    <string name="is_this_your_bill">Is this your %1$s bill?</string>
+    <string name="did_you_pay">Did you pay %1$s, %2$s?</string>
+    <string name="bill_tomorrow">%1$s tomorrow, %2$s</string>
+    <string name="written_from">Written down from %1$s</string>
+    <string name="written_down">Written down</string>
+    <string name="was_amount">Was %1$s</string>
     <plurals name="payments_left">
+        <item quantity="one">%1$s payment left</item>
+        <item quantity="other">%1$s payments left</item>
+    </plurals>
+    <plurals name="payments_left_short">
         <item quantity="one">%1$s left</item>
         <item quantity="other">%1$s left</item>
     </plurals>

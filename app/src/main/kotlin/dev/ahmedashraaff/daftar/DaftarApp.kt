@@ -15,11 +15,14 @@ import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.alertDue
 import dev.ahmedashraaff.daftar.data.answerAbout
 import dev.ahmedashraaff.daftar.data.isUncheckedIncome
+import dev.ahmedashraaff.daftar.data.plans
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.model.Models
 import dev.ahmedashraaff.daftar.model.ReadWorker
+import dev.ahmedashraaff.daftar.notify.BillWorker
 import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.Notifications
 import dev.ahmedashraaff.daftar.online.ModelDownloads
@@ -59,6 +62,7 @@ class DaftarApp : Application() {
         CatchUpWorker.runDaily(this)
         RateWorker.runDaily(this)
         CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
+        BillWorker.schedule(this)
         scope.launch { HomeWidget.follow(this@DaftarApp) }
     }
 
@@ -72,7 +76,9 @@ class DaftarApp : Application() {
         database.books().row(id).first()?.takeIf { it.transaction.state != TransactionState.CONFIRMED }?.let { row ->
             val isAsked = row.transaction.isUncheckedIncome &&
                 database.books().moneyIn().first().answerAbout(row.transaction.merchant) != TransactionType.INCOME
-            notifications.review(row, isAsked)
+            val plan = database.books().plans().first().firstOrNull { plan -> plan.paid.any { it.payment.transactionId == id } }
+            val expected = plan?.takeIf { !it.isVarying }?.paid?.first { it.payment.transactionId == id }?.payment?.expectedMinor
+            notifications.review(row, isAsked, expected.takeIf { it != row.transaction.amountMinor })
         }
         checkBudgets()
     }
@@ -83,7 +89,7 @@ class DaftarApp : Application() {
         val budgets = books.budgets().first().ifEmpty { return }
         val month = YearMonth.now()
         val rows = books.rows(month.startMillis(), month.plusMonths(1).startMillis()).first()
-        val totals = totalsOf(rows.map { it.transaction }, cash = null)
+        val totals = totalsOf(rows.map { it.transaction }, cash = null, shares = sharesOf(books.repayments().first()))
         val categories = books.categories().first()
         val resources = inChosenLanguage().resources
         budgets.forEach { budget ->

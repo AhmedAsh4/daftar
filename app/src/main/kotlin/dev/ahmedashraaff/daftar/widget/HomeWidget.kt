@@ -24,6 +24,7 @@ import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.Theme
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.inChosenLanguage
 import dev.ahmedashraaff.daftar.ui.MainActivity
@@ -110,8 +111,8 @@ class HomeWidget : AppWidgetProvider() {
             val books = app.database.books()
             val month = YearMonth.from(today)
             emitAll(combine(
-                books.rows(month.minusMonths(1).startMillis(), month.plusMonths(1).startMillis()), books.categories(), books.budgets(),
-            ) { rows, categories, budgets -> widgetFace(rows.map { it.transaction }, categories, budgets, today) })
+                books.rows(month.minusMonths(1).startMillis(), month.plusMonths(1).startMillis()), books.categories(), books.budgets(), books.repayments(),
+            ) { rows, categories, budgets, links -> widgetFace(rows.map { it.transaction }, categories, budgets, sharesOf(links), today) })
         }.catch { e ->
             Log.e("Daftar", "Could not read for the widget: ${e.javaClass.simpleName}")
             emit(null)

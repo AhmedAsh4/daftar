@@ -21,8 +21,9 @@ data class Totals(
     val foreignSpending: Map<String, Long>,
 )
 
-fun totalsOf(transactions: List<Transaction>, cash: Account?): Totals {
-    val counted = transactions.filter { it.state == TransactionState.UNREVIEWED || it.state == TransactionState.CONFIRMED }
+/** [shares] are all there are, because money back in one month can repay a purchase of another. */
+fun totalsOf(transactions: List<Transaction>, cash: Account?, shares: List<Share>): Totals {
+    val counted = transactions.filter { it.isCounted }
     val spending = counted.filter { it.type == TransactionType.EXPENSE || it.type == TransactionType.REFUND }
     // A possible duplicate is left out: the payment it may repeat is already counted.
     val unchecked = transactions.filter {
@@ -31,17 +32,23 @@ fun totalsOf(transactions: List<Transaction>, cash: Account?): Totals {
     val oldWithdrawals = counted.filter {
         it.type == TransactionType.TRANSFER && cash != null && it.otherAccountId == cash.id && it.time < cash.openingAt
     }
+    val ids = counted.mapTo(mutableSetOf()) { it.id }
+    // Money back leaves its own category and month, and lowers those of the purchase.
+    val moved = shares.flatMap { listOf(it.refund to it.egpMinor, it.purchase to -it.egpMinor) }.filter { (side) -> side.id in ids }
+    val spent = (spending.map { it to it.sign * it.egpOrZero() } + moved).map { (transaction, minor) -> transaction.categoryId to minor }
     return Totals(
-        spentMinor = spending.sumOf { it.sign * it.egpOrZero() },
+        spentMinor = spent.sumOf { it.second },
         receivedMinor = counted.filter { it.type == TransactionType.INCOME }.sumOf { it.egpOrZero() },
         uncountedMinor = unchecked.sumOf { it.egpOrZero() },
         uncountedCount = unchecked.size,
         cashNotItemisedMinor = oldWithdrawals.sumOf { it.egpOrZero() },
-        byCategory = spending.groupBy { it.categoryId }.mapValues { (_, all) -> all.sumOf { it.sign * it.egpOrZero() } },
+        byCategory = spent.groupBy({ it.first }, { it.second }).mapValues { (_, all) -> all.sum() },
         foreignSpending = spending.filter { it.egpMinor() == null }.groupBy { it.currency }
             .mapValues { (_, all) -> all.sumOf { it.sign * it.amountMinor } },
     )
 }
+
+val Transaction.isCounted get() = state == TransactionState.UNREVIEWED || state == TransactionState.CONFIRMED
 
 private val Transaction.sign get() = if (type == TransactionType.REFUND) -1 else 1
 
