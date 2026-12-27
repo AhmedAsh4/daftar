@@ -52,6 +52,7 @@ import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.digitsOf
 import dev.ahmedashraaff.daftar.data.dueThisMonth
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
@@ -84,6 +85,7 @@ fun HomeScreen(month: YearMonth, onMonth: (YearMonth) -> Unit, open: (String) ->
     } else {
         emptyList()
     }
+    val links = observe { repayments() }
     val accounts = observe { accounts() }
     val toReview = observe { toReview() }.orEmpty().size
     val unsure = observe { unsureSenders() }.orEmpty().sumOf { it.count }
@@ -99,17 +101,18 @@ fun HomeScreen(month: YearMonth, onMonth: (YearMonth) -> Unit, open: (String) ->
         },
         floatingButton = { AddButton { open(Screen.edit(0)) } },
     ) { padding ->
-        if (rows == null || before == null || accounts == null || plans == null || budgets == null || categories == null || rates == null) {
+        if (rows == null || before == null || links == null || accounts == null || plans == null || budgets == null || categories == null || rates == null) {
             return@Page
         }
         val cash = accounts.cash()
-        val totals = totalsOf(rows.map { it.transaction }, cash?.account)
+        val shares = sharesOf(links)
+        val totals = totalsOf(rows.map { it.transaction }, cash?.account, shares)
         val board = Board(
             month = month,
             today = today,
             totals = totals,
             rows = rows,
-            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null).spentMinor,
+            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null, shares = shares).spentMinor,
             accounts = accounts,
             dueMinor = plans.dueThisMonth(today),
             owedMinor = plans.sumOf { it.leftMinor(today) },

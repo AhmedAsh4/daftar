@@ -18,11 +18,13 @@ import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Installment
 import dev.ahmedashraaff.daftar.data.Outcome
+import dev.ahmedashraaff.daftar.data.Repayment
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
@@ -68,7 +70,10 @@ class BooksTest {
 
     private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows().first() }
     private fun row(id: Long) = rows().single { it.transaction.id == id }
-    private fun spent() = totalsOf(rows().map { it.transaction }, null).spentMinor
+    private fun totals(cash: Account? = null) = runBlocking {
+        totalsOf(rows().map { it.transaction }, cash, sharesOf(database.books().repayments().first()))
+    }
+    private fun spent() = totals().spentMinor
     private fun messages(outcome: Outcome) = runBlocking { database.books().messages(outcome).first() }
     private fun cash() = runBlocking { database.books().accounts().first().cash()!! }
 
@@ -126,7 +131,7 @@ class BooksTest {
         val more = received("7.00", 45, from = "OTHER Q*****")
         assertEquals(TransactionType.INCOME, row(more).transaction.type)
         assertEquals(24550L - 12500, spent())
-        assertEquals(3700L, totalsOf(rows().map { it.transaction }, null).receivedMinor)
+        assertEquals(3700L, totals().receivedMinor)
     }
 
     @Test
@@ -189,7 +194,7 @@ class BooksTest {
         message("تم خصم 1500.00 جم من حساب ***2468 يوم 15/03  - سحب banki ATM  يمكنك متابعة الرصيد المتاح جم 420.00", "CA-Egypt")
         corrections.save(corrections.cashAccount().copy(openingBalanceMinor = 20000, openingAt = start.toEpochMilli() + 86_400_000))
         assertEquals(20000L, cash().balanceMinor)
-        assertEquals(150000, totalsOf(rows().map { it.transaction }, cash().account).cashNotItemisedMinor)
+        assertEquals(150000, totals(cash().account).cashNotItemisedMinor)
     }
 
     @Test
@@ -339,6 +344,7 @@ class BooksTest {
         message(purchase, "CA-Egypt")
         // What the first version left behind: no such table, and its own version and fingerprint.
         database.openHelper.writableDatabase.run {
+            execSQL("DROP TABLE repayments")
             execSQL("DROP TABLE installments")
             execSQL("UPDATE room_master_table SET identity_hash = 'abea0605c78a3d4d24902051d5608e72'")
             version = 1
@@ -348,6 +354,66 @@ class BooksTest {
         assertEquals(24550L, spent())
         database.books().save(Installment(name = "Fridge", monthlyMinor = 100_000, firstDay = 20_000, months = 3))
         assertEquals("Fridge", database.books().installments().first().single().name)
+    }
+
+    @Test
+    fun aPaybackLowersThePurchaseItRepaysAndFollowsIt() = runBlocking {
+        val dinner = corrections.add(Edit(50000, accountId = null, merchant = "TEST GRILL", categoryId = 2, time = start.toEpochMilli()))
+        val first = received("100.00", 10)
+        val second = received("150.00", 20)
+        corrections.settleReceived(first, isPaidBack = true)
+        assertEquals(mapOf<Long?, Long>(2L to 50000, 15L to -25000), totals().byCategory)
+        corrections.repay(first, setOf(dinner))
+        corrections.repay(second, setOf(dinner))
+        assertEquals(mapOf<Long?, Long>(2L to 25000, 15L to 0), totals().byCategory)
+        assertEquals(25000L, spent())
+
+        corrections.edit(dinner, Edit(50000, accountId = null, merchant = "TEST GRILL", categoryId = 14, time = start.toEpochMilli()))
+        assertEquals(25000L, totals().byCategory[14])
+        // A purchase that did not happen cannot be repaid. Its links wait in case it did after all.
+        corrections.dismiss(listOf(dinner))
+        assertEquals(mapOf<Long?, Long>(15L to -25000), totals().byCategory)
+        corrections.restore(dinner)
+        assertEquals(25000L, totals().byCategory[14])
+        corrections.repay(first, emptySet())
+        assertEquals(mapOf<Long?, Long>(14L to 35000, 15L to -10000), totals().byCategory)
+        corrections.undo(listOf(dinner))
+        assertTrue(database.books().repayments().first().isEmpty())
+        assertEquals(-25000L, spent())
+    }
+
+    @Test
+    fun repaymentsMoveAlongWhenTransactionsAreMerged() = runBlocking {
+        fun add(amount: Long, type: TransactionType) = runBlocking { corrections.add(Edit(amount, type = type, accountId = null, time = start.toEpochMilli())) }
+        val (one, two) = List(2) { add(10000, TransactionType.EXPENSE) }
+        val (back, again) = List(2) { add(4000, TransactionType.REFUND) }
+        corrections.repay(back, setOf(one, two))
+        corrections.repay(again, setOf(two))
+        corrections.merge(one, two)
+        fun links() = runBlocking { database.books().repayments().first() }.map { it.link }.toSet()
+        assertEquals(setOf(Repayment(back, one), Repayment(again, one)), links())
+        corrections.merge(again, back)
+        assertEquals(setOf(Repayment(again, one)), links())
+        // Money back cannot repay itself.
+        corrections.merge(again, one)
+        assertTrue(links().isEmpty())
+    }
+
+    @Test
+    fun dataFromBeforeRepaymentsIsKept() = runBlocking {
+        message(purchase, "CA-Egypt")
+        database.openHelper.writableDatabase.run {
+            execSQL("DROP TABLE repayments")
+            execSQL("UPDATE room_master_table SET identity_hash = '06d0665ca6d22fb79668efdaaf37f7b6'")
+            version = 2
+        }
+        database.close()
+        database = DaftarDatabase.open(context)
+        assertEquals(24550L, spent())
+        corrections = Corrections(database)
+        val back = corrections.add(Edit(4550, type = TransactionType.REFUND, accountId = null, time = start.toEpochMilli()))
+        corrections.repay(back, setOf(rows().first { it.transaction.id != back }.transaction.id))
+        assertEquals(1, database.books().repayments().first().size)
     }
 
     @Test

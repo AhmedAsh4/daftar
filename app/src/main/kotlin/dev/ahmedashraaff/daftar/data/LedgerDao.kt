@@ -13,6 +13,7 @@ interface LedgerDao {
     @Insert suspend fun insert(account: Account): Long
     @Insert suspend fun insert(transaction: Transaction): Long
     @Insert suspend fun insert(message: Message): Long
+    @Insert suspend fun insert(repayment: Repayment)
     @Update suspend fun update(account: Account)
     @Update suspend fun update(transaction: Transaction)
     @Update suspend fun update(message: Message)
@@ -74,6 +75,16 @@ interface LedgerDao {
 
     @Query("UPDATE transactions SET duplicateOfId = :to WHERE duplicateOfId = :from")
     suspend fun moveDuplicates(from: Long, to: Long)
+
+    @Query("DELETE FROM repayments WHERE refundId = :refundId")
+    suspend fun deleteRepayments(refundId: Long)
+
+    // What cannot move is there already, or would repay itself. It goes when its old transaction does.
+    @Query("UPDATE OR IGNORE repayments SET refundId = :to WHERE refundId = :from AND purchaseId != :to")
+    suspend fun moveRefund(from: Long, to: Long)
+
+    @Query("UPDATE OR IGNORE repayments SET purchaseId = :to WHERE purchaseId = :from AND refundId != :to")
+    suspend fun movePurchase(from: Long, to: Long)
 
     @Query("SELECT * FROM messages WHERE id = :id")
     suspend fun message(id: Long): Message?

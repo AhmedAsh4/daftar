@@ -31,6 +31,7 @@ import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Budget
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.OVERALL
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
@@ -41,14 +42,15 @@ import java.time.YearMonth
 fun BudgetsScreen(month: YearMonth, onMonth: (YearMonth) -> Unit) {
     val resources = LocalContext.current.resources
     val rows = observe(month) { rows(month.startMillis(), month.plusMonths(1).startMillis()) }
+    val links = observe { repayments() }
     val categories = observe { categories() }
     val budgets = observe { budgets() }
     var editing by remember { mutableStateOf<Pair<Long, String>?>(null) }
     val whole = stringResource(R.string.whole_month)
 
     Page(stringResource(R.string.budgets)) { padding ->
-        if (rows == null || categories == null || budgets == null) return@Page
-        val totals = totalsOf(rows.map { it.transaction }, cash = null)
+        if (rows == null || links == null || categories == null || budgets == null) return@Page
+        val totals = totalsOf(rows.map { it.transaction }, cash = null, shares = sharesOf(links))
         fun limit(id: Long) = budgets.firstOrNull { it.categoryId == id }
         fun spent(id: Long) = totals.spentOn(limit(id) ?: Budget(id, 0), categories)
         val lines = categories.filter { it.parentId == null }.sortedByDescending { spent(it.id) }.flatMap { parent ->

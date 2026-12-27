@@ -44,6 +44,14 @@ class Corrections(private val database: DaftarDatabase) {
         same.map { it.id }
     }
 
+    /** Money back [id] repays [purchaseIds] and nothing else. With none, it lowers its own category again. */
+    suspend fun repay(id: Long, purchaseIds: Set<Long>) = database.withTransaction {
+        val refund = dao.transaction(id)?.takeIf { it.type == TransactionType.REFUND } ?: return@withTransaction
+        dao.deleteRepayments(id)
+        purchaseIds.filter { dao.transaction(it)?.type == TransactionType.EXPENSE }.forEach { dao.insert(Repayment(id, it)) }
+        if (refund.state == TransactionState.UNREVIEWED) dao.update(refund.copy(state = TransactionState.CONFIRMED))
+    }
+
     suspend fun add(edit: Edit): Long = database.withTransaction {
         val blank = Transaction(
             accountId = null, amountMinor = 0, currency = edit.currency, type = edit.type,

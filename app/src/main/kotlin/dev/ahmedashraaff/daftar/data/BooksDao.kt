@@ -53,6 +53,11 @@ interface BooksDao {
     @Query(MONEY_IN)
     fun moneyIn(): Flow<List<Transaction>>
 
+    /** Every link, for [sharesOf]. There are only as many as paybacks the user has matched. */
+    @androidx.room.Transaction
+    @Query("SELECT * FROM repayments")
+    fun repayments(): Flow<List<Repaid>>
+
     @Query("$ROWS WHERE t.id = :id")
     fun row(id: Long): Flow<TransactionRow?>
 
