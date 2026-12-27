@@ -560,9 +560,11 @@ fun CategoryIcon(category: Category) = RoundIcon(category.image, readable(catego
 
 val Category.image: ImageVector get() = CATEGORY_ICONS[icon] ?: Icons.Filled.MoreHoriz
 
-/** Category colours were picked for white; on ink they need more light. */
 @Composable
-fun readable(color: Int): Color = if (isDark) lerp(Color(color), Color.White, 0.4f) else Color(color)
+fun readable(color: Int): Color = if (isDark) onDark(color) else Color(color)
+
+/** Category colours were picked for white; on ink they need more light. */
+fun onDark(color: Int): Color = lerp(Color(color), Color.White, 0.4f)
 
 val CATEGORY_ICONS: Map<String, ImageVector> = linkedMapOf(
     "cart" to Icons.Filled.ShoppingCart, "food" to Icons.Filled.Restaurant, "car" to Icons.Filled.DirectionsCar,

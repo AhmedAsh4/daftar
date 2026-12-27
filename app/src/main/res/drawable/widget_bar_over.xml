@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <corners android:radius="4dp" />
+            <solid android:color="?attr/widgetTrack" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <!-- Scaled and not clipped, so its end stays round. -->
+        <scale android:scaleGravity="left" android:scaleWidth="100%">
+            <shape>
+                <corners android:radius="4dp" />
+                <solid android:color="?attr/widgetBad" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

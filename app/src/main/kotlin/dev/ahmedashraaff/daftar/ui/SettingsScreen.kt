@@ -50,6 +50,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
     var isCheckInOn by remember { mutableStateOf(settings.isCheckInOn) }
     var checkInAt by remember { mutableStateOf(settings.checkInAt) }
     var isLocked by remember { mutableStateOf(settings.isLocked) }
+    var showsWidgetAmounts by remember { mutableStateOf(settings.showsWidgetAmounts) }
     var dialog by remember { mutableStateOf<Int?>(null) }
     val needsPin = !context.getSystemService(KeyguardManager::class.java).isDeviceSecure
 
@@ -94,6 +95,12 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
                     (activity as? MainActivity)?.authenticate {
                         isLocked = wanted
                         activity.setLocked(wanted)
+                    }
+                }
+                if (isLocked) {
+                    Toggle(stringResource(R.string.show_widget_amounts), showsWidgetAmounts) {
+                        showsWidgetAmounts = it
+                        settings.showsWidgetAmounts = it
                     }
                 }
             }

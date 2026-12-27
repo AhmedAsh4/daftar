@@ -28,13 +28,15 @@ import dev.ahmedashraaff.daftar.notify.Notifications
 import dev.ahmedashraaff.daftar.online.ModelDownloads
 import dev.ahmedashraaff.daftar.online.RateWorker
 import dev.ahmedashraaff.daftar.ui.name
-import java.time.Duration
-import java.time.Instant
-import java.time.YearMonth
+import dev.ahmedashraaff.daftar.widget.HomeWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
+import java.time.YearMonth
 
 class DaftarApp : Application() {
 
@@ -61,6 +63,7 @@ class DaftarApp : Application() {
         RateWorker.runDaily(this)
         CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
         BillWorker.schedule(this)
+        scope.launch { HomeWidget.follow(this@DaftarApp) }
     }
 
     /** Records a message and tells the user about it, unless it is old news. */
