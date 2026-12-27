@@ -106,4 +106,30 @@ class RepaymentsTest {
         assertEquals(30000, totals.spentMinor)
         assertEquals(mapOf<Long?, Long>(2L to 30000, people to 0), totals.byCategory)
     }
+
+    @Test
+    fun `picking purchases shows what they would cost`() {
+        val (dinner, coffee) = purchase(1, 40000) to purchase(2, 10000)
+        val sara = back(3, 10000)
+        val omar = back(4, 15000)
+        val saved = sara repays listOf(coffee)
+        val picked = sharesOf(saved.with(listOf(sara, omar), listOf(dinner)))
+        assertEquals(15000L, dinner.costMinor(picked))
+        assertEquals(10000L, coffee.costMinor(picked))
+        assertEquals(emptyList<Repaid>(), saved.with(listOf(sara), emptyList()))
+        // Income becomes money back once a purchase is picked.
+        val received = omar.copy(type = TransactionType.INCOME, state = TransactionState.UNREVIEWED)
+        assertEquals(25000L, dinner.costMinor(sharesOf(saved.with(listOf(received), listOf(dinner)))))
+        assertEquals(null, purchase(5, 1000, currency = "USD").costMinor(picked))
+    }
+
+    @Test
+    fun `the newest purchase before the payback comes first`() {
+        val all = (1L..6L).map { purchase(it, 10000) } + back(7, 500) + purchase(8, 100, state = TransactionState.DISMISSED) + purchase(9, 100, currency = "USD")
+        assertEquals(listOf(4L, 3L, 2L, 1L, 5L, 6L), all.repayable(4, emptyList(), emptySet()).map { it.id })
+        val others = sharesOf(back(7, 10000) repays listOf(all[3])) + sharesOf(back(10, 9999) repays listOf(all[2]))
+        assertEquals(listOf(3L, 2L, 1L, 5L, 6L), all.repayable(4, others, emptySet()).map { it.id })
+        // What was picked before can always be unpicked.
+        assertEquals(listOf(4L, 3L, 2L, 1L, 5L, 6L), all.repayable(4, others, setOf(4)).map { it.id })
+    }
 }

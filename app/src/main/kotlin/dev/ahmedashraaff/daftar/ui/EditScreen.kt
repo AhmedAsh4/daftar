@@ -60,9 +60,15 @@ import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Message
+import dev.ahmedashraaff.daftar.data.PEOPLE_ID
+import dev.ahmedashraaff.daftar.data.Repaid
+import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.costMinor
+import dev.ahmedashraaff.daftar.data.egpMinor
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.notify.readCashReply
 import java.time.Duration
 import java.time.Instant
@@ -82,7 +88,8 @@ val CURRENCIES = listOf("EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR", 
 fun EditScreen(id: Long, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val accounts = observe { accounts() }?.map { it.account } ?: return
     val categories = observe { categories() } ?: return
-    if (id == 0L) return Form(null, emptyList(), accounts, categories, onBack) { _, _ -> }
+    val links = observe { repayments() } ?: return
+    if (id == 0L) return Form(null, emptyList(), accounts, categories, links, onBack) { _, _ -> }
     val app = LocalApp.current
     // Outlives the form, which goes away as soon as its transaction has become part of the other one.
     val scope = rememberCoroutineScope()
@@ -97,7 +104,7 @@ fun EditScreen(id: Long, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val found = observe(id) { row(id).map { listOfNotNull(it) } } ?: return
     val messages = observe(id) { messages(id) } ?: return
     val row = found.firstOrNull() ?: return Missing(onBack)
-    Form(row, messages, accounts, categories, onBack, merge)
+    Form(row, messages, accounts, categories, links, onBack, merge)
 }
 
 @Composable
@@ -106,6 +113,7 @@ private fun Form(
     messages: List<Message>,
     accounts: List<Account>,
     categories: List<Category>,
+    links: List<Repaid>,
     onBack: () -> Unit,
     merge: (keep: Long, other: Long) -> Unit,
 ) {
@@ -125,11 +133,13 @@ private fun Form(
     var merchant by rememberSaveable { mutableStateOf(old?.merchant.orEmpty()) }
     var categoryId by rememberSaveable { mutableStateOf(old?.categoryId) }
     var time by rememberSaveable { mutableStateOf(old?.time ?: System.currentTimeMillis()) }
+    val linked = remember { links.filter { it.link.refundId == old?.id }.map { it.link.purchaseId } }
+    var purchaseIds by rememberSaveable { mutableStateOf(linked) }
     var isLeaving by remember { mutableStateOf(false) }
 
     val amountMinor = readAmount(amount, currency)?.takeIf { it > 0 }
-    val edit = amountMinor?.let { Edit(it, currency, type, accountId, otherId, merchant, categoryId, time) }
-    val isChanged = if (old == null) amount.isNotBlank() || merchant.isNotBlank() else edit != old.toEdit()
+    val edit = amountMinor?.let { Edit(it, currency, type, accountId, otherId, merchant, categoryId, time, purchaseIds.toSet()) }
+    val isChanged = if (old == null) amount.isNotBlank() || merchant.isNotBlank() else edit != old.toEdit(linked.toSet())
     val leave = { if (isChanged) isLeaving = true else onBack() }
     BackHandler(isChanged) { leave() }
     if (isLeaving) Ask(stringResource(R.string.discard_changes), stringResource(R.string.discard), onBack) { isLeaving = false }
@@ -172,7 +182,11 @@ private fun Form(
                 type = new
             }
         }
-        KeypadAmount(amount, { amount = it }, currency) { picking = Picking.CURRENCY }
+        Column {
+            KeypadAmount(amount, { amount = it }, currency) { picking = Picking.CURRENCY }
+            val cost = remember(links, old) { old?.costMinor(sharesOf(links)) }
+            if (type == TransactionType.EXPENSE && cost != null && cost != old?.egpMinor()) Yours(cost, Modifier.align(Alignment.CenterHorizontally))
+        }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AccountPick(accounts.firstOrNull { it.id == accountId }, stringResource(if (isMove) R.string.from_account else R.string.account)) { picking = Picking.ACCOUNT }
             when {
@@ -193,7 +207,10 @@ private fun Form(
         Block {
             if (!isMove) FieldLine(stringResource(if (isReceived) R.string.from_account else R.string.where), merchant, { merchant = it })
             if (type == TransactionType.REFUND) {
-                ValueLine(stringResource(R.string.category), categories.firstOrNull { it.id == categoryId }?.name(resources).orEmpty()) { picking = Picking.CATEGORY }
+                val names = observe(purchaseIds) { rowsOf(purchaseIds) }.orEmpty().map { it.title(resources) }
+                val category = categories.firstOrNull { it.id == categoryId && it.id != PEOPLE_ID }?.name(resources).orEmpty()
+                val value = if (purchaseIds.isEmpty()) category else names.joinToString(stringResource(R.string.list_comma)) { isolate(it) }
+                ValueLine(stringResource(R.string.pays_back), value) { picking = Picking.PURCHASES }
             }
             DateLine(stringResource(R.string.date), time) { time = it }
             if (messages.isNotEmpty() && !isGuess) {
@@ -217,7 +234,14 @@ private fun Form(
         Picking.KIND -> PickSheet(
             null, listOf(TransactionType.INCOME, TransactionType.REFUND), type,
             { stringResource(if (it == TransactionType.REFUND) R.string.paying_me_back else R.string.income) }, close,
-        ) { type = it }
+        ) { type = it; if (it == TransactionType.REFUND && purchaseIds.isEmpty()) picking = Picking.PURCHASES }
+        Picking.PURCHASES -> {
+            val refund = Transaction(
+                old?.id ?: 0, accountId, null, amountMinor ?: 0, currency, old?.egpRateMicros?.takeIf { currency == old.currency },
+                TransactionType.REFUND, merchant.trim(), categoryId, time, TransactionState.CONFIRMED,
+            )
+            PaybackSheet(listOf(refund), purchaseIds.toSet(), close, { categoryId = it; purchaseIds = emptyList() }) { purchaseIds = it.toList() }
+        }
         Picking.CATEGORY -> CategorySheet(categories, categoryId, close) { categoryId = it }
         Picking.MESSAGES -> Sheet(close, stringResource(R.string.message)) {
             Column(
@@ -230,10 +254,10 @@ private fun Form(
 }
 
 /** What the form is asking for in a sheet. */
-private enum class Picking { CURRENCY, ACCOUNT, OTHER, KIND, CATEGORY, MESSAGES }
+private enum class Picking { CURRENCY, ACCOUNT, OTHER, KIND, CATEGORY, PURCHASES, MESSAGES }
 
-private fun dev.ahmedashraaff.daftar.data.Transaction.toEdit() =
-    Edit(amountMinor, currency, type, accountId, otherAccountId, merchant.orEmpty(), categoryId, time)
+private fun Transaction.toEdit(purchaseIds: Set<Long>) =
+    Edit(amountMinor, currency, type, accountId, otherAccountId, merchant.orEmpty(), categoryId, time, purchaseIds)
 
 /** The kinds of transaction side by side, the picked one raised. */
 @Composable

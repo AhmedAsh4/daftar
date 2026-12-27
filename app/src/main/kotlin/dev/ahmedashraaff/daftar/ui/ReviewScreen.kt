@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
+import dev.ahmedashraaff.daftar.data.PEOPLE_ID
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
@@ -67,6 +68,9 @@ fun ReviewScreen(open: (String) -> Unit) {
     val received = observe { moneyIn() }
     val currencies = observe { foreignCurrencies() }
     val rates = observe { rates() }
+    val unmatched = observe { unmatchedRefunds(PEOPLE_ID) }
+    // The money back that the sheet asks about.
+    var matching by remember { mutableStateOf<List<TransactionRow>?>(null) }
 
     /** Does what was answered about [some], and offers to put them back the way they were. */
     fun answer(name: Int, some: List<TransactionRow>, work: suspend DaftarApp.() -> Unit) {
@@ -85,14 +89,14 @@ fun ReviewScreen(open: (String) -> Unit) {
     fun dismiss(some: List<TransactionRow>) = answer(R.string.not_a_payment, some) { corrections.dismiss(some.map { it.transaction.id }) }
 
     Page(stringResource(R.string.review), snackbar = snackbar) { padding ->
-        if (rows == null || received == null || currencies == null || rates == null) return@Page
+        if (rows == null || received == null || currencies == null || rates == null || unmatched == null) return@Page
         val byId = rows.associateBy { it.transaction.id }
         val asked = remember(received) { received.toAskAbout() }.map { all -> all.mapNotNull { byId[it.id] } }.filter { it.isNotEmpty() }
-        val (unchecked, counted) = (rows - asked.flatten().toSet()).partition { it.transaction.state == TransactionState.NEEDS_CHECK }
+        val (unchecked, counted) = (rows - asked.flatten().toSet() - unmatched.toSet()).partition { it.transaction.state == TransactionState.NEEDS_CHECK }
         val (doubles, guesses) = unchecked.partition { it.transaction.duplicateOfId != null }
         val (old, new) = guesses.partition { it.isHistory }
         val unpriced = currencies - rates.map { it.currency }.toSet()
-        if (rows.isEmpty() && unpriced.isEmpty()) return@Page Nothing()
+        if (rows.isEmpty() && unpriced.isEmpty() && unmatched.isEmpty()) return@Page Nothing()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -100,7 +104,8 @@ fun ReviewScreen(open: (String) -> Unit) {
             items(doubles, key = { it.transaction.id }) { Double(it, open) }
             items(asked, key = { "received ${it.last().transaction.id}" }) { some ->
                 Received(some, open) { isPaidBack ->
-                    answer(if (isPaidBack) R.string.paying_me_back else R.string.income, some) { corrections.settleReceived(some.first().transaction.id, isPaidBack) }
+                    if (isPaidBack) matching = some
+                    else answer(R.string.income, some) { corrections.settleReceived(some.first().transaction.id, isPaidBack = false) }
                 }
             }
             items(new, key = { it.transaction.id }) { row -> Guess(row, open, { dismiss(listOf(row)) }) { name, work -> answer(name, listOf(row), work) } }
@@ -114,12 +119,24 @@ fun ReviewScreen(open: (String) -> Unit) {
             items(unpriced, key = { "rate $it" }) { currency ->
                 Card(stringResource(R.string.no_rate_for, currencyName(currency, resources))) { Answers(R.string.exchange_rates, { open(Screen.RATES) }) }
             }
+            if (unmatched.isNotEmpty()) {
+                item(key = "unmatched") {
+                    Card(stringResource(R.string.what_was_paid_back)) { Rows(unmatched, atFirst = 3) { matching = listOf(it) } }
+                }
+            }
             if (counted.isNotEmpty()) {
                 item(key = "counted") {
                     Counted(counted, open) { answer(R.string.confirm_all, counted) { corrections.confirm(counted.map { it.transaction.id }) } }
                 }
             }
         }
+    }
+    matching?.let { some ->
+        val ids = some.map { it.transaction.id }
+        PaybackSheet(
+            some.map { it.transaction }, emptySet(), { matching = null },
+            onCategory = { answer(R.string.refund, some) { corrections.repay(ids, emptySet(), it) } },
+        ) { answer(R.string.refund, some) { corrections.repay(ids, it) } }
     }
 }
 
@@ -253,7 +270,7 @@ private fun Group(question: String, title: String, rows: List<TransactionRow>, o
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Card(question) {
         Subject(title, pluralStringResource(R.plurals.payments, rows.size, rows.size.toString())) { isOpen = !isOpen }
-        if (isOpen) Rows(rows, open)
+        if (isOpen) Rows(rows) { open(Screen.edit(it.transaction.id)) }
         answers()
     }
 }
@@ -261,16 +278,16 @@ private fun Group(question: String, title: String, rows: List<TransactionRow>, o
 /** What is counted already, to look over. */
 @Composable
 private fun Counted(rows: List<TransactionRow>, open: (String) -> Unit, onConfirm: () -> Unit) = Card(stringResource(R.string.already_counted)) {
-    Rows(rows, open, atFirst = 3)
+    Rows(rows, atFirst = 3) { open(Screen.edit(it.transaction.id)) }
     Answers(R.string.confirm_all, onConfirm)
 }
 
 /** The rows of a card, more of them with each tap, because a card is made whole however long it is. */
 @Composable
-private fun Rows(rows: List<TransactionRow>, open: (String) -> Unit, atFirst: Int = 10) {
+private fun Rows(rows: List<TransactionRow>, atFirst: Int = 10, onClick: (TransactionRow) -> Unit) {
     var count by rememberSaveable { mutableIntStateOf(atFirst) }
     Column {
-        rows.take(count).forEach { row -> TransactionLine(row, isSameDay = false, onClick = { open(Screen.edit(row.transaction.id)) }) }
+        rows.take(count).forEach { row -> TransactionLine(row, isSameDay = false, onClick = { onClick(row) }) }
         if (rows.size > count) Line(stringResource(R.string.more_of_them, isolate((rows.size - count).toString())), color = soft, onClick = { count += 20 })
     }
 }

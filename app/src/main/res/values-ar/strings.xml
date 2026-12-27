@@ -132,6 +132,11 @@
     <string name="was_it_a_payment">هل كانت هذه دفعة؟</string>
     <string name="paid_back_or_income">ردّ لأموالك أم دخل؟</string>
     <string name="paying_me_back">ردّ لأموالي</string>
+    <string name="what_did_they_pay_back">ردّ من %1$s عن ماذا؟</string>
+    <string name="what_was_paid_back">ردّ عن ماذا؟</string>
+    <string name="no_purchase">بدون دفعة</string>
+    <string name="yours">نصيبك %1$s</string>
+    <string name="pays_back">ردّ عن</string>
     <string name="income">دخل</string>
     <string name="not_a_payment">ليست دفعة</string>
     <string name="found_in_history">من رسائلك القديمة</string>

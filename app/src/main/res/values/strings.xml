@@ -132,6 +132,11 @@
     <string name="was_it_a_payment">Was this a payment?</string>
     <string name="paid_back_or_income">Paying you back, or income?</string>
     <string name="paying_me_back">Paying me back</string>
+    <string name="what_did_they_pay_back">What did %1$s pay back?</string>
+    <string name="what_was_paid_back">What was paid back?</string>
+    <string name="no_purchase">No purchase</string>
+    <string name="yours">Yours %1$s</string>
+    <string name="pays_back">Pays back</string>
     <string name="income">Income</string>
     <string name="not_a_payment">Not a payment</string>
     <string name="found_in_history">Found in your history</string>
