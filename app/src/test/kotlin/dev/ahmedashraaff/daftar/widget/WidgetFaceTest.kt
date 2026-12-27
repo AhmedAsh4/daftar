@@ -4,6 +4,7 @@ import dev.ahmedashraaff.daftar.data.Budget
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.OVERALL
 import dev.ahmedashraaff.daftar.data.STARTER_CATEGORIES
+import dev.ahmedashraaff.daftar.data.Share
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
@@ -24,8 +25,8 @@ class WidgetFaceTest {
         time = day.atTime(0, 5).atZone(zone).toInstant().toEpochMilli(), state = TransactionState.CONFIRMED,
     )
 
-    private fun face(vararg transactions: Transaction, limit: Long = 0, day: LocalDate = today, categories: List<Category> = STARTER_CATEGORIES) =
-        widgetFace(transactions.toList(), categories, if (limit > 0) listOf(Budget(OVERALL, limit), Budget(1, 5)) else emptyList(), day, zone)
+    private fun face(vararg transactions: Transaction, limit: Long = 0, day: LocalDate = today, categories: List<Category> = STARTER_CATEGORIES, shares: List<Share> = emptyList()) =
+        widgetFace(transactions.toList(), categories, if (limit > 0) listOf(Budget(OVERALL, limit), Budget(1, 5)) else emptyList(), shares, day, zone)
 
     private fun WidgetFace.names() = top.map { (category, amount) -> category.nameEn to amount }
 
@@ -58,6 +59,16 @@ class WidgetFaceTest {
         val face = face(spent(10_00, 9, first), spent(700_00, 8, LocalDate.of(2026, 11, 20)), day = first)
         assertEquals(listOf("Health" to 10_00L, "Shopping" to 0L, "Groceries" to 0L), face.names())
         assertEquals(listOf("Groceries", "Eating out", "Transport"), face().names().map { it.first })
+    }
+
+    @Test
+    fun `counts only the user's own share of a purchase`() {
+        val dinner = spent(300_00, 2, today.minusDays(1)).copy(id = 1)
+        val payback = spent(200_00, null, type = TransactionType.REFUND).copy(id = 2)
+        val face = face(dinner, payback, shares = listOf(Share(payback, dinner, 200_00)), limit = 1000_00)
+        assertEquals(100_00, face.spentMinor)
+        assertEquals("Eating out" to 100_00L, face.names().first())
+        assertEquals(0, face.todayMinor)
     }
 
     @Test

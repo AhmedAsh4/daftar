@@ -32,6 +32,9 @@ class Imports(private val database: DaftarDatabase, private val settings: Settin
     /** Newest first. */
     val all: List<Import> get() = settings.imports.mapNotNull(Import::read).sortedByDescending { it.at }
 
+    /** Whether transaction [id] came from a file. */
+    operator fun contains(id: Long) = all.any { id in it }
+
     suspend fun ownRecord(): OwnRecord = database.withTransaction {
         val imports = all
         ownRecord(dao.transactions(), dao.idsWithMessages().toSet()) { id -> imports.any { id in it } }
@@ -70,6 +73,7 @@ class Imports(private val database: DaftarDatabase, private val settings: Settin
     /** Takes back everything [import] added. A payment that a bank message has joined since then stays. */
     suspend fun remove(import: Import) {
         database.withTransaction {
+            dao.keepBillsPaid(import.firstId, import.lastId)
             dao.deleteWithoutMessages(import.firstId, import.lastId)
             import.accountIds.forEach { id -> if (!dao.isUsed(id)) dao.account(id)?.let { dao.delete(it) } }
         }

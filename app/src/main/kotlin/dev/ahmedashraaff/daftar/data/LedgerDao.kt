@@ -81,6 +81,15 @@ interface LedgerDao {
     @Query("SELECT DISTINCT transactionId FROM messages WHERE transactionId IS NOT NULL")
     suspend fun idsWithMessages(): List<Long>
 
+    /** A bill paid by a payment that is about to go stays paid. Otherwise it would be asked about or written down again. */
+    @Query(
+        """
+        UPDATE bill_payments SET transactionId = NULL WHERE transactionId BETWEEN :first AND :last
+            AND transactionId NOT IN (SELECT transactionId FROM messages WHERE transactionId IS NOT NULL)
+        """,
+    )
+    suspend fun keepBillsPaid(first: Long, last: Long)
+
     @Query(
         """
         DELETE FROM transactions WHERE id BETWEEN :first AND :last
@@ -93,6 +102,7 @@ interface LedgerDao {
         """
         SELECT EXISTS (SELECT 1 FROM transactions WHERE accountId = :accountId OR otherAccountId = :accountId)
             OR EXISTS (SELECT 1 FROM account_links WHERE accountId = :accountId)
+            OR EXISTS (SELECT 1 FROM bills WHERE accountId = :accountId)
         """,
     )
     suspend fun isUsed(accountId: Long): Boolean
