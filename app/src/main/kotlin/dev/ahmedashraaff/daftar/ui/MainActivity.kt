@@ -18,6 +18,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -26,7 +31,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
@@ -132,7 +139,10 @@ private fun LockScreen() = DaftarTheme {
     val activity = LocalActivity.current as? MainActivity
     LaunchedEffect(Unit) { activity?.unlock() }
     Surface(color = MaterialTheme.colorScheme.background) {
-        Centered { MainButton(stringResource(R.string.unlock), { activity?.unlock() }) }
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(bottom = 12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) { Logo() }
+            Buttons(stringResource(R.string.unlock), isOn = true, { activity?.unlock() }, null) {}
+        }
     }
 }
 

@@ -12,6 +12,7 @@ val Slate700 = Color(0xFF334155)
 val Slate600 = Color(0xFF475569)
 val Slate500 = Color(0xFF64748B)
 val Slate400 = Color(0xFF94A3B8)
+val Slate300 = Color(0xFFCBD5E1)
 val Slate200 = Color(0xFFE2E8F0)
 val Slate100 = Color(0xFFF1F5F9)
 val WarmIvory = Color(0xFFF8FAFC)
@@ -32,6 +33,9 @@ val SteelBlueContainerLight = Color(0xFFDBEAFE)
 val SteelBlueOnContainerLight = Color(0xFF1E3A8A)
 val SteelBlueContainerDark = Color(0xFF172554)
 
+// --- Accounts, each kind in its own colour ---
+val WalletTeal = Color(0xFF0F766E)
+
 // --- Semantic Finance Palette ---
 val IncomeEmeraldLight = Color(0xFF047857) // emerald-700, AA on ivory
 val IncomeEmeraldDark = Color(0xFF34D399)
@@ -47,6 +51,8 @@ data class DaftarSemanticColors(
     val transfer: Color,
     val pending: Color,
     val goldAsset: Color,
+    /** What is left of a ring once the named parts are drawn. */
+    val rest: Color,
 )
 
 val LightDaftarSemanticColors = DaftarSemanticColors(
@@ -55,6 +61,7 @@ val LightDaftarSemanticColors = DaftarSemanticColors(
     transfer = SteelBlueDark,
     pending = PendingTextLight,
     goldAsset = GoldAssetLight,
+    rest = Slate300,
 )
 
 val DarkDaftarSemanticColors = DaftarSemanticColors(
@@ -63,6 +70,7 @@ val DarkDaftarSemanticColors = DaftarSemanticColors(
     transfer = SteelBlueLight,
     pending = MarigoldAmberLight,
     goldAsset = GoldAssetDark,
+    rest = Slate600,
 )
 
 val LocalDaftarSemanticColors = staticCompositionLocalOf { LightDaftarSemanticColors }

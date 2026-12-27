@@ -1,17 +1,18 @@
 package dev.ahmedashraaff.daftar.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.capture.latinDigits
 import dev.ahmedashraaff.daftar.data.Installment
@@ -38,18 +40,23 @@ fun InstallmentsScreen(open: (String) -> Unit, onBack: () -> Unit) {
     val today = LocalDate.now()
     Page(stringResource(R.string.installments), onBack, { PlusButton { open(Screen.installment(0)) } }) { padding ->
         if (plans == null) return@Page
-        if (plans.isEmpty()) return@Page Centered { Text(stringResource(R.string.no_installments)) }
-        LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-            item {
-                Line(stringResource(R.string.left_to_pay)) { Amount(plans.sumOf { it.leftMinor(today) }) }
-                HorizontalDivider()
+        if (plans.isEmpty()) return@Page Centered { Text(stringResource(R.string.no_installments), color = soft) }
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Column(Modifier.padding(horizontal = 4.dp)) {
+                Text(stringResource(R.string.left_to_pay), style = MaterialTheme.typography.bodyMedium, color = soft)
+                Money(plans.sumOf { it.leftMinor(today) }, style = MaterialTheme.typography.displaySmall)
             }
-            items(plans.sortedBy { it.left(today).firstOrNull() ?: LocalDate.MAX }, key = { it.id }) { plan ->
-                val left = plan.left(today)
-                val detail = left.firstOrNull()?.let {
-                    stringResource(R.string.next_and_left, formatDate(it, locale), pluralStringResource(R.plurals.payments_left, left.size, left.size.toString()))
-                } ?: stringResource(R.string.paid_off)
-                Line(isolate(plan.name), detail = detail, onClick = { open(Screen.installment(plan.id)) }) { Amount(plan.monthlyMinor) }
+            Block {
+                plans.sortedBy { it.left(today).firstOrNull() ?: LocalDate.MAX }.forEach { plan ->
+                    val left = plan.left(today)
+                    val detail = left.firstOrNull()?.let {
+                        stringResource(R.string.next_and_left, formatDate(it, locale), pluralStringResource(R.plurals.payments_left, left.size, left.size.toString()))
+                    } ?: stringResource(R.string.paid_off)
+                    Line(isolate(plan.name), detail = detail, onClick = { open(Screen.installment(plan.id)) }) { Money(plan.monthlyMinor) }
+                }
             }
         }
     }
@@ -69,13 +76,13 @@ private fun InstallmentForm(old: Installment?, onBack: () -> Unit) {
     val once = rememberOnce()
     val zone = ZoneId.systemDefault()
     var name by rememberSaveable { mutableStateOf(old?.name.orEmpty()) }
-    var amount by rememberSaveable { mutableStateOf(old?.let { writeAmount(it.monthlyMinor) }.orEmpty()) }
+    var monthlyMinor by rememberSaveable { mutableStateOf(old?.monthlyMinor) }
     var months by rememberSaveable { mutableStateOf(old?.months?.toString().orEmpty()) }
     var first by rememberSaveable {
         mutableLongStateOf((old?.let { LocalDate.ofEpochDay(it.firstDay) } ?: LocalDate.now()).atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
     }
     var isRemoving by remember { mutableStateOf(false) }
-    val monthlyMinor = readAmount(amount)?.takeIf { it > 0 }
+    var isTypingAmount by remember { mutableStateOf(false) }
     val count = latinDigits(months).trim().toIntOrNull()?.takeIf { it in 1..MOST_MONTHS }
 
     if (isRemoving && old != null) {
@@ -85,7 +92,7 @@ private fun InstallmentForm(old: Installment?, onBack: () -> Unit) {
         ) { isRemoving = false }
     }
     FormPage(
-        old?.name?.let(::isolate) ?: stringResource(R.string.installment), onBack,
+        old?.name?.let(::isolate) ?: stringResource(R.string.new_installment), onBack,
         actions = { if (old != null) IconButton({ isRemoving = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.remove)) } },
         button = stringResource(R.string.save), isButtonOn = name.isNotBlank() && monthlyMinor != null && count != null,
         onButton = {
@@ -93,13 +100,15 @@ private fun InstallmentForm(old: Installment?, onBack: () -> Unit) {
             once { app.change { database.books().save(plan) }; onBack() }
         },
     ) {
-        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.name)) })
-        AmountField(stringResource(R.string.monthly_amount), amount, { amount = it })
-        OutlinedTextField(
-            months, { months = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.number_of_months)) },
-            isError = months.isNotBlank() && count == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        )
-        Detail(stringResource(R.string.first_payment))
-        DateField(first) { first = it }
+        Block {
+            FieldLine(stringResource(R.string.name), name, { name = it })
+            ValueLine(stringResource(R.string.monthly_amount), monthlyMinor?.let { formatMoney(it) }.orEmpty()) { isTypingAmount = true }
+            FieldLine(
+                stringResource(R.string.number_of_months), months, { months = it }, isWrong = months.isNotBlank() && count == null,
+                keyboard = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+            DateLine(stringResource(R.string.first_payment), first) { first = it }
+        }
     }
+    if (isTypingAmount) NumberSheet(stringResource(R.string.monthly_amount), monthlyMinor, onClose = { isTypingAmount = false }) { monthlyMinor = it }
 }

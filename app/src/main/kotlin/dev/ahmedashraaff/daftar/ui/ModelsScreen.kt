@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,11 +28,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.R
@@ -45,6 +41,7 @@ import dev.ahmedashraaff.daftar.model.canRunModels
 import dev.ahmedashraaff.daftar.online.Download
 import dev.ahmedashraaff.daftar.online.RECOMMENDED
 import dev.ahmedashraaff.daftar.online.SetUpWorker
+import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -53,26 +50,29 @@ import kotlinx.coroutines.withContext
 @Composable
 fun ModelsScreen(onBack: () -> Unit) = Page(stringResource(R.string.models), onBack) { padding ->
     val isAble by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { canRunModels } }
-    Column(Modifier.fillMaxSize().padding(padding)) {
+    Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp)) {
         when (isAble) {
             true -> {
-                Recommended()
-                ModelLine(ModelKind.READER, R.string.reading_model, R.string.wrong_reading_model, Icons.Filled.Sms)
-                ModelLine(ModelKind.VOICE, R.string.voice_model, R.string.wrong_voice_model, Icons.Filled.Mic)
+                Models()
+                Heading(stringResource(R.string.own_models), side = 4.dp)
+                Block {
+                    FileLine(ModelKind.READER)
+                    FileLine(ModelKind.VOICE)
+                }
             }
-            false -> Text(stringResource(R.string.models_not_possible), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
+            false -> Text(stringResource(R.string.models_not_possible), Modifier.padding(4.dp), color = soft)
             null -> {}
         }
     }
 }
 
-/** One tap for each recommended model that is not there yet. */
+private val ModelKind.title get() = if (this == ModelKind.READER) R.string.reading_model else R.string.voice_model
+
+/** One line for each model: get it with a tap, watch it come, or take it off again. */
 @Composable
-private fun Recommended() {
+private fun Models() {
     val app = LocalApp.current
     val states by app.models.state.collectAsState()
-    val missing = RECOMMENDED.filter { states.getValue(it.kind).run { name == null && !isCopying } }
-    if (missing.isEmpty()) return
     var downloads by remember { mutableStateOf(emptyMap<ModelKind, Download?>()) }
     suspend fun look() { downloads = withContext(Dispatchers.IO) { RECOMMENDED.associate { it.kind to app.downloads.progress(it.kind) } } }
     LaunchedEffect(Unit) {
@@ -83,78 +83,78 @@ private fun Recommended() {
     }
     val scope = rememberCoroutineScope()
     fun change(block: () -> Unit) = scope.launch { withContext(Dispatchers.IO) { block() }; look() }
-    val context = LocalContext.current
-    Heading(R.string.recommended_models)
-    missing.forEach { model ->
-        val download = downloads[model.kind]
-        val isReader = model.kind == ModelKind.READER
-        Line(
-            stringResource(if (isReader) R.string.reading_model else R.string.voice_model),
-            detail = if (download?.isWaiting == true) stringResource(R.string.waiting_for_wifi) else null,
-            icon = if (isReader) Icons.Filled.Sms else Icons.Filled.Mic,
-        ) {
-            Text(isolate(Formatter.formatShortFileSize(context, model.size)), style = MaterialTheme.typography.bodyLarge)
-            when {
-                download == null -> IconButton({ change { app.models.report(model.kind, app.downloads.start(model)) } }) {
-                    Icon(Icons.Filled.Download, stringResource(R.string.download))
-                }
-                download.isFinished -> Copying()
-                else -> IconButton({ change { app.downloads.cancel(model.kind) } }) {
-                    val cancel = stringResource(R.string.cancel)
-                    Box(contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator({ download.share }, Modifier.size(36.dp), strokeWidth = 2.dp)
-                        Icon(Icons.Filled.Close, cancel, Modifier.size(18.dp))
+    Block {
+        ModelKind.entries.forEach { kind ->
+            val state = states.getValue(kind)
+            val recommended = RECOMMENDED.firstOrNull { it.kind == kind }
+            val download = downloads[kind]
+            val problem = problemOf(kind)
+            val canGet = state.name == null && !state.isCopying && download == null && recommended != null
+            Line(
+                stringResource(kind.title),
+                detail = when {
+                    problem != null -> stringResource(problem)
+                    download?.isWaiting == true -> stringResource(R.string.waiting_for_wifi)
+                    else -> state.name?.let(::isolate)
+                },
+                detailColor = if (problem != null) MaterialTheme.colorScheme.error else soft,
+                onClick = if (canGet) ({ change { app.models.report(kind, app.downloads.start(recommended)) } }) else null,
+            ) {
+                when {
+                    state.isCopying || download?.isFinished == true && state.name == null -> Copying()
+                    state.name != null -> IconButton({ app.scope.launch { app.models.remove(kind) } }) {
+                        Icon(Icons.Filled.Close, stringResource(R.string.remove), Modifier.size(20.dp), tint = soft)
+                    }
+                    recommended == null -> {}
+                    download == null -> Text(
+                        stringResource(R.string.download) + " " + isolate(Formatter.formatShortFileSize(LocalContext.current, recommended.size)),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    else -> IconButton({ change { app.downloads.cancel(kind) } }) {
+                        val cancel = stringResource(R.string.cancel)
+                        Box(contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator({ download.share }, Modifier.size(36.dp), color = MarigoldAmber, strokeWidth = 2.dp, trackColor = MaterialTheme.colorScheme.surfaceVariant)
+                            Icon(Icons.Filled.Close, cancel, Modifier.size(18.dp))
+                        }
                     }
                 }
             }
         }
     }
-    Heading(R.string.own_models)
 }
 
 @Composable
-private fun Heading(title: Int) = Text(
-    stringResource(title), Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
-    style = MaterialTheme.typography.titleMedium,
-)
-
-@Composable
-private fun Copying() {
-    val copying = stringResource(R.string.copying)
-    CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp).semantics { contentDescription = copying }, strokeWidth = 2.dp)
-}
-
-private const val LOOK_EVERY = 1000L
-
-@Composable
-private fun ModelLine(kind: ModelKind, title: Int, wrongFile: Int, icon: ImageVector) {
+private fun problemOf(kind: ModelKind): Int? {
     val app = LocalApp.current
     val states by app.models.state.collectAsState()
     val state = states.getValue(kind)
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source ->
-        // Not tied to this screen, because a big file takes a while.
-        if (source != null) app.scope.launch { app.models.import(kind, source) }
-    }
     val isBroken = kind == ModelKind.READER && state.name != null && app.settings.readerCrashes >= ReadWorker.MOST_CRASHES
-    val problem = when (state.problem) {
-        ImportProblem.WRONG_FILE -> wrongFile
+    return when (state.problem) {
+        ImportProblem.WRONG_FILE -> if (kind == ModelKind.READER) R.string.wrong_reading_model else R.string.wrong_voice_model
         ImportProblem.TOO_BIG -> R.string.model_too_big
         ImportProblem.NO_SPACE -> R.string.no_space
         ImportProblem.FAILED -> R.string.import_failed
         ImportProblem.DOWNLOAD_FAILED -> R.string.download_failed
         null -> R.string.model_broken.takeIf { isBroken }
     }
-    Line(
-        stringResource(title), detail = problem?.let { stringResource(it) } ?: state.name?.let(::isolate), icon = icon,
-        onClick = { if (!state.isCopying) app.opening { pick.launch(arrayOf("*/*")) } },
-    ) {
-        when {
-            state.isCopying -> Copying()
-            state.name != null -> IconButton({ app.scope.launch { app.models.remove(kind) } }) {
-                Icon(Icons.Filled.Close, stringResource(R.string.remove))
-            }
-            // As wide as the button of the other rows, so that they line up.
-            else -> Icon(Icons.Filled.Add, stringResource(R.string.add), Modifier.size(48.dp).padding(12.dp))
-        }
+}
+
+@Composable
+private fun Copying() {
+    val copying = stringResource(R.string.copying)
+    CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp).semantics { contentDescription = copying }, color = MarigoldAmber, strokeWidth = 2.dp)
+}
+
+private const val LOOK_EVERY = 1000L
+
+/** Picks a model the user already has as a file. */
+@Composable
+private fun FileLine(kind: ModelKind) {
+    val app = LocalApp.current
+    val states by app.models.state.collectAsState()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source ->
+        // Not tied to this screen, because a big file takes a while.
+        if (source != null) app.scope.launch { app.models.import(kind, source) }
     }
+    Line(stringResource(kind.title), onClick = { if (!states.getValue(kind).isCopying) app.opening { pick.launch(arrayOf("*/*")) } })
 }

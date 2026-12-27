@@ -124,4 +124,13 @@ class SumTest {
         assertEquals("120", press("1", "2", "0", "+", DELETE_KEY))
         assertEquals("", press(DELETE_KEY))
     }
+
+    @Test
+    fun showsThousandsWhileTyping() {
+        assertEquals("1,240", grouped("1240"))
+        assertEquals("1,240+35.1234", grouped("1240+35.1234"))
+        assertEquals("120×1,000,000", grouped("120×1000000"))
+        assertEquals("0.", grouped("0."))
+        assertEquals(124000L, sum(grouped("1240")))
+    }
 }
