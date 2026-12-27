@@ -11,31 +11,6 @@ env:
   SHA: 95fbd3a2baca96bbd73bbfbe08f27cf4b34a167f
 
 jobs:
-  # The app as it will be published, not signed yet. The key is not on GitHub.
-  apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.SHA }}
-          submodules: true
-          persist-credentials: false
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: ./gradlew :app:assembleRelease test --stacktrace
-      - run: git status --short && git diff --exit-code
-      - name: Keep it in a draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          apk=$(ls app/build/outputs/apk/release/*.apk); cp "$apk" daftar-0.5.0-unsigned.apk; sha256sum daftar-0.5.0-unsigned.apk
-          gh release create v0.5.0 daftar-0.5.0-unsigned.apk --draft --target $SHA --title "Daftar 0.5.0" --notes "Not signed yet."
-
   # The same release build for the emulator's processor, over the one of 0.4.0. Both signed with this machine's key.
   update:
     runs-on: ubuntu-latest

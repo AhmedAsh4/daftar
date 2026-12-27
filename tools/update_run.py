@@ -65,10 +65,25 @@ print("::notice title=Installed over it::" + adb("install", "-r", sys.argv[2]).s
 adb("shell", "am", "start", "-n", f"{APP}/.ui.MainActivity"); time.sleep(8)
 if crashes(): sys.exit("::error title=Update::" + crashes()[:900].replace("\n", " | "))
 screen("Home after the update", ["Transactions", "Review", "Budgets"])
-for tab in ("Transactions", "Review", "Budgets", "Settings", "Home"):
+for tab in ("Transactions", "Review", "Budgets", "Home"):
     tap(tab)
     print(f"::notice title=After the update, {tab}::{' | '.join(n[0] for n in nodes())[:900]}")
 tap("Transactions"); screen("the payment is still there", ["245.50"])
+def opens(steps, shows):
+    """Goes there from Home, and fails if the app is gone."""
+    adb("shell", "am", "force-stop", APP); adb("shell", "am", "start", "-n", f"{APP}/.ui.MainActivity"); time.sleep(5)
+    for step in steps:
+        for _ in range(5):
+            if any(n[0].lower() == step.lower() for n in nodes()): break
+            adb("shell", "input", "swipe", "500", "1700", "500", "900"); time.sleep(1)
+        tap(step)
+    print(f"::notice title={' > '.join(steps)}::{' | '.join(n[0] for n in nodes())[:900]}")
+    if crashes(): sys.exit("::error title=Update::" + crashes()[:900].replace("\n", " | "))
+    if not any(shows in n[0] for n in nodes()): sys.exit(f"::error title=Update::{steps} does not show {shows}")
+opens(["Spent"], "245.50")
+opens(["Settings"], "Language")
+opens(["Settings", "Import"], "Choose the file")
+opens(["Add transaction"], "Save")
 print("::notice title=Version::" + " ".join(re.findall(r"version(?:Name|Code)=\S+", adb("shell", "dumpsys", "package", APP))[:2]))
 if crashes(): sys.exit("::error title=Update::" + crashes()[:900].replace("\n", " | "))
 print("::notice title=Update::OK")
