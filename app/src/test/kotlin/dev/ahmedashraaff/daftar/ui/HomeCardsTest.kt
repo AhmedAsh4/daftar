@@ -1,8 +1,10 @@
 package dev.ahmedashraaff.daftar.ui
 
+import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.ui.HomeCard.ACCOUNTS
 import dev.ahmedashraaff.daftar.ui.HomeCard.CASH
+import dev.ahmedashraaff.daftar.ui.HomeCard.COMPARE
 import dev.ahmedashraaff.daftar.ui.HomeCard.MONEY_IN
-import dev.ahmedashraaff.daftar.ui.HomeCard.MONEY_OUT
 import dev.ahmedashraaff.daftar.ui.HomeCard.NET_WORTH
 import dev.ahmedashraaff.daftar.ui.HomeCard.RECENT
 import dev.ahmedashraaff.daftar.ui.HomeCard.SPENT
@@ -17,11 +19,24 @@ import java.time.ZoneOffset
 class HomeCardsTest {
 
     private fun small(card: HomeCard) = Tile(card, isWide = false)
+    private fun category(id: Long, parent: Long? = null) = Category(id, "Name", "اسم", "cart", 0, parent)
     private fun wide(card: HomeCard) = Tile(card, isWide = true)
 
     @Test
     fun startsWithTheUsualTiles() {
         assertEquals(DEFAULT_TILES, readTiles(null))
+    }
+
+    @Test
+    fun keepsAccountsWide() {
+        assertEquals(listOf(wide(ACCOUNTS)), readTiles("ACCOUNTS"))
+        assertEquals(listOf(wide(ACCOUNTS)), listOf(wide(ACCOUNTS)).resized(ACCOUNTS))
+    }
+
+    @Test
+    fun countsAChildCategoryWithItsParent() {
+        val categories = listOf(category(3), category(4, parent = 3), category(5))
+        assertEquals(mapOf(3L to 900L, 5L to 100L, null to 50L), byParent(mapOf(3L to 200, 4L to 700, 5L to 100, null to 50), categories))
     }
 
     @Test
@@ -70,9 +85,9 @@ class HomeCardsTest {
 
     @Test
     fun pairsSmallTilesAndKeepsWideOnesAlone() {
-        val tiles = listOf(wide(SPENT), small(MONEY_IN), small(MONEY_OUT), small(CASH), wide(RECENT), small(NET_WORTH))
+        val tiles = listOf(wide(SPENT), small(MONEY_IN), small(COMPARE), small(CASH), wide(RECENT), small(NET_WORTH))
         assertEquals(
-            listOf(listOf(wide(SPENT)), listOf(small(MONEY_IN), small(MONEY_OUT)), listOf(small(CASH)), listOf(wide(RECENT)), listOf(small(NET_WORTH))),
+            listOf(listOf(wide(SPENT)), listOf(small(MONEY_IN), small(COMPARE)), listOf(small(CASH)), listOf(wide(RECENT)), listOf(small(NET_WORTH))),
             tileRows(tiles),
         )
     }

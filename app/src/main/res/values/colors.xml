@@ -17,7 +17,7 @@
     <color name="finance_gold">#B4860B</color>
 
     <!-- Surfaces & Text (Light) -->
-    <color name="bg_primary">#F8FAFC</color>
+    <color name="bg_primary">#F1F5F9</color>
     <color name="bg_surface">#FFFFFF</color>
     <color name="bg_surface_variant">#F1F5F9</color>
     <color name="text_primary">#0F172A</color>
