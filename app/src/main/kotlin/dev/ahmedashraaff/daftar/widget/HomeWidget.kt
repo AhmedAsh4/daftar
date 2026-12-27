@@ -6,14 +6,12 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
-import androidx.compose.ui.graphics.toArgb
 import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -22,7 +20,6 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
-import dev.ahmedashraaff.daftar.Theme
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.startMillis
@@ -30,7 +27,6 @@ import dev.ahmedashraaff.daftar.inChosenLanguage
 import dev.ahmedashraaff.daftar.ui.MainActivity
 import dev.ahmedashraaff.daftar.ui.formatMoney
 import dev.ahmedashraaff.daftar.ui.name
-import dev.ahmedashraaff.daftar.ui.onDark
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,8 +78,6 @@ class HomeWidget : AppWidgetProvider() {
         /** Below these sizes only the month and one button fit. */
         private const val WIDE_DP = 250
         private const val TALL_DP = 148
-
-        private val ROOTS = mapOf(Theme.SYSTEM to R.layout.widget, Theme.LIGHT to R.layout.widget_light, Theme.DARK to R.layout.widget_dark)
 
         private class Row(val row: Int, val icon: Int, val name: Int, val amount: Int)
 
@@ -161,7 +155,7 @@ class HomeWidget : AppWidgetProvider() {
             val big = if (isHidden) DOTS else formatMoney(if (face.limitMinor > 0) abs(face.leftMinor) else face.spentMinor)
             val today = if (isHidden) DOTS else formatMoney(face.todayMinor)
 
-            return RemoteViews(app.packageName, ROOTS.getValue(settings.theme)).apply {
+            return RemoteViews(app.packageName, R.layout.widget).apply {
                 // The app's language need not be the phone's.
                 setInt(android.R.id.background, "setLayoutDirection", resources.configuration.layoutDirection)
                 setOnClickPendingIntent(android.R.id.background, openApp(app))
@@ -204,7 +198,6 @@ class HomeWidget : AppWidgetProvider() {
                     setTextViewText(row.amount, formatMoney(amount))
                     shows(row.amount, !isHidden)
                     setImageViewBitmap(row.icon, category.bitmap(app))
-                    tint(row.icon, category.color, settings.theme, app)
                     setOnClickPendingIntent(row.row, add(app, face, category.id))
                     setContentDescription(row.row, if (isHidden) addTo else resources.getString(R.string.amount_and_name, addTo, formatMoney(amount)))
                 }
@@ -212,15 +205,6 @@ class HomeWidget : AppWidgetProvider() {
         }
 
         private fun RemoteViews.shows(id: Int, isShown: Boolean) = setViewVisibility(id, if (isShown) View.VISIBLE else View.GONE)
-
-        /** The rest of the colours are in the layouts' themes, but a category can have any colour. */
-        private fun RemoteViews.tint(id: Int, color: Int, theme: Theme, app: DaftarApp) {
-            val light = if (theme == Theme.DARK) onDark(color).toArgb() else color
-            val dark = if (theme == Theme.LIGHT) color else onDark(color).toArgb()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return setColorInt(id, "setColorFilter", light, dark)
-            val isNight = app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            setInt(id, "setColorFilter", if (isNight) dark else light)
-        }
 
         private fun openApp(app: DaftarApp): PendingIntent = PendingIntent.getActivity(
             app, 0,
@@ -252,7 +236,7 @@ class HomeWidget : AppWidgetProvider() {
         private const val BAR_STEPS = 1000
 
         /** The settings that change how the widget looks. */
-        private val LOOKS = setOf("language", "theme", "lock", "widgetAmounts")
+        private val LOOKS = setOf("language", "lock", "widgetAmounts")
     }
 
     class Midnight(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {

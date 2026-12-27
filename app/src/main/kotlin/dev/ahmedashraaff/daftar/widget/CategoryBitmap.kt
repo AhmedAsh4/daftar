@@ -14,7 +14,7 @@ import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.ui.image
 import kotlin.math.ceil
 
-/** This category's icon in white, to be tinted. A widget is drawn by the launcher, which cannot draw the app's own icons. */
+/** This category's icon in white, which the layout gives its colour. A widget is drawn by the launcher, which cannot draw the app's own icons. */
 fun Category.bitmap(context: Context): Bitmap {
     val size = ceil(ICON_DP * context.resources.displayMetrics.density).toInt()
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
@@ -26,4 +26,4 @@ fun Category.bitmap(context: Context): Bitmap {
     }
 }
 
-private const val ICON_DP = 22
+private const val ICON_DP = 20
