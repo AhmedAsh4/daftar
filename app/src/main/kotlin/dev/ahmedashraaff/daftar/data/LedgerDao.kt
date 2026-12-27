@@ -13,15 +13,24 @@ interface LedgerDao {
     @Insert suspend fun insert(account: Account): Long
     @Insert suspend fun insert(transaction: Transaction): Long
     @Insert suspend fun insert(message: Message): Long
+    @Insert suspend fun insert(repayment: Repayment)
+    @Insert suspend fun insert(bill: Bill): Long
     @Update suspend fun update(account: Account)
     @Update suspend fun update(transaction: Transaction)
     @Update suspend fun update(message: Message)
+    @Update suspend fun update(bill: Bill)
     @Upsert suspend fun save(link: AccountLink)
     @Upsert suspend fun save(sender: IgnoredSender)
     @Upsert suspend fun save(merchant: MerchantCategory)
+    @Upsert suspend fun save(payment: BillPayment)
+    @Upsert suspend fun save(refusal: BillRefusal)
+    @Upsert suspend fun save(merchant: OneOffMerchant)
     @Delete suspend fun delete(account: Account)
     @Delete suspend fun delete(transaction: Transaction)
     @Delete suspend fun delete(sender: IgnoredSender)
+    @Delete suspend fun delete(bill: Bill)
+    @Delete suspend fun delete(refusal: BillRefusal)
+    @Delete suspend fun delete(merchant: OneOffMerchant)
 
     /** Only totals, so a debug build can be checked on a real phone without showing anything personal. */
     @Query(
@@ -74,6 +83,44 @@ interface LedgerDao {
 
     @Query("UPDATE transactions SET duplicateOfId = :to WHERE duplicateOfId = :from")
     suspend fun moveDuplicates(from: Long, to: Long)
+
+    @Query("DELETE FROM repayments WHERE refundId = :refundId")
+    suspend fun deleteRepayments(refundId: Long)
+
+    // What cannot move is there already, or would repay itself. It goes when its old transaction does.
+    @Query("UPDATE OR IGNORE repayments SET refundId = :to WHERE refundId = :from AND purchaseId != :to")
+    suspend fun moveRefund(from: Long, to: Long)
+
+    @Query("UPDATE OR IGNORE repayments SET purchaseId = :to WHERE purchaseId = :from AND refundId != :to")
+    suspend fun movePurchase(from: Long, to: Long)
+
+    @Query("SELECT * FROM bills")
+    suspend fun bills(): List<Bill>
+
+    @Query("SELECT * FROM bills WHERE id = :id")
+    suspend fun bill(id: Long): Bill?
+
+    @Query(PAID_BILLS)
+    suspend fun billPayments(): List<PaidBill>
+
+    @Query("DELETE FROM bill_payments WHERE transactionId = :transactionId")
+    suspend fun unlinkBill(transactionId: Long)
+
+    @Query("DELETE FROM bill_payments WHERE billId = :billId AND day = :day")
+    suspend fun reopenBill(billId: Long, day: Long)
+
+    // One that pays a bill already keeps that. Then the other day is open again once its transaction is gone.
+    @Query("UPDATE OR IGNORE bill_payments SET transactionId = :to WHERE transactionId = :from")
+    suspend fun moveBillPayment(from: Long, to: Long)
+
+    @Query("UPDATE bills SET accountId = :to WHERE accountId = :from")
+    suspend fun moveBills(from: Long, to: Long)
+
+    @Query("SELECT EXISTS (SELECT 1 FROM bill_refusals WHERE billId = :billId AND transactionId = :transactionId)")
+    suspend fun isRefused(billId: Long, transactionId: Long): Boolean
+
+    @Query("SELECT * FROM bill_refusals WHERE billId = :billId")
+    suspend fun refusals(billId: Long): List<BillRefusal>
 
     @Query("SELECT * FROM messages WHERE id = :id")
     suspend fun message(id: Long): Message?

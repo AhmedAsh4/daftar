@@ -17,9 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,11 +43,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
+import dev.ahmedashraaff.daftar.data.Account
+import dev.ahmedashraaff.daftar.data.Bill
+import dev.ahmedashraaff.daftar.data.BillQuestion
+import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.OnDay
+import dev.ahmedashraaff.daftar.data.PEOPLE_ID
+import dev.ahmedashraaff.daftar.data.Repeat
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.Undo
+import dev.ahmedashraaff.daftar.data.billQuestions
+import dev.ahmedashraaff.daftar.data.noon
+import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.toAskAbout
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
+import java.time.LocalDate
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -62,11 +72,16 @@ fun ReviewScreen(open: (String) -> Unit) {
     val resources = LocalContext.current.resources
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val undo = stringResource(R.string.undo)
     val rows = observe { toReview() }
     val received = observe { moneyIn() }
     val currencies = observe { foreignCurrencies() }
     val rates = observe { rates() }
+    val unmatched = observe { unmatchedRefunds(PEOPLE_ID) }
+    // The money back that the sheet asks about.
+    var matching by remember { mutableStateOf<List<TransactionRow>?>(null) }
+    val aboutBills = billQuestions()
+    val categories = observe { categories() }.orEmpty()
+    val accounts = observe { accounts() }.orEmpty().map { it.account }
 
     /** Does what was answered about [some], and offers to put them back the way they were. */
     fun answer(name: Int, some: List<TransactionRow>, work: suspend DaftarApp.() -> Unit) {
@@ -76,31 +91,38 @@ fun ReviewScreen(open: (String) -> Unit) {
                 some.forEach { app.notifications.cancelReview(it.transaction.id) }
                 app.checkBudgets()
             }
-            snackbar.currentSnackbarData?.dismiss()
-            if (snackbar.showSnackbar(resources.getString(name), undo, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
-                app.change { corrections.putBack(some.map { it.transaction }) }
-            }
+            snackbar.offerUndo(resources, name) { app.change { corrections.putBack(some.map { it.transaction }) } }
+        }
+    }
+
+    /** The same for what was answered about a bill. */
+    fun answerBill(name: Int, work: suspend DaftarApp.() -> Undo) {
+        scope.launch {
+            val undo = withContext(NonCancellable) { app.work().also { app.checkBudgets() } }
+            snackbar.offerUndo(resources, name) { app.change { undo() } }
         }
     }
     fun dismiss(some: List<TransactionRow>) = answer(R.string.not_a_payment, some) { corrections.dismiss(some.map { it.transaction.id }) }
 
     Page(stringResource(R.string.review), snackbar = snackbar) { padding ->
-        if (rows == null || received == null || currencies == null || rates == null) return@Page
+        if (rows == null || received == null || currencies == null || rates == null || unmatched == null || aboutBills == null) return@Page
         val byId = rows.associateBy { it.transaction.id }
         val asked = remember(received) { received.toAskAbout() }.map { all -> all.mapNotNull { byId[it.id] } }.filter { it.isNotEmpty() }
-        val (unchecked, counted) = (rows - asked.flatten().toSet()).partition { it.transaction.state == TransactionState.NEEDS_CHECK }
+        val (unchecked, counted) = (rows - asked.flatten().toSet() - unmatched.toSet()).partition { it.transaction.state == TransactionState.NEEDS_CHECK }
         val (doubles, guesses) = unchecked.partition { it.transaction.duplicateOfId != null }
         val (old, new) = guesses.partition { it.isHistory }
         val unpriced = currencies - rates.map { it.currency }.toSet()
-        if (rows.isEmpty() && unpriced.isEmpty()) return@Page Nothing()
+        if (rows.isEmpty() && unpriced.isEmpty() && unmatched.isEmpty() && aboutBills.isEmpty()) return@Page Nothing()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             items(doubles, key = { it.transaction.id }) { Double(it, open) }
+            items(aboutBills, key = { it.key }) { AboutBill(it, categories, accounts, open, ::answerBill) }
             items(asked, key = { "received ${it.last().transaction.id}" }) { some ->
                 Received(some, open) { isPaidBack ->
-                    answer(if (isPaidBack) R.string.paying_me_back else R.string.income, some) { corrections.settleReceived(some.first().transaction.id, isPaidBack) }
+                    if (isPaidBack) matching = some
+                    else answer(R.string.income, some) { corrections.settleReceived(some.first().transaction.id, isPaidBack = false) }
                 }
             }
             items(new, key = { it.transaction.id }) { row -> Guess(row, open, { dismiss(listOf(row)) }) { name, work -> answer(name, listOf(row), work) } }
@@ -114,12 +136,24 @@ fun ReviewScreen(open: (String) -> Unit) {
             items(unpriced, key = { "rate $it" }) { currency ->
                 Card(stringResource(R.string.no_rate_for, currencyName(currency, resources))) { Answers(R.string.exchange_rates, { open(Screen.RATES) }) }
             }
+            if (unmatched.isNotEmpty()) {
+                item(key = "unmatched") {
+                    Card(stringResource(R.string.what_was_paid_back)) { Rows(unmatched, atFirst = 3) { matching = listOf(it) } }
+                }
+            }
             if (counted.isNotEmpty()) {
                 item(key = "counted") {
                     Counted(counted, open) { answer(R.string.confirm_all, counted) { corrections.confirm(counted.map { it.transaction.id }) } }
                 }
             }
         }
+    }
+    matching?.let { some ->
+        val ids = some.map { it.transaction.id }
+        PaybackSheet(
+            some.map { it.transaction }, emptySet(), { matching = null },
+            onCategory = { answer(R.string.refund, some) { corrections.repay(ids, emptySet(), it) } },
+        ) { answer(R.string.refund, some) { corrections.repay(ids, it) } }
     }
 }
 
@@ -178,18 +212,94 @@ private fun Double(row: TransactionRow, open: (String) -> Unit) {
         Subject(row.title(resources), formatMoney(row.transaction.amountMinor, row.transaction.currency)) { open(Screen.edit(id)) }
         Column(Modifier.padding(horizontal = 18.dp)) {
             listOfNotNull(original, row).forEach { one ->
-                Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { open(Screen.edit(one.transaction.id)) }.padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    val style = MaterialTheme.typography.bodyMedium
-                    Text(formatDay(localDate(one.transaction.time), locale, resources), style = style, color = soft)
-                    val from = one.sender?.let { senderName(it) } ?: one.accountsText(resources).orEmpty()
-                    Text(isolate(from), Modifier.weight(1f), style = style, color = soft, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                val from = one.sender?.let { senderName(it) } ?: one.accountsText(resources).orEmpty()
+                Fact(formatDay(localDate(one.transaction.time), locale, resources), isolate(from)) { open(Screen.edit(one.transaction.id)) }
             }
         }
         Answers(R.string.same_payment, { settle(true) }, R.string.different_payments) { settle(false) }
+    }
+}
+
+/** A small line under a question, which helps to answer it. */
+@Composable
+private fun Fact(start: String, end: String, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    Text(start, style = style, color = soft)
+    Text(end, Modifier.weight(1f), style = style, color = soft, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/** What only the user can say about their bills. Null until everything it takes has been read. */
+@Composable
+fun billQuestions(): List<BillQuestion>? {
+    val today = LocalDate.now()
+    val plans = observe { plans() }
+    val spent = observe(today) { spentSince(today.minusDays(BILLS_LOOK_BACK).noon()) }
+    val refusals = observe { billRefusals() }
+    val oneOffs = observe { oneOffMerchants() }
+    if (plans == null || spent == null || refusals == null || oneOffs == null) return null
+    return remember(plans, spent, refusals, oneOffs, today) { billQuestions(plans, spent, refusals.toSet(), oneOffs.toSet(), today) }
+}
+
+/** Long enough to see the same payment three months running. */
+private const val BILLS_LOOK_BACK = 120L
+
+private val BillQuestion.key get() = when (this) {
+    is BillQuestion.IsThisIt -> "bill ${plan.bill.id} $day ${transaction.id}"
+    is BillQuestion.IsItPaid -> "bill ${plan.bill.id} $day"
+    is BillQuestion.DoesItRepeat -> "repeats ${payments.first().id}"
+}
+
+@Composable
+private fun AboutBill(question: BillQuestion, categories: List<Category>, accounts: List<Account>, open: (String) -> Unit, onAnswer: DoAndTell) {
+    val resources = LocalContext.current.resources
+    fun nameOf(bill: Bill) = isolate(bill.label(categories.firstOrNull { it.id == bill.categoryId }, resources))
+    val facts = Modifier.padding(horizontal = 18.dp)
+    when (question) {
+        is BillQuestion.IsThisIt -> {
+            val bill = question.plan.bill
+            val payment = question.transaction
+            fun settle(isIt: Boolean) = onAnswer(if (isIt) R.string.paid else R.string.no) {
+                corrections.settleBill(bill.id, question.day, payment.id, isIt).also { if (isIt) notifications.cancelReview(payment.id) }
+            }
+            Card(stringResource(R.string.is_this_your_bill, nameOf(bill))) {
+                Subject(payment.merchant?.let(::isolate) ?: stringResource(R.string.spending), formatMoney(payment.amountMinor, payment.currency)) { open(Screen.edit(payment.id)) }
+                Column(facts) {
+                    Fact(stringResource(R.string.due_day, formatWeekday(question.day, locale)), formatBill(question.plan)) { open(Screen.bill(bill.id)) }
+                    Fact(formatDay(localDate(payment.time), locale, resources), formatMoney(payment.amountMinor, payment.currency)) { open(Screen.edit(payment.id)) }
+                }
+                Answers(R.string.yes, { settle(true) }, R.string.no) { settle(false) }
+            }
+        }
+        is BillQuestion.IsItPaid -> {
+            val bill = question.plan.bill
+            Card(stringResource(if (bill.onDay == OnDay.WAIT) R.string.no_message_came else R.string.did_you_pay_it)) {
+                Subject(nameOf(bill), formatBill(question.plan)) { open(Screen.bill(bill.id)) }
+                Column(facts) {
+                    Fact(stringResource(R.string.due_day, formatWeekday(question.day, locale)), accounts.firstOrNull { it.id == bill.accountId }?.label(resources).orEmpty()) { open(Screen.bill(bill.id)) }
+                }
+                Answers(R.string.yes, {
+                    onAnswer(R.string.paid) { corrections.payBill(bill.id, question.day).also { notifications.cancelBill(bill.id) } }
+                }, R.string.not_yet) { onAnswer(R.string.not_yet) { corrections.notYet(bill.id).also { notifications.cancelBill(bill.id) } } }
+            }
+        }
+        is BillQuestion.DoesItRepeat -> {
+            val last = question.payments.first()
+            Card(stringResource(R.string.does_it_repeat)) {
+                Subject(isolate(last.merchant.orEmpty()), formatMoney(last.amountMinor, last.currency)) { open(Screen.edit(last.id)) }
+                Column(facts) {
+                    question.payments.forEach { Fact(formatDay(localDate(it.time), locale, resources), formatMoney(it.amountMinor, it.currency)) { open(Screen.edit(it.id)) } }
+                }
+                Answers(R.string.yes, {
+                    onAnswer(R.string.every_month) {
+                        val id = corrections.repeat(question.payments.map { it.id }, Repeat.MONTH)
+                        suspend { if (id != null) corrections.removeBill(id) }
+                    }
+                }, R.string.no) { onAnswer(R.string.no) { corrections.isOneOff(last.merchant.orEmpty()) } }
+            }
+        }
     }
 }
 
@@ -253,7 +363,7 @@ private fun Group(question: String, title: String, rows: List<TransactionRow>, o
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Card(question) {
         Subject(title, pluralStringResource(R.plurals.payments, rows.size, rows.size.toString())) { isOpen = !isOpen }
-        if (isOpen) Rows(rows, open)
+        if (isOpen) Rows(rows) { open(Screen.edit(it.transaction.id)) }
         answers()
     }
 }
@@ -261,16 +371,16 @@ private fun Group(question: String, title: String, rows: List<TransactionRow>, o
 /** What is counted already, to look over. */
 @Composable
 private fun Counted(rows: List<TransactionRow>, open: (String) -> Unit, onConfirm: () -> Unit) = Card(stringResource(R.string.already_counted)) {
-    Rows(rows, open, atFirst = 3)
+    Rows(rows, atFirst = 3) { open(Screen.edit(it.transaction.id)) }
     Answers(R.string.confirm_all, onConfirm)
 }
 
 /** The rows of a card, more of them with each tap, because a card is made whole however long it is. */
 @Composable
-private fun Rows(rows: List<TransactionRow>, open: (String) -> Unit, atFirst: Int = 10) {
+private fun Rows(rows: List<TransactionRow>, atFirst: Int = 10, onClick: (TransactionRow) -> Unit) {
     var count by rememberSaveable { mutableIntStateOf(atFirst) }
     Column {
-        rows.take(count).forEach { row -> TransactionLine(row, isSameDay = false, onClick = { open(Screen.edit(row.transaction.id)) }) }
+        rows.take(count).forEach { row -> TransactionLine(row, isSameDay = false, onClick = { onClick(row) }) }
         if (rows.size > count) Line(stringResource(R.string.more_of_them, isolate((rows.size - count).toString())), color = soft, onClick = { count += 20 })
     }
 }

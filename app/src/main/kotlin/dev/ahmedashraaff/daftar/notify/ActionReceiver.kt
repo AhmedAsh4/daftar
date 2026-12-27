@@ -6,7 +6,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.app.RemoteInput
 import dev.ahmedashraaff.daftar.DaftarApp
-import dev.ahmedashraaff.daftar.data.Edit
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -41,6 +41,14 @@ class ActionReceiver : BroadcastReceiver() {
             PAID_BACK, INCOME -> {
                 corrections.settleReceived(id, isPaidBack = intent.action == PAID_BACK).forEach(notifications::cancelReview)
                 checkBudgets()
+            }
+            BILL_PAID, BILL_NOT_YET -> {
+                val billId = intent.getLongExtra(BILL, 0)
+                val day = LocalDate.ofEpochDay(intent.getLongExtra(DAY, 0))
+                if (intent.action == BILL_PAID) corrections.payBill(billId, day) else corrections.notYet(billId)
+                notifications.cancelBill(billId)
+                checkBudgets()
+                return
             }
             CASH_REPLY -> {
                 saveReply(RemoteInput.getResultsFromIntent(intent)?.getCharSequence(Notifications.REPLY)?.toString().orEmpty())
@@ -77,16 +85,19 @@ class ActionReceiver : BroadcastReceiver() {
         const val CASH_REPLY = "cashReply"
         const val CASH_NOTHING = "cashNothing"
         const val CASH_UNDO = "cashUndo"
+        const val BILL_PAID = "billPaid"
+        const val BILL_NOT_YET = "billNotYet"
         const val TRANSACTION = "transaction"
         const val TRANSACTIONS = "transactions"
+        const val BILL = "bill"
+        const val DAY = "day"
     }
 }
 
-/** Books each item as confirmed cash spending. Returns the new transactions. */
+/** Books each item as confirmed cash spending. Returns the new transactions, without bills that were written down already. */
 suspend fun DaftarApp.saveCash(items: List<CashItem>): List<Long> {
-    val cash = corrections.cashAccount()
     val now = System.currentTimeMillis()
-    val ids = items.map { corrections.add(Edit(it.amountMinor, accountId = cash.id, merchant = it.words, time = now)) }
+    val ids = items.mapNotNull { corrections.addCash(it.amountMinor, it.words, now) }
     CheckIn.answered(settings)
     checkBudgets()
     return ids

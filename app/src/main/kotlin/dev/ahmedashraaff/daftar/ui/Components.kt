@@ -1,5 +1,6 @@
 package dev.ahmedashraaff.daftar.ui
 
+import android.content.res.Resources
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,8 +71,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -201,19 +204,26 @@ fun Page(
     },
     floatingActionButton = floatingButton,
     bottomBar = bottomBar,
-    snackbarHost = {
-        if (snackbar != null) {
-            SnackbarHost(snackbar) {
-                Snackbar(
-                    it, shape = CircleShape,
-                    containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionColor = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-        }
-    },
+    snackbarHost = { if (snackbar != null) Told(snackbar) },
     content = content,
 )
+
+/** What was just done, in a few words, with a way to take it back. */
+@Composable
+fun Told(snackbar: SnackbarHostState, modifier: Modifier = Modifier) = SnackbarHost(snackbar, modifier) {
+    Snackbar(
+        it, shape = CircleShape,
+        containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
+        actionColor = MaterialTheme.colorScheme.onPrimary,
+    )
+}
+
+/** Says [said] in place of whatever was said before, and takes it back with [onUndo] when asked to. */
+suspend fun SnackbarHostState.offerUndo(resources: Resources, said: Int, onUndo: () -> Unit) {
+    currentSnackbarData?.dismiss()
+    val answer = showSnackbar(resources.getString(said), resources.getString(R.string.undo), duration = SnackbarDuration.Short)
+    if (answer == SnackbarResult.ActionPerformed) onUndo()
+}
 
 /** A page of fields that scrolls above the keyboard, with its button at the bottom. The keypad of a big amount slides over both. */
 @Composable

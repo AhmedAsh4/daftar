@@ -76,10 +76,15 @@ import androidx.compose.ui.zIndex
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.AccountRow
 import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.BillPlan
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.coming
+import dev.ahmedashraaff.daftar.data.owedMinor
+import dev.ahmedashraaff.daftar.data.plans
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.data.worthOf
@@ -115,8 +120,9 @@ fun HomeScreen(
     } else {
         emptyList()
     }
+    val links = observe { repayments() }
     val accounts = observe { accounts() }
-    val plans = observe { installments() }
+    val plans = observe { plans() }
     val categories = observe { categories() }
     val rates = observe { rates() }
     fun save(new: List<Tile>) {
@@ -133,19 +139,22 @@ fun HomeScreen(
         },
         floatingButton = { if (!isArranging) AddButton { open(Screen.edit(0)) } },
     ) { padding ->
-        if (rows == null || before == null || accounts == null || plans == null || categories == null || rates == null) {
+        if (rows == null || before == null || links == null || accounts == null || plans == null || categories == null || rates == null) {
             return@Page
         }
         val cash = accounts.cash()
-        val totals = totalsOf(rows.map { it.transaction }, cash?.account)
+        val shares = sharesOf(links)
+        val totals = totalsOf(rows.map { it.transaction }, cash?.account, shares)
+        val prices = rates.associate { it.currency to it.egpRateMicros }
         val board = Board(
             month = month,
             totals = totals,
             rows = rows,
-            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null).spentMinor,
+            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null, shares = shares).spentMinor,
             accounts = accounts,
-            worthMinor = worthOf(accounts, rates.associate { it.currency to it.egpRateMicros }, plans.sumOf { it.leftMinor(today) }).totalMinor,
+            worthMinor = worthOf(accounts, prices, plans.owedMinor(prices)).totalMinor,
             categories = categories,
+            coming = plans.coming().take(RECENT),
             isStill = !isArranging,
             onFilter = onFilter,
             open = open,
@@ -344,6 +353,7 @@ val HomeCard.title get() = when (this) {
     HomeCard.COMPARE -> R.string.card_compare_short
     HomeCard.CASH -> R.string.cash_in_hand
     HomeCard.TOP_CATEGORIES -> R.string.card_top_categories
+    HomeCard.COMING_UP -> R.string.coming_up
 }
 
 /** Everything the tiles are made from, read once for all of them. They open nothing unless [isStill], while they are being arranged. */
@@ -355,6 +365,7 @@ private class Board(
     val accounts: List<AccountRow>,
     val worthMinor: Long,
     val categories: List<Category>,
+    val coming: List<BillPlan>,
     val isStill: Boolean,
     val onFilter: (Filter) -> Unit,
     val open: (String) -> Unit,
@@ -403,6 +414,16 @@ private class Board(
                         onClick = tap { onFilter(Filter(categoryId = category.id)); openTab(Screen.TRANSACTIONS) },
                     ) { Money(amount) }
                 }
+            }
+            HomeCard.COMING_UP -> TileCard {
+                Text(
+                    stringResource(R.string.coming_up),
+                    Modifier.fillMaxWidth().then(tap { open(Screen.BILLS) }?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = soft,
+                )
+                if (coming.isEmpty()) Text(stringResource(R.string.no_bills), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
+                coming.forEach { BillLine(it, categories, color = soft, onClick = tap { open(Screen.bill(it.bill.id)) }) }
             }
         }
     }

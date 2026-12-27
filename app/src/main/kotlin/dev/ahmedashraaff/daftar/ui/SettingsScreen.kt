@@ -61,7 +61,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
             Block {
                 Line(stringResource(R.string.accounts), onClick = { open(Screen.ACCOUNTS) })
                 Line(stringResource(R.string.categories), onClick = { open(Screen.CATEGORIES) })
-                Line(stringResource(R.string.installments), onClick = { open(Screen.INSTALLMENTS) })
+                Line(stringResource(R.string.bills_and_installments), onClick = { open(Screen.BILLS) })
                 Line(stringResource(R.string.exchange_rates), onClick = { open(Screen.RATES) })
             }
             Block {
