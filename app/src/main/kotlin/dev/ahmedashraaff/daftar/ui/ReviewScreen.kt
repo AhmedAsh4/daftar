@@ -76,7 +76,8 @@ fun ReviewScreen(open: (String) -> Unit) {
     val received = observe { moneyIn() }
     val currencies = observe { foreignCurrencies() }
     val rates = observe { rates() }
-    val unmatched = observe { unmatchedRefunds(PEOPLE_ID) }
+    // A file can bring years of old money back, which nobody wants to be asked about one by one.
+    val unmatched = observe { unmatchedRefunds(PEOPLE_ID) }?.let { all -> remember(all) { all.filter { it.transaction.id !in app.imports } } }
     // The money back that the sheet asks about.
     var matching by remember { mutableStateOf<List<TransactionRow>?>(null) }
     val aboutBills = billQuestions()

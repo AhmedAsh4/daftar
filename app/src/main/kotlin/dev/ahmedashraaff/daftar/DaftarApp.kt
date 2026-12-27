@@ -9,6 +9,7 @@ import dev.ahmedashraaff.daftar.capture.Judge
 import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.Imports
 import dev.ahmedashraaff.daftar.data.OVERALL
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
@@ -50,6 +51,7 @@ class DaftarApp : Application() {
     val models by lazy { Models(this) }
     val downloads by lazy { ModelDownloads(this) }
     val corrections by lazy { Corrections(database) }
+    val imports by lazy { Imports(database, settings) }
     val ledger by lazy {
         val judge = Judge(database.ledger(), Classifier.load(this))
         Ledger(database, judge::looksLikePayment)
