@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon as it looks in the app: the letter D as a notebook, on its amber square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M21,0 H51 A21,21 0 0 1 72,21 V51 A21,21 0 0 1 51,72 H21 A21,21 0 0 1 0,51 V21 A21,21 0 0 1 21,0 Z" />
+    <group
+        android:translateX="-18"
+        android:translateY="-18">
+        <path
+            android:fillColor="#FF0F172A"
+            android:pathData="M42.5,32 H45.4 V76 H42.5 A7,7 0 0 1 35.5,69 V39 A7,7 0 0 1 42.5,32 Z" />
+        <path
+            android:fillColor="#FF0F172A"
+            android:pathData="M48.6,32 H53.5 A22,22 0 0 1 53.5,76 H48.6 Z" />
+    </group>
+</vector>

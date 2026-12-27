@@ -44,8 +44,8 @@ class Settings(context: Context) {
 
     /** Tiles on Home, in order, with their sizes. Null until the user changes them. */
     var homeTiles: String?
-        get() = preferences.getString("homeTiles", null)
-        set(value) = preferences.edit { putString("homeTiles", value) }
+        get() = preferences.getString("tiles", null)
+        set(value) = preferences.edit { putString("tiles", value) }
 
     /** Kinds of access the app has had, so losing one can be told from never having it. */
     var knownAccess by names("knownAccess")
