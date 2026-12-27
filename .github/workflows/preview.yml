@@ -30,3 +30,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - run: ./gradlew test
+
+  # Only on this branch: is 3.json what Room itself writes?
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: rm app/schemas/*/3.json
+      - run: ./gradlew :app:kspDebugKotlin copyRoomSchemas --stacktrace || ./gradlew :app:kspDebugKotlin --stacktrace
+      - run: git status --short; git diff --exit-code
