@@ -294,4 +294,18 @@
     <string name="not_heard">Nothing was understood</string>
     <string name="no_app_for_this">This phone has no app that can do this</string>
     <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
+
+    <!-- Widget on the home screen -->
+    <string name="widget_about">What is left this month, and a quick way to add to your top categories</string>
+    <string name="widget_left">Left this month</string>
+    <string name="widget_spent">Spent this month</string>
+    <string name="widget_over">Over budget</string>
+    <string name="widget_month">%1$s: %2$s. %3$s: %4$s</string>
+    <string name="widget_hidden">Amounts are hidden. Opens Daftar</string>
+    <string name="widget_add_to">Add to %1$s</string>
+    <string name="show_widget_amounts">Show amounts on widget</string>
+    <!-- Only for the picture in the phone's list of widgets -->
+    <string name="widget_sample_1">Groceries</string>
+    <string name="widget_sample_2">Shopping</string>
+    <string name="widget_sample_3">Transport</string>
 </resources>

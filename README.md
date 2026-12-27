@@ -20,6 +20,7 @@
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Installments:** what is still to be paid, and what is due this month.
 - **Voice entry:** with an optional model that runs on the phone.
+- **Home screen widget:** what is left this month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 
 ## Banks
