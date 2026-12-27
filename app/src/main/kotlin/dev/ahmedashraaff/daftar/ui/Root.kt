@@ -78,8 +78,12 @@ object Screen {
     const val MODELS = "models"
     const val BILLS = "bills"
     const val SEARCH = "search"
+    const val SPENDING = "spending"
 
     fun account(id: Long) = "account/$id"
+
+    /** One category in [month]. Id 0 is what has none. */
+    fun spending(categoryId: Long, month: YearMonth) = "spending/$categoryId/$month"
     fun share(messageId: Long) = "share/$messageId"
 
     /** Id 0 is a new one, here and in the next three. */
@@ -176,6 +180,10 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.SEARCH) { SearchScreen(open, back) }
             composable(Screen.REVIEW) { ReviewScreen(open) }
             composable(Screen.BUDGETS) { BudgetsScreen(month, onMonth) }
+            composable(Screen.SPENDING) { SpendingScreen(open, back) }
+            composable("spending/{id}/{month}") {
+                CategorySpendingScreen(it.id(), it.arguments?.getString("month")?.let { text -> runCatching { YearMonth.parse(text) }.getOrNull() }, open, back)
+            }
             composable(Screen.SETTINGS) { SettingsScreen(open, onTheme, { isArranging = true; nav.openTab(Screen.HOME) }, back) }
             composable("edit/{id}") { EditScreen(it.id(), { bill -> open(Screen.bill(bill)) }, back) { id -> nav.navigate(Screen.edit(id)) { popUpTo("edit/{id}") { inclusive = true } } } }
             composable("cash?counting={counting}&text={text}") {

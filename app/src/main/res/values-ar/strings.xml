@@ -163,6 +163,30 @@
     <string name="never_from_sender">ليست دفعات أبدًا</string>
     <string name="no_messages">لا توجد رسائل</string>
 
+    <!-- Spending charts -->
+    <string name="spending_page">المصروف</string>
+    <string name="pace">المعدل</string>
+    <string name="months">الشهور</string>
+    <string name="days">الأيام</string>
+    <string name="less_than">أقل من %2$s بـ %1$s</string>
+    <string name="more_than">أكثر من %2$s بـ %1$s</string>
+    <string name="same_as">مثل %1$s</string>
+    <string name="less_by_now">أقل من %2$s بـ %1$s حتى اليوم</string>
+    <string name="more_by_now">أكثر من %2$s بـ %1$s حتى اليوم</string>
+    <string name="same_by_now">مثل %1$s حتى اليوم</string>
+    <string name="month_by_now">%1$s حتى اليوم</string>
+    <string name="since_day">منذ %1$s</string>
+    <string name="usual_month">المعتاد %1$s في الشهر</string>
+    <string name="so_far">حتى الآن</string>
+    <string name="most_on">الأعلى %1$s، %2$s</string>
+    <string name="amount_on">%1$s: %2$s</string>
+    <string name="two_things">%1$s، %2$s</string>
+    <string name="nothing_spent">لا شيء</string>
+    <string name="limit_of">الحد %1$s</string>
+    <string name="shade_less">أقل</string>
+    <string name="shade_more">أكثر</string>
+    <string name="where_it_went">أين ذهبت</string>
+
     <!-- Budgets -->
     <string name="whole_month">الشهر كله</string>
     <string name="set_limit">تحديد حد</string>
