@@ -1,32 +1,88 @@
-name: Preview APK
+name: Release 0.5.0
 
-# Builds an APK that installs beside Daftar. Start it by hand, or push to a build/ branch.
 on:
-  workflow_dispatch:
   push:
-    branches: ['build/**']
+    branches: ['build/release-0.5.0']
 
 permissions:
   contents: read
 
+env:
+  SHA: 95fbd3a2baca96bbd73bbfbe08f27cf4b34a167f
+
 jobs:
-  preview:
+  # The app as it will be published, not signed yet. The key is not on GitHub.
+  apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ env.SHA }}
           submodules: true
           persist-credentials: false
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-      - run: ./gradlew :app:assemblePreview --stacktrace
-      - uses: actions/upload-artifact@v7
+      - run: ./gradlew :app:assembleRelease test --stacktrace
+      - run: git status --short && git diff --exit-code
+      - name: Keep it in a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=$(ls app/build/outputs/apk/release/*.apk); cp "$apk" daftar-0.5.0-unsigned.apk; sha256sum daftar-0.5.0-unsigned.apk
+          gh release create v0.5.0 daftar-0.5.0-unsigned.apk --draft --target $SHA --title "Daftar 0.5.0" --notes "Not signed yet."
+
+  # The same release build for the emulator's processor, over the one of 0.4.0. Both signed with this machine's key.
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: daftar-preview
-          path: app/build/outputs/apk/preview/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - run: ./gradlew test
+          path: tools-only
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: v0.4.0
+          path: old
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+          path: new
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build both for the emulator
+        run: |
+          for v in old new; do
+            python3 - $v/app/build.gradle.kts <<'P'
+          import sys, re
+          p = sys.argv[1]; s = open(p).read()
+          a = s.index('        release {'); t = s[a:].replace('abiFilters("arm64-v8a")', 'abiFilters("x86_64")', 1).replace('isMinifyEnabled = true', 'signingConfig = signingConfigs.getByName("debug")\n            isMinifyEnabled = true', 1)
+          open(p, 'w').write(s[:a] + t)
+          P
+            (cd $v && git diff && ./gradlew :app:assembleRelease)
+          done
+          find old/app/build/outputs new/app/build/outputs -name '*.apk'
+      - name: Start an emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          bin=$ANDROID_HOME/cmdline-tools/latest/bin
+          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          $bin/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" < /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "system-images;android-34;default;x86_64" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb
+          for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
+          exit 1
+      - name: Update
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH python3 tools-only/tools/update_run.py $(ls old/app/build/outputs/apk/release/*.apk) $(ls new/app/build/outputs/apk/release/*.apk)
