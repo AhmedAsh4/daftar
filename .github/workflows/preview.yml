@@ -1,16 +1,36 @@
-name: Preview APK
+name: Widget with the money
 
-# Builds an APK that installs beside Daftar. Start it by hand, or push to a build/ branch.
 on:
-  workflow_dispatch:
   push:
-    branches: ['build/**']
+    branches: ['build/widget-money']
 
 permissions:
   contents: read
 
 jobs:
-  preview:
+  # The app as it will be installed, not signed yet, left on a branch of its own until it is.
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: b360786a36dd304a9c8ecac0c89dc5f9df139b01
+          submodules: true
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew test :app:assembleRelease --stacktrace
+      - run: |
+          mkdir out && cp app/build/outputs/apk/release/*.apk out/unsigned.apk && sha256sum out/unsigned.apk
+          cd out && git init -q -b tmp && git add unsigned.apk && git -c user.name=build -c user.email=noreply@github.com commit -qm "Unsigned build, to be removed"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp:refs/heads/tmp/unsigned-apk
+
+  # The tests that need Android, among them the encrypted database, its migrations and backups.
+  phone:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -22,11 +42,25 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: ./gradlew :app:assemblePreview --stacktrace
-      - uses: actions/upload-artifact@v7
-        with:
-          name: daftar-preview
-          path: app/build/outputs/apk/preview/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - run: ./gradlew test
+      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Start an emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          bin=$ANDROID_HOME/cmdline-tools/latest/bin
+          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          $bin/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" < /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "system-images;android-34;default;x86_64" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb
+          for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
+          echo "::error title=Emulator::$($adb devices | tail -n +2 | tr '\n' ' ') $(tail -n 12 emulator.log | cut -c1-200 | tr '\n' '|')"
+          exit 1
+      - name: Draw the widget
+        run: |
+          adb=$ANDROID_HOME/platform-tools/adb; app=dev.ahmedashraaff.daftar
+          for apk in $(find app/build/outputs/apk -name '*debug*.apk' | sort -r); do $adb install -r -t $apk; done
+          $adb shell am instrument -w -e class $app.WidgetPictures $app.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
+          for n in $($adb shell run-as $app ls files | tr -d '\r' | grep '^widget-'); do
+            echo "PICTURE $n $($adb exec-out run-as $app cat files/$n | base64 -w0)"
+          done
+          grep -q "^OK" result.txt
