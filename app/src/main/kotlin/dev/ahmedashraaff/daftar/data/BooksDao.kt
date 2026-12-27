@@ -53,6 +53,24 @@ interface BooksDao {
     @Query(MONEY_IN)
     fun moneyIn(): Flow<List<Transaction>>
 
+    /** Money back that nobody has said the purchase of, newest first. In any category but [people] it was given one on purpose. */
+    @Query(
+        """
+        $ROWS WHERE t.type = 'REFUND' AND t.state IN ('UNREVIEWED', 'CONFIRMED') AND (t.categoryId IS NULL OR t.categoryId = :people)
+            AND NOT EXISTS (SELECT 1 FROM repayments r WHERE r.refundId = t.id)
+        ORDER BY t.time DESC, t.id DESC
+        """,
+    )
+    fun unmatchedRefunds(people: Long): Flow<List<TransactionRow>>
+
+    /** Every link, for [sharesOf]. There are only as many as paybacks the user has matched. */
+    @androidx.room.Transaction
+    @Query("SELECT * FROM repayments")
+    fun repayments(): Flow<List<Repaid>>
+
+    @Query("$ROWS WHERE t.id IN (:ids) ORDER BY t.time DESC")
+    fun rowsOf(ids: List<Long>): Flow<List<TransactionRow>>
+
     @Query("$ROWS WHERE t.id = :id")
     fun row(id: Long): Flow<TransactionRow?>
 

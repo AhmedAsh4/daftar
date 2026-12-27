@@ -15,6 +15,7 @@ import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.alertDue
 import dev.ahmedashraaff.daftar.data.answerAbout
 import dev.ahmedashraaff.daftar.data.isUncheckedIncome
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
@@ -80,7 +81,7 @@ class DaftarApp : Application() {
         val budgets = books.budgets().first().ifEmpty { return }
         val month = YearMonth.now()
         val rows = books.rows(month.startMillis(), month.plusMonths(1).startMillis()).first()
-        val totals = totalsOf(rows.map { it.transaction }, cash = null)
+        val totals = totalsOf(rows.map { it.transaction }, cash = null, shares = sharesOf(books.repayments().first()))
         val categories = books.categories().first()
         val resources = inChosenLanguage().resources
         budgets.forEach { budget ->

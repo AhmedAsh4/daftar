@@ -80,6 +80,7 @@ import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.data.worthOf
@@ -115,6 +116,7 @@ fun HomeScreen(
     } else {
         emptyList()
     }
+    val links = observe { repayments() }
     val accounts = observe { accounts() }
     val plans = observe { installments() }
     val categories = observe { categories() }
@@ -133,16 +135,17 @@ fun HomeScreen(
         },
         floatingButton = { if (!isArranging) AddButton { open(Screen.edit(0)) } },
     ) { padding ->
-        if (rows == null || before == null || accounts == null || plans == null || categories == null || rates == null) {
+        if (rows == null || before == null || links == null || accounts == null || plans == null || categories == null || rates == null) {
             return@Page
         }
         val cash = accounts.cash()
-        val totals = totalsOf(rows.map { it.transaction }, cash?.account)
+        val shares = sharesOf(links)
+        val totals = totalsOf(rows.map { it.transaction }, cash?.account, shares)
         val board = Board(
             month = month,
             totals = totals,
             rows = rows,
-            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null).spentMinor,
+            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null, shares = shares).spentMinor,
             accounts = accounts,
             worthMinor = worthOf(accounts, rates.associate { it.currency to it.egpRateMicros }, plans.sumOf { it.leftMinor(today) }).totalMinor,
             categories = categories,

@@ -133,6 +133,8 @@ class Booking(private val dao: LedgerDao) {
         dao.update(completedFrom(kept, gone).copy(duplicateOfId = kept.duplicateOfId.takeIf { it != other }))
         dao.moveMessages(other, keep)
         dao.moveDuplicates(other, keep)
+        dao.moveRefund(other, keep)
+        dao.movePurchase(other, keep)
         dao.delete(gone)
         return keep
     }

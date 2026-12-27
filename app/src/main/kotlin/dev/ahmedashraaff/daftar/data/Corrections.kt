@@ -14,6 +14,8 @@ data class Edit(
     val merchant: String? = null,
     val categoryId: Long? = null,
     val time: Long,
+    /** For money back, what it repays. */
+    val purchaseIds: Set<Long> = emptySet(),
 )
 
 /** Everything the user does to the ledger by hand. */
@@ -44,12 +46,30 @@ class Corrections(private val database: DaftarDatabase) {
         same.map { it.id }
     }
 
+    /** Money received as [ids] repays [purchaseIds] and nothing else, or no purchase but something in [categoryId]. */
+    suspend fun repay(ids: List<Long>, purchaseIds: Set<Long>, categoryId: Long? = null) = database.withTransaction {
+        ids.mapNotNull { dao.transaction(it) }
+            // It may have become half of a transfer since the question was shown.
+            .filter { it.isCounted && (it.type == TransactionType.INCOME || it.type == TransactionType.REFUND) }
+            .forEach {
+                val paidBack = it.copy(type = TransactionType.REFUND, state = TransactionState.CONFIRMED, categoryId = categoryId ?: it.categoryId)
+                dao.update(booking.completed(paidBack))
+                link(it.id, purchaseIds)
+            }
+    }
+
+    private suspend fun link(refundId: Long, purchaseIds: Set<Long>) {
+        dao.deleteRepayments(refundId)
+        if (dao.transaction(refundId)?.type != TransactionType.REFUND) return
+        purchaseIds.filter { dao.transaction(it)?.type == TransactionType.EXPENSE }.forEach { dao.insert(Repayment(refundId, it)) }
+    }
+
     suspend fun add(edit: Edit): Long = database.withTransaction {
         val blank = Transaction(
             accountId = null, amountMinor = 0, currency = edit.currency, type = edit.type,
             merchant = null, time = edit.time, state = TransactionState.CONFIRMED,
         )
-        dao.insert(booking.completed(blank.with(edit))).also { rememberCategory(edit) }
+        dao.insert(booking.completed(blank.with(edit))).also { rememberCategory(edit); link(it, edit.purchaseIds) }
     }
 
     /** Cash is [leftMinor] now, not [expectedMinor]. Only cash the user says they spent becomes spending. */
@@ -74,6 +94,7 @@ class Corrections(private val database: DaftarDatabase) {
         val old = dao.transaction(id) ?: return@withTransaction id
         dao.update(booking.completed(old.with(edit).copy(state = TransactionState.CONFIRMED, duplicateOfId = null)))
         rememberCategory(edit)
+        link(id, edit.purchaseIds)
         if (old.state != TransactionState.NEEDS_CHECK || old.duplicateOfId != null) return@withTransaction id
         rememberAccount(id, edit)
         booking.rebook(id)
@@ -102,9 +123,12 @@ class Corrections(private val database: DaftarDatabase) {
             .forEach { dao.update(it.copy(state = TransactionState.DISMISSED, duplicateOfId = null)) }
     }
 
-    /** Takes back a [dismiss] from a moment ago. */
+    /** Takes back what was answered in Review a moment ago. Nothing asked about there repays a purchase yet. */
     suspend fun putBack(transactions: List<Transaction>) = database.withTransaction {
-        transactions.forEach { old -> dao.update(old.copy(duplicateOfId = old.duplicateOfId?.takeIf { dao.transaction(it) != null })) }
+        transactions.forEach { old ->
+            dao.deleteRepayments(old.id)
+            dao.update(old.copy(duplicateOfId = old.duplicateOfId?.takeIf { dao.transaction(it) != null }))
+        }
     }
 
     suspend fun restore(id: Long) = database.withTransaction {

@@ -36,7 +36,7 @@ class TotalsTest {
                 transaction(10000, state = TransactionState.NEEDS_CHECK, duplicateOf = 1),
                 transaction(99999, state = TransactionState.DISMISSED),
             ),
-            cash = null,
+            cash = null, shares = emptyList(),
         )
         assertEquals(13000, totals.spentMinor)
         assertEquals(90000, totals.receivedMinor)
@@ -53,7 +53,7 @@ class TotalsTest {
                 transaction(1250, currency = "KWD", rate = 154_000_000),
                 transaction(500, currency = "EUR"),
             ),
-            cash = null,
+            cash = null, shares = emptyList(),
         )
         assertEquals(47453 + 19250, totals.spentMinor)
         assertEquals(mapOf("EUR" to 500L), totals.foreignSpending)
@@ -67,7 +67,7 @@ class TotalsTest {
                 transaction(30000, type = TransactionType.TRANSFER, other = 9, time = 50),
                 transaction(20000, type = TransactionType.TRANSFER, other = 9, time = 150),
             ),
-            cash,
+            cash, shares = emptyList(),
         )
         assertEquals(30000, totals.cashNotItemisedMinor)
         assertEquals(0, totals.spentMinor)
@@ -75,7 +75,7 @@ class TotalsTest {
 
     @Test
     fun `children count towards their parent's budget, never the other way round`() {
-        val totals = totalsOf(listOf(transaction(100, category = 3), transaction(50, category = 4), transaction(7)), cash = null)
+        val totals = totalsOf(listOf(transaction(100, category = 3), transaction(50, category = 4), transaction(7)), cash = null, shares = emptyList())
         fun spent(id: Long) = totals.spentOn(Budget(id, 1), STARTER_CATEGORIES)
         assertEquals(150, spent(3))
         assertEquals(50, spent(4))

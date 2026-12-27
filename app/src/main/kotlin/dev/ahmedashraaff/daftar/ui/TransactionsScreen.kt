@@ -224,7 +224,7 @@ private fun TransactionRow.isIn(categoryId: Long?, categories: List<Category>) =
     transaction.categoryId == categoryId || categories.any { it.id == transaction.categoryId && it.parentId == categoryId }
 
 /** Matches any part of the names, or an amount written the way someone would type it. */
-private fun TransactionRow.contains(words: String, resources: Resources): Boolean {
+fun TransactionRow.contains(words: String, resources: Resources): Boolean {
     val wanted = latinDigits(words.trim()).ifEmpty { return false }
     val names = listOfNotNull(
         title(resources), accountsText(resources), category?.nameEn, category?.nameAr, sender,

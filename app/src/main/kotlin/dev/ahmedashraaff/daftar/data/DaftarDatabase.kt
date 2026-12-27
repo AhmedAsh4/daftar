@@ -11,7 +11,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 @Database(
     entities = [
         Account::class, AccountLink::class, Transaction::class, Message::class, IgnoredSender::class,
-        Category::class, MerchantCategory::class, Budget::class, CurrencyRate::class, Installment::class,
+        Category::class, MerchantCategory::class, Budget::class, CurrencyRate::class, Installment::class, Repayment::class,
     ],
     version = DaftarDatabase.VERSION,
 )
@@ -21,7 +21,7 @@ abstract class DaftarDatabase : RoomDatabase() {
 
     companion object {
         const val FILE_NAME = "daftar.db"
-        const val VERSION = 2
+        const val VERSION = 3
 
         fun open(context: Context, name: String = FILE_NAME): DaftarDatabase {
             System.loadLibrary("sqlcipher")
@@ -31,7 +31,7 @@ abstract class DaftarDatabase : RoomDatabase() {
             return Room.databaseBuilder(context, DaftarDatabase::class.java, name)
                 .openHelperFactory(SupportOpenHelperFactory(key))
                 .addCallback(StarterCategories)
-                .addMigrations(AddInstallments)
+                .addMigrations(AddInstallments, AddRepayments)
                 .build()
         }
     }
@@ -42,6 +42,18 @@ private object AddInstallments : Migration(1, 2) {
         "CREATE TABLE IF NOT EXISTS `installments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
             "`monthlyMinor` INTEGER NOT NULL, `firstDay` INTEGER NOT NULL, `months` INTEGER NOT NULL)",
     )
+}
+
+private object AddRepayments : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `repayments` (`refundId` INTEGER NOT NULL, `purchaseId` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`refundId`, `purchaseId`), " +
+                "FOREIGN KEY(`refundId`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`purchaseId`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_repayments_purchaseId` ON `repayments` (`purchaseId`)")
+    }
 }
 
 private object StarterCategories : RoomDatabase.Callback() {
