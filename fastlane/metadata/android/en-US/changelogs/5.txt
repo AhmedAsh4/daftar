@@ -1,0 +1,1 @@
+A new look built around your accounts, with a new icon. A home screen widget to see your month and add a payment. Bills that repeat, and what is coming up. A Spending page with four charts. Bring in history from Wallet and export everything as CSV. Say which purchase someone paid back, so only your part counts. Sums such as 120+35 in amounts. Setup is two steps.
