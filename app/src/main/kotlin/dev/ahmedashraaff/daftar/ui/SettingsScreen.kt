@@ -46,6 +46,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
     val activity = LocalActivity.current
     val access = rememberAccess()
     val askForSms = rememberSmsRequest()
+    val askToNotify = rememberAlertRequest()
     var theme by remember { mutableStateOf(settings.theme) }
     var isCheckInOn by remember { mutableStateOf(settings.isCheckInOn) }
     var checkInAt by remember { mutableStateOf(settings.checkInAt) }
@@ -67,6 +68,7 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
             }
             Block {
                 if (!access.sms) Line(stringResource(R.string.allow_sms), onClick = askForSms)
+                if (!access.alerts) Line(stringResource(R.string.allow_alerts), onClick = askToNotify)
                 if (!access.background) {
                     Line(stringResource(R.string.battery), onClick = { context.opening { context.startActivity(backgroundRequest(context)) } })
                 }

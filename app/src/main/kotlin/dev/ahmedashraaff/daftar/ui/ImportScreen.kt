@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
+import dev.ahmedashraaff.daftar.capture.CatchUpWorker
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Category
@@ -72,6 +73,8 @@ fun ImportScreen(onBack: () -> Unit) {
     var source by rememberSaveable { mutableStateOf<Uri?>(null) }
     var imports by remember { mutableStateOf(app.imports.all) }
     var removing by remember { mutableStateOf<Import?>(null) }
+    var hasOlder by remember { mutableStateOf(context.canReadSms() && CatchUpWorker.hasOlder(context)) }
+    var isAskingForOlder by remember { mutableStateOf(false) }
     val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source = it ?: source }
     val onChoose = { app.opening { choose.launch(arrayOf("*/*")) } }
 
@@ -103,7 +106,11 @@ fun ImportScreen(onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Block { Line(stringResource(R.string.csv_choose), onClick = onChoose) }
+            Block {
+                Line(stringResource(R.string.csv_choose), onClick = onChoose)
+                // A file added before may hold the same payments, and would count them twice.
+                if (hasOlder && imports.isEmpty()) Line(stringResource(R.string.older_messages), onClick = { isAskingForOlder = true })
+            }
             if (imports.isNotEmpty()) {
                 Column {
                     Heading(stringResource(R.string.csv_before), side = 4.dp)
@@ -118,6 +125,13 @@ fun ImportScreen(onBack: () -> Unit) {
             }
             Note(stringResource(R.string.csv_how))
         }
+    }
+    if (isAskingForOlder) {
+        Ask(stringResource(R.string.older_question), stringResource(R.string.add), {
+            CatchUpWorker.readOlder(context)
+            hasOlder = false
+            scope.launch { snackbar.showSnackbar(resources.getString(R.string.older_reading), duration = SnackbarDuration.Short) }
+        }, isBad = false) { isAskingForOlder = false }
     }
     removing?.let { import ->
         Ask(stringResource(R.string.csv_remove_question, payments(import.count)), stringResource(R.string.remove), { remove(import) }) { removing = null }

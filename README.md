@@ -43,7 +43,7 @@ Is yours missing or wrong? Settings can share a message with its digits replaced
 Daftar needs Android 10 or later and a 64-bit ARM phone.
 
 1. Download the `.apk` file from the [latest release](https://github.com/AhmedAsh4/daftar/releases/latest) and open it on the phone.
-2. Open Daftar. It asks for each permission and can add the payments already in your messages.
+2. Open Daftar and allow SMS access. It starts at zero. To add what is already in your messages, open Settings, then Import.
 3. If Android refuses SMS access, which it does on version 13 and later for apps installed from a file, open App info for Daftar, tap the three dots, then "Allow restricted settings". Then try again in Daftar.
 
 A newer version installs over the old one and keeps your data.

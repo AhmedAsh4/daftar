@@ -1,13 +1,11 @@
 package dev.ahmedashraaff.daftar.notify
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -22,6 +20,7 @@ import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.inChosenLanguage
+import dev.ahmedashraaff.daftar.ui.canNotify
 import dev.ahmedashraaff.daftar.ui.MainActivity
 import dev.ahmedashraaff.daftar.ui.Screen
 import dev.ahmedashraaff.daftar.ui.accountsText
@@ -216,11 +215,9 @@ class Notifications(private val app: Context) {
         // A version without amounts would not do: many phones show the full one on the lock screen anyway.
         .setVisibility(NotificationCompat.VISIBILITY_SECRET)
 
-    @SuppressLint("MissingPermission") // Checked here; lint does not see through the version test.
+    @SuppressLint("MissingPermission") // Checked here; lint does not see through the call.
     private fun show(tag: String, id: Int, builder: NotificationCompat.Builder) {
-        val isAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (isAllowed) manager.notify(tag, id, builder.build())
+        if (app.canNotify()) manager.notify(tag, id, builder.build())
     }
 
     private fun open(route: String): PendingIntent = PendingIntent.getActivity(

@@ -91,6 +91,7 @@
     <string name="make_smaller">تصغير %1$s</string>
     <string name="make_bigger">تكبير %1$s</string>
     <string name="allow_sms">قراءة رسائل البنك</string>
+    <string name="allow_alerts">السماح بالإشعارات</string>
 
     <!-- Transactions -->
     <string name="search">بحث</string>
@@ -212,7 +213,6 @@
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
     <string name="app_lock">قفل التطبيق</string>
-    <string name="app_lock_note">تستمر قراءة الرسائل الجديدة أثناء القفل.</string>
     <string name="lock_needs_pin">اضبط قفل شاشة للهاتف أولًا</string>
     <string name="unlock">فتح</string>
     <string name="backup">نسخة احتياطية</string>
@@ -331,6 +331,9 @@
     <string name="csv_export">تصدير</string>
     <string name="csv_choose">اختر الملف</string>
     <string name="csv_how">في Wallet افتح القائمة ثم Others ثم Export ثم CSV.</string>
+    <string name="older_messages">رسائل آخر 90 يومًا</string>
+    <string name="older_question">إضافة الدفعات من رسائل آخر 90 يومًا؟</string>
+    <string name="older_reading">تجري إضافة الدفعات القديمة</string>
     <string name="csv_before">استوردته من قبل</string>
     <string name="csv_to_add">سيُضاف</string>
     <string name="csv_stops_at">يتوقف عند</string>
@@ -368,19 +371,13 @@
 
     <!-- Onboarding -->
     <string name="welcome_sms">يقرأ دفتر رسائل البنك ويسجل ما تصرفه</string>
-    <string name="welcome_sms_detail">يبدأ بآخر 90 يومًا. كل شيء يبقى على هذا الهاتف. يتصل دفتر بالإنترنت فقط لجلب أسعار العملات، والنماذج إذا طلبتها.</string>
-    <string name="welcome_apps">بعض الدفعات تظهر في الإشعارات فقط</string>
+    <string name="welcome_sms_detail">كل شيء يبقى على هذا الهاتف.</string>
     <string name="open_access_settings">فتح إذن الإشعارات</string>
     <string name="restricted_title">إذا كان المفتاح رماديًا</string>
     <string name="restricted_step_1">افتح معلومات تطبيق دفتر</string>
     <string name="restricted_step_2">اضغط على النقاط الثلاث بالأعلى</string>
     <string name="restricted_step_3">اضغط على السماح بالإعدادات المقيدة</string>
     <string name="open_app_info">فتح معلومات التطبيق</string>
-    <string name="welcome_cash">كم معك نقدًا الآن؟</string>
-    <string name="welcome_alerts">صحح الخطأ بدون فتح التطبيق</string>
-    <string name="sample_payment">\u2068EGP 120\u2069 في \u2068Corner Cafe\u2069</string>
-    <string name="welcome_lock">قفل دفتر؟</string>
-    <string name="lock_it">قفل</string>
 
     <!-- Cannot open the data -->
     <string name="backup_type_again">اكتب عبارة المرور مرة أخرى. الملف الذي اخترته ما زال فارغًا.</string>
