@@ -55,15 +55,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Start an emulator
         run: |
           sudo chmod 666 /dev/kvm
           bin=$ANDROID_HOME/cmdline-tools/latest/bin
+          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
           $bin/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" < /dev/null
           echo no | $bin/avdmanager create avd -n phone -k "system-images;android-34;default;x86_64" -d pixel_6
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
-      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
-      - run: timeout 600 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb
+          for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
+          echo "::error title=Emulator::$($adb devices | tail -n +2 | tr '\n' ' ') $(tail -n 12 emulator.log | cut -c1-200 | tr '\n' '|')"
+          exit 1
       - run: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=dev.ahmedashraaff.daftar.BooksTest,dev.ahmedashraaff.daftar.LedgerTest,dev.ahmedashraaff.daftar.ImportsTest
       - name: Test results
         if: always()
