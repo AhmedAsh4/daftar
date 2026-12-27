@@ -35,10 +35,33 @@
         <item name="android:textColor">@color/widget_ink</item>
     </style>
 
+    <!-- The two under it share its width, so they shrink too. -->
+    <style name="WidgetSmall">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">18sp</item>
+        <item name="android:autoSizeStepGranularity">0.5sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_ink</item>
+    </style>
+
+    <style name="WidgetSmallLabel" parent="WidgetLabel">
+        <item name="android:layout_height">17dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">12sp</item>
+        <item name="android:autoSizeStepGranularity">0.5sp</item>
+    </style>
+
     <style name="WidgetBar" parent="android:Widget.DeviceDefault.ProgressBar.Horizontal">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">8dp</item>
-        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
         <item name="android:max">1000</item>
         <item name="android:mirrorForRtl">true</item>
         <item name="android:minHeight">8dp</item>

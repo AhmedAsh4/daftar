@@ -1,5 +1,8 @@
 package dev.ahmedashraaff.daftar.widget
 
+import dev.ahmedashraaff.daftar.data.Account
+import dev.ahmedashraaff.daftar.data.AccountRow
+import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Budget
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.OVERALL
@@ -78,5 +81,25 @@ class WidgetFaceTest {
         val face = face(spent(5_00, 1), spent(20_00, 1, type = TransactionType.REFUND), spent(1_00, 9))
         assertEquals("Health" to 1_00L, face.names().first())
         assertEquals(-14_00, face.todayMinor)
+    }
+
+    private fun account(type: AccountType, minor: Long?, currency: String = "EGP") =
+        AccountRow(Account(name = "", type = type, currency = currency, reportedBalanceMinor = minor), 0, 0)
+
+    @Test
+    fun `has cash, banks and wallets, without gold, credit cards and what is not known`() {
+        val accounts = listOf(
+            account(AccountType.CASH, 200_00), account(AccountType.BANK, 5000_00), account(AccountType.WALLET, 300_00), account(AccountType.BANK, null),
+            account(AccountType.CARD, 9000_00), account(AccountType.GOLD, 10_00, "G21"),
+        )
+        assertEquals(5500_00, moneyOf(accounts, mapOf("G21" to 6000_000_000)))
+        assertEquals(0, moneyOf(emptyList(), emptyMap()))
+    }
+
+    @Test
+    fun `has other currencies in pounds, once their rate is known`() {
+        val accounts = listOf(account(AccountType.BANK, 100_00), account(AccountType.BANK, 10_00, "USD"))
+        assertEquals(600_00, moneyOf(accounts, mapOf("USD" to 50_000_000)))
+        assertEquals(100_00, moneyOf(accounts, emptyMap()))
     }
 }

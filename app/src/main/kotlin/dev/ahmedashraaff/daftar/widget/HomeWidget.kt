@@ -47,7 +47,7 @@ import java.time.YearMonth
 import java.time.ZonedDateTime
 import kotlin.math.abs
 
-/** The widget on the phone's home screen: what is left this month, and the categories most is spent on with a way to add to each. */
+/** The widget on the phone's home screen: the money there is, the month so far, and the categories most is spent on with a way to add to each. */
 class HomeWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = redraw(context)
@@ -75,7 +75,7 @@ class HomeWidget : AppWidgetProvider() {
         /** Goes up when a widget was added or a new day began, for [follow] to start over. */
         private val drawn = MutableStateFlow(0)
 
-        /** Below these sizes only the month and one button fit. */
+        /** Below these sizes only the money, the month and one button fit. */
         private const val WIDE_DP = 250
         private const val TALL_DP = 148
 
@@ -104,9 +104,12 @@ class HomeWidget : AppWidgetProvider() {
         private fun faces(app: DaftarApp, today: LocalDate): Flow<WidgetFace?> = flow<WidgetFace?> {
             val books = app.database.books()
             val month = YearMonth.from(today)
-            emitAll(combine(
+            val faces = combine(
                 books.rows(month.minusMonths(1).startMillis(), month.plusMonths(1).startMillis()), books.categories(), books.budgets(), books.repayments(),
-            ) { rows, categories, budgets, links -> widgetFace(rows.map { it.transaction }, categories, budgets, sharesOf(links), today) })
+            ) { rows, categories, budgets, links -> widgetFace(rows.map { it.transaction }, categories, budgets, sharesOf(links), today) }
+            emitAll(combine(faces, books.accounts(), books.rates()) { face, accounts, rates ->
+                face.copy(haveMinor = moneyOf(accounts, rates.associate { it.currency to it.egpRateMicros }))
+            })
         }.catch { e ->
             Log.e("Daftar", "Could not read for the widget: ${e.javaClass.simpleName}")
             emit(null)
@@ -145,14 +148,13 @@ class HomeWidget : AppWidgetProvider() {
             // Anyone holding the phone can see the home screen, so an app that is locked keeps its amounts to itself.
             val isHidden = settings.isLocked && !settings.showsWidgetAmounts
             val isOver = face.isOver && !isHidden
-            val head = resources.getString(
-                when {
-                    face.limitMinor <= 0 -> R.string.widget_spent
-                    isOver -> R.string.widget_over
-                    else -> R.string.widget_left
-                },
-            )
-            val big = if (isHidden) DOTS else formatMoney(if (face.limitMinor > 0) abs(face.leftMinor) else face.spentMinor)
+            val (head, shortHead) = when {
+                face.limitMinor <= 0 -> R.string.widget_spent to R.string.widget_short_spent
+                isOver -> R.string.widget_over to R.string.widget_short_over
+                else -> R.string.widget_left to R.string.widget_short_left
+            }
+            val have = if (isHidden) DOTS else formatMoney(face.haveMinor)
+            val left = if (isHidden) DOTS else formatMoney(if (face.limitMinor > 0) abs(face.leftMinor) else face.spentMinor)
             val today = if (isHidden) DOTS else formatMoney(face.todayMinor)
 
             return RemoteViews(app.packageName, R.layout.widget).apply {
@@ -162,18 +164,18 @@ class HomeWidget : AppWidgetProvider() {
                 setContentDescription(
                     R.id.widget_month,
                     if (isHidden) resources.getString(R.string.widget_hidden)
-                    else resources.getString(R.string.widget_month, head, big, resources.getString(R.string.today), today),
+                    else resources.getString(
+                        R.string.widget_month, resources.getString(R.string.widget_have), have, resources.getString(head), left, resources.getString(R.string.today), today,
+                    ),
                 )
-                setTextViewText(R.id.widget_head, head)
-                setTextViewText(R.id.widget_head_over, head)
-                setTextViewText(R.id.widget_big, big)
-                setTextViewText(R.id.widget_big_over, big)
+                setTextViewText(R.id.widget_have_name, resources.getString(R.string.widget_have))
+                setTextViewText(R.id.widget_have, have)
+                setTextViewText(R.id.widget_left_name, resources.getString(shortHead))
+                setTextViewText(R.id.widget_left, left)
+                setTextColor(R.id.widget_left_name, app.getColor(if (isOver) R.color.widget_bad else R.color.widget_soft))
+                setTextColor(R.id.widget_left, app.getColor(if (isOver) R.color.widget_bad else R.color.widget_ink))
                 setTextViewText(R.id.widget_today_name, resources.getString(R.string.today))
                 setTextViewText(R.id.widget_today, today)
-                shows(R.id.widget_head, !isOver)
-                shows(R.id.widget_big, !isOver)
-                shows(R.id.widget_head_over, isOver)
-                shows(R.id.widget_big_over, isOver)
 
                 val share = if (face.limitMinor > 0) (face.spentMinor.toDouble() / face.limitMinor).coerceIn(0.0, 1.0) else 0.0
                 val hasBar = face.limitMinor > 0 && !isHidden
@@ -184,6 +186,7 @@ class HomeWidget : AppWidgetProvider() {
                 listOf(R.id.widget_bar, R.id.widget_bar_near, R.id.widget_bar_over).forEach { setProgressBar(it, BAR_STEPS, (share * BAR_STEPS).toInt(), false) }
 
                 shows(R.id.widget_rows, isWide)
+                shows(R.id.widget_day, isWide)
                 shows(R.id.widget_add, !isWide)
                 if (!isWide) {
                     setOnClickPendingIntent(R.id.widget_add, add(app, face, 0))

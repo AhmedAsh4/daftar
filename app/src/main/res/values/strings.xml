@@ -393,11 +393,16 @@
     <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
 
     <!-- Widget on the home screen -->
-    <string name="widget_about">What is left this month, and a quick way to add to your top categories</string>
+    <string name="widget_about">What you have, your month, and a quick way to add to your top categories</string>
+    <string name="widget_have">You have</string>
+    <!-- Short ones to look at, the longer ones after them to be read aloud -->
+    <string name="widget_short_left">Left</string>
+    <string name="widget_short_spent">This month</string>
+    <string name="widget_short_over">Over</string>
     <string name="widget_left">Left this month</string>
     <string name="widget_spent">Spent this month</string>
     <string name="widget_over">Over budget</string>
-    <string name="widget_month">%1$s: %2$s. %3$s: %4$s</string>
+    <string name="widget_month">%1$s: %2$s. %3$s: %4$s. %5$s: %6$s</string>
     <string name="widget_hidden">Amounts are hidden. Opens Daftar</string>
     <string name="widget_add_to">Add to %1$s</string>
     <string name="show_widget_amounts">Show amounts on widget</string>
