@@ -60,6 +60,8 @@ import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.coming
+import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 import kotlinx.coroutines.flow.map
 
@@ -94,6 +96,7 @@ fun TransactionsScreen(filter: Filter, onFilter: (Filter) -> Unit, open: (String
     val rows = observe { allRows() }
     val categories = observe { categories() }.orEmpty()
     val accounts = observe { accounts() }.orEmpty().map { it.account }
+    val plans = observe { plans() }
     var isFiltering by rememberSaveable { mutableStateOf(false) }
 
     Page(
@@ -109,14 +112,29 @@ fun TransactionsScreen(filter: Filter, onFilter: (Filter) -> Unit, open: (String
         },
         floatingButton = { AddButton { open(Screen.edit(0)) } },
     ) { padding ->
-        if (rows == null) return@Page
+        if (rows == null || plans == null) return@Page
+        val coming = if (filter.isOn) emptyList() else plans.coming().take(COMING)
         val found = remember(rows, filter, categories) {
             rows.filter { it.transaction.state != TransactionState.DISMISSED && filter.lets(it, categories) }
         }
-        if (found.isEmpty()) return@Page Centered { Text(stringResource(if (filter.isOn) R.string.nothing_found else R.string.no_transactions), color = soft) }
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) { days(found, open) }
+        if (found.isEmpty() && coming.isEmpty()) return@Page Centered { Text(stringResource(if (filter.isOn) R.string.nothing_found else R.string.no_transactions), color = soft) }
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+            if (coming.isNotEmpty()) {
+                item(key = "coming") { ComingHeading { open(Screen.BILLS) } }
+                cardItems(coming, key = { "bill ${it.bill.id}" }) { plan -> BillLine(plan, categories, color = soft) { open(Screen.bill(plan.bill.id)) } }
+            }
+            days(found, open)
+        }
     }
     if (isFiltering) FilterSheet(filter, categories, accounts, onFilter) { isFiltering = false }
+}
+
+private const val COMING = 3
+
+@Composable
+private fun ComingHeading(onAll: () -> Unit) = Row(Modifier.fillMaxWidth().padding(end = 12.dp)) {
+    Box(Modifier.weight(1f).alignByBaseline()) { Heading(stringResource(R.string.coming_up)) }
+    TextButton(onAll, Modifier.alignByBaseline()) { Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelLarge) }
 }
 
 /** Finds transactions by any part of a name, or by an amount. */
