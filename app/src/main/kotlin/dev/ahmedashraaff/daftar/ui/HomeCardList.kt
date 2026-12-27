@@ -18,6 +18,7 @@ enum class HomeCard(val canBeSmall: Boolean = true, val canBeWide: Boolean = tru
     COMPARE(canBeWide = false),
     CASH(canBeWide = false),
     TOP_CATEGORIES(canBeSmall = false),
+    COMING_UP(canBeSmall = false),
     ;
 
     /** The size a tile has when it is added. */

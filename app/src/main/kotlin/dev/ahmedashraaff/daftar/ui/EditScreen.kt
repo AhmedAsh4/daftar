@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -12,14 +11,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -50,19 +46,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.Bill
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Message
+import dev.ahmedashraaff.daftar.data.PEOPLE_ID
+import dev.ahmedashraaff.daftar.data.Repaid
+import dev.ahmedashraaff.daftar.data.Repeat
+import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.costMinor
+import dev.ahmedashraaff.daftar.data.egpMinor
+import dev.ahmedashraaff.daftar.data.plans
+import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.notify.readCashReply
 import java.time.Duration
 import java.time.Instant
@@ -79,10 +82,12 @@ val CURRENCIES = listOf("EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR", 
 
 /** One form for a new transaction, one to check and one to change. */
 @Composable
-fun EditScreen(id: Long, onBack: () -> Unit, openOther: (Long) -> Unit) {
+fun EditScreen(id: Long, openBill: (Long) -> Unit, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val accounts = observe { accounts() }?.map { it.account } ?: return
     val categories = observe { categories() } ?: return
-    if (id == 0L) return Form(null, emptyList(), accounts, categories, onBack) { _, _ -> }
+    val links = observe { repayments() } ?: return
+    val plans = observe { plans() } ?: return
+    if (id == 0L) return Form(null, emptyList(), accounts, categories, links, null, openBill, onBack) { _, _ -> }
     val app = LocalApp.current
     // Outlives the form, which goes away as soon as its transaction has become part of the other one.
     val scope = rememberCoroutineScope()
@@ -97,7 +102,8 @@ fun EditScreen(id: Long, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val found = observe(id) { row(id).map { listOfNotNull(it) } } ?: return
     val messages = observe(id) { messages(id) } ?: return
     val row = found.firstOrNull() ?: return Missing(onBack)
-    Form(row, messages, accounts, categories, onBack, merge)
+    val bill = plans.firstOrNull { plan -> plan.paid.any { it.payment.transactionId == id && it.isSettled } }?.bill
+    Form(row, messages, accounts, categories, links, bill, openBill, onBack, merge)
 }
 
 @Composable
@@ -106,6 +112,10 @@ private fun Form(
     messages: List<Message>,
     accounts: List<Account>,
     categories: List<Category>,
+    links: List<Repaid>,
+    /** The bill it pays. */
+    bill: Bill?,
+    openBill: (Long) -> Unit,
     onBack: () -> Unit,
     merge: (keep: Long, other: Long) -> Unit,
 ) {
@@ -125,11 +135,14 @@ private fun Form(
     var merchant by rememberSaveable { mutableStateOf(old?.merchant.orEmpty()) }
     var categoryId by rememberSaveable { mutableStateOf(old?.categoryId) }
     var time by rememberSaveable { mutableStateOf(old?.time ?: System.currentTimeMillis()) }
+    val linked = remember { links.filter { it.link.refundId == old?.id }.map { it.link.purchaseId } }
+    var purchaseIds by rememberSaveable { mutableStateOf(linked) }
+    var every by rememberSaveable { mutableStateOf<Repeat?>(null) }
     var isLeaving by remember { mutableStateOf(false) }
 
     val amountMinor = readAmount(amount, currency)?.takeIf { it > 0 }
-    val edit = amountMinor?.let { Edit(it, currency, type, accountId, otherId, merchant, categoryId, time) }
-    val isChanged = if (old == null) amount.isNotBlank() || merchant.isNotBlank() else edit != old.toEdit()
+    val edit = amountMinor?.let { Edit(it, currency, type, accountId, otherId, merchant, categoryId, time, purchaseIds.toSet()) }
+    val isChanged = if (old == null) amount.isNotBlank() || merchant.isNotBlank() else edit != old.toEdit(linked.toSet()) || every != null
     val leave = { if (isChanged) isLeaving = true else onBack() }
     BackHandler(isChanged) { leave() }
     if (isLeaving) Ask(stringResource(R.string.discard_changes), stringResource(R.string.discard), onBack) { isLeaving = false }
@@ -161,7 +174,10 @@ private fun Form(
         button = stringResource(R.string.save),
         isButtonOn = edit != null,
         onButton = {
-            if (edit != null) change { if (old == null) app.corrections.add(edit) else app.corrections.edit(old.id, edit) }
+            if (edit != null) change {
+                val saved = if (old == null) app.corrections.add(edit) else app.corrections.edit(old.id, edit)
+                every?.takeIf { type == TransactionType.EXPENSE }?.let { app.corrections.repeat(listOf(saved), it) }
+            }
         },
     ) {
         if (type != TransactionType.CORRECTION) {
@@ -172,7 +188,11 @@ private fun Form(
                 type = new
             }
         }
-        KeypadAmount(amount, { amount = it }, currency) { picking = Picking.CURRENCY }
+        Column {
+            KeypadAmount(amount, { amount = it }, currency) { picking = Picking.CURRENCY }
+            val cost = remember(links, old) { old?.costMinor(sharesOf(links)) }
+            if (type == TransactionType.EXPENSE && cost != null && cost != old?.egpMinor()) Yours(cost, Modifier.align(Alignment.CenterHorizontally))
+        }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AccountPick(accounts.firstOrNull { it.id == accountId }, stringResource(if (isMove) R.string.from_account else R.string.account)) { picking = Picking.ACCOUNT }
             when {
@@ -181,21 +201,23 @@ private fun Form(
                     { RoundIcon(if (type == TransactionType.REFUND) Icons.AutoMirrored.Filled.Undo else Icons.Filled.SouthWest, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.surfaceVariant) },
                     stringResource(if (type == TransactionType.REFUND) R.string.refund else R.string.income),
                 ) { picking = Picking.KIND }
-                else -> {
-                    val category = categories.firstOrNull { it.id == categoryId }
-                    Pick(
-                        { if (category != null) CategoryIcon(category) else RoundIcon(Icons.Filled.QuestionMark, soft, MaterialTheme.colorScheme.surfaceVariant) },
-                        category?.name(resources) ?: stringResource(R.string.category),
-                    ) { picking = Picking.CATEGORY }
-                }
+                else -> CategoryPick(categories.firstOrNull { it.id == categoryId }) { picking = Picking.CATEGORY }
             }
         }
         Block {
             if (!isMove) FieldLine(stringResource(if (isReceived) R.string.from_account else R.string.where), merchant, { merchant = it })
             if (type == TransactionType.REFUND) {
-                ValueLine(stringResource(R.string.category), categories.firstOrNull { it.id == categoryId }?.name(resources).orEmpty()) { picking = Picking.CATEGORY }
+                val names = observe(purchaseIds) { rowsOf(purchaseIds) }.orEmpty().map { it.title(resources) }
+                val category = categories.firstOrNull { it.id == categoryId && it.id != PEOPLE_ID }?.name(resources).orEmpty()
+                val value = if (purchaseIds.isEmpty()) category else names.joinToString(stringResource(R.string.list_comma)) { isolate(it) }
+                ValueLine(stringResource(R.string.pays_back), value) { picking = Picking.PURCHASES }
             }
             DateLine(stringResource(R.string.date), time) { time = it }
+            if (type == TransactionType.EXPENSE) {
+                ValueLine(stringResource(R.string.repeats), (bill?.every ?: every)?.let { stringResource(it.title) } ?: stringResource(R.string.repeats_never)) {
+                    if (bill != null) openBill(bill.id) else picking = Picking.REPEAT
+                }
+            }
             if (messages.isNotEmpty() && !isGuess) {
                 val from = messages.map { senderName(it.sender) }.distinct().joinToString(stringResource(R.string.list_comma)) { isolate(it) }
                 ValueLine(stringResource(R.string.message), from) { picking = Picking.MESSAGES }
@@ -206,18 +228,25 @@ private fun Form(
     }
 
     val close = { picking = null }
-    val nameOf: @Composable (Account?) -> String = { it?.label(resources) ?: stringResource(R.string.unknown_account) }
-    val choices = listOf<Account?>(null) + accounts.filter { it.type != AccountType.GOLD }
     when (picking) {
-        Picking.CURRENCY -> PickSheet(stringResource(R.string.currency), (listOf(currency) + CURRENCIES).distinct(), currency, { it }, close) { currency = it }
-        Picking.ACCOUNT -> PickSheet(
-            stringResource(if (isMove) R.string.from_account else R.string.account), choices, accounts.firstOrNull { it.id == accountId }, nameOf, close,
-        ) { accountId = it?.id }
-        Picking.OTHER -> PickSheet(stringResource(R.string.to_account_field), choices, accounts.firstOrNull { it.id == otherId }, nameOf, close) { otherId = it?.id }
+        Picking.CURRENCY -> CurrencySheet(currency, close) { currency = it }
+        Picking.ACCOUNT -> AccountSheet(stringResource(if (isMove) R.string.from_account else R.string.account), accounts, accountId, close) { accountId = it }
+        Picking.OTHER -> AccountSheet(stringResource(R.string.to_account_field), accounts, otherId, close) { otherId = it }
+        Picking.REPEAT -> PickSheet(
+            stringResource(R.string.repeats), listOf<Repeat?>(null) + Repeat.entries, every,
+            { stringResource(it?.title ?: R.string.repeats_never) }, close,
+        ) { every = it }
         Picking.KIND -> PickSheet(
             null, listOf(TransactionType.INCOME, TransactionType.REFUND), type,
             { stringResource(if (it == TransactionType.REFUND) R.string.paying_me_back else R.string.income) }, close,
-        ) { type = it }
+        ) { type = it; if (it == TransactionType.REFUND && purchaseIds.isEmpty()) picking = Picking.PURCHASES }
+        Picking.PURCHASES -> {
+            val refund = Transaction(
+                old?.id ?: 0, accountId, null, amountMinor ?: 0, currency, old?.egpRateMicros?.takeIf { currency == old.currency },
+                TransactionType.REFUND, merchant.trim(), categoryId, time, TransactionState.CONFIRMED,
+            )
+            PaybackSheet(listOf(refund), purchaseIds.toSet(), close, { categoryId = it; purchaseIds = emptyList() }) { purchaseIds = it.toList() }
+        }
         Picking.CATEGORY -> CategorySheet(categories, categoryId, close) { categoryId = it }
         Picking.MESSAGES -> Sheet(close, stringResource(R.string.message)) {
             Column(
@@ -230,32 +259,28 @@ private fun Form(
 }
 
 /** What the form is asking for in a sheet. */
-private enum class Picking { CURRENCY, ACCOUNT, OTHER, KIND, CATEGORY, MESSAGES }
+private enum class Picking { CURRENCY, ACCOUNT, OTHER, KIND, CATEGORY, PURCHASES, REPEAT, MESSAGES }
 
-private fun dev.ahmedashraaff.daftar.data.Transaction.toEdit() =
-    Edit(amountMinor, currency, type, accountId, otherAccountId, merchant.orEmpty(), categoryId, time)
+private fun Transaction.toEdit(purchaseIds: Set<Long>) =
+    Edit(amountMinor, currency, type, accountId, otherAccountId, merchant.orEmpty(), categoryId, time, purchaseIds)
 
 /** The kinds of transaction side by side, the picked one raised. */
 @Composable
-private fun TypeSwitch(selected: TransactionType, onPick: (TransactionType) -> Unit) = Row(
-    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
-) {
-    TYPES.forEach { (type, name) ->
-        val isPicked = type == selected
-        Box(
-            Modifier.weight(1f).clip(MaterialTheme.shapes.small)
-                .then(if (isPicked) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
-                .selectable(isPicked, role = Role.RadioButton) { if (!isPicked) onPick(type) }
-                .heightIn(min = 44.dp).padding(horizontal = 4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                stringResource(name),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (isPicked) FontWeight.SemiBold else FontWeight.Medium),
-                color = if (isPicked) MaterialTheme.colorScheme.onSurface else soft, textAlign = TextAlign.Center, maxLines = 1,
-            )
-        }
-    }
+private fun TypeSwitch(selected: TransactionType, onPick: (TransactionType) -> Unit) =
+    Segments(TYPES.map { (type, name) -> type to stringResource(name) }, selected, onPick)
+
+@Composable
+fun CurrencySheet(selected: String, onClose: () -> Unit, onPick: (String) -> Unit) =
+    PickSheet(stringResource(R.string.currency), (listOf(selected) + CURRENCIES).distinct(), selected, { it }, onClose, onPick)
+
+/** The accounts something can be paid from, or none. */
+@Composable
+fun AccountSheet(title: String, accounts: List<Account>, selected: Long?, onClose: () -> Unit, onPick: (Long?) -> Unit) {
+    val resources = LocalContext.current.resources
+    PickSheet(
+        title, listOf<Account?>(null) + accounts.filter { it.type != AccountType.GOLD }, accounts.firstOrNull { it.id == selected },
+        { it?.label(resources) ?: stringResource(R.string.unknown_account) }, onClose,
+    ) { onPick(it?.id) }
 }
 
 /** One of the two things a payment is mostly about, as a card of its own. */
@@ -270,7 +295,7 @@ private fun RowScope.Pick(icon: @Composable () -> Unit, name: String, onClick: (
 }
 
 @Composable
-private fun RowScope.AccountPick(account: Account?, label: String, isTo: Boolean = false, onClick: () -> Unit) = Pick(
+fun RowScope.AccountPick(account: Account?, label: String, isTo: Boolean = false, onClick: () -> Unit) = Pick(
     {
         RoundIcon(
             if (isTo) Icons.AutoMirrored.Filled.ArrowForward else account?.type?.look()?.icon ?: Icons.Filled.QuestionMark,
@@ -278,6 +303,12 @@ private fun RowScope.AccountPick(account: Account?, label: String, isTo: Boolean
         )
     },
     account?.label(LocalContext.current.resources) ?: label, onClick,
+)
+
+@Composable
+fun RowScope.CategoryPick(category: Category?, onClick: () -> Unit) = Pick(
+    { if (category != null) CategoryIcon(category) else RoundIcon(Icons.Filled.QuestionMark, soft, MaterialTheme.colorScheme.surfaceVariant) },
+    category?.name(LocalContext.current.resources) ?: stringResource(R.string.category), onClick,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

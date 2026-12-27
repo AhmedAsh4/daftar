@@ -6,13 +6,18 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.capture.Captured
 import dev.ahmedashraaff.daftar.capture.Ledger
+import dev.ahmedashraaff.daftar.data.Bill
+import dev.ahmedashraaff.daftar.data.BillBook
+import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.FileCategory
 import dev.ahmedashraaff.daftar.data.FilePayment
 import dev.ahmedashraaff.daftar.data.FileSource
 import dev.ahmedashraaff.daftar.data.ImportChoices
 import dev.ahmedashraaff.daftar.data.Imports
 import dev.ahmedashraaff.daftar.data.PaymentFile
+import dev.ahmedashraaff.daftar.data.Repeat
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.Target
 import dev.ahmedashraaff.daftar.data.TransactionState
@@ -20,6 +25,7 @@ import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.exportedFile
 import dev.ahmedashraaff.daftar.data.readPaymentFile
 import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -53,6 +59,9 @@ class ImportsTest {
         apart.getSharedPreferences("", Context.MODE_PRIVATE).edit().clear().commit()
         imports = Imports(database, Settings(apart))
     }
+
+    private val corrections get() = Corrections(database)
+    private fun day(offset: Long) = start.plusSeconds(offset * 86_400).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
 
     @After
     fun close() = database.close()
@@ -129,6 +138,35 @@ class ImportsTest {
             imports.remove(import)
         }
         assertEquals(setOf(import.firstId, message), rows().map { it.transaction.id }.toSet())
+    }
+
+    @Test
+    fun anImportLeavesBillsAlone() = runBlocking {
+        val bills = BillBook(database.ledger())
+        val rent = corrections.save(Bill(name = "TEST SHOP", amountMinor = 5000, firstDay = day(-9)))
+        add(wallet(payment(-9), payment(-8)), choices("Cash" to Target.None))
+        assertTrue(bills.plans().single().paid.isEmpty())
+        assertEquals(rent, bills.plans().single().bill.id)
+    }
+
+    @Test
+    fun removingAnImportKeepsItsBillsAndPaybacksSound() = runBlocking {
+        val books = database.books()
+        val import = add(wallet(payment(-40, account = "TEST BANK"), payment(-10, account = "TEST BANK")), choices("TEST BANK" to Target.New))!!
+        val bill = corrections.repeat(listOf(import.lastId, import.firstId), Repeat.MONTH)!!
+        val next = BillBook(database.ledger()).plans().single().next
+        val payback = corrections.add(
+            Edit(2000, type = TransactionType.REFUND, accountId = null, time = start.toEpochMilli(), purchaseIds = setOf(import.lastId)),
+        )
+        assertEquals(1, books.repayments().first().size)
+
+        imports.remove(import)
+        assertEquals(listOf(payback), rows().map { it.transaction.id })
+        assertTrue(books.repayments().first().isEmpty())
+        val plan = BillBook(database.ledger()).plans().single()
+        assertEquals(bill, plan.bill.id)
+        assertEquals("What was paid is not asked for again", next, plan.next)
+        assertNotNull("The bill keeps its account", plan.bill.accountId)
     }
 
     @Test

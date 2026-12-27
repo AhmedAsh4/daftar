@@ -26,6 +26,7 @@
     <string name="uncategorised">بدون تصنيف</string>
     <string name="today">اليوم</string>
     <string name="yesterday">أمس</string>
+    <string name="tomorrow">غدًا</string>
     <string name="from_to">من %1$s إلى %2$s</string>
     <string name="to_account">إلى %1$s</string>
     <string name="amount_and_name">%1$s، %2$s</string>
@@ -132,6 +133,11 @@
     <string name="was_it_a_payment">هل كانت هذه دفعة؟</string>
     <string name="paid_back_or_income">ردّ لأموالك أم دخل؟</string>
     <string name="paying_me_back">ردّ لأموالي</string>
+    <string name="what_did_they_pay_back">ردّ من %1$s عن ماذا؟</string>
+    <string name="what_was_paid_back">ردّ عن ماذا؟</string>
+    <string name="no_purchase">بدون دفعة</string>
+    <string name="yours">نصيبك %1$s</string>
+    <string name="pays_back">ردّ عن</string>
     <string name="income">دخل</string>
     <string name="not_a_payment">ليست دفعة</string>
     <string name="found_in_history">من رسائلك القديمة</string>
@@ -156,6 +162,30 @@
     <string name="this_was_a_payment">كانت دفعة</string>
     <string name="never_from_sender">ليست دفعات أبدًا</string>
     <string name="no_messages">لا توجد رسائل</string>
+
+    <!-- Spending charts -->
+    <string name="spending_page">المصروف</string>
+    <string name="pace">المعدل</string>
+    <string name="months">الشهور</string>
+    <string name="days">الأيام</string>
+    <string name="less_than">أقل من %2$s بـ %1$s</string>
+    <string name="more_than">أكثر من %2$s بـ %1$s</string>
+    <string name="same_as">مثل %1$s</string>
+    <string name="less_by_now">أقل من %2$s بـ %1$s حتى اليوم</string>
+    <string name="more_by_now">أكثر من %2$s بـ %1$s حتى اليوم</string>
+    <string name="same_by_now">مثل %1$s حتى اليوم</string>
+    <string name="month_by_now">%1$s حتى اليوم</string>
+    <string name="since_day">منذ %1$s</string>
+    <string name="usual_month">المعتاد %1$s في الشهر</string>
+    <string name="so_far">حتى الآن</string>
+    <string name="most_on">الأعلى %1$s، %2$s</string>
+    <string name="amount_on">%1$s: %2$s</string>
+    <string name="two_things">%1$s، %2$s</string>
+    <string name="nothing_spent">لا شيء</string>
+    <string name="limit_of">الحد %1$s</string>
+    <string name="shade_less">أقل</string>
+    <string name="shade_more">أكثر</string>
+    <string name="where_it_went">أين ذهبت</string>
 
     <!-- Budgets -->
     <string name="whole_month">الشهر كله</string>
@@ -222,24 +252,63 @@
     <string name="without_accounts">بدون %1$s</string>
     <string name="list_comma">"، "</string>
 
-    <!-- Installments -->
+    <!-- What repeats: bills and installments -->
     <string name="installments">الأقساط</string>
-    <string name="new_installment">قسط جديد</string>
-    <string name="no_installments">لا توجد أقساط</string>
-    <string name="left_to_pay">الباقي للسداد</string>
+    <string name="bills">المدفوعات المتكررة</string>
+    <string name="bills_and_installments">المدفوعات المتكررة والأقساط</string>
+    <string name="no_bills">لا توجد مدفوعات متكررة</string>
+    <string name="coming_up">القادم</string>
+    <string name="next_30_days">خلال 30 يومًا</string>
     <string name="next_and_left">%1$s، %2$s</string>
+    <string name="due_day">موعدها %1$s</string>
     <string name="paid_off">تم السداد</string>
-    <string name="monthly_amount">القسط الشهري</string>
-    <string name="number_of_months">عدد الشهور</string>
-    <string name="first_payment">أول قسط</string>
-    <string name="remove_question">إزالة %1$s؟</string>
+    <string name="next_payment">الدفعة القادمة</string>
+    <string name="repeats">التكرار</string>
+    <string name="repeats_never">بدون</string>
+    <string name="every_week">كل أسبوع</string>
+    <string name="every_month">كل شهر</string>
+    <string name="every_3_months">كل 3 شهور</string>
+    <string name="every_year">كل سنة</string>
+    <string name="ends">تنتهي</string>
+    <string name="no_end">بدون نهاية</string>
+    <string name="after_payments">بعد عدد من الدفعات</string>
+    <string name="how_many_left">كم دفعة باقية؟</string>
+    <string name="on_the_day">في موعدها</string>
+    <string name="write_it_down">تُسجَّل وحدها</string>
+    <string name="wait_for_the_bank">انتظار البنك</string>
+    <string name="ask_me">اسألني</string>
+    <string name="remind_day_before">تذكير قبلها بيوم</string>
+    <string name="past_payments">المدفوع سابقًا</string>
+    <string name="paid">تم الدفع</string>
+    <string name="skip_this_time">تخطي هذه المرة</string>
+    <string name="skipped">تم التخطي</string>
+    <string name="removed">تمت الإزالة</string>
+    <string name="not_yet">ليس بعد</string>
+    <string name="not_paid">لم أدفعها</string>
+    <string name="does_it_repeat">هل تتكرر هذه الدفعة كل شهر؟</string>
+    <string name="no_message_came">لم تصل رسالة. هل دفعتها؟</string>
+    <string name="did_you_pay_it">هل دفعتها؟</string>
+    <string name="is_this_your_bill">هل هذه دفعة %1$s؟</string>
+    <string name="did_you_pay">هل دفعت %1$s، %2$s؟</string>
+    <string name="bill_tomorrow">%1$s غدًا، %2$s</string>
+    <string name="written_from">تم تسجيلها من %1$s</string>
+    <string name="written_down">تم تسجيلها</string>
+    <string name="was_amount">كانت %1$s</string>
     <plurals name="payments_left">
-        <item quantity="zero">لا أقساط باقية</item>
-        <item quantity="one">باقي قسط واحد</item>
-        <item quantity="two">باقي قسطان</item>
-        <item quantity="few">باقي %1$s أقساط</item>
-        <item quantity="many">باقي %1$s قسطًا</item>
-        <item quantity="other">باقي %1$s قسط</item>
+        <item quantity="zero">لا دفعات باقية</item>
+        <item quantity="one">باقي دفعة واحدة</item>
+        <item quantity="two">باقي دفعتان</item>
+        <item quantity="few">باقي %1$s دفعات</item>
+        <item quantity="many">باقي %1$s دفعة</item>
+        <item quantity="other">باقي %1$s دفعة</item>
+    </plurals>
+    <plurals name="payments_left_short">
+        <item quantity="zero">لا دفعات باقية</item>
+        <item quantity="one">باقي دفعة واحدة</item>
+        <item quantity="two">باقي دفعتان</item>
+        <item quantity="few">باقي %1$s دفعات</item>
+        <item quantity="many">باقي %1$s دفعة</item>
+        <item quantity="other">باقي %1$s دفعة</item>
     </plurals>
     <string name="no_apps">لم يتم العثور على تطبيقات</string>
 
@@ -337,4 +406,18 @@
     <string name="not_heard">لم يُفهم شيء</string>
     <string name="no_app_for_this">لا يوجد تطبيق على هذا الهاتف يمكنه فعل ذلك</string>
     <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
+
+    <!-- Widget on the home screen -->
+    <string name="widget_about">الباقي هذا الشهر، وإضافة سريعة لأكثر التصنيفات صرفًا</string>
+    <string name="widget_left">باقي هذا الشهر</string>
+    <string name="widget_spent">مصروف هذا الشهر</string>
+    <string name="widget_over">فوق الميزانية</string>
+    <string name="widget_month">%1$s: %2$s. %3$s: %4$s</string>
+    <string name="widget_hidden">المبالغ مخفية. يفتح دفتر</string>
+    <string name="widget_add_to">إضافة إلى %1$s</string>
+    <string name="show_widget_amounts">إظهار المبالغ على الودجت</string>
+    <!-- Only for the picture in the phone's list of widgets -->
+    <string name="widget_sample_1">بقالة</string>
+    <string name="widget_sample_2">تسوق</string>
+    <string name="widget_sample_3">مواصلات</string>
 </resources>
