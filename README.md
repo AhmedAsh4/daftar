@@ -22,7 +22,7 @@
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Bills and installments:** what is coming up, linked to the bank message that pays it. Cash bills are written down on their day, and payments that repeat are noticed.
 - **Import and export:** brings in your history from Wallet by BudgetBakers, and saves everything as a CSV file a spreadsheet can open.
-- **Voice entry:** with an optional model that runs on the phone.
+- **Voice entry:** with an optional model that runs on the phone. Say "spent 250 on groceries yesterday from my card", in Arabic, English or both, and the amount, kind, account, place, category and day are filled in for you to check.
 - **Home screen widget:** what is left this month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 
