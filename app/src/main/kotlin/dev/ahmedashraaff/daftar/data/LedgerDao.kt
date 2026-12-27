@@ -78,6 +78,10 @@ interface LedgerDao {
     @Query("SELECT * FROM transactions")
     suspend fun transactions(): List<Transaction>
 
+    /** When the first bank message there is arrived. */
+    @Query("SELECT MIN(arrivedAt) FROM messages WHERE source = 'SMS'")
+    suspend fun oldestSms(): Long?
+
     @Query("SELECT DISTINCT transactionId FROM messages WHERE transactionId IS NOT NULL")
     suspend fun idsWithMessages(): List<Long>
 

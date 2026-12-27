@@ -91,6 +91,7 @@
     <string name="make_smaller">Make %1$s smaller</string>
     <string name="make_bigger">Make %1$s bigger</string>
     <string name="allow_sms">Read bank messages</string>
+    <string name="allow_alerts">Allow notifications</string>
 
     <!-- Transactions -->
     <string name="search">Search</string>
@@ -208,7 +209,6 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="app_lock">App lock</string>
-    <string name="app_lock_note">New messages are still read while locked.</string>
     <string name="lock_needs_pin">Set a screen lock on the phone first</string>
     <string name="unlock">Unlock</string>
     <string name="backup">Back up</string>
@@ -319,6 +319,9 @@
     <string name="csv_export">Export</string>
     <string name="csv_choose">Choose the file</string>
     <string name="csv_how">In Wallet, open the menu, then Others, Export, CSV.</string>
+    <string name="older_messages">Last 90 days of messages</string>
+    <string name="older_question">Add the payments in the last 90 days of messages?</string>
+    <string name="older_reading">Adding older payments</string>
     <string name="csv_before">Imported before</string>
     <string name="csv_to_add">To add</string>
     <string name="csv_stops_at">Stops at</string>
@@ -356,19 +359,13 @@
 
     <!-- Onboarding -->
     <string name="welcome_sms">Daftar reads your bank messages and writes down what you spend</string>
-    <string name="welcome_sms_detail">It starts with the last 90 days. Everything stays on this phone. Daftar goes online only for exchange rates, and models you ask for.</string>
-    <string name="welcome_apps">Some payments only show up as notifications</string>
+    <string name="welcome_sms_detail">Everything stays on this phone.</string>
     <string name="open_access_settings">Open notification access</string>
     <string name="restricted_title">If the switch is grey</string>
     <string name="restricted_step_1">Open App info for Daftar</string>
     <string name="restricted_step_2">Tap the three dots at the top</string>
     <string name="restricted_step_3">Tap Allow restricted settings</string>
     <string name="open_app_info">Open App info</string>
-    <string name="welcome_cash">How much cash do you have now?</string>
-    <string name="welcome_alerts">Fix a mistake without opening the app</string>
-    <string name="sample_payment">EGP 120 at Corner Cafe</string>
-    <string name="welcome_lock">Lock Daftar?</string>
-    <string name="lock_it">Lock</string>
 
     <!-- Cannot open the data -->
     <string name="backup_type_again">Type the passphrase again. The chosen file is still empty.</string>
