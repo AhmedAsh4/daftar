@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -350,6 +352,29 @@ fun <T> LazyListScope.cardItems(all: List<T>, key: (T) -> Any, line: @Composable
                 .padding(top = if (index == 0) 4.dp else 0.dp, bottom = if (index == all.lastIndex) 4.dp else 0.dp),
         ) { line(one) }
     }
+
+/** A few choices side by side, the picked one raised. */
+@Composable
+fun <T> Segments(options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) = Row(
+    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant).padding(4.dp).selectableGroup(),
+) {
+    options.forEach { (option, name) ->
+        val isPicked = option == selected
+        Box(
+            Modifier.weight(1f).clip(MaterialTheme.shapes.small)
+                .then(if (isPicked) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
+                .selectable(isPicked, role = Role.RadioButton) { if (!isPicked) onPick(option) }
+                .heightIn(min = 44.dp).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                name,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (isPicked) FontWeight.SemiBold else FontWeight.Medium),
+                color = if (isPicked) MaterialTheme.colorScheme.onSurface else soft, textAlign = TextAlign.Center, maxLines = 1,
+            )
+        }
+    }
+}
 
 /** A tappable line: words at the start, a value at the end. */
 @Composable

@@ -378,7 +378,7 @@ private class Board(
         when (tile.card) {
             HomeCard.ACCOUNTS -> Accounts()
             HomeCard.SPENT ->
-                if (tile.isWide) Ring() else Small(stringResource(R.string.card_spending), formatMoney(totals.spentMinor), tap { openTab(Screen.BUDGETS) })
+                if (tile.isWide) Ring() else Small(stringResource(R.string.card_spending), formatMoney(totals.spentMinor), tap { open(Screen.SPENDING) })
             HomeCard.RECENT -> TileCard {
                 if (rows.isEmpty()) Text(stringResource(R.string.no_transactions), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
                 rows.take(RECENT).forEach { TransactionLine(it, isSameDay = false, onClick = tap { open(Screen.edit(it.transaction.id)) }) }
@@ -393,7 +393,7 @@ private class Board(
                 Small(
                     stringResource(R.string.vs_month, formatMonth(month.minusMonths(1), locale)),
                     change?.let { isolate((if (it > 0) "+" else if (it < 0) "−" else "") + abs(it) + "%") } ?: "–",
-                    tap { openTab(Screen.BUDGETS) },
+                    tap { open(Screen.SPENDING) },
                     when {
                         change == null || change == 0 -> Color.Unspecified
                         change > 0 -> MaterialTheme.colorScheme.error
@@ -448,7 +448,7 @@ private class Board(
 
     /** The month as a ring: the three biggest categories in their colours, everything else in grey. */
     @Composable
-    private fun Ring() = TileCard(tap { openTab(Screen.BUDGETS) }) {
+    private fun Ring() = TileCard(tap { open(Screen.SPENDING) }) {
         val top = spending()
         val total = totals.spentMinor
         val named = top.map { (category, amount) -> readable(category.color) to amount }
