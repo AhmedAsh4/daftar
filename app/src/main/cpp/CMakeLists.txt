@@ -27,6 +27,28 @@ endif()
 add_subdirectory(../../../../native/llama.cpp llama)
 add_subdirectory(../../../../native/whisper.cpp whisper)
 
+# TinyASR is Rust: cargo builds native/voice for this ABI as a static library, and it goes into the same .so.
+# Needs Rust with the Android targets: rustup target add aarch64-linux-android x86_64-linux-android
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(RUST_TARGET aarch64-linux-android)
+elseif(ANDROID_ABI STREQUAL "x86_64")
+    set(RUST_TARGET x86_64-linux-android)
+else()
+    message(FATAL_ERROR "No Rust target for ${ANDROID_ABI}")
+endif()
+find_program(CARGO cargo HINTS "$ENV{HOME}/.cargo/bin" "$ENV{USERPROFILE}/.cargo/bin" REQUIRED)
+set(VOICE_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../native/voice)
+set(VOICE_BUILD ${CMAKE_CURRENT_BINARY_DIR}/cargo)
+set(VOICE_LIBRARY ${VOICE_BUILD}/${RUST_TARGET}/release/${CMAKE_STATIC_LIBRARY_PREFIX}daftar_voice${CMAKE_STATIC_LIBRARY_SUFFIX})
+# Always run: cargo itself knows whether anything changed.
+add_custom_target(daftar_voice_cargo
+    COMMAND ${CARGO} build --release --locked --target ${RUST_TARGET} --manifest-path ${VOICE_SOURCE}/Cargo.toml --target-dir ${VOICE_BUILD}
+    BYPRODUCTS ${VOICE_LIBRARY}
+    VERBATIM)
+add_library(daftar_voice STATIC IMPORTED)
+set_target_properties(daftar_voice PROPERTIES IMPORTED_LOCATION ${VOICE_LIBRARY})
+add_dependencies(daftar_voice daftar_voice_cargo)
+
 add_library(daftar_models SHARED engine.cpp)
-target_link_libraries(daftar_models llama whisper log)
+target_link_libraries(daftar_models llama whisper daftar_voice log dl m)
 target_link_options(daftar_models PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384)

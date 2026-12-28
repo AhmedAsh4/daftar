@@ -378,7 +378,7 @@
     <string name="reading_model">Message reading</string>
     <string name="voice_model">Voice entry</string>
     <string name="wrong_reading_model">This is not a language model in .gguf format</string>
-    <string name="wrong_voice_model">This is not a Whisper model in .bin format</string>
+    <string name="wrong_voice_model">This is not a voice model: TinyASR in .tzf format, or Whisper in .bin format</string>
     <string name="model_too_big">This model needs more memory than the phone has</string>
     <string name="no_space">Not enough free space</string>
     <string name="import_failed">The file could not be read</string>

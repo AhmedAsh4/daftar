@@ -1,7 +1,9 @@
-// The bridge between model/Engine.kt and the two engines. Text crosses as UTF-8 bytes, because
+// The bridge between model/Engine.kt and the three engines: llama.cpp, whisper.cpp and TinyASR (native/voice). Text crosses as UTF-8 bytes, because
 // JNI strings use another encoding and abort on characters outside it. Failures return null.
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <jni.h>
 #include <memory>
@@ -10,6 +12,10 @@
 
 #include "llama.h"
 #include "whisper.h"
+
+// native/voice/src/lib.rs
+extern "C" int64_t daftar_voice_transcribe(const char * model, const char * vad, const char * language, const float * samples,
+                                           size_t count, uint32_t threads, uint8_t * out, size_t out_len);
 
 namespace {
 
@@ -155,6 +161,22 @@ NATIVE(jbyteArray, transcribe)(JNIEnv * env, jobject, jbyteArray path, jfloatArr
         std::string result;
         for (int i = 0; i < whisper_full_n_segments(context.get()); i++) result += whisper_full_get_segment_text(context.get(), i);
         return bytes(env, result);
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+/** The same for a TinyASR model, which also needs Silero VAD at [vad]. */
+NATIVE(jbyteArray, transcribeTiny)(JNIEnv * env, jobject, jbyteArray path, jbyteArray vad, jfloatArray samples, jbyteArray language) {
+    try {
+        std::vector<float> sound(env->GetArrayLength(samples));
+        env->GetFloatArrayRegion(samples, 0, (jsize) sound.size(), sound.data());
+        // A spoken entry is a sentence or two: this is far more than it can be.
+        std::vector<uint8_t> out(16 * 1024);
+        const int64_t length = daftar_voice_transcribe(text(env, path).c_str(), text(env, vad).c_str(), text(env, language).c_str(),
+                                                       sound.data(), sound.size(), THREADS, out.data(), out.size());
+        if (length < 0) return nullptr;
+        return bytes(env, std::string(reinterpret_cast<const char *>(out.data()), (size_t) length));
     } catch (...) {
         return nullptr;
     }

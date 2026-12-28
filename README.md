@@ -89,12 +89,12 @@ It then learns from your answers in Review, on the phone. The shipped weights ne
 
 ## Offline models
 
-Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with the models. Settings, Offline models downloads the recommended ones from Hugging Face over Wi-Fi, checks them and sets them up. You can also add a file of your own:
+Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp), [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and [TinyASR](https://github.com/dkaraush/tinyasr), but not with the models. Settings, Offline models downloads the recommended ones over Wi-Fi, checks them and sets them up. You can also add a file of your own:
 
 | For | File |
 | --- | --- |
 | Message reading | An instruction-tuned language model as `.gguf`, 1 to 2 GB or smaller |
-| Voice entry | A whisper.cpp model, `ggml-*.bin`. The smallest ones are weak at Egyptian Arabic, so try `small` first. |
+| Voice entry | A TinyASR model, `.tzf` or `.tzf.gz`, or a whisper.cpp model, `ggml-*.bin`. The recommended one is TinyASR's Arabic model (31 MB). On recordings of Egyptian Arabic it got 42% of words wrong where the best Whisper model got 58%, in a thirtieth of the time. It hears Arabic only: a sentence in English comes out empty or in Arabic letters. |
 
 The language model only looks at messages no parser could read. It can answer with nothing but an amount and a place that stand in the message. You still confirm every one.
 
@@ -102,7 +102,7 @@ They need a 64-bit ARM phone with the ARMv8.2 dot product and half precision ins
 
 ## Build
 
-Needs JDK 21 and the Android SDK with NDK 28.2.13676358 and CMake 3.22.1. The model programs are git submodules.
+Needs JDK 21, the Android SDK with NDK 28.2.13676358 and CMake 3.22.1, and Rust 1.85 or newer with the Android targets (`rustup target add aarch64-linux-android x86_64-linux-android`). llama.cpp and whisper.cpp are git submodules; TinyASR's source is in `native/tinyasr`.
 
 ```
 git clone --recurse-submodules https://github.com/AhmedAsh4/daftar.git
