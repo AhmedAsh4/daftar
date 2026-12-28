@@ -1,0 +1,16 @@
+# Runs one TinyASR model on one recording, for bench.py. Not part of the app.
+# bench.py fetches TinyASR's source into private/voice/tinyasr-src before building this.
+[package]
+name = "daftar-tinyasr"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+tinyasr = { path = "../../../private/voice/tinyasr-src" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

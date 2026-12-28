@@ -2,11 +2,17 @@
 
     python bench.py convert                 # turn the candidate models into whisper.cpp files
     python bench.py convert --local base=FOLDER   # and a model already on disk, from its folder
+    python bench.py tinyasr                 # get TinyASR's Arabic model and build its runner
     python bench.py run CLIPS [MODEL ...]   # score each model on your own recordings
 
 The app runs whisper.cpp models (ggml-*.bin). The Egyptian fine-tunes on Hugging Face are only published as
 Transformers weights, so `convert` downloads each one, converts it with whisper.cpp's own script and
 quantises it to q5_1, the same size and kind as the model the app recommends today.
+
+TinyASR (Telegram's, GPL-3.0-or-later) is not a Whisper model. `tinyasr` fetches only its source and its Arabic
+model (about 31 MB) at a fixed commit, then builds tools/voice/tinyasr, a small runner, with cargo. The Arabic
+model knows standard Arabic and dialects, Egyptian among them, so `run` scores it as "ar" and as "ar-EG". It
+has no "auto": it recognizes one language only.
 
 CLIPS is a folder of recordings with one line of text each, in CLIPS/phrases.tsv: file name, tab, what was said.
 Where more than one spelling is right for the app, list them with " | ": "دفعت 50 جنيه cash | دفعت 50 جنيه كاش".
@@ -23,7 +29,7 @@ average, and the file size. Lower is better for all four. It also writes every t
 so you can see what each model actually wrote.
 
 Needs: Python 3.10+, git, cmake, a C++ compiler, ffmpeg. `convert` also needs: pip install torch transformers
-huggingface_hub numpy
+huggingface_hub numpy. `tinyasr` also needs Rust 1.85 or newer (rustup.rs).
 """
 import argparse, csv, glob, os, re, shutil, statistics, subprocess, sys, time, unicodedata
 from pathlib import Path
@@ -44,6 +50,14 @@ CANDIDATES = {
 }
 # "auto" is what the app uses when its language is English, "ar" when it is Arabic.
 LANGUAGES = ["ar", "auto"]
+# TinyASR at a fixed commit of https://github.com/dkaraush/tinyasr, and the only files the runner needs from it.
+TINYASR_REPO = "https://github.com/dkaraush/tinyasr.git"
+TINYASR_COMMIT = "39021c5372df3d311c9968583c60331e03ab097b"
+TINYASR_FILES = ["/src/", "/include/", "/Cargo.toml", "/LICENSE", "/models/ar.tzf.gz", "/models/silero_vad.onnx.gz"]
+TINYASR_SOURCE = WORK / "tinyasr-src"  # tools/voice/tinyasr/Cargo.toml points here
+TINYASR_VAD = WORK / "silero_vad.onnx"
+# TinyASR has no "auto"; its Arabic model has "ar" and the dialects, "ar-EG" being Egyptian.
+TINYASR_LANGUAGES = {"ar": ["ar", "ar-EG"], "auto": []}
 
 MARKS = re.compile("[\u064b-\u0652\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 SAME = str.maketrans("أإآىةگ٠١٢٣٤٥٦٧٨٩", "ااايهك0123456789")
@@ -282,6 +296,37 @@ def convert(args):
         sys.exit(f"could not convert {', '.join(failed)}; the lines above each name say why")
 
 
+def tinyasr(_args):
+    """Fetches TinyASR's source and Arabic model without the other 37 languages (the full repository is 1.3 GB),
+    unzips the models into WORK and builds the runner."""
+    import gzip
+    WORK.mkdir(parents=True, exist_ok=True)
+    source = TINYASR_SOURCE
+    if not (source / ".git").exists():
+        run(["git", "init", "-q", source])
+        run(["git", "-C", source, "remote", "add", "origin", TINYASR_REPO])
+    run(["git", "-C", source, "sparse-checkout", "set", "--no-cone", *TINYASR_FILES])
+    run(["git", "-C", source, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", TINYASR_COMMIT])
+    run(["git", "-C", source, "checkout", "-q", "--force", TINYASR_COMMIT])
+    for packed, out in ((source / "models" / "ar.tzf.gz", WORK / "tinyasr-ar.tzf"), (source / "models" / "silero_vad.onnx.gz", TINYASR_VAD)):
+        if not out.exists():
+            with gzip.open(packed, "rb") as inside, open(out.with_suffix(".part"), "wb") as file:
+                shutil.copyfileobj(inside, file)
+            out.with_suffix(".part").rename(out)
+    if shutil.which("cargo") is None:
+        sys.exit("cargo not found: install Rust from https://rustup.rs, open a new terminal and run this again")
+    run(["cargo", "build", "--release", "--manifest-path", HERE / "tinyasr" / "Cargo.toml", "--target-dir", WORK / "tinyasr-build"])
+    print("ready:", tinyasr_runner(), WORK / "tinyasr-ar.tzf", flush=True)
+
+
+def tinyasr_runner():
+    folder = WORK / "tinyasr-build" / "release"
+    for name in ("daftar-tinyasr.exe", "daftar-tinyasr"):
+        if (folder / name).exists():
+            return folder / name
+    sys.exit("TinyASR's runner is not built: run `python bench.py tinyasr` first")
+
+
 def find(clips, name):
     """The recording called [name], with or without its extension: "01" finds 01.m4a."""
     if (clips / name).is_file():
@@ -299,9 +344,12 @@ def wav(clip, folder):
 
 def transcribe(cli, model, clip, language):
     threads = str(min(4, os.cpu_count() or 4))  # about what a phone has
+    if model.suffix == ".tzf":
+        command = [tinyasr_runner(), model, TINYASR_VAD, language, clip, threads]
+    else:
+        command = [cli, "-m", model, "-f", clip, "-l", language, "-t", threads, "-nt", "-np"]
     started = time.perf_counter()
-    result = run([cli, "-m", model, "-f", clip, "-l", language, "-t", threads, "-nt", "-np"],
-                 capture_output=True, text=True, encoding="utf-8")
+    result = run(command, capture_output=True, text=True, encoding="utf-8")
     return " ".join(result.stdout.split()), time.perf_counter() - started
 
 
@@ -318,16 +366,24 @@ def score(args):
         sys.exit(f"no recordings found in {clips}: name them by their number, like 01.mp3")
     if missing:
         print(f"no recording for {', '.join(missing)}, so scoring {len(phrases)} clips", flush=True)
-    models = [Path(m) for m in args.models] or sorted(WORK.glob("ggml-*.bin"))
+    models = [Path(m) for m in args.models] or sorted(WORK.glob("ggml-*.bin")) + sorted(WORK.glob("tinyasr-*.tzf"))
     if not models:
-        sys.exit("no models: run `python bench.py convert` first, or name the .bin files")
-    cli = tool("whisper-cli")
+        sys.exit("no models: run `python bench.py convert` or `python bench.py tinyasr` first, or name the model files")
+    cli = tool("whisper-cli") if any(model.suffix != ".tzf" for model in models) else None
     converted = clips / "wav"
     converted.mkdir(exist_ok=True)
     audio = {name: wav(clip, converted) for name, clip in found.items()}
     rows, table = [], []
     for model in models:
-        for language in args.languages:
+        languages = args.languages
+        if model.suffix == ".tzf":
+            # Only the languages this model has, so "--languages ar en" runs each TinyASR model in its own.
+            has = run([tinyasr_runner(), model, TINYASR_VAD, "--langs"], capture_output=True, text=True).stdout.split()
+            wanted = dict.fromkeys(code for language in languages for code in TINYASR_LANGUAGES.get(language, [language]))
+            languages = [code for code in wanted if code in has]
+            if not languages:
+                print(f"{model.name} has none of {', '.join(wanted) or 'these languages'}; it has {', '.join(has)}", flush=True)
+        for language in languages:
             words = letters = total_words = total_letters = 0
             seconds = []
             for name, said in phrases:
@@ -370,9 +426,10 @@ def main():
     converting.add_argument("--local", nargs="*", default=[], metavar="NAME=FOLDER",
                             help="also convert models already on disk, such as base=F:\\models\\models--openai--whisper-base")
     converting.set_defaults(go=convert)
+    commands.add_parser("tinyasr", help="get TinyASR's Arabic model and build its runner").set_defaults(go=tinyasr)
     scoring = commands.add_parser("run", help="score models on your recordings")
     scoring.add_argument("clips", help="folder with the recordings and phrases.tsv")
-    scoring.add_argument("models", nargs="*", help="ggml .bin files; default: everything `convert` made")
+    scoring.add_argument("models", nargs="*", help="ggml .bin or TinyASR .tzf files; default: everything `convert` and `tinyasr` made")
     scoring.add_argument("--languages", nargs="+", default=LANGUAGES, help="whisper language settings to try")
     scoring.set_defaults(go=score)
     args = parser.parse_args()
