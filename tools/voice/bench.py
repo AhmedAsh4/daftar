@@ -2,17 +2,22 @@
 
     python bench.py convert                 # turn the candidate models into whisper.cpp files
     python bench.py convert --local base=FOLDER   # and a model already on disk, from its folder
-    python bench.py tinyasr                 # get TinyASR's Arabic model and build its runner
+    python bench.py tinyasr                 # get TinyASR's Arabic and English models and build its runner
     python bench.py run CLIPS [MODEL ...]   # score each model on your own recordings
 
 The app runs whisper.cpp models (ggml-*.bin). The Egyptian fine-tunes on Hugging Face are only published as
 Transformers weights, so `convert` downloads each one, converts it with whisper.cpp's own script and
 quantises it to q5_1, the same size and kind as the model the app recommends today.
 
-TinyASR (Telegram's, GPL-3.0-or-later) is not a Whisper model. `tinyasr` fetches only its source and its Arabic
-model (about 31 MB) at a fixed commit, then builds tools/voice/tinyasr, a small runner, with cargo. The Arabic
-model knows standard Arabic and dialects, Egyptian among them, so `run` scores it as "ar" and as "ar-EG". It
-has no "auto": it recognizes one language only.
+TinyASR (Telegram's, GPL-3.0-or-later) is not a Whisper model. `tinyasr` fetches only its source, its Arabic and
+English models and its language detector (about 69 MB) at a fixed commit, then builds tools/voice/tinyasr, a small
+runner, with cargo. The Arabic model knows standard Arabic and dialects, Egyptian among them, so `run` scores it as
+"ar" and as "ar-EG". A TinyASR model recognizes one language only, so the English one is scored as "en", in place
+of Whisper's "auto".
+
+With both models and the detector there, `run` also tries what the app would do: the detector picks Arabic or
+English for each clip, English only when it is at least this sure, and everything else goes to the Arabic model.
+It prints what the detector said for every clip, and a "routed" row for each cut-off, so you can pick one.
 
 CLIPS is a folder of recordings with one line of text each, in CLIPS/phrases.tsv: file name, tab, what was said.
 Where more than one spelling is right for the app, list them with " | ": "دفعت 50 جنيه cash | دفعت 50 جنيه كاش".
@@ -53,11 +58,20 @@ LANGUAGES = ["ar", "auto"]
 # TinyASR at a fixed commit of https://github.com/dkaraush/tinyasr, and the only files the runner needs from it.
 TINYASR_REPO = "https://github.com/dkaraush/tinyasr.git"
 TINYASR_COMMIT = "39021c5372df3d311c9968583c60331e03ab097b"
-TINYASR_FILES = ["/src/", "/include/", "/Cargo.toml", "/LICENSE", "/models/ar.tzf.gz", "/models/silero_vad.onnx.gz"]
+TINYASR_FILES = ["/src/", "/include/", "/Cargo.toml", "/LICENSE", "/models/ar.tzf.gz", "/models/en-ru-uk.tzf.gz",
+                 "/models/tinylid.bin.gz", "/models/silero_vad.onnx.gz"]
 TINYASR_SOURCE = WORK / "tinyasr-src"  # tools/voice/tinyasr/Cargo.toml points here
 TINYASR_VAD = WORK / "silero_vad.onnx"
-# TinyASR has no "auto"; its Arabic model has "ar" and the dialects, "ar-EG" being Egyptian.
-TINYASR_LANGUAGES = {"ar": ["ar", "ar-EG"], "auto": []}
+TINYASR_LID = WORK / "tinylid.bin"
+# Unzipped from models/: the Arabic model, the English one (it also has Russian and Ukrainian, which go unused),
+# the language detector and the speech detector both need.
+TINYASR_UNZIP = {"ar.tzf.gz": "tinyasr-ar.tzf", "en-ru-uk.tzf.gz": "tinyasr-en.tzf",
+                 "tinylid.bin.gz": TINYASR_LID.name, "silero_vad.onnx.gz": TINYASR_VAD.name}
+# TinyASR has no "auto". Its Arabic model has "ar" and the dialects, "ar-EG" being Egyptian; its English model
+# stands in for Whisper's "auto".
+TINYASR_LANGUAGES = {"ar": ["ar", "ar-EG"], "auto": ["en"]}
+# How sure the detector must be that a clip is English before it goes to the English model.
+CUTOFFS = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95]
 
 MARKS = re.compile("[\u064b-\u0652\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 SAME = str.maketrans("أإآىةگ٠١٢٣٤٥٦٧٨٩", "ااايهك0123456789")
@@ -297,8 +311,8 @@ def convert(args):
 
 
 def tinyasr(_args):
-    """Fetches TinyASR's source and Arabic model without the other 37 languages (the full repository is 1.3 GB),
-    unzips the models into WORK and builds the runner."""
+    """Fetches TinyASR's source, Arabic and English models and detector without the other 36 language models (the
+    full repository is 1.3 GB), unzips them into WORK and builds the runner. Files already there are kept."""
     import gzip
     WORK.mkdir(parents=True, exist_ok=True)
     source = TINYASR_SOURCE
@@ -308,7 +322,7 @@ def tinyasr(_args):
     run(["git", "-C", source, "sparse-checkout", "set", "--no-cone", *TINYASR_FILES])
     run(["git", "-C", source, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", TINYASR_COMMIT])
     run(["git", "-C", source, "checkout", "-q", "--force", TINYASR_COMMIT])
-    for packed, out in ((source / "models" / "ar.tzf.gz", WORK / "tinyasr-ar.tzf"), (source / "models" / "silero_vad.onnx.gz", TINYASR_VAD)):
+    for packed, out in ((source / "models" / name, WORK / unzipped) for name, unzipped in TINYASR_UNZIP.items()):
         if not out.exists():
             with gzip.open(packed, "rb") as inside, open(out.with_suffix(".part"), "wb") as file:
                 shutil.copyfileobj(inside, file)
@@ -316,7 +330,7 @@ def tinyasr(_args):
     if shutil.which("cargo") is None:
         sys.exit("cargo not found: install Rust from https://rustup.rs, open a new terminal and run this again")
     run(["cargo", "build", "--release", "--manifest-path", HERE / "tinyasr" / "Cargo.toml", "--target-dir", WORK / "tinyasr-build"])
-    print("ready:", tinyasr_runner(), WORK / "tinyasr-ar.tzf", flush=True)
+    print("ready:", tinyasr_runner(), *(WORK / name for name in TINYASR_UNZIP.values()), flush=True)
 
 
 def tinyasr_runner():
@@ -353,6 +367,46 @@ def transcribe(cli, model, clip, language):
     return " ".join(result.stdout.split()), time.perf_counter() - started
 
 
+def detect(clip):
+    """What the detector says of a clip, as the chance that it is English (0 to 1), and how long it took."""
+    threads = str(min(4, os.cpu_count() or 4))
+    started = time.perf_counter()
+    said = run([tinyasr_runner(), "--detect", TINYASR_LID, TINYASR_VAD, "ar,en", clip, threads],
+               capture_output=True, text=True, encoding="utf-8").stdout.split()
+    took = time.perf_counter() - started
+    lang, p = (said + ["none", "0"])[:2]
+    return (float(p) if lang == "en" else 1 - float(p) if lang == "ar" else 0.0), took
+
+
+def routed(phrases, audio, results, arabic, english):
+    """Scores what the app would do: each clip to the English model when the detector is at least `cutoff` sure it
+    is English, to the Arabic model otherwise. Returns table rows and transcript rows."""
+    english_chance = {}
+    print(f"\n{'clip':6} {'English?':>9}  phrase")
+    for name, said in phrases:
+        chance, took = detect(audio[name])
+        english_chance[name] = (chance, took)
+        print(f"{name:6} {chance:9.0%}  {said.split(' | ')[0][:60]}")
+    print("Clips you said in English should be high and the rest low; the cut-off goes between them.", flush=True)
+    table, rows = [], []
+    for cutoff in CUTOFFS:
+        words = letters = total_words = total_letters = 0
+        seconds = []
+        for name, said in phrases:
+            chance, took = english_chance[name]
+            model, language = english if chance >= cutoff else arabic
+            heard, model_took = results[(model, language, name)]
+            edits, size = error_rate(said, heard, "word")
+            words, total_words = words + edits, total_words + size
+            edits, size = error_rate(said, heard, "letter")
+            letters, total_letters = letters + edits, total_letters + size
+            seconds.append(took + model_took)
+            rows.append([f"routed {cutoff:.0%}", language, name, said, heard])
+        table.append((f"tinyasr routed, English at {cutoff:.0%}+", "ar/en", words / total_words,
+                      letters / total_letters, statistics.mean(seconds), None))
+    return table, rows
+
+
 def score(args):
     clips = Path(args.clips)
     with open(clips / "phrases.tsv", encoding="utf-8") as file:
@@ -373,7 +427,7 @@ def score(args):
     converted = clips / "wav"
     converted.mkdir(exist_ok=True)
     audio = {name: wav(clip, converted) for name, clip in found.items()}
-    rows, table = [], []
+    rows, table, results = [], [], {}
     for model in models:
         languages = args.languages
         if model.suffix == ".tzf":
@@ -394,12 +448,19 @@ def score(args):
                 letters, total_letters = letters + edits, total_letters + size
                 seconds.append(took)
                 rows.append([model.name, language, name, said, heard])
+                results[(model.name, language, name)] = (heard, took)
             table.append((model.name, language, words / total_words, letters / total_letters,
                           statistics.mean(seconds), model.stat().st_size / 1e6))
+    arabic, english = ("tinyasr-ar.tzf", "ar"), ("tinyasr-en.tzf", "en")
+    if TINYASR_LID.exists() and all((*pair, name) in results for pair in (arabic, english) for name, _ in phrases):
+        routed_table, routed_rows = routed(phrases, audio, results, arabic, english)
+        table += routed_table
+        rows += routed_rows
     # Two models that write the same thing for every clip are most likely the same weights.
     heard = {}
     for model, language, _, _, text in rows:
-        heard.setdefault((model, language), []).append(text)
+        if not model.startswith("routed"):  # routed rows repeat the models they route to
+            heard.setdefault((model, language), []).append(text)
     seen = {}
     for (model, language), texts in heard.items():
         twin = seen.setdefault((language, tuple(texts)), model)
@@ -411,7 +472,11 @@ def score(args):
         writer.writerows(rows)
     print(f"\n{'model':40} {'lang':5} {'WER':>6} {'CER':>6} {'sec/clip':>9} {'MB':>5}")
     for name, language, wer, cer, took, size in sorted(table, key=lambda row: row[2]):
-        print(f"{name:40} {language:5} {wer:6.1%} {cer:6.1%} {took:9.2f} {size:5.0f}")
+        size = "" if size is None else f"{size:5.0f}"  # routed rows use two models and the detector
+        print(f"{name:40} {language:5} {wer:6.1%} {cer:6.1%} {took:9.2f} {size:>5}")
+    if any(row[1] == "ar/en" for row in table):
+        print(f"\nRouted rows use the Arabic and English models and the detector, "
+              f"{sum((WORK / name).stat().st_size for name in TINYASR_UNZIP.values()) / 1e6:.0f} MB in all.")
     print(f"\nEvery transcript is in {clips / 'results.tsv'}")
 
 

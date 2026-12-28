@@ -2,8 +2,10 @@
 //!
 //!     daftar-tinyasr MODEL.tzf VAD.onnx LANG CLIP.wav [THREADS] [BEAM]
 //!     daftar-tinyasr MODEL.tzf VAD.onnx --langs
+//!     daftar-tinyasr --detect TINYLID.bin VAD.onnx CANDIDATES CLIP.wav [THREADS]
 //!
-//! MODEL and VAD are the files from TinyASR's models/ folder, unzipped.
+//! MODEL, TINYLID and VAD are the files from TinyASR's models/ folder, unzipped. --detect prints which of the
+//! comma-separated CANDIDATES (such as "ar,en") is spoken and how sure the detector is, from 0 to 1.
 
 use std::process::ExitCode;
 
@@ -18,6 +20,9 @@ fn main() -> ExitCode {
 }
 
 fn run(args: Vec<String>) -> Result<(), String> {
+    if args.first().map(String::as_str) == Some("--detect") {
+        return detect(&args[1..]);
+    }
     let [model, vad, rest @ ..] = args.as_slice() else {
         return Err("usage: daftar-tinyasr MODEL.tzf VAD.onnx LANG CLIP.wav [THREADS] [BEAM]".into());
     };
@@ -45,6 +50,25 @@ fn run(args: Vec<String>) -> Result<(), String> {
         }
     }
     println!("{text}");
+    Ok(())
+}
+
+/// Which candidate language is spoken in the clip, the way the app would choose a model: "ar 0.97".
+fn detect(args: &[String]) -> Result<(), String> {
+    let [lid, vad, candidates, clip, more @ ..] = args else {
+        return Err("usage: daftar-tinyasr --detect TINYLID.bin VAD.onnx CANDIDATES CLIP.wav [THREADS]".into());
+    };
+    let mut model = tinyasr::lid::Model::from_file(lid).map_err(String::from)?;
+    let vad = std::fs::read(vad).map_err(|e| format!("{vad}: {e}"))?;
+    model.set_vad(&vad).map_err(String::from)?;
+    let threads = more.first().map_or(Ok(1), |n| n.parse().map_err(|_| format!("not a number: {n}")))?;
+    model.set_threads(threads);
+    let samples = read_wav(clip)?;
+    let candidates: Vec<&str> = candidates.split(',').map(str::trim).filter(|c| !c.is_empty()).collect();
+    match model.detect(&samples, &candidates) {
+        Some((lang, p)) => println!("{lang} {p:.3}"),
+        None => println!("none 0"),
+    }
     Ok(())
 }
 
