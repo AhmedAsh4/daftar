@@ -11,13 +11,13 @@ env:
   SHA: da8fc3d90e2e696dc75ffa7f81413bc0b636f790
 
 jobs:
-  # The same release build for the emulator's processor, over 0.5.0 as published and as it was before the database
-  # went from 4 to 5. Both signed with this machine's key.
+  # The same release build for the emulator's processor, over 0.5.0 as published. Run 52622385269 also tried it over
+  # 95fbd3a, from before the database went from 4 to 5. Both signed with this machine's key.
   update:
     strategy:
       fail-fast: false
       matrix:
-        old: [v0.5.0, 95fbd3a2baca96bbd73bbfbe08f27cf4b34a167f]
+        old: [v0.5.0]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
