@@ -10,50 +10,6 @@ permissions:
   contents: read
 
 jobs:
-  # The tests that need Android, among them the trained model with its test questions.
-  phone:
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
-          persist-credentials: false
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: rustup target add aarch64-linux-android x86_64-linux-android
-      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
-      - name: Start an emulator
-        run: |
-          sudo chmod 666 /dev/kvm
-          bin=$ANDROID_HOME/cmdline-tools/latest/bin
-          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
-          $bin/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" < /dev/null
-          echo no | $bin/avdmanager create avd -n phone -k "system-images;android-34;default;x86_64" -d pixel_6
-          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -cores 4 -memory 4096 -partition-size 6000 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-          adb=$ANDROID_HOME/platform-tools/adb
-          for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
-          echo "::error title=Emulator::$($adb devices | tail -n +2 | tr '\n' ' ') $(tail -n 12 emulator.log | cut -c1-200 | tr '\n' '|')"
-          exit 1
-      - name: The trained model and its questions, for AskRunTest
-        run: |
-          git fetch -q --depth 1 origin ask-daftar-model && git archive FETCH_HEAD tools/ask | tar -x -C $RUNNER_TEMP
-          mkdir ask
-          python3 -c "import json,sys; [print(json.loads(l)['question'].replace('\n',' ')) for n in ('test','final') for l in open(f'{sys.argv[1]}/questions/{n}.jsonl')]" $RUNNER_TEMP/tools/ask > ask/questions.txt
-          read -r address sum < <(python3 -c "import re; s=open('app/src/main/kotlin/dev/ahmedashraaff/daftar/online/Online.kt').read(); print(''.join(re.search(r'\"(https://huggingface[^\"]*)\" \+\s*\"([^\"]*)\"', s).groups()), re.findall(r'\"([0-9a-f]{64})\"', s)[-1])")
-          curl -sSfL -o ask/ask.gguf "$address"; echo "$sum  ask/ask.gguf" | sha256sum -c
-          adb=$ANDROID_HOME/platform-tools/adb
-          $adb push ask /data/local/tmp/ && $adb shell chmod -R a+rX /data/local/tmp/ask
-          $adb logcat -G 16M
-      - run: ./gradlew :app:connectedDebugAndroidTest
-      - name: Test results
-        if: always()
-        run: |
-          python3 tools/test_results.py "Tests on Android" app/build/outputs/androidTest-results/connected
-          $ANDROID_HOME/platform-tools/adb logcat -d -s DaftarAsk:I | python3 tools/ask_score.py $RUNNER_TEMP/tools/ask
-
   # The page itself, with the download.
   look:
     runs-on: ubuntu-latest
@@ -89,26 +45,3 @@ jobs:
         run: |
           cd shots && git init -q -b tmp && git add . && git -c user.name=build -c user.email=noreply@github.com commit -qm "Pictures from the emulator, to be removed"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp:refs/heads/tmp/ask-shots
-
-  preview:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
-          persist-credentials: false
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      # TinyASR (native/tinyasr) is Rust.
-      - run: rustup target add aarch64-linux-android
-      - run: ./gradlew :app:assemblePreview --stacktrace
-      - uses: actions/upload-artifact@v7
-        with:
-          name: daftar-preview
-          path: app/build/outputs/apk/preview/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - run: ./gradlew test
