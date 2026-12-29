@@ -1,0 +1,600 @@
+{"question": "مصاريفي امبارح كام؟", "language": "ar", "form": {"kind": "spent", "when": "yesterday"}, "pattern": "مصاريفي {w} كام؟"}
+{"question": "Is my speding normal?", "language": "en", "form": {"kind": "none"}, "pattern": "Is my spending normal?"}
+{"question": "Is my spending up from last week?", "language": "en", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "Is my spending up from {B}?"}
+{"question": "deposits since the start of the week", "language": "en", "form": {"kind": "received", "when": "this week"}, "pattern": "Deposits {w}"}
+{"question": "Masarif el gezam kam akher 5 shohoor", "language": "franco", "form": {"kind": "spent", "category": "Shopping", "when": "last 5 months"}, "pattern": "masareef {c} kam {w}?"}
+{"question": "صرفت كام على الـ charity الشهر الماضي", "language": "mixed", "form": {"kind": "spent", "category": "Gifts and charity", "when": "last month"}, "pattern": "صرفت كام على الـ {ce} {w:ar}؟"}
+{"question": "بصرف على الـ medicine أكتر من last month", "language": "mixed", "form": {"kind": "compare", "category": "Health", "when": "this month", "than": "last month"}, "pattern": "بصرف على الـ {ce} أكتر من {B:en}؟"}
+{"question": "طلع مني كام في آخر ٦٠ يوم؟", "language": "ar", "form": {"kind": "spent", "when": "last 60 days"}, "pattern": "طلع مني كام {w}؟"}
+{"question": "وريني المصاريف بالتصنيف في الشهر الي فات", "language": "ar", "form": {"kind": "by_category", "when": "last month"}, "pattern": "وريني المصاريف بالتصنيف {w}"}
+{"question": "breakdown of 2024", "language": "en", "form": {"kind": "by_category", "when": "2024"}, "pattern": "Breakdown of {W}"}
+{"question": "coffees spending in july", "language": "en", "form": {"kind": "spent", "category": "Eating out", "when": "july"}, "pattern": "{c} spending {w?}"}
+{"question": "اديت كام للبواب امبارح", "language": "ar", "form": {"kind": "spent", "name": "بواب", "when": "yesterday"}, "pattern": "اديت كام ل{p} {w}؟"}
+{"question": "قولي صرفت كام اخر تلات اسابيع", "language": "ar", "form": {"kind": "spent", "when": "last 3 weeks"}, "pattern": "قولي صرفت كام {w}"}
+{"question": "el sa3a kaam?", "language": "franco", "form": {"kind": "none"}, "pattern": "el sa3a kam?"}
+{"question": "كام دفعت في تيمو", "language": "ar", "form": {"kind": "spent", "name": "تيمو"}, "pattern": "كام دفعت في {n} {w?}؟"}
+{"question": "دفعت كام لسارة؟", "language": "ar", "form": {"kind": "spent", "name": "سارة"}, "pattern": "دفعت كام ل{p} {w?}؟"}
+{"question": "الجو عامل إيه النهارده", "language": "ar", "form": {"kind": "none"}, "pattern": "الجو عامل إيه النهارده؟"}
+{"question": "olly saraft kaam f febrayer", "language": "franco", "form": {"kind": "spent", "when": "february"}, "pattern": "olly saraft kam {w}"}
+{"question": "El 3asha kalefetny kaam akher shahrein", "language": "franco", "form": {"kind": "spent", "category": "Eating out", "when": "last 2 months"}, "pattern": "{c} kalefetny kam {w?}"}
+{"question": "akbar masroof f december kan eh?", "language": "franco", "form": {"kind": "biggest", "when": "december"}, "pattern": "akbar masroof {w} kan eh?"}
+{"question": "How many transactions did I make the month before last", "language": "en", "form": {"kind": "none"}, "pattern": "How many transactions did I make {w}?"}
+{"question": "more or less than october?", "language": "en", "form": {"kind": "compare", "when": "this month", "than": "october"}, "pattern": "more or less than {B}?"}
+{"question": "الايداعات النهاردة كام", "language": "ar", "form": {"kind": "received", "when": "today"}, "pattern": "الإيداعات {w} كام؟"}
+{"question": "إيه أعلى مبلغ خرج من حسابي آخر ٢٠ يوم", "language": "ar", "form": {"kind": "biggest", "when": "last 20 days"}, "pattern": "إيه أعلى مبلغ خرج من حسابي {w}؟"}
+{"question": "olly saraft kam a5er esbo3ein", "language": "franco", "form": {"kind": "spent", "when": "last 2 weeks"}, "pattern": "olly saraft kam {w}"}
+{"question": "محتاج اعرف مجموع صرفي الشهر الماضي", "language": "ar", "form": {"kind": "spent", "when": "last month"}, "pattern": "محتاج أعرف مجموع صرفي {w}"}
+{"question": "قولي صرفت كام الأسبوع دا", "language": "ar", "form": {"kind": "spent", "when": "this week"}, "pattern": "قولي صرفت كام {w}"}
+{"question": "rides spending", "language": "en", "form": {"kind": "spent", "category": "Transport"}, "pattern": "{c} spending {w?}"}
+{"question": "sarafna kam 3ala al egar fe yolyo", "language": "franco", "form": {"kind": "spent", "category": "Home", "when": "july"}, "pattern": "sarafna kam 3ala {c} {w}"}
+{"question": "صرفت على الـ utilities أكتر من الأسبوع اللي فات؟", "language": "mixed", "form": {"kind": "compare", "category": "Bills", "when": "this week", "than": "last week"}, "pattern": "صرفت على الـ {ce} أكتر من {B:ar}؟"}
+{"question": "total spent at vox yesterday", "language": "en", "form": {"kind": "spent", "name": "vox", "when": "yesterday"}, "pattern": "Total spent at {n} {w?}"}
+{"question": "دفعت حاجة في بلبن في شهر مارس", "language": "ar", "form": {"kind": "spent", "name": "بلبن", "when": "march"}, "pattern": "دفعت حاجة في {n} {w}؟"}
+{"question": "كان رصيدي كام في آخر ٤ شهور", "language": "ar", "form": {"kind": "none"}, "pattern": "كان رصيدي كام {w}؟"}
+{"question": "ليه صرفت كتير في األسبوع الحالي؟", "language": "ar", "form": {"kind": "none"}, "pattern": "ليه صرفت كتير {w}؟"}
+{"question": "Did any money arrive since January?", "language": "en", "form": {"kind": "received", "when": "this year"}, "pattern": "Did any money arrive {w}?"}
+{"question": "الفيزا فيها كام", "language": "ar", "form": {"kind": "balances"}, "pattern": "الفيزا فيها كام؟"}
+{"question": "How much do I have right now?", "language": "en", "form": {"kind": "balances"}, "pattern": "How much do I have right now?"}
+{"question": "وريني المصاريف بالتصنيف الاسبوع دا", "language": "ar", "form": {"kind": "by_category", "when": "this week"}, "pattern": "وريني المصاريف بالتصنيف {w}"}
+{"question": "ايه اكبر مبلغ دفعته في يونيو", "language": "ar", "form": {"kind": "biggest", "when": "june"}, "pattern": "إيه أكبر مبلغ دفعته {w?}؟"}
+{"question": "وريني المصاريف بالتصنيف الشهر اللي عدى", "language": "ar", "form": {"kind": "by_category", "when": "last month"}, "pattern": "وريني المصاريف بالتصنيف {w}"}
+{"question": "عندي كام في النبك", "language": "ar", "form": {"kind": "balances"}, "pattern": "عندي كام في البنك؟"}
+{"question": "الايداعات في اخر ٣٠ يوم كام؟", "language": "ar", "form": {"kind": "received", "when": "last 30 days"}, "pattern": "الإيداعات {w} كام؟"}
+{"question": "saraft aktar wala a2al men el esbo3 elly fat?", "language": "franco", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "saraft aktar wala a2al men {B}?"}
+{"question": "شحنت رصيد بكام الشهر اللي عدى؟", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "last month"}, "pattern": "شحنت رصيد بكام {w}؟"}
+{"question": "إيه أعلى مبلغ خرج من حسابي الأسبوع الماضي؟", "language": "ar", "form": {"kind": "biggest", "when": "last week"}, "pattern": "إيه أعلى مبلغ خرج من حسابي {w}؟"}
+{"question": "am I spending أكتر من الاسبوع الي عدى؟", "language": "mixed", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "am I spending أكتر من {B:ar}؟"}
+{"question": "more or less than yesterday?", "language": "en", "form": {"kind": "compare", "when": "today", "than": "yesterday"}, "pattern": "more or less than {B}?"}
+{"question": "قارنلي السوبرماركت بين ابريل والشهر الحالي", "language": "ar", "form": {"kind": "compare", "category": "Groceries", "when": "april", "than": "this month"}, "pattern": "قارنلي {c} بين {A} و{B}"}
+{"question": "Did I spend more on getting around than last week?", "language": "en", "form": {"kind": "compare", "category": "Transport", "when": "this week", "than": "last week"}, "pattern": "Did I spend more on {c} than {B}?"}
+{"question": "how much is in my nbe account?", "language": "en", "form": {"kind": "balances"}, "pattern": "How much is in my NBE account?"}
+{"question": "وريني صرفت كام على اللحمة السنة اللي فاتت", "language": "ar", "form": {"kind": "spent", "category": "Groceries", "when": "last year"}, "pattern": "وريني صرفت كام على {c} {w}"}
+{"question": "محتاج اعرف مجموع صرفي اول امبارح", "language": "ar", "form": {"kind": "spent", "when": "2 days ago"}, "pattern": "محتاج أعرف مجموع صرفي {w}"}
+{"question": "دفعت كام بالفيزا امبارح", "language": "ar", "form": {"kind": "none"}, "pattern": "دفعت كام بالفيزا {w}؟"}
+{"question": "breakfast spending", "language": "en", "form": {"kind": "spent", "category": "Eating out"}, "pattern": "{c} spending {w?}"}
+{"question": "خير زمان أخد مني أكتر من الشهر اللي فات؟", "language": "ar", "form": {"kind": "compare", "name": "خير زمان", "when": "this month", "than": "last month"}, "pattern": "{n} أخد مني أكتر من {B}؟"}
+{"question": "وريني الـ accuonts", "language": "mixed", "form": {"kind": "balances"}, "pattern": "وريني الـ accounts"}
+{"question": "ليه الـ doctors عالي كده؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "ليه الـ {ce} عالي كده؟"}
+{"question": "عاوز أعرف مصاريف هدوم العيد آخر 6 أسابيع", "language": "ar", "form": {"kind": "spent", "category": "Shopping", "when": "last 6 weeks"}, "pattern": "عاوز أعرف مصاريف {c} {W}"}
+{"question": "How much did the rent cost me mnoth to date", "language": "en", "form": {"kind": "spent", "category": "Home", "when": "this month"}, "pattern": "How much did {c} cost me {w}?"}
+{"question": "الـ salary نزل كام في فبراير؟", "language": "mixed", "form": {"kind": "received", "when": "february"}, "pattern": "الـ salary نزل كام {w:ar}؟"}
+{"question": "كام مره عملت order من Bazooka؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام مرة عملت order من {food:en}؟"}
+{"question": "metwaset el khodar kaam?", "language": "franco", "form": {"kind": "none"}, "pattern": "metwaset {c} kam?"}
+{"question": "عندي كام في النك؟", "language": "ar", "form": {"kind": "balances"}, "pattern": "عندي كام في البنك؟"}
+{"question": "الـ salary كان كام آخر يومين", "language": "mixed", "form": {"kind": "received", "when": "last 2 days"}, "pattern": "الـ salary كان كام {w:ar}؟"}
+{"question": "what did i spend on trips since the start of the year?", "language": "en", "form": {"kind": "spent", "category": "Travel", "when": "this year"}, "pattern": "What did I spend on {c} {w}?"}
+{"question": "فاتوره الكهربا كام آخر 3 سنين", "language": "ar", "form": {"kind": "spent", "category": "Bills", "when": "last 3 years"}, "pattern": "{c} كام {w}"}
+{"question": "Total spent at TotalEnergies over the last 8 months", "language": "en", "form": {"kind": "spent", "name": "TotalEnergies", "when": "last 8 months"}, "pattern": "Total spent at {n} {w?}"}
+{"question": "sarraft aktar wala a2al men al shahr il fat?", "language": "franco", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "saraft aktar wala a2al men {B}?"}
+{"question": "الـ salary كان كام الأسبوع الماضي؟", "language": "mixed", "form": {"kind": "received", "when": "last week"}, "pattern": "الـ salary كان كام {w:ar}؟"}
+{"question": "kaam saraft 3la al tarfeeh a5er 3 seneen", "language": "franco", "form": {"kind": "spent", "category": "Entertainment", "when": "last 3 years"}, "pattern": "kam saraft 3ala {c} {w}"}
+{"question": "الأكل بره غلي عن السنة اللي فاتت", "language": "ar", "form": {"kind": "compare", "category": "Eating out", "when": "this year", "than": "last year"}, "pattern": "{cm} غلي عن {B}؟"}
+{"question": "akbar masroof akher 10 shohoor kan eh", "language": "franco", "form": {"kind": "biggest", "when": "last 10 months"}, "pattern": "akbar masroof {w} kan eh?"}
+{"question": "spending بتاع امبارح كام", "language": "mixed", "form": {"kind": "spent", "when": "yesterday"}, "pattern": "spending بتاع {W:ar} كام"}
+{"question": "where did my money go في المجمل من اول ما نزلت البرنمج؟", "language": "mixed", "form": {"kind": "by_category", "when": "all time"}, "pattern": "where did my money go {w:ar}؟"}
+{"question": "دفعت كام في Vezeeta على مدار كل الوقت؟", "language": "mixed", "form": {"kind": "spent", "name": "Vezeeta", "when": "all time"}, "pattern": "دفعت كام في {n:en} {w:ar}؟"}
+{"question": "دخلي قد إيه يوم الاتنين اللي فات؟", "language": "ar", "form": {"kind": "received", "when": "monday"}, "pattern": "دخلي قد إيه {w}؟"}
+{"question": "إيه الـ top category آخر أسبوعين", "language": "mixed", "form": {"kind": "by_category", "when": "last 2 weeks"}, "pattern": "إيه الـ top category {w:ar?}؟"}
+{"question": "How much have I spent on the supermarket in the past 3 days?", "language": "en", "form": {"kind": "spent", "category": "Groceries", "when": "last 3 days"}, "pattern": "How much have I spent on {c} {w}?"}
+{"question": "فاضل كام من ميزانية الفاكهة", "language": "ar", "form": {"kind": "none"}, "pattern": "فاضل كام من ميزانية {c}؟"}
+{"question": "الإيداعات آخر يومين كام؟", "language": "ar", "form": {"kind": "received", "when": "last 2 days"}, "pattern": "الإيداعات {w} كام؟"}
+{"question": "dayya3t kaam 3ala el ba2ala el esbo3 elly fat", "language": "franco", "form": {"kind": "spent", "category": "Groceries", "when": "last week"}, "pattern": "dayya3t kam 3ala {c} {w}"}
+{"question": "where did my money go طول الفترة اللى مسجلها", "language": "mixed", "form": {"kind": "by_category", "when": "all time"}, "pattern": "where did my money go {w:ar}؟"}
+{"question": "Farida 7awletly kam il shahr da", "language": "franco", "form": {"kind": "received", "name": "Farida", "when": "this month"}, "pattern": "{pf} 7awletly kam {w}"}
+{"question": "Biggest expense in the past 4 months", "language": "en", "form": {"kind": "biggest", "when": "last 4 months"}, "pattern": "Biggest expense {w?}"}
+{"question": "صرفت كام على الخضار in the previous month", "language": "mixed", "form": {"kind": "spent", "category": "Groceries", "when": "last month"}, "pattern": "صرفت كام على {c:ar} {w:en}؟"}
+{"question": "شحنت رصيد بكام في ديسمبر ٢٠٢٥", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "december 2025"}, "pattern": "شحنت رصيد بكام {w}؟"}
+{"question": "جالي كام من بابا الشهر ده", "language": "ar", "form": {"kind": "received", "name": "بابا", "when": "this month"}, "pattern": "جالي كام من {p} {w?}؟"}
+{"question": "نسبة الزيادة عن السنة اللي فاتت في مصاريف الجامعة", "language": "ar", "form": {"kind": "compare", "category": "Education", "when": "this year", "than": "last year"}, "pattern": "نسبة الزيادة عن {B} في {c}"}
+{"question": "what about lab tests three months ago", "language": "en", "form": {"kind": "spent", "category": "Health", "when": "3 months ago"}, "pattern": "what about {c} {w}?"}
+{"question": "Farida 7awletly kam f december", "language": "franco", "form": {"kind": "received", "name": "Farida", "when": "december"}, "pattern": "{pf} 7awletly kam {w}"}
+{"question": "نسبة الزيادة عن الشهر اللى فات فى الهدايا والصدقات", "language": "ar", "form": {"kind": "compare", "category": "Gifts and charity", "when": "this month", "than": "last month"}, "pattern": "نسبة الزيادة عن {B} في {c}"}
+{"question": "صرفت كام في Google One last week", "language": "mixed", "form": {"kind": "spent", "name": "Google One", "when": "last week"}, "pattern": "صرفت كام في {n:en} {w:en}؟"}
+{"question": "راح مني كام في بينوز في شهر 4؟", "language": "ar", "form": {"kind": "spent", "name": "بينوز", "when": "april"}, "pattern": "راح مني كام في {n} {w?}؟"}
+{"question": "ليه الـ cinema عالي كده", "language": "mixed", "form": {"kind": "none"}, "pattern": "ليه الـ {ce} عالي كده؟"}
+{"question": "saraft aktar wala a2al men al sana ely fatet?", "language": "franco", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "saraft aktar wala a2al men {B}?"}
+{"question": "how many transactions did i make on the 28th of october?", "language": "en", "form": {"kind": "none"}, "pattern": "How many transactions did I make {w}?"}
+{"question": "add 100 at totalenergies", "language": "en", "form": {"kind": "none"}, "pattern": "Add {m} at {n}"}
+{"question": "صرفي متوزع إزاي", "language": "ar", "form": {"kind": "by_category"}, "pattern": "صرفي متوزع إزاي {w?}؟"}
+{"question": "طب والـ courses؟", "language": "mixed", "form": {"kind": "spent", "category": "Education"}, "pattern": "طب والـ {ce}؟"}
+{"question": "مجموع اللي بعته لعم سيد على مدار كل الوقت", "language": "ar", "form": {"kind": "spent", "name": "عم سيد", "when": "all time"}, "pattern": "مجموع اللي بعته ل{p} {w?}"}
+{"question": "el gam3a kalefetny kam akher yomein", "language": "franco", "form": {"kind": "spent", "category": "Education", "when": "last 2 days"}, "pattern": "{c} kalefetny kam {w?}"}
+{"question": "خلصت كام يوم 21 مارس؟", "language": "ar", "form": {"kind": "spent", "when": "21 march"}, "pattern": "خلصت كام {w}؟"}
+{"question": "دفعت كام بالفيزا يوم 12 فبراير؟", "language": "ar", "form": {"kind": "none"}, "pattern": "دفعت كام بالفيزا {w}؟"}
+{"question": "what did I spend على عمولة التحويل?", "language": "mixed", "form": {"kind": "spent", "category": "Bank fees"}, "pattern": "what did I spend على {c:ar}?"}
+{"question": "الألغى آخر سنتين كان إيه", "language": "ar", "form": {"kind": "biggest", "when": "last 2 years"}, "pattern": "الأغلى {w} كان إيه؟"}
+{"question": "دفعت كام في Mobil يوم السبت", "language": "mixed", "form": {"kind": "spent", "name": "Mobil", "when": "saturday"}, "pattern": "دفعت كام في {n:en} {w:ar}؟"}
+{"question": "أكبر مصروف على الـ doctors آخر ٨ شهور", "language": "mixed", "form": {"kind": "biggest", "category": "Health", "when": "last 8 months"}, "pattern": "أكبر مصروف على الـ {ce} {w:ar?}"}
+{"question": "كام مرة عملت order من McDonald's؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام مرة عملت order من {food:en}؟"}
+{"question": "دفعت كام لمصطفى في سبتمبر؟", "language": "ar", "form": {"kind": "spent", "name": "مصطفى", "when": "september"}, "pattern": "دفعت كام ل{p} {w?}؟"}
+{"question": "dayya3t kaam 3ala el gam3a f yanayer", "language": "franco", "form": {"kind": "spent", "category": "Education", "when": "january"}, "pattern": "dayya3t kam 3ala {c} {w}"}
+{"question": "Show me all my acounts", "language": "en", "form": {"kind": "balances"}, "pattern": "Show me all my accounts"}
+{"question": "Do I have enough for a car", "language": "en", "form": {"kind": "none"}, "pattern": "Do I have enough for {x}?"}
+{"question": "what are my top categories on sunday", "language": "en", "form": {"kind": "by_category", "when": "sunday"}, "pattern": "What are my top categories {w?}?"}
+{"question": "عليا installments كام؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "عليا installments كام؟"}
+{"question": "كام دفعت في سبينيس النهاردة؟", "language": "ar", "form": {"kind": "spent", "name": "سبينيس", "when": "today"}, "pattern": "كام دفعت في {n} {w?}؟"}
+{"question": "How much did I spend in Ramadan?", "language": "en", "form": {"kind": "none"}, "pattern": "How much did I spend in Ramadan?"}
+{"question": "خلصت كام في الشهر اللي فات؟", "language": "ar", "form": {"kind": "spent", "when": "last month"}, "pattern": "خلصت كام {w}؟"}
+{"question": "2eh aktar haga sarraft 3aleiha el shahr elly fat", "language": "franco", "form": {"kind": "by_category", "when": "last month"}, "pattern": "eh aktar 7aga saraft 3aleiha {w}?"}
+{"question": "النت كام النهاردة", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "today"}, "pattern": "{c} كام {w}"}
+{"question": "why is dinner so high?", "language": "en", "form": {"kind": "none"}, "pattern": "Why is {c} so high?"}
+{"question": "cabs spending in 2025", "language": "en", "form": {"kind": "spent", "category": "Transport", "when": "2025"}, "pattern": "{c} spending {w?}"}
+{"question": "دفعت كام في LC Waikiki طول الشهر الي فات؟", "language": "mixed", "form": {"kind": "spent", "name": "LC Waikiki", "when": "last month"}, "pattern": "دفعت كام في {n:en} {w:ar}؟"}
+{"question": "what did I spend على البنزين?", "language": "mixed", "form": {"kind": "spent", "category": "Fuel"}, "pattern": "what did I spend على {c:ar}?"}
+{"question": "leh saraft keteer el naharda", "language": "franco", "form": {"kind": "none"}, "pattern": "leh saraft keteer {w}?"}
+{"question": "akbar 10 transactions el shahr dah", "language": "franco", "form": {"kind": "biggest", "when": "this month"}, "pattern": "akbar {k} transactions {w}"}
+{"question": "Which was more expensive, this week or last week?", "language": "en", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "Which was more expensive, {A} or {B}?"}
+{"question": "هصرف كام على الدليفري الشهر الجاي", "language": "ar", "form": {"kind": "none"}, "pattern": "هصرف كام على {c} الشهر الجاي؟"}
+{"question": "افليزا فيها كام", "language": "ar", "form": {"kind": "balances"}, "pattern": "الفيزا فيها كام؟"}
+{"question": "كام دفعت في رابيت", "language": "ar", "form": {"kind": "spent", "name": "رابيت"}, "pattern": "كام دفعت في {n} {w?}؟"}
+{"question": "fatoret il kahraba kalefetny kam imbari7", "language": "franco", "form": {"kind": "spent", "category": "Bills", "when": "yesterday"}, "pattern": "{c} kalefetny kam {w?}"}
+{"question": "why did i spend so much in jun?", "language": "en", "form": {"kind": "none"}, "pattern": "Why did I spend so much {w}?"}
+{"question": "اديت كام لخالد من يوم ما بدأت أسجل؟", "language": "ar", "form": {"kind": "spent", "name": "خالد", "when": "all time"}, "pattern": "اديت كام ل{p} {w}؟"}
+{"question": "إيه الـ top category الشهر اللى فات", "language": "mixed", "form": {"kind": "by_category", "when": "last month"}, "pattern": "إيه الـ top category {w:ar?}؟"}
+{"question": "what about new clothes in January", "language": "en", "form": {"kind": "spent", "category": "Shopping", "when": "january"}, "pattern": "what about {c} {w}?"}
+{"question": "وريني المصاريف بالتصنيف يوم الاتنين", "language": "ar", "form": {"kind": "by_category", "when": "monday"}, "pattern": "وريني المصاريف بالتصنيف {w}"}
+{"question": "أعلى عشر مبالغ دفعتها الشهر ده", "language": "ar", "form": {"kind": "biggest", "when": "this month"}, "pattern": "أعلى {k} مبالغ دفعتها {w}"}
+{"question": "إيه أكبر مبلغ دفعته السنادي", "language": "ar", "form": {"kind": "biggest", "when": "this year"}, "pattern": "إيه أكبر مبلغ دفعته {w?}؟"}
+{"question": "dafa3t kam le el maghsala a5r shahrein", "language": "franco", "form": {"kind": "spent", "name": "el maghsala", "when": "last 2 months"}, "pattern": "daf3t kam le {t} {w}"}
+{"question": "كل فوسي كام", "language": "ar", "form": {"kind": "balances"}, "pattern": "كل فلوسي كام؟"}
+{"question": "دفعت كام بالفيزا فى ٢٠٢٢؟", "language": "ar", "form": {"kind": "none"}, "pattern": "دفعت كام بالفيزا {w}؟"}
+{"question": "kol felosy kam?", "language": "franco", "form": {"kind": "balances"}, "pattern": "kol felosy kam?"}
+{"question": "am I spending اكتر من الاسبوع الماضي؟", "language": "mixed", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "am I spending أكتر من {B:ar}؟"}
+{"question": "in November صرفت كام", "language": "mixed", "form": {"kind": "spent", "when": "november"}, "pattern": "{w:en} صرفت كام؟"}
+{"question": "إيه أعلى مبلغ خرج من حسابي في مايو؟", "language": "ar", "form": {"kind": "biggest", "when": "may"}, "pattern": "إيه أعلى مبلغ خرج من حسابي {w}؟"}
+{"question": "الأغلى في نوفمبر 2026 كان إيه؟", "language": "ar", "form": {"kind": "biggest", "when": "november 2026"}, "pattern": "الأغلى {w} كان إيه؟"}
+{"question": "سافرت بكام الشهر اللي فات؟", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "last month"}, "pattern": "سافرت بكام {w}؟"}
+{"question": "3alaya a2sat kam?", "language": "franco", "form": {"kind": "none"}, "pattern": "3alaya a2sat kam?"}
+{"question": "طب والـ lunch؟", "language": "mixed", "form": {"kind": "spent", "category": "Eating out"}, "pattern": "طب والـ {ce}؟"}
+{"question": "راح مني كام في سعودي يوم ٢٠/٥", "language": "ar", "form": {"kind": "spent", "name": "سعودي", "when": "20 may"}, "pattern": "راح مني كام في {n} {w?}؟"}
+{"question": "الـ salary كان كام في ديسمبر 2025", "language": "mixed", "form": {"kind": "received", "when": "december 2025"}, "pattern": "الـ salary كان كام {w:ar}؟"}
+{"question": "biggest expense yesterday", "language": "en", "form": {"kind": "biggest", "when": "yesterday"}, "pattern": "Biggest expense {w?}"}
+{"question": "Metwaset tazaker al tayaran kam", "language": "franco", "form": {"kind": "none"}, "pattern": "metwaset {c} kam?"}
+{"question": "دفعت كام لخالد؟", "language": "ar", "form": {"kind": "spent", "name": "خالد"}, "pattern": "دفعت كام ل{p} {w?}؟"}
+{"question": "what can you do", "language": "en", "form": {"kind": "none"}, "pattern": "what can you do?"}
+{"question": "جالي كام من مروان يوم السبت", "language": "ar", "form": {"kind": "received", "name": "مروان", "when": "saturday"}, "pattern": "جالي كام من {p} {w?}؟"}
+{"question": "How much have I sent on the weekly shop today?", "language": "en", "form": {"kind": "spent", "category": "Groceries", "when": "today"}, "pattern": "How much have I spent on {c} {w}?"}
+{"question": "daf3t kam le el 7alla2 el sana ely fatet", "language": "franco", "form": {"kind": "spent", "name": "el 7alla2", "when": "last year"}, "pattern": "daf3t kam le {t} {w}"}
+{"question": "what did i spend at 2b two days ago?", "language": "en", "form": {"kind": "spent", "name": "2b", "when": "2 days ago"}, "pattern": "What did I spend at {n} {w}?"}
+{"question": "Farida 7awletly kam yom 2 mayo", "language": "franco", "form": {"kind": "received", "name": "Farida", "when": "2 may"}, "pattern": "{pf} 7awletly kam {w}"}
+{"question": "صرفي متوزع ازاي اخر ٥ سنين؟", "language": "ar", "form": {"kind": "by_category", "when": "last 5 years"}, "pattern": "صرفي متوزع إزاي {w?}؟"}
+{"question": "2023 versus 2022", "language": "en", "form": {"kind": "compare", "when": "2023", "than": "2022"}, "pattern": "{A} versus {B}"}
+{"question": "ليه صرفت كتير آخر يومين", "language": "ar", "form": {"kind": "none"}, "pattern": "ليه صرفت كتير {w}؟"}
+{"question": "كام order من elenus الشهر دا", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام order من {food:en} {w:ar}؟"}
+{"question": "saraft aktar min el sana illi fatet", "language": "franco", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "saraft aktar men {B}?"}
+{"question": "الجو عامل إيه انهاردة؟", "language": "ar", "form": {"kind": "none"}, "pattern": "الجو عامل إيه النهارده؟"}
+{"question": "خلال الشهر ده صرفت كام في هايبر وان", "language": "ar", "form": {"kind": "spent", "name": "هايبر وان", "when": "this month"}, "pattern": "{w} صرفت كام في {n}؟"}
+{"question": "طب والـ books", "language": "mixed", "form": {"kind": "spent", "category": "Education"}, "pattern": "طب والـ {ce}؟"}
+{"question": "اعلى خمس مبالغ دفعتها الاسبوع الماضي", "language": "ar", "form": {"kind": "biggest", "when": "last week"}, "pattern": "أعلى {k} مبالغ دفعتها {w}"}
+{"question": "تاون تيم اخد منى اكتر من الاسبوع اللى عدى؟", "language": "ar", "form": {"kind": "compare", "name": "تاون تيم", "when": "this week", "than": "last week"}, "pattern": "{n} أخد مني أكتر من {B}؟"}
+{"question": "شحنت رصيد بكام امبارح", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "yesterday"}, "pattern": "شحنت رصيد بكام {w}؟"}
+{"question": "show me the categories two years ago", "language": "en", "form": {"kind": "by_category", "when": "2 years ago"}, "pattern": "Show me the categories {w}"}
+{"question": "which was more expensive, this year or last year?", "language": "en", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "Which was more expensive, {A} or {B}?"}
+{"question": "daf3t kam le el 7adana el 4ahr el fat", "language": "franco", "form": {"kind": "spent", "name": "el 7adana", "when": "last month"}, "pattern": "daf3t kam le {t} {w}"}
+{"question": "Which purchase cost the most last week", "language": "en", "form": {"kind": "biggest", "when": "last week"}, "pattern": "Which purchase cost the most {w}?"}
+{"question": "راح مني كام في البيك في يوليو؟", "language": "ar", "form": {"kind": "spent", "name": "البيك", "when": "july"}, "pattern": "راح مني كام في {n} {w?}؟"}
+{"question": "men yom ma bada2t saraft kam?", "language": "franco", "form": {"kind": "spent", "when": "all time"}, "pattern": "{w} saraft kam?"}
+{"question": "خلصت كام في اكتوبر 2025؟", "language": "ar", "form": {"kind": "spent", "when": "october 2025"}, "pattern": "خلصت كام {w}؟"}
+{"question": "Which payment was the largest yesterday?", "language": "en", "form": {"kind": "biggest", "when": "yesterday"}, "pattern": "Which payment was the largest {w}?"}
+{"question": "دفعت كام في Seoudi آخر أسبوعين؟", "language": "mixed", "form": {"kind": "spent", "name": "Seoudi", "when": "last 2 weeks"}, "pattern": "دفعت كام في {n:en} {w:ar}؟"}
+{"question": "محتاج أعرف مجموع صرفي في يونيو", "language": "ar", "form": {"kind": "spent", "when": "june"}, "pattern": "محتاج أعرف مجموع صرفي {w}"}
+{"question": "في اخر 60 يوم صرفت كام في قويدر؟", "language": "ar", "form": {"kind": "spent", "name": "قويدر", "when": "last 60 days"}, "pattern": "{w} صرفت كام في {n}؟"}
+{"question": "البيت غلى عن السنة اللى فاتت", "language": "ar", "form": {"kind": "compare", "category": "Home", "when": "this year", "than": "last year"}, "pattern": "{cm} غلي عن {B}؟"}
+{"question": "توزيع المصاريف في أكتوبر", "language": "ar", "form": {"kind": "by_category", "when": "october"}, "pattern": "توزيع المصاريف {w}"}
+{"question": "Where does my money go?", "language": "en", "form": {"kind": "by_category"}, "pattern": "Where does my money go?"}
+{"question": "most expensive meal since january", "language": "en", "form": {"kind": "biggest", "category": "Eating out", "when": "this year"}, "pattern": "Most expensive meal {w?}"}
+{"question": "education the last fortnight", "language": "en", "form": {"kind": "spent", "category": "Education", "when": "last 2 weeks"}, "pattern": "{c} {w}"}
+{"question": "مجموع اللي بعته لسارة", "language": "ar", "form": {"kind": "spent", "name": "سارة"}, "pattern": "مجموع اللي بعته ل{p} {w?}"}
+{"question": "where did my money go في ٢٠٢٦", "language": "mixed", "form": {"kind": "by_category", "when": "2026"}, "pattern": "where did my money go {w:ar}؟"}
+{"question": "دخلي اد ايه يوم السبت؟", "language": "ar", "form": {"kind": "received", "when": "saturday"}, "pattern": "دخلي قد إيه {w}؟"}
+{"question": "في السنة إللي فاتت صرفت كام في نتفليكس؟", "language": "ar", "form": {"kind": "spent", "name": "نتفليكس", "when": "last year"}, "pattern": "{w} صرفت كام في {n}؟"}
+{"question": "مصرايفي في سنة 2025 كام", "language": "ar", "form": {"kind": "spent", "when": "2025"}, "pattern": "مصاريفي {w} كام؟"}
+{"question": "wasalny kam fe september", "language": "franco", "form": {"kind": "received", "when": "september"}, "pattern": "wasalny kam {w}"}
+{"question": "how much last year", "language": "en", "form": {"kind": "spent", "when": "last year"}, "pattern": "how much {w}"}
+{"question": "صرفت على الـ groceries أكتر من الأسبوع الماضي", "language": "mixed", "form": {"kind": "compare", "category": "Groceries", "when": "this week", "than": "last week"}, "pattern": "صرفت على الـ {ce} أكتر من {B:ar}؟"}
+{"question": "فاضل كام من ميزانيه عموله التحويل؟", "language": "ar", "form": {"kind": "none"}, "pattern": "فاضل كام من ميزانية {c}؟"}
+{"question": "صرفت كام علي الـ subscritions الاسبوع اللى قبل اللى فات", "language": "mixed", "form": {"kind": "spent", "category": "Subscriptions", "when": "2 weeks ago"}, "pattern": "صرفت كام على الـ {ce} {w:ar}؟"}
+{"question": "am I spending اكتر من السنة الماضية؟", "language": "mixed", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "am I spending أكتر من {B:ar}؟"}
+{"question": "how much was online shopping in march 2025?", "language": "en", "form": {"kind": "spent", "category": "Shopping", "when": "march 2025"}, "pattern": "How much was {c} {w}?"}
+{"question": "طب والـ cinema؟", "language": "mixed", "form": {"kind": "spent", "category": "Entertainment"}, "pattern": "طب والـ {ce}؟"}
+{"question": "What were my biggest purchases on February 23", "language": "en", "form": {"kind": "biggest", "when": "23 february"}, "pattern": "What were my biggest purchases {w}?"}
+{"question": "how much last friday", "language": "en", "form": {"kind": "spent", "when": "friday"}, "pattern": "how much {w}"}
+{"question": "دخلي قد ايه في يونيو ٢٠٢٢؟", "language": "ar", "form": {"kind": "received", "when": "june 2022"}, "pattern": "دخلي قد إيه {w}؟"}
+{"question": "دفعت كام بالفيزا في شهر مايو", "language": "ar", "form": {"kind": "none"}, "pattern": "دفعت كام بالفيزا {w}؟"}
+{"question": "last week versus this week so far", "language": "en", "form": {"kind": "compare", "when": "last week", "than": "this week"}, "pattern": "{A} versus {B}"}
+{"question": "قارنلى السينما بين الاسبوع اللى عدى واول الاسبوع لحد دلوقتى", "language": "ar", "form": {"kind": "compare", "category": "Entertainment", "when": "last week", "than": "this week"}, "pattern": "قارنلي {c} بين {A} و{B}"}
+{"question": "show me all my accounts", "language": "en", "form": {"kind": "balances"}, "pattern": "Show me all my accounts"}
+{"question": "قولي صرفت كام في شهر 11", "language": "ar", "form": {"kind": "spent", "when": "november"}, "pattern": "قولي صرفت كام {w}"}
+{"question": "عايز أعرف ماعيا كام", "language": "ar", "form": {"kind": "balances"}, "pattern": "عايز أعرف معايا كام"}
+{"question": "البيت غلي عن الشهر الي فات؟", "language": "ar", "form": {"kind": "compare", "category": "Home", "when": "this month", "than": "last month"}, "pattern": "{cm} غلي عن {B}؟"}
+{"question": "التحويلات اللى عملتها لماما الأسبوع الماضى كام؟", "language": "ar", "form": {"kind": "spent", "name": "ماما", "when": "last week"}, "pattern": "التحويلات اللي عملتها ل{p} {w} كام؟"}
+{"question": "il osbo3 ely fat vs el esbo3 da", "language": "franco", "form": {"kind": "compare", "when": "last week", "than": "this week"}, "pattern": "{A} vs {B}"}
+{"question": "Add 45 at Mrsool", "language": "en", "form": {"kind": "none"}, "pattern": "Add {m} at {n}"}
+{"question": "what did i spend on doctors on the 10th of february?", "language": "en", "form": {"kind": "spent", "category": "Health", "when": "10 february"}, "pattern": "What did I spend on {c} {w}?"}
+{"question": "مصاريفي مقسمة", "language": "ar", "form": {"kind": "by_category"}, "pattern": "مصاريفي مقسمة {w?}"}
+{"question": "outfits in the previous month", "language": "en", "form": {"kind": "spent", "category": "Shopping", "when": "last month"}, "pattern": "{c} {w}"}
+{"question": "عاوز أعرف مصاريف الوقود فبراير", "language": "ar", "form": {"kind": "spent", "category": "Fuel", "when": "february"}, "pattern": "عاوز أعرف مصاريف {c} {W}"}
+{"question": "إزيك؟", "language": "ar", "form": {"kind": "none"}, "pattern": "إزيك؟"}
+{"question": "أوفر فلوس إزاي", "language": "ar", "form": {"kind": "none"}, "pattern": "أوفر فلوس إزاي؟"}
+{"question": "نزلي كام في الحساب في أكتوبر؟", "language": "ar", "form": {"kind": "received", "when": "october"}, "pattern": "نزلي كام في الحساب {w}؟"}
+{"question": "where did my money go آخر يومين", "language": "mixed", "form": {"kind": "by_category", "when": "last 2 days"}, "pattern": "where did my money go {w:ar}؟"}
+{"question": "How much have I spent on online courses last week", "language": "en", "form": {"kind": "spent", "category": "Education", "when": "last week"}, "pattern": "How much have I spent on {c} {w}?"}
+{"question": "يوم الاتنين اللي فات صرفت كام في سعودي؟", "language": "ar", "form": {"kind": "spent", "name": "سعودي", "when": "monday"}, "pattern": "{w} صرفت كام في {n}؟"}
+{"question": "صرفت كام في Swvl the last 8 weeks؟", "language": "mixed", "form": {"kind": "spent", "name": "Swvl", "when": "last 8 weeks"}, "pattern": "صرفت كام في {n:en} {w:en}؟"}
+{"question": "إزاي أصرف أقل", "language": "ar", "form": {"kind": "none"}, "pattern": "إزاي أصرف أقل؟"}
+{"question": "masarif el eshterakat kam yom 5 mares?", "language": "franco", "form": {"kind": "spent", "category": "Subscriptions", "when": "5 march"}, "pattern": "masareef {c} kam {w}?"}
+{"question": "how much money is in my accounts?", "language": "en", "form": {"kind": "balances"}, "pattern": "How much money is in my accounts?"}
+{"question": "الـ salary كان كام اخر اربع اسابيع؟", "language": "mixed", "form": {"kind": "received", "when": "last 4 weeks"}, "pattern": "الـ salary كان كام {w:ar}؟"}
+{"question": "كام order من Koshary El Tahrir من واحد في الشهر؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام order من {food:en} {w:ar}؟"}
+{"question": "Split the last couple of months by category", "language": "en", "form": {"kind": "by_category", "when": "last 2 months"}, "pattern": "Split {W} by category"}
+{"question": "التحويلات الي عملتها لهبة آخر 3 أيام كام؟", "language": "ar", "form": {"kind": "spent", "name": "هبة", "when": "last 3 days"}, "pattern": "التحويلات اللي عملتها ل{p} {w} كام؟"}
+{"question": "إيه أكبر مبلغ دفتعه آخر ١٥ يوم", "language": "ar", "form": {"kind": "biggest", "when": "last 15 days"}, "pattern": "إيه أكبر مبلغ دفعته {w?}؟"}
+{"question": "قارنلي الخضار والفاكهة بين الأسبوع الماضي والأسبوع دا", "language": "ar", "form": {"kind": "compare", "category": "Groceries", "when": "last week", "than": "this week"}, "pattern": "قارنلي {c} بين {A} و{B}"}
+{"question": "do i have enough for a new laptop?", "language": "en", "form": {"kind": "none"}, "pattern": "Do I have enough for {x}?"}
+{"question": "هوفر كام على آخر السنة", "language": "ar", "form": {"kind": "none"}, "pattern": "هوفر كام على آخر السنة؟"}
+{"question": "هصرف كام على فاتورة الموبايل الشهر الجاي", "language": "ar", "form": {"kind": "none"}, "pattern": "هصرف كام على {c} الشهر الجاي؟"}
+{"question": "وريني المصاريف بالتصنيف امبارح", "language": "ar", "form": {"kind": "by_category", "when": "yesterday"}, "pattern": "وريني المصاريف بالتصنيف {w}"}
+{"question": "Saraft akter wala a2al men elshahr ely fat?", "language": "franco", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "saraft aktar wala a2al men {B}?"}
+{"question": "صرفت كام على الغدا in the whole of last year", "language": "mixed", "form": {"kind": "spent", "category": "Eating out", "when": "last year"}, "pattern": "صرفت كام على {c:ar} {w:en}؟"}
+{"question": "split the past 5 months by category", "language": "en", "form": {"kind": "by_category", "when": "last 5 months"}, "pattern": "Split {W} by category"}
+{"question": "دخلي اد ايه من الاول خالص", "language": "ar", "form": {"kind": "received", "when": "all time"}, "pattern": "دخلي قد إيه {w}؟"}
+{"question": "دفعت كام بالفيزا في يونيو", "language": "ar", "form": {"kind": "none"}, "pattern": "دفعت كام بالفيزا {w}؟"}
+{"question": "دفعت حاجة في كشري التحرير في فبراير 2022؟", "language": "ar", "form": {"kind": "spent", "name": "كشري التحرير", "when": "february 2022"}, "pattern": "دفعت حاجة في {n} {w}؟"}
+{"question": "Eih akter 7aga saraft 3aleiha men il awel khales?", "language": "franco", "form": {"kind": "by_category", "when": "all time"}, "pattern": "eh aktar 7aga saraft 3aleiha {w}?"}
+{"question": "معايا كام cash", "language": "mixed", "form": {"kind": "balances"}, "pattern": "معايا كام cash؟"}
+{"question": "وريني الـ biggest payments في ديسمبر", "language": "mixed", "form": {"kind": "biggest", "when": "december"}, "pattern": "وريني الـ biggest payments {w:ar}"}
+{"question": "نزلي كام في الحساب يوم الاربع؟", "language": "ar", "form": {"kind": "received", "when": "wednesday"}, "pattern": "نزلي كام في الحساب {w}؟"}
+{"question": "sarafna kam ala al bowling il sana ely fatet", "language": "franco", "form": {"kind": "spent", "category": "Entertainment", "when": "last year"}, "pattern": "sarafna kam 3ala {c} {w}"}
+{"question": "Total spent at Virgin Megastore in the current month", "language": "en", "form": {"kind": "spent", "name": "Virgin Megastore", "when": "this month"}, "pattern": "Total spent at {n} {w?}"}
+{"question": "in 2025 صرفت كام؟", "language": "mixed", "form": {"kind": "spent", "when": "2025"}, "pattern": "{w:en} صرفت كام؟"}
+{"question": "كام order من Bazooka في سنة ٢٠٢٣", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام order من {food:en} {w:ar}؟"}
+{"question": "دفعت كام في Watch It في شهر 8؟", "language": "mixed", "form": {"kind": "spent", "name": "Watch It", "when": "august"}, "pattern": "دفعت كام في {n:en} {w:ar}؟"}
+{"question": "عندي كام في البنك؟", "language": "ar", "form": {"kind": "balances"}, "pattern": "عندي كام في البنك؟"}
+{"question": "صرفت كام علي العالج in 2026؟", "language": "mixed", "form": {"kind": "spent", "category": "Health", "when": "2026"}, "pattern": "صرفت كام على {c:ar} {w:en}؟"}
+{"question": "صرفت كام على الاشتراكات الشهرية in the last 3 years", "language": "mixed", "form": {"kind": "spent", "category": "Subscriptions", "when": "last 3 years"}, "pattern": "صرفت كام على {c:ar} {w:en}؟"}
+{"question": "what's my average daily spending?", "language": "en", "form": {"kind": "none"}, "pattern": "What's my average daily spending?"}
+{"question": "masareef el akl kam el 4ahr dah", "language": "franco", "form": {"kind": "spent", "category": "Eating out", "when": "this month"}, "pattern": "masareef {c} kam {w}?"}
+{"question": "دفعت حاجة في خير زمان في ديسمبر", "language": "ar", "form": {"kind": "spent", "name": "خير زمان", "when": "december"}, "pattern": "دفعت حاجة في {n} {w}؟"}
+{"question": "طلع مني كام الشهر اللي عدى؟", "language": "ar", "form": {"kind": "spent", "when": "last month"}, "pattern": "طلع مني كام {w}؟"}
+{"question": "اديت كام لعم سيد من اول السنة", "language": "ar", "form": {"kind": "spent", "name": "عم سيد", "when": "this year"}, "pattern": "اديت كام ل{p} {w}؟"}
+{"question": "قولي صرفت كام الشهر الي عدى", "language": "ar", "form": {"kind": "spent", "when": "last month"}, "pattern": "قولي صرفت كام {w}"}
+{"question": "Amount paid to Heba", "language": "en", "form": {"kind": "spent", "name": "Heba"}, "pattern": "Amount paid to {p} {w?}"}
+{"question": "Why is hotels so high?", "language": "en", "form": {"kind": "none"}, "pattern": "Why is {c} so high?"}
+{"question": "مجموع الي بعته لخالد في مارس", "language": "ar", "form": {"kind": "spent", "name": "خالد", "when": "march"}, "pattern": "مجموع اللي بعته ل{p} {w?}"}
+{"question": "كان رصيدي كام خلال الشهر ده؟", "language": "ar", "form": {"kind": "none"}, "pattern": "كان رصيدي كام {w}؟"}
+{"question": "Show app subscriptions 3 days ago", "language": "en", "form": {"kind": "spent", "category": "Subscriptions", "when": "3 days ago"}, "pattern": "Show {c} {w}"}
+{"question": "kam sraft 3ala el shopping awel embare7", "language": "franco", "form": {"kind": "spent", "category": "Shopping", "when": "2 days ago"}, "pattern": "kam saraft 3ala {c} {w}"}
+{"question": "دفعت كام لمحمد من واحد في الشهر؟", "language": "ar", "form": {"kind": "spent", "name": "محمد", "when": "this month"}, "pattern": "دفعت كام ل{p} {w?}؟"}
+{"question": "نزلى كام فى الحساب فى الاسبوع الحالى؟", "language": "ar", "form": {"kind": "received", "when": "this week"}, "pattern": "نزلي كام في الحساب {w}؟"}
+{"question": "صرفت اكتر ولا اقل من الشهر الماضي", "language": "ar", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "صرفت أكتر ولا أقل من {B}؟"}
+{"question": "إيه الـ top category آخر شهرين؟", "language": "mixed", "form": {"kind": "by_category", "when": "last 2 months"}, "pattern": "إيه الـ top category {w:ar?}؟"}
+{"question": "Why did I spend so much since January?", "language": "en", "form": {"kind": "none"}, "pattern": "Why did I spend so much {w}?"}
+{"question": "wasalny kam embare7", "language": "franco", "form": {"kind": "received", "when": "yesterday"}, "pattern": "wasalny kam {w}"}
+{"question": "ezayak", "language": "franco", "form": {"kind": "none"}, "pattern": "ezayak"}
+{"question": "breakdown of the previous month", "language": "en", "form": {"kind": "by_category", "when": "last month"}, "pattern": "Breakdown of {W}"}
+{"question": "نزلي كام في الحساب آخر 5 شهور؟", "language": "ar", "form": {"kind": "received", "when": "last 5 months"}, "pattern": "نزلي كام في الحساب {w}؟"}
+{"question": "What did I spend on chicken 3 days ago?", "language": "en", "form": {"kind": "spent", "category": "Groceries", "when": "3 days ago"}, "pattern": "What did I spend on {c} {w}?"}
+{"question": "What did I spend at Paymob in 2025", "language": "en", "form": {"kind": "spent", "name": "Paymob", "when": "2025"}, "pattern": "What did I spend at {n} {w}?"}
+{"question": "صرفت أكتر ولا أقل من الاسبوع الماضي؟", "language": "ar", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "صرفت أكتر ولا أقل من {B}؟"}
+{"question": "أعلى ١٠ مبالغ دفعتها في يناير ٢٠٢٥", "language": "ar", "form": {"kind": "biggest", "when": "january 2025"}, "pattern": "أعلى {k} مبالغ دفعتها {w}"}
+{"question": "كام دفعت في كارفور الشهر ده؟", "language": "ar", "form": {"kind": "spent", "name": "كارفور", "when": "this month"}, "pattern": "كام دفعت في {n} {w?}؟"}
+{"question": "عاوز اعرف مصاريف عمولة التحويل من يناير لحد دلوقتي", "language": "ar", "form": {"kind": "spent", "category": "Bank fees", "when": "this year"}, "pattern": "عاوز أعرف مصاريف {c} {W}"}
+{"question": "ليه صرفت كتير من واحد في الشهر؟", "language": "ar", "form": {"kind": "none"}, "pattern": "ليه صرفت كتير {w}؟"}
+{"question": "كام مرة عملت order من KFC؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام مرة عملت order من {food:en}؟"}
+{"question": "akbar masroof el esbo3 elly fat kan eh?", "language": "franco", "form": {"kind": "biggest", "when": "last week"}, "pattern": "akbar masroof {w} kan eh?"}
+{"question": "What did I spend at LC Waikiki since January", "language": "en", "form": {"kind": "spent", "name": "LC Waikiki", "when": "this year"}, "pattern": "What did I spend at {n} {w}?"}
+{"question": "الايداعات السنة دي كام؟", "language": "ar", "form": {"kind": "received", "when": "this year"}, "pattern": "الإيداعات {w} كام؟"}
+{"question": "عاوز أعرف مصاريف كارت الكهربا يناير", "language": "ar", "form": {"kind": "spent", "category": "Bills", "when": "january"}, "pattern": "عاوز أعرف مصاريف {c} {W}"}
+{"question": "المصاريف البنكية كام في اريل", "language": "ar", "form": {"kind": "spent", "category": "Bank fees", "when": "april"}, "pattern": "{c} كام {w}"}
+{"question": "الـ dollar rate دلوقت", "language": "mixed", "form": {"kind": "none"}, "pattern": "الـ dollar rate دلوقتي"}
+{"question": "دفعت حاجه في فوري آخر شهرين؟", "language": "ar", "form": {"kind": "spent", "name": "فوري", "when": "last 2 months"}, "pattern": "دفعت حاجة في {n} {w}؟"}
+{"question": "فاضل كام من ميزانية تصنيف أخرى", "language": "ar", "form": {"kind": "none"}, "pattern": "فاضل كام من ميزانية {c}؟"}
+{"question": "olly saraft kam f shahr 10", "language": "franco", "form": {"kind": "spent", "when": "october"}, "pattern": "olly saraft kam {w}"}
+{"question": "am I spending أكتر من الأسبوع اللي عدى", "language": "mixed", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "am I spending أكتر من {B:ar}؟"}
+{"question": "وريني الـ biggest payments يوم الخميس", "language": "mixed", "form": {"kind": "biggest", "when": "thursday"}, "pattern": "وريني الـ biggest payments {w:ar}"}
+{"question": "فاضل كام من ميزانية اشتراكات التطبيقات", "language": "ar", "form": {"kind": "none"}, "pattern": "فاضل كام من ميزانية {c}؟"}
+{"question": "howa ana daf3t kam fi Total akher yomein?", "language": "franco", "form": {"kind": "spent", "name": "Total", "when": "last 2 days"}, "pattern": "howa ana daf3t kam fe {n} {w?}?"}
+{"question": "ليه الـ subscriptions عالي كده؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "ليه الـ {ce} عالي كده؟"}
+{"question": "صرفي متوزع إزاي في سبتمبر ٢٠٢٦؟", "language": "ar", "form": {"kind": "by_category", "when": "september 2026"}, "pattern": "صرفي متوزع إزاي {w?}؟"}
+{"question": "قارنلي اللبس بين الهشر اللي فات والشهر الحالي", "language": "ar", "form": {"kind": "compare", "category": "Shopping", "when": "last month", "than": "this month"}, "pattern": "قارنلي {c} بين {A} و{B}"}
+{"question": "دفعت حاجة فى شل اخر عشر شهور", "language": "ar", "form": {"kind": "spent", "name": "شل", "when": "last 10 months"}, "pattern": "دفعت حاجة في {n} {w}؟"}
+{"question": "قولي صرفت كام في مايو 2023", "language": "ar", "form": {"kind": "spent", "when": "may 2023"}, "pattern": "قولي صرفت كام {w}"}
+{"question": "Total income this week", "language": "en", "form": {"kind": "received", "when": "this week"}, "pattern": "Total income {w}"}
+{"question": "Enaharda vs embare7", "language": "franco", "form": {"kind": "compare", "when": "today", "than": "yesterday"}, "pattern": "{A} vs {B}"}
+{"question": "el ta7weelat lel nas kalefetny kam", "language": "franco", "form": {"kind": "spent", "category": "People"}, "pattern": "{c} kalefetny kam {w?}"}
+{"question": "ليه صرفت كتير في اغسطس؟", "language": "ar", "form": {"kind": "none"}, "pattern": "ليه صرفت كتير {w}؟"}
+{"question": "Have I spent more than last month", "language": "en", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "Have I spent more than {B}?"}
+{"question": "ويني الـ accounts", "language": "mixed", "form": {"kind": "balances"}, "pattern": "وريني الـ accounts"}
+{"question": "مصاريفي يوم الخميس كام؟", "language": "ar", "form": {"kind": "spent", "when": "thursday"}, "pattern": "مصاريفي {w} كام؟"}
+{"question": "رصيد كل السحابات", "language": "ar", "form": {"kind": "balances"}, "pattern": "رصيد كل الحسابات"}
+{"question": "وريني صرفت كام علي رسوم البنك إبارح", "language": "ar", "form": {"kind": "spent", "category": "Bank fees", "when": "yesterday"}, "pattern": "وريني صرفت كام على {c} {w}"}
+{"question": "fi mares sarraft kam?", "language": "franco", "form": {"kind": "spent", "when": "march"}, "pattern": "{w} saraft kam?"}
+{"question": "دخلي قد إيه أول امبارح", "language": "ar", "form": {"kind": "received", "when": "2 days ago"}, "pattern": "دخلي قد إيه {w}؟"}
+{"question": "Total spent at Raya the week before last", "language": "en", "form": {"kind": "spent", "name": "Raya", "when": "2 weeks ago"}, "pattern": "Total spent at {n} {w?}"}
+{"question": "أكبر مصروف على الـ subscriptions", "language": "mixed", "form": {"kind": "biggest", "category": "Subscriptions"}, "pattern": "أكبر مصروف على الـ {ce} {w:ar?}"}
+{"question": "Show supermarket the last fortnight", "language": "en", "form": {"kind": "spent", "category": "Groceries", "when": "last 2 weeks"}, "pattern": "Show {c} {w}"}
+{"question": "Most expensive meal last month", "language": "en", "form": {"kind": "biggest", "category": "Eating out", "when": "last month"}, "pattern": "Most expensive meal {w?}"}
+{"question": "أكبر مصروف على الـ entertainment في سبتمبر", "language": "mixed", "form": {"kind": "biggest", "category": "Entertainment", "when": "september"}, "pattern": "أكبر مصروف على الـ {ce} {w:ar?}"}
+{"question": "اعلى ١٠ مبالغ دفعتها في الشهر اللي فات", "language": "ar", "form": {"kind": "biggest", "when": "last month"}, "pattern": "أعلى {k} مبالغ دفعتها {w}"}
+{"question": "spending بتاع آخر أربع شهور كام", "language": "mixed", "form": {"kind": "spent", "when": "last 4 months"}, "pattern": "spending بتاع {W:ar} كام"}
+{"question": "How many transactions did I make last month", "language": "en", "form": {"kind": "none"}, "pattern": "How many transactions did I make {w}?"}
+{"question": "صرفي متوزع إزاي في أغسطس", "language": "ar", "form": {"kind": "by_category", "when": "august"}, "pattern": "صرفي متوزع إزاي {w?}؟"}
+{"question": "How much was elmenus since January?", "language": "en", "form": {"kind": "spent", "name": "elmenus", "when": "this year"}, "pattern": "How much was {n} {w}?"}
+{"question": "وريني الـ accounts", "language": "mixed", "form": {"kind": "balances"}, "pattern": "وريني الـ accounts"}
+{"question": "ايه اكبر مبلغ دفعته يوم السبت؟", "language": "ar", "form": {"kind": "biggest", "when": "saturday"}, "pattern": "إيه أكبر مبلغ دفعته {w?}؟"}
+{"question": "ليه صرفت كتير فى شهر يويو", "language": "ar", "form": {"kind": "none"}, "pattern": "ليه صرفت كتير {w}؟"}
+{"question": "el average bta3y kam?", "language": "franco", "form": {"kind": "none"}, "pattern": "el average bta3y kam?"}
+{"question": "Show me the categories in February 2023", "language": "en", "form": {"kind": "by_category", "when": "february 2023"}, "pattern": "Show me the categories {w}"}
+{"question": "Have I spent more than the previous month", "language": "en", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "Have I spent more than {B}?"}
+{"question": "الـ salary نزل كام في شهر ديسمبر", "language": "mixed", "form": {"kind": "received", "when": "december"}, "pattern": "الـ salary نزل كام {w:ar}؟"}
+{"question": "coffee spending two months ago", "language": "en", "form": {"kind": "spent", "category": "Eating out", "when": "2 months ago"}, "pattern": "{c} spending {w?}"}
+{"question": "How much have I spent on gifts and charity year to date?", "language": "en", "form": {"kind": "spent", "category": "Gifts and charity", "when": "this year"}, "pattern": "How much have I spent on {c} {w}?"}
+{"question": "سافرت بكام من يناير لحد دلوقتي", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "this year"}, "pattern": "سافرت بكام {w}؟"}
+{"question": "groceries two months ago", "language": "en", "form": {"kind": "spent", "category": "Groceries", "when": "2 months ago"}, "pattern": "{c} {w}"}
+{"question": "دفعت حاجة في مصر للطيران الشهر اللي عدى؟", "language": "ar", "form": {"kind": "spent", "name": "مصر للطيران", "when": "last month"}, "pattern": "دفعت حاجة في {n} {w}؟"}
+{"question": "did i spend more on the electricity bill than last week?", "language": "en", "form": {"kind": "compare", "category": "Bills", "when": "this week", "than": "last week"}, "pattern": "Did I spend more on {c} than {B}?"}
+{"question": "how much did groceries cost me the last 9 months", "language": "en", "form": {"kind": "spent", "category": "Groceries", "when": "last 9 months"}, "pattern": "How much did {c} cost me {w}?"}
+{"question": "Which purchase cost the most in December?", "language": "en", "form": {"kind": "biggest", "when": "december"}, "pattern": "Which purchase cost the most {w}?"}
+{"question": "بافلو برجر أخد مني أكتر من الشهر اللي فات", "language": "ar", "form": {"kind": "compare", "name": "بافلو برجر", "when": "this month", "than": "last month"}, "pattern": "{n} أخد مني أكتر من {B}؟"}
+{"question": "أعلى 5 مبالغ دفعتها مبارح", "language": "ar", "form": {"kind": "biggest", "when": "yesterday"}, "pattern": "أعلى {k} مبالغ دفعتها {w}"}
+{"question": "إيه أكبر مبلغ دفعته في شهر ١؟", "language": "ar", "form": {"kind": "biggest", "when": "january"}, "pattern": "إيه أكبر مبلغ دفعته {w?}؟"}
+{"question": "نزلي كام في احساب طول الشهر إللي فات", "language": "ar", "form": {"kind": "received", "when": "last month"}, "pattern": "نزلي كام في الحساب {w}؟"}
+{"question": "Split 3 days ago by category", "language": "en", "form": {"kind": "by_category", "when": "3 days ago"}, "pattern": "Split {W} by category"}
+{"question": "Amount paid to the landlord in July", "language": "en", "form": {"kind": "spent", "name": "the landlord", "when": "july"}, "pattern": "Amount paid to {p} {w?}"}
+{"question": "جالي كام من البواب في مارس؟", "language": "ar", "form": {"kind": "received", "name": "البواب", "when": "march"}, "pattern": "جالي كام من {p} {w?}؟"}
+{"question": "ايه الـ top category الشهر دا؟", "language": "mixed", "form": {"kind": "by_category", "when": "this month"}, "pattern": "إيه الـ top category {w:ar?}؟"}
+{"question": "صرفت كام في Kazyon two years ago؟", "language": "mixed", "form": {"kind": "spent", "name": "Kazyon", "when": "2 years ago"}, "pattern": "صرفت كام في {n:en} {w:en}؟"}
+{"question": "فاضل كام من ميازنية المشتريات الاونلاين", "language": "ar", "form": {"kind": "none"}, "pattern": "فاضل كام من ميزانية {c}؟"}
+{"question": "Did any money arirve since January", "language": "en", "form": {"kind": "received", "when": "this year"}, "pattern": "Did any money arrive {w}?"}
+{"question": "قارن بين مارس وفبراير", "language": "ar", "form": {"kind": "compare", "when": "march", "than": "february"}, "pattern": "قارن بين {A} و{B}"}
+{"question": "Eh akter haga saraft 3aleiha fi yolyo", "language": "franco", "form": {"kind": "by_category", "when": "july"}, "pattern": "eh aktar 7aga saraft 3aleiha {w}?"}
+{"question": "el osbo3 da vs el esbo3 ely fat", "language": "franco", "form": {"kind": "compare", "when": "this week", "than": "last week"}, "pattern": "{A} vs {B}"}
+{"question": "where did my money go آخر أسبوعين", "language": "mixed", "form": {"kind": "by_category", "when": "last 2 weeks"}, "pattern": "where did my money go {w:ar}؟"}
+{"question": "Total income 3 days ago", "language": "en", "form": {"kind": "received", "when": "3 days ago"}, "pattern": "Total income {w}"}
+{"question": "spending بتاع اخر اسبوعين كام", "language": "mixed", "form": {"kind": "spent", "when": "last 2 weeks"}, "pattern": "spending بتاع {W:ar} كام"}
+{"question": "بافلو برجر أخد مني أكتر من يناير", "language": "ar", "form": {"kind": "compare", "name": "بافلو برجر", "when": "this month", "than": "january"}, "pattern": "{n} أخد مني أكتر من {B}؟"}
+{"question": "Biggest expense in the whole of last year", "language": "en", "form": {"kind": "biggest", "when": "last year"}, "pattern": "Biggest expense {w?}"}
+{"question": "what are my top categories the day before yesterday", "language": "en", "form": {"kind": "by_category", "when": "2 days ago"}, "pattern": "What are my top categories {w?}?"}
+{"question": "إيه أعلى مبلغ خرج من حسابي الشهر اللي عدى؟", "language": "ar", "form": {"kind": "biggest", "when": "last month"}, "pattern": "إيه أعلى مبلغ خرج من حسابي {w}؟"}
+{"question": "more or less than last month", "language": "en", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "more or less than {B}?"}
+{"question": "توزيع المصاريف الشهر ده", "language": "ar", "form": {"kind": "by_category", "when": "this month"}, "pattern": "توزيع المصاريف {w}"}
+{"question": "last year vesus this year", "language": "en", "form": {"kind": "compare", "when": "last year", "than": "this year"}, "pattern": "{A} versus {B}"}
+{"question": "وريني صرفت كام على لبس الشتا في آخر ٣ شهور", "language": "ar", "form": {"kind": "spent", "category": "Shopping", "when": "last 3 months"}, "pattern": "وريني صرفت كام على {c} {w}"}
+{"question": "Akbar 10 transactions yom el khamees", "language": "franco", "form": {"kind": "biggest", "when": "thursday"}, "pattern": "akbar {k} transactions {w}"}
+{"question": "How much was Tradeline last Sunday?", "language": "en", "form": {"kind": "spent", "name": "Tradeline", "when": "sunday"}, "pattern": "How much was {n} {w}?"}
+{"question": "What did I spend on home repairs this week so far?", "language": "en", "form": {"kind": "spent", "category": "Home", "when": "this week"}, "pattern": "What did I spend on {c} {w}?"}
+{"question": "amount paid to my brother", "language": "en", "form": {"kind": "spent", "name": "my brother"}, "pattern": "Amount paid to {p} {w?}"}
+{"question": "Eh 2aktar 7aga saraft 3aleiha a5er 6 asabee3?", "language": "franco", "form": {"kind": "by_category", "when": "last 6 weeks"}, "pattern": "eh aktar 7aga saraft 3aleiha {w}?"}
+{"question": "توزيع المصاريف آخر سنيتن", "language": "ar", "form": {"kind": "by_category", "when": "last 2 years"}, "pattern": "توزيع المصاريف {w}"}
+{"question": "خلصت كام اشهر اللي قبل اللي فات؟", "language": "ar", "form": {"kind": "spent", "when": "2 months ago"}, "pattern": "خلصت كام {w}؟"}
+{"question": "صرفت كام علي الـ transport السنادي", "language": "mixed", "form": {"kind": "spent", "category": "Transport", "when": "this year"}, "pattern": "صرفت كام على الـ {ce} {w:ar}؟"}
+{"question": "What did I spend at Careem on December 16?", "language": "en", "form": {"kind": "spent", "name": "Careem", "when": "16 december"}, "pattern": "What did I spend at {n} {w}?"}
+{"question": "كان رصيدي كام إمبارح؟", "language": "ar", "form": {"kind": "none"}, "pattern": "كان رصيدي كام {w}؟"}
+{"question": "اديت كام لهدى الشهر اللي قبل اللي فات", "language": "ar", "form": {"kind": "spent", "name": "هدى", "when": "2 months ago"}, "pattern": "اديت كام ل{p} {w}؟"}
+{"question": "el osbo3 ely fat vs il esbo3 da", "language": "franco", "form": {"kind": "compare", "when": "last week", "than": "this week"}, "pattern": "{A} vs {B}"}
+{"question": "my phone bill 3 days ago", "language": "en", "form": {"kind": "spent", "category": "Phone and internet", "when": "3 days ago"}, "pattern": "{c} {w}"}
+{"question": "How much was Metro Market so far tday?", "language": "en", "form": {"kind": "spent", "name": "Metro Market", "when": "today"}, "pattern": "How much was {n} {w}?"}
+{"question": "شحنت رصيد بكام يوم التلات؟", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "tuesday"}, "pattern": "شحنت رصيد بكام {w}؟"}
+{"question": "ورنيي الـ accounts", "language": "mixed", "form": {"kind": "balances"}, "pattern": "وريني الـ accounts"}
+{"question": "How much did vegetables cost me in November", "language": "en", "form": {"kind": "spent", "category": "Groceries", "when": "november"}, "pattern": "How much did {c} cost me {w}?"}
+{"question": "أكبر مصروف على الـ medicine", "language": "mixed", "form": {"kind": "biggest", "category": "Health"}, "pattern": "أكبر مصروف على الـ {ce} {w:ar?}"}
+{"question": "what about cafes the day before yesterday", "language": "en", "form": {"kind": "spent", "category": "Eating out", "when": "2 days ago"}, "pattern": "what about {c} {w}?"}
+{"question": "راح مني كام في فيزيتا آخر 5 شهور", "language": "ar", "form": {"kind": "spent", "name": "فيزيتا", "when": "last 5 months"}, "pattern": "راح مني كام في {n} {w?}؟"}
+{"question": "الـ salary كان كام الاسبوع اللى عدى؟", "language": "mixed", "form": {"kind": "received", "when": "last week"}, "pattern": "الـ salary كان كام {w:ar}؟"}
+{"question": "فى السنة اللى فاتت صرفت كام فى ايكيا؟", "language": "ar", "form": {"kind": "spent", "name": "ايكيا", "when": "last year"}, "pattern": "{w} صرفت كام في {n}؟"}
+{"question": "howa ana daf3t kaam fe Mac?", "language": "franco", "form": {"kind": "spent", "name": "Mac"}, "pattern": "howa ana daf3t kam fe {n} {w?}?"}
+{"question": "اليفزا فيها كام", "language": "ar", "form": {"kind": "balances"}, "pattern": "الفيزا فيها كام؟"}
+{"question": "جرام الدهب بكام؟", "language": "ar", "form": {"kind": "none"}, "pattern": "جرام الدهب بكام؟"}
+{"question": "عايز اعرف معياا كام", "language": "ar", "form": {"kind": "balances"}, "pattern": "عايز أعرف معايا كام"}
+{"question": "صرفت كام في Noon two months ago", "language": "mixed", "form": {"kind": "spent", "name": "Noon", "when": "2 months ago"}, "pattern": "صرفت كام في {n:en} {w:en}؟"}
+{"question": "بصرف على الـ subscriptions اكتر من last year؟", "language": "mixed", "form": {"kind": "compare", "category": "Subscriptions", "when": "this year", "than": "last year"}, "pattern": "بصرف على الـ {ce} أكتر من {B:en}؟"}
+{"question": "وريني المصاريف بالتصنيف يوم 22 مارس", "language": "ar", "form": {"kind": "by_category", "when": "22 march"}, "pattern": "وريني المصاريف بالتصنيف {w}"}
+{"question": "howa ana dfa3t kam fe El Ezaby fe 2023?", "language": "franco", "form": {"kind": "spent", "name": "El Ezaby", "when": "2023"}, "pattern": "howa ana daf3t kam fe {n} {w?}?"}
+{"question": "Biggest expense in September", "language": "en", "form": {"kind": "biggest", "when": "september"}, "pattern": "Biggest expense {w?}"}
+{"question": "ورينى المصاريف بالتصنيف طول الشهر اللى فات", "language": "ar", "form": {"kind": "by_category", "when": "last month"}, "pattern": "وريني المصاريف بالتصنيف {w}"}
+{"question": "صرفت كام على الـ games في نفمبر", "language": "mixed", "form": {"kind": "spent", "category": "Entertainment", "when": "november"}, "pattern": "صرفت كام على الـ {ce} {w:ar}؟"}
+{"question": "صرفت على الـ pharmacy أكتر من الأسبوع اللي فات؟", "language": "mixed", "form": {"kind": "compare", "category": "Health", "when": "this week", "than": "last week"}, "pattern": "صرفت على الـ {ce} أكتر من {B:ar}؟"}
+{"question": "كان رصيدي كام السنادي", "language": "ar", "form": {"kind": "none"}, "pattern": "كان رصيدي كام {w}؟"}
+{"question": "فاضل كام من ميزانية نضافة البيت؟", "language": "ar", "form": {"kind": "none"}, "pattern": "فاضل كام من ميزانية {c}؟"}
+{"question": "كام order من Talabat في شهر ديسمبر", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام order من {food:en} {w:ar}؟"}
+{"question": "spending بتاع خلال الشهر ده كام", "language": "mixed", "form": {"kind": "spent", "when": "this month"}, "pattern": "spending بتاع {W:ar} كام"}
+{"question": "صرفت كام في Temu in the last 3 months؟", "language": "mixed", "form": {"kind": "spent", "name": "Temu", "when": "last 3 months"}, "pattern": "صرفت كام في {n:en} {w:en}؟"}
+{"question": "Have I spnet more than last year?", "language": "en", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "Have I spent more than {B}?"}
+{"question": "كام order من Cilantro آخر ٧ أيام؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "كام order من {food:en} {w:ar}؟"}
+{"question": "akbar 5 transactions a5er 3 ayam", "language": "franco", "form": {"kind": "biggest", "when": "last 3 days"}, "pattern": "akbar {k} transactions {w}"}
+{"question": "صرفت أكتر ولا أقل من السنة اللي فاتت", "language": "ar", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "صرفت أكتر ولا أقل من {B}؟"}
+{"question": "عاوز أعرف مصاريف الدوا الشهر اللي عدى", "language": "ar", "form": {"kind": "spent", "category": "Health", "when": "last month"}, "pattern": "عاوز أعرف مصاريف {c} {W}"}
+{"question": "Kol felosi kam?", "language": "franco", "form": {"kind": "balances"}, "pattern": "kol felosy kam?"}
+{"question": "إيه أعلى مبلغ خرج من حسابي الشهر اللي قبل اللي فات؟", "language": "ar", "form": {"kind": "biggest", "when": "2 months ago"}, "pattern": "إيه أعلى مبلغ خرج من حسابي {w}؟"}
+{"question": "خلصت كام في اخر 15 يوم", "language": "ar", "form": {"kind": "spent", "when": "last 15 days"}, "pattern": "خلصت كام {w}؟"}
+{"question": "Money spent on courses in the prevoius month", "language": "en", "form": {"kind": "spent", "category": "Education", "when": "last month"}, "pattern": "Money spent on {c} {w}"}
+{"question": "وريني صرفت كام علي الفاكهة يوم الحد", "language": "ar", "form": {"kind": "spent", "category": "Groceries", "when": "sunday"}, "pattern": "وريني صرفت كام على {c} {w}"}
+{"question": "wasalny kam min awel al esbo3", "language": "franco", "form": {"kind": "received", "when": "this week"}, "pattern": "wasalny kam {w}"}
+{"question": "ليه الـ books عالي كده", "language": "mixed", "form": {"kind": "none"}, "pattern": "ليه الـ {ce} عالي كده؟"}
+{"question": "How much was food in July", "language": "en", "form": {"kind": "spent", "category": "Eating out", "when": "july"}, "pattern": "How much was {c} {w}?"}
+{"question": "What are my top categories over the last couple of months", "language": "en", "form": {"kind": "by_category", "when": "last 2 months"}, "pattern": "What are my top categories {w?}?"}
+{"question": "مصاريفي مقسمة الأسبوع المضاي", "language": "ar", "form": {"kind": "by_category", "when": "last week"}, "pattern": "مصاريفي مقسمة {w?}"}
+{"question": "saraft 2aktar min al sana ely fatet", "language": "franco", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "saraft aktar men {B}?"}
+{"question": "نسبة الزيادة عن الاسبوع الي فات في الطيران", "language": "ar", "form": {"kind": "compare", "category": "Travel", "when": "this week", "than": "last week"}, "pattern": "نسبة الزيادة عن {B} في {c}"}
+{"question": "الـ salary نزل كام في 2025؟", "language": "mixed", "form": {"kind": "received", "when": "2025"}, "pattern": "الـ salary نزل كام {w:ar}؟"}
+{"question": "كل فلوسي كام؟", "language": "ar", "form": {"kind": "balances"}, "pattern": "كل فلوسي كام؟"}
+{"question": "spending بتاع سنة 2025 كام", "language": "mixed", "form": {"kind": "spent", "when": "2025"}, "pattern": "spending بتاع {W:ar} كام"}
+{"question": "sareft akter men al shahr elly fat?", "language": "franco", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "saraft aktar men {B}?"}
+{"question": "amount paid to laila in 2025", "language": "en", "form": {"kind": "spent", "name": "laila", "when": "2025"}, "pattern": "Amount paid to {p} {w?}"}
+{"question": "قارن بين الشهر ده لحد النهاردة وأكتوبر", "language": "ar", "form": {"kind": "compare", "when": "this month", "than": "october"}, "pattern": "قارن بين {A} و{B}"}
+{"question": "قارن بين ديسمبر واريل", "language": "ar", "form": {"kind": "compare", "when": "december", "than": "april"}, "pattern": "قارن بين {A} و{B}"}
+{"question": "مصاريفي مقسمة آخر يوين", "language": "ar", "form": {"kind": "by_category", "when": "last 2 days"}, "pattern": "مصاريفي مقسمة {w?}"}
+{"question": "Which was more expensive, this month or the previous month?", "language": "en", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "Which was more expensive, {A} or {B}?"}
+{"question": "قارن بين الشهر دا والشهر اللي فات", "language": "ar", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "قارن بين {A} و{B}"}
+{"question": "توزيع المصاريف الشهر اللي فات", "language": "ar", "form": {"kind": "by_category", "when": "last month"}, "pattern": "توزيع المصاريف {w}"}
+{"question": "what did I spend على الوقود?", "language": "mixed", "form": {"kind": "spent", "category": "Fuel"}, "pattern": "what did I spend على {c:ar}?"}
+{"question": "هصرف كام على اشتراكات التطبيقات الشهر الجاى", "language": "ar", "form": {"kind": "none"}, "pattern": "هصرف كام على {c} الشهر الجاي؟"}
+{"question": "الايداعات في اخر ٣ اسابيع كام؟", "language": "ar", "form": {"kind": "received", "when": "last 3 weeks"}, "pattern": "الإيداعات {w} كام؟"}
+{"question": "كام دفعت في جاد", "language": "ar", "form": {"kind": "spent", "name": "جاد"}, "pattern": "كام دفعت في {n} {w?}؟"}
+{"question": "سافرت بكام من الاول خالص؟", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "all time"}, "pattern": "سافرت بكام {w}؟"}
+{"question": "el sa3a kam?", "language": "franco", "form": {"kind": "none"}, "pattern": "el sa3a kam?"}
+{"question": "صرفي متوزع إزاي إمبارح", "language": "ar", "form": {"kind": "by_category", "when": "yesterday"}, "pattern": "صرفي متوزع إزاي {w?}؟"}
+{"question": "how much do i have?", "language": "en", "form": {"kind": "balances"}, "pattern": "How much do I have?"}
+{"question": "olly saraft kaam men yom ma bada2t", "language": "franco", "form": {"kind": "spent", "when": "all time"}, "pattern": "olly saraft kam {w}"}
+{"question": "akbar 3 transactions f febrayer", "language": "franco", "form": {"kind": "biggest", "when": "february"}, "pattern": "akbar {k} transactions {w}"}
+{"question": "year to date صرفت كام؟", "language": "mixed", "form": {"kind": "spent", "when": "this year"}, "pattern": "{w:en} صرفت كام؟"}
+{"question": "what were my biggest purchases in the previous month?", "language": "en", "form": {"kind": "biggest", "when": "last month"}, "pattern": "What were my biggest purchases {w}?"}
+{"question": "Kam sareft 3ala el 3eesh akher 6 shohoor", "language": "franco", "form": {"kind": "spent", "category": "Groceries", "when": "last 6 months"}, "pattern": "kam saraft 3ala {c} {w}"}
+{"question": "what about the gas bill in the whole of last year", "language": "en", "form": {"kind": "spent", "category": "Bills", "when": "last year"}, "pattern": "what about {c} {w}?"}
+{"question": "Which payment was the largest in the current month?", "language": "en", "form": {"kind": "biggest", "when": "this month"}, "pattern": "Which payment was the largest {w}?"}
+{"question": "Money spent on transport in August", "language": "en", "form": {"kind": "spent", "category": "Transport", "when": "august"}, "pattern": "Money spent on {c} {w}"}
+{"question": "محاج أعرف مجموع صرفي اليوم", "language": "ar", "form": {"kind": "spent", "when": "today"}, "pattern": "محتاج أعرف مجموع صرفي {w}"}
+{"question": "طلع مني كام في آخر 90 يوم؟", "language": "ar", "form": {"kind": "spent", "when": "last 90 days"}, "pattern": "طلع مني كام {w}؟"}
+{"question": "إيه الـ top category أول إمبارح؟", "language": "mixed", "form": {"kind": "by_category", "when": "2 days ago"}, "pattern": "إيه الـ top category {w:ar?}؟"}
+{"question": "طلع مني كام طول الشهر اللي فات؟", "language": "ar", "form": {"kind": "spent", "when": "last month"}, "pattern": "طلع مني كام {w}؟"}
+{"question": "Money spent on getting around on Tuesday", "language": "en", "form": {"kind": "spent", "category": "Transport", "when": "tuesday"}, "pattern": "Money spent on {c} {w}"}
+{"question": "ليه صرفت كتير في آخر ٣ أيام", "language": "ar", "form": {"kind": "none"}, "pattern": "ليه صرفت كتير {w}؟"}
+{"question": "قارنلي الدليفري بين سبتمبر والشهر ده لحد النهارده", "language": "ar", "form": {"kind": "compare", "category": "Eating out", "when": "september", "than": "this month"}, "pattern": "قارنلي {c} بين {A} و{B}"}
+{"question": "hello there", "language": "en", "form": {"kind": "none"}, "pattern": "hello there"}
+{"question": "دفعت كام بالفيزا في أكتوبر", "language": "ar", "form": {"kind": "none"}, "pattern": "دفعت كام بالفيزا {w}؟"}
+{"question": "Show mobile credit in December", "language": "en", "form": {"kind": "spent", "category": "Phone and internet", "when": "december"}, "pattern": "Show {c} {w}"}
+{"question": "what were my biggest purchases in 2024", "language": "en", "form": {"kind": "biggest", "when": "2024"}, "pattern": "What were my biggest purchases {w}?"}
+{"question": "is my spending up from last year?", "language": "en", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "Is my spending up from {B}?"}
+{"question": "قارن بين 2025 و2022", "language": "ar", "form": {"kind": "compare", "when": "2025", "than": "2022"}, "pattern": "قارن بين {A} و{B}"}
+{"question": "راح مني كام في توتال؟", "language": "ar", "form": {"kind": "spent", "name": "توتال"}, "pattern": "راح مني كام في {n} {w?}؟"}
+{"question": "بصرف على الـ rent أكتر من last month", "language": "mixed", "form": {"kind": "compare", "category": "Home", "when": "this month", "than": "last month"}, "pattern": "بصرف على الـ {ce} أكتر من {B:en}؟"}
+{"question": "طلع مني كام اخر اسبوعين؟", "language": "ar", "form": {"kind": "spent", "when": "last 2 weeks"}, "pattern": "طلع مني كام {w}؟"}
+{"question": "هصرف كام علي الدوا الشهر الجاي؟", "language": "ar", "form": {"kind": "none"}, "pattern": "هصرف كام على {c} الشهر الجاي؟"}
+{"question": "Which payment was the largest in October", "language": "en", "form": {"kind": "biggest", "when": "october"}, "pattern": "Which payment was the largest {w}?"}
+{"question": "دفعت كام بالفيزا اخر 12 شهر", "language": "ar", "form": {"kind": "none"}, "pattern": "دفعت كام بالفيزا {w}؟"}
+{"question": "كام دفعت في سويفل؟", "language": "ar", "form": {"kind": "spent", "name": "سويفل"}, "pattern": "كام دفعت في {n} {w?}؟"}
+{"question": "deposits year to date", "language": "en", "form": {"kind": "received", "when": "this year"}, "pattern": "Deposits {w}"}
+{"question": "صرفت كام على الجراج in total since I started؟", "language": "mixed", "form": {"kind": "spent", "category": "Transport", "when": "all time"}, "pattern": "صرفت كام على {c:ar} {w:en}؟"}
+{"question": "How much have I spent on my subscriptions on December 6", "language": "en", "form": {"kind": "spent", "category": "Subscriptions", "when": "6 december"}, "pattern": "How much have I spent on {c} {w}?"}
+{"question": "split april by category", "language": "en", "form": {"kind": "by_category", "when": "april"}, "pattern": "Split {W} by category"}
+{"question": "نسبة الزيادة عن الهشر الماضي في فاتورة الموبايل", "language": "ar", "form": {"kind": "compare", "category": "Phone and internet", "when": "this month", "than": "last month"}, "pattern": "نسبة الزيادة عن {B} في {c}"}
+{"question": "عايز اعرف معايا كام", "language": "ar", "form": {"kind": "balances"}, "pattern": "عايز أعرف معايا كام"}
+{"question": "el morattab ra7 fein el shahr el fat", "language": "franco", "form": {"kind": "by_category", "when": "last month"}, "pattern": "el morattab ra7 fein {w}?"}
+{"question": "dayya3t kam 3ala il ta7aleel a5er esbo3ein", "language": "franco", "form": {"kind": "spent", "category": "Health", "when": "last 2 weeks"}, "pattern": "dayya3t kam 3ala {c} {w}"}
+{"question": "show me the categories yesterday", "language": "en", "form": {"kind": "by_category", "when": "yesterday"}, "pattern": "Show me the categories {w}"}
+{"question": "dayya3t kam 3ala al mowaslat yom il 7ad", "language": "franco", "form": {"kind": "spent", "category": "Transport", "when": "sunday"}, "pattern": "dayya3t kam 3ala {c} {w}"}
+{"question": "Deposits 8 months ago", "language": "en", "form": {"kind": "received", "when": "8 months ago"}, "pattern": "Deposits {w}"}
+{"question": "on Tuesday صرفت كام؟", "language": "mixed", "form": {"kind": "spent", "when": "tuesday"}, "pattern": "{w:en} صرفت كام؟"}
+{"question": "مصاريفي في أغسطس 2022 كام", "language": "ar", "form": {"kind": "spent", "when": "august 2022"}, "pattern": "مصاريفي {w} كام؟"}
+{"question": "Is my spending normal?", "language": "en", "form": {"kind": "none"}, "pattern": "Is my spending normal?"}
+{"question": "What came in this month?", "language": "en", "form": {"kind": "received", "when": "this month"}, "pattern": "What came in {w}?"}
+{"question": "sarafna kam 3ala el gezam akher yomein", "language": "franco", "form": {"kind": "spent", "category": "Shopping", "when": "last 2 days"}, "pattern": "sarafna kam 3ala {c} {w}"}
+{"question": "why is the cinema so high?", "language": "en", "form": {"kind": "none"}, "pattern": "Why is {c} so high?"}
+{"question": "صرفت كام في Kazyon last month؟", "language": "mixed", "form": {"kind": "spent", "name": "Kazyon", "when": "last month"}, "pattern": "صرفت كام في {n:en} {w:en}؟"}
+{"question": "صرفت على الـ cinema اكتر من اغسطس", "language": "mixed", "form": {"kind": "compare", "category": "Entertainment", "when": "this month", "than": "august"}, "pattern": "صرفت على الـ {ce} أكتر من {B:ar}؟"}
+{"question": "مجموع اللي بعته لأم محمد", "language": "ar", "form": {"kind": "spent", "name": "أم محمد"}, "pattern": "مجموع اللي بعته ل{p} {w?}"}
+{"question": "الاشتراكات الشهرية كام في شهر 12", "language": "ar", "form": {"kind": "spent", "category": "Subscriptions", "when": "december"}, "pattern": "{c} كام {w}"}
+{"question": "Which purchase cost the most yesterday?", "language": "en", "form": {"kind": "biggest", "when": "yesterday"}, "pattern": "Which purchase cost the most {w}?"}
+{"question": "الاغلى من اول الاسبوع كان ايه", "language": "ar", "form": {"kind": "biggest", "when": "this week"}, "pattern": "الأغلى {w} كان إيه؟"}
+{"question": "ورينى صرفت كام على النت من اول الاسبوع", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "this week"}, "pattern": "وريني صرفت كام على {c} {w}"}
+{"question": "اشتراكات البرامج كام من السبت لحد النهارده", "language": "ar", "form": {"kind": "spent", "category": "Subscriptions", "when": "this week"}, "pattern": "{c} كام {w}"}
+{"question": "how much on january 7", "language": "en", "form": {"kind": "spent", "when": "7 january"}, "pattern": "how much {w}"}
+{"question": "mobile credit in Jan", "language": "en", "form": {"kind": "spent", "category": "Phone and internet", "when": "january"}, "pattern": "{c} {w}"}
+{"question": "بصرف على الـ taxi اكتر من last week", "language": "mixed", "form": {"kind": "compare", "category": "Transport", "when": "this week", "than": "last week"}, "pattern": "بصرف على الـ {ce} أكتر من {B:en}؟"}
+{"question": "هصرف كام علي اشتراكات البرامج الشهر الجاي؟", "language": "ar", "form": {"kind": "none"}, "pattern": "هصرف كام على {c} الشهر الجاي؟"}
+{"question": "جالي كام من أستاذ سامي من السبت لحد النهارده", "language": "ar", "form": {"kind": "received", "name": "أستاذ سامي", "when": "this week"}, "pattern": "جالي كام من {p} {w?}؟"}
+{"question": "How much was university fees on the 8th of February", "language": "en", "form": {"kind": "spent", "category": "Education", "when": "8 february"}, "pattern": "How much was {c} {w}?"}
+{"question": "صرفت اكتر ولا اقل من الشهر اللي فات", "language": "ar", "form": {"kind": "compare", "when": "this month", "than": "last month"}, "pattern": "صرفت أكتر ولا أقل من {B}؟"}
+{"question": "هصرف كام علي التعليم الشهر الجاي", "language": "ar", "form": {"kind": "none"}, "pattern": "هصرف كام على {c} الشهر الجاي؟"}
+{"question": "What came in the last fortnight", "language": "en", "form": {"kind": "received", "when": "last 2 weeks"}, "pattern": "What came in {w}?"}
+{"question": "صرفي متوزع ازاي اخر شهرين؟", "language": "ar", "form": {"kind": "by_category", "when": "last 2 months"}, "pattern": "صرفي متوزع إزاي {w?}؟"}
+{"question": "Did I spend more on bills than last week?", "language": "en", "form": {"kind": "compare", "category": "Bills", "when": "this week", "than": "last week"}, "pattern": "Did I spend more on {c} than {B}?"}
+{"question": "How much money is in my acounts?", "language": "en", "form": {"kind": "balances"}, "pattern": "How much money is in my accounts?"}
+{"question": "راح مني كام في سبوتيفاي من واحد في الشهر؟", "language": "ar", "form": {"kind": "spent", "name": "سبوتيفاي", "when": "this month"}, "pattern": "راح مني كام في {n} {w?}؟"}
+{"question": "al average bta3y kam?", "language": "franco", "form": {"kind": "none"}, "pattern": "el average bta3y kam?"}
+{"question": "what did I spend على التسوق?", "language": "mixed", "form": {"kind": "spent", "category": "Shopping"}, "pattern": "what did I spend على {c:ar}?"}
+{"question": "قارنلي الفطار بين أغسطس والشهر الحالي", "language": "ar", "form": {"kind": "compare", "category": "Eating out", "when": "august", "than": "this month"}, "pattern": "قارنلي {c} بين {A} و{B}"}
+{"question": "how much mney is in my accounts", "language": "en", "form": {"kind": "balances"}, "pattern": "How much money is in my accounts?"}
+{"question": "el avearge bta3y kam?", "language": "franco", "form": {"kind": "none"}, "pattern": "el average bta3y kam?"}
+{"question": "اكبر مصروف على الـ fuel يوم ٤ اغسطس", "language": "mixed", "form": {"kind": "biggest", "category": "Fuel", "when": "4 august"}, "pattern": "أكبر مصروف على الـ {ce} {w:ar?}"}
+{"question": "what's the capital of france?", "language": "en", "form": {"kind": "none"}, "pattern": "What's the capital of France?"}
+{"question": "توزيع المصاريف آخر 6 شهور", "language": "ar", "form": {"kind": "by_category", "when": "last 6 months"}, "pattern": "توزيع المصاريف {w}"}
+{"question": "Money spent on transfers to people two days ago", "language": "en", "form": {"kind": "spent", "category": "People", "when": "2 days ago"}, "pattern": "Money spent on {c} {w}"}
+{"question": "الـ salary نزل كام آخر سنتين؟", "language": "mixed", "form": {"kind": "received", "when": "last 2 years"}, "pattern": "الـ salary نزل كام {w:ar}؟"}
+{"question": "dafa3t kam le el nady akher 14 yom", "language": "franco", "form": {"kind": "spent", "name": "el nady", "when": "last 14 days"}, "pattern": "daf3t kam le {t} {w}"}
+{"question": "المشاوير كام من أول السنة", "language": "ar", "form": {"kind": "spent", "category": "Transport", "when": "this year"}, "pattern": "{c} كام {w}"}
+{"question": "فكرني أدفع الـ rent", "language": "mixed", "form": {"kind": "none"}, "pattern": "فكرني أدفع الـ rent"}
+{"question": "kam saraft 3la il eshterakat al shahreya mn awel il shahr", "language": "franco", "form": {"kind": "spent", "category": "Subscriptions", "when": "this month"}, "pattern": "kam saraft 3ala {c} {w}"}
+{"question": "نسبة الزيادة عن الأسبوع الماضي في الكافيهات", "language": "ar", "form": {"kind": "compare", "category": "Eating out", "when": "this week", "than": "last week"}, "pattern": "نسبة الزيادة عن {B} في {c}"}
+{"question": "كان رصيدي كام في أبريل", "language": "ar", "form": {"kind": "none"}, "pattern": "كان رصيدي كام {w}؟"}
+{"question": "how much 12 months ago", "language": "en", "form": {"kind": "spent", "when": "12 months ago"}, "pattern": "how much {w}"}
+{"question": "Should I buy gold?", "language": "en", "form": {"kind": "none"}, "pattern": "Should I buy gold?"}
+{"question": "الأغلى الشهر اللي فات كان إيه؟", "language": "ar", "form": {"kind": "biggest", "when": "last month"}, "pattern": "الأغلى {w} كان إيه؟"}
+{"question": "طلع مني كام في سنة ٢٠٢٢؟", "language": "ar", "form": {"kind": "spent", "when": "2022"}, "pattern": "طلع مني كام {w}؟"}
+{"question": "الـ dollar rate دلوقتى", "language": "mixed", "form": {"kind": "none"}, "pattern": "الـ dollar rate دلوقتي"}
+{"question": "أعلى ٣ مبالغ دفعتها من يوم ما بدأت أسجل", "language": "ar", "form": {"kind": "biggest", "when": "all time"}, "pattern": "أعلى {k} مبالغ دفعتها {w}"}
+{"question": "akbar 3 transactions elshahr ely fat", "language": "franco", "form": {"kind": "biggest", "when": "last month"}, "pattern": "akbar {k} transactions {w}"}
+{"question": "more or less than September?", "language": "en", "form": {"kind": "compare", "when": "this month", "than": "september"}, "pattern": "more or less than {B}?"}
+{"question": "Show train last week", "language": "en", "form": {"kind": "spent", "category": "Transport", "when": "last week"}, "pattern": "Show {c} {w}"}
+{"question": "el morattab ra7 fein yom el khamees?", "language": "franco", "form": {"kind": "by_category", "when": "thursday"}, "pattern": "el morattab ra7 fein {w}?"}
+{"question": "El morattab ra7 fein f aghostos?", "language": "franco", "form": {"kind": "by_category", "when": "august"}, "pattern": "el morattab ra7 fein {w}?"}
+{"question": "خلصت كام الشهر اللي فات؟", "language": "ar", "form": {"kind": "spent", "when": "last month"}, "pattern": "خلصت كام {w}؟"}
+{"question": "بلايستيشن اخد مني اكتر من الشهر الماضي", "language": "ar", "form": {"kind": "compare", "name": "بلايستيشن", "when": "this month", "than": "last month"}, "pattern": "{n} أخد مني أكتر من {B}؟"}
+{"question": "من يناير لحد دلوقتي صرفت كام في كوك دور؟", "language": "ar", "form": {"kind": "spent", "name": "كوك دور", "when": "this year"}, "pattern": "{w} صرفت كام في {n}؟"}
+{"question": "Total income last Wednesday", "language": "en", "form": {"kind": "received", "when": "wednesday"}, "pattern": "Total income {w}"}
+{"question": "سافرت بكام يوم ٢٥/٣", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "25 march"}, "pattern": "سافرت بكام {w}؟"}
+{"question": "مصاريفي في شهر يوليو كام", "language": "ar", "form": {"kind": "spent", "when": "july"}, "pattern": "مصاريفي {w} كام؟"}
+{"question": "الغاز غلي عن الاسبوع اللي عدى", "language": "ar", "form": {"kind": "compare", "category": "Bills", "when": "this week", "than": "last week"}, "pattern": "{cm} غلي عن {B}؟"}
+{"question": "a8ayar il password ezay", "language": "franco", "form": {"kind": "none"}, "pattern": "a8ayar el password ezay"}
+{"question": "أعلى ١٠ مبالغ دفعتها النهاردة", "language": "ar", "form": {"kind": "biggest", "when": "today"}, "pattern": "أعلى {k} مبالغ دفعتها {w}"}
+{"question": "akbar masroof akhr shahrein kan eh", "language": "franco", "form": {"kind": "biggest", "when": "last 2 months"}, "pattern": "akbar masroof {w} kan eh?"}
+{"question": "what did I spend على السفر", "language": "mixed", "form": {"kind": "spent", "category": "Travel"}, "pattern": "what did I spend على {c:ar}?"}
+{"question": "leh saraft keteer f 4ahr 1", "language": "franco", "form": {"kind": "none"}, "pattern": "leh saraft keteer {w}?"}
+{"question": "سافرت بكام في الشهر الحالي", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "this month"}, "pattern": "سافرت بكام {w}؟"}
+{"question": "توزيع المصاريف السنة اللي فاتت", "language": "ar", "form": {"kind": "by_category", "when": "last year"}, "pattern": "توزيع المصاريف {w}"}
+{"question": "وريني الـ biggest payments آخر سنتين", "language": "mixed", "form": {"kind": "biggest", "when": "last 2 years"}, "pattern": "وريني الـ biggest payments {w:ar}"}
+{"question": "Why did I spend so much in Deecmber", "language": "en", "form": {"kind": "none"}, "pattern": "Why did I spend so much {w}?"}
+{"question": "دفعت كام لاخويا", "language": "ar", "form": {"kind": "spent", "name": "اخويا"}, "pattern": "دفعت كام ل{p} {w?}؟"}
+{"question": "el ma7faza fiha kaam", "language": "franco", "form": {"kind": "balances"}, "pattern": "el ma7faza fiha kam?"}
+{"question": "A8ayar el password ezay", "language": "franco", "form": {"kind": "none"}, "pattern": "a8ayar el password ezay"}
+{"question": "مصاريفي من أكتوبر لحد نوفمبر", "language": "ar", "form": {"kind": "none"}, "pattern": "مصاريفي من أكتوبر لحد نوفمبر"}
+{"question": "Heba 7awletly kam f sanet 2026", "language": "franco", "form": {"kind": "received", "name": "Heba", "when": "2026"}, "pattern": "{pf} 7awletly kam {w}"}
+{"question": "التحويلات اللي عملتها لمروان إمبارح كام", "language": "ar", "form": {"kind": "spent", "name": "مروان", "when": "yesterday"}, "pattern": "التحويلات اللي عملتها ل{p} {w} كام؟"}
+{"question": "وريني الـ biggest payments آخر ٦ شهور", "language": "mixed", "form": {"kind": "biggest", "when": "last 6 months"}, "pattern": "وريني الـ biggest payments {w:ar}"}
+{"question": "جالي كام من كريم؟", "language": "ar", "form": {"kind": "received", "name": "كريم"}, "pattern": "جالي كام من {p} {w?}؟"}
+{"question": "Amount paid to Mariam", "language": "en", "form": {"kind": "spent", "name": "Mariam"}, "pattern": "Amount paid to {p} {w?}"}
+{"question": "Do I have enough for a PS5?", "language": "en", "form": {"kind": "none"}, "pattern": "Do I have enough for {x}?"}
+{"question": "طب والـ medicine؟", "language": "mixed", "form": {"kind": "spent", "category": "Health"}, "pattern": "طب والـ {ce}؟"}
+{"question": "صرفت كام على الـ medicine اول امبارح", "language": "mixed", "form": {"kind": "spent", "category": "Health", "when": "2 days ago"}, "pattern": "صرفت كام على الـ {ce} {w:ar}؟"}
+{"question": "ايه أعلى مبلغ خرج من حسابي في السنة اللي فاتت", "language": "ar", "form": {"kind": "biggest", "when": "last year"}, "pattern": "إيه أعلى مبلغ خرج من حسابي {w}؟"}
+{"question": "شحنت رصيد بكام اخر اسبوعين؟", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "last 2 weeks"}, "pattern": "شحنت رصيد بكام {w}؟"}
+{"question": "رصيد كل الحسابات", "language": "ar", "form": {"kind": "balances"}, "pattern": "رصيد كل الحسابات"}
+{"question": "وريني الـ biggest payments يوم التلات", "language": "mixed", "form": {"kind": "biggest", "when": "tuesday"}, "pattern": "وريني الـ biggest payments {w:ar}"}
+{"question": "الأغلى الشهر اللى عدى كان اية", "language": "ar", "form": {"kind": "biggest", "when": "last month"}, "pattern": "الأغلى {w} كان إيه؟"}
+{"question": "التحويلات اللي عملتها لكريم في نوفمبر كام", "language": "ar", "form": {"kind": "spent", "name": "كريم", "when": "november"}, "pattern": "التحويلات اللي عملتها ل{p} {w} كام؟"}
+{"question": "توزيع المصاريف آخر ٨ أسابيع", "language": "ar", "form": {"kind": "by_category", "when": "last 8 weeks"}, "pattern": "توزيع المصاريف {w}"}
+{"question": "breakdown of this week", "language": "en", "form": {"kind": "by_category", "when": "this week"}, "pattern": "Breakdown of {W}"}
+{"question": "الأغلى في مارس كان إيه", "language": "ar", "form": {"kind": "biggest", "when": "march"}, "pattern": "الأغلى {w} كان إيه؟"}
+{"question": "صرفت كام على العفش on Tuesday", "language": "mixed", "form": {"kind": "spent", "category": "Home", "when": "tuesday"}, "pattern": "صرفت كام على {c:ar} {w:en}؟"}
+{"question": "masareef banzeen el 3arabeya kam el shahr dah?", "language": "franco", "form": {"kind": "spent", "category": "Fuel", "when": "this month"}, "pattern": "masareef {c} kam {w}?"}
+{"question": "El sana di saraft kam?", "language": "franco", "form": {"kind": "spent", "when": "this year"}, "pattern": "{w} saraft kam?"}
+{"question": "دفعت كام في El Ezaby السنة الماضية", "language": "mixed", "form": {"kind": "spent", "name": "El Ezaby", "when": "last year"}, "pattern": "دفعت كام في {n:en} {w:ar}؟"}
+{"question": "الشوبينج غلى عن الأسبوع الماضى", "language": "ar", "form": {"kind": "compare", "category": "Shopping", "when": "this week", "than": "last week"}, "pattern": "{cm} غلي عن {B}؟"}
+{"question": "شحنت رصيد بكام النهارده؟", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "today"}, "pattern": "شحنت رصيد بكام {w}؟"}
+{"question": "El ma7faza fiha kam", "language": "franco", "form": {"kind": "balances"}, "pattern": "el ma7faza fiha kam?"}
+{"question": "al esbo3 elly fat sareft kam", "language": "franco", "form": {"kind": "spent", "when": "last week"}, "pattern": "{w} saraft kam?"}
+{"question": "Add 1000 at Raya", "language": "en", "form": {"kind": "none"}, "pattern": "Add {m} at {n}"}
+{"question": "كان رصيدي كام الشهر ده؟", "language": "ar", "form": {"kind": "none"}, "pattern": "كان رصيدي كام {w}؟"}
+{"question": "محتاج أعرف مجموع صرفي في شهر 2", "language": "ar", "form": {"kind": "spent", "when": "february"}, "pattern": "محتاج أعرف مجموع صرفي {w}"}
+{"question": "ليه صرفت كتير آخر تلات تيام", "language": "ar", "form": {"kind": "none"}, "pattern": "ليه صرفت كتير {w}؟"}
+{"question": "التحويلات اللي عملتها لعم سيد اليوم كام", "language": "ar", "form": {"kind": "spent", "name": "عم سيد", "when": "today"}, "pattern": "التحويلات اللي عملتها ل{p} {w} كام؟"}
+{"question": "Did any money arrive yesterday?", "language": "en", "form": {"kind": "received", "when": "yesterday"}, "pattern": "Did any money arrive {w}?"}
+{"question": "ليه الـ donations عالي كده؟", "language": "mixed", "form": {"kind": "none"}, "pattern": "ليه الـ {ce} عالي كده؟"}
+{"question": "am I spending أكتر من السنة اللي فاتت", "language": "mixed", "form": {"kind": "compare", "when": "this year", "than": "last year"}, "pattern": "am I spending أكتر من {B:ar}؟"}
+{"question": "How much was transfers to people in 2025", "language": "en", "form": {"kind": "spent", "category": "People", "when": "2025"}, "pattern": "How much was {c} {w}?"}
+{"question": "وريني صرفت كام على اشتراكات التطبيقات في شهر 9", "language": "ar", "form": {"kind": "spent", "category": "Subscriptions", "when": "september"}, "pattern": "وريني صرفت كام على {c} {w}"}
+{"question": "سافرت بكام في اخر تلات سنين؟", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "last 3 years"}, "pattern": "سافرت بكام {w}؟"}
+{"question": "مجموع اللي بعته لياسمين الشهر دا", "language": "ar", "form": {"kind": "spent", "name": "ياسمين", "when": "this month"}, "pattern": "مجموع اللي بعته ل{p} {w?}"}
+{"question": "اديت كام لمحمد يوم الخميس إللي فات؟", "language": "ar", "form": {"kind": "spent", "name": "محمد", "when": "thursday"}, "pattern": "اديت كام ل{p} {w}؟"}
+{"question": "أكبر مصروف على الـ pharmacy", "language": "mixed", "form": {"kind": "biggest", "category": "Health"}, "pattern": "أكبر مصروف على الـ {ce} {w:ar?}"}
+{"question": "metwaset el mayya kam?", "language": "franco", "form": {"kind": "none"}, "pattern": "metwaset {c} kam?"}
+{"question": "il morattab ra7 fein fe september 2025", "language": "franco", "form": {"kind": "by_category", "when": "september 2025"}, "pattern": "el morattab ra7 fein {w}?"}
+{"question": "sraafna kam 3ala el lebs yom 17 october", "language": "franco", "form": {"kind": "spent", "category": "Shopping", "when": "17 october"}, "pattern": "sarafna kam 3ala {c} {w}"}
+{"question": "how much was airbnb today", "language": "en", "form": {"kind": "spent", "name": "airbnb", "when": "today"}, "pattern": "How much was {n} {w}?"}
+{"question": "How much did plane tickets cost me in February", "language": "en", "form": {"kind": "spent", "category": "Travel", "when": "february"}, "pattern": "How much did {c} cost me {w}?"}
+{"question": "in 2024 صرفت كام؟", "language": "mixed", "form": {"kind": "spent", "when": "2024"}, "pattern": "{w:en} صرفت كام؟"}
+{"question": "howa ana daf3t kaam fi Careem el osbo3 da", "language": "franco", "form": {"kind": "spent", "name": "Careem", "when": "this week"}, "pattern": "howa ana daf3t kam fe {n} {w?}?"}
+{"question": "اديت كام لمروان من الأول خالص؟", "language": "ar", "form": {"kind": "spent", "name": "مروان", "when": "all time"}, "pattern": "اديت كام ل{p} {w}؟"}
+{"question": "what came in over last month?", "language": "en", "form": {"kind": "received", "when": "last month"}, "pattern": "What came in {w}?"}
+{"question": "إيه أكبر مبلغ دفعته في سبتمبر؟", "language": "ar", "form": {"kind": "biggest", "when": "september"}, "pattern": "إيه أكبر مبلغ دفعته {w?}؟"}
+{"question": "What time is it?", "language": "en", "form": {"kind": "none"}, "pattern": "What time is it?"}

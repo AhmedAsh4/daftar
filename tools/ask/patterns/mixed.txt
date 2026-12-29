@@ -1,0 +1,219 @@
+# Arabic and English in one question. A language after the slot says which words fill it: {c:en}, {w:ar}.
+[spent]
+صرفت كام على {c:en} {w:ar?}؟
+صرفت كام على الـ {ce} {w:ar}؟
+صرفت كام على الـ {ce} {w:en}؟
+صرفت كام في {n:en} {w:ar?}؟
+صرفت كام في {n:en} {w:en}؟
+صرفت كام {w:en}؟
+صرفت كام على {c:ar} {w:en}؟
+أنا صرفت كام على الـ {ce}؟
+دفعت كام في {n:en} {w:ar}؟
+دفعت كام لـ {n:en} {w:ar?}؟
+دفعت كام لـ {p:en} {w:ar}؟
+دفعت كام على الـ {te} {w:ar?}؟
+دفعت كام {te} {w:ar}؟
+{w:ar} صرفت كام على الـ {ce}؟
+{w:en} صرفت كام؟
+الـ {ce} بكام {w:ar}؟
+الـ {ce} كام {w:ar}
+الـ {ce} {w:ar}
+الـ {ce} كلفني كام {w:ar?}؟
+الـ {te} بكام {w:ar}؟
+{n:en} كام {w:ar}؟
+{n:en} {w:ar}
+{n:en} أخد مني كام {w:ar?}؟
+{n:en} خصم مني كام {w:ar}؟
+{n:en} بكام {w:en}؟
+الـ total بتاع {c:ar} {w:ar}
+الـ total بتاع {n:en} {w:ar?}
+الـ total كام {w:ar}؟
+total مصاريفي {w:ar}
+total مصاريف {c:ar} {w:en}
+الـ spending بتاعي كام {w:ar}؟
+الـ spending على {c:ar} {w:ar?}
+الـ expenses بتاعتي {w:ar} كام؟
+الـ expenses {w:ar}
+مصاريف الـ {ce} {w:ar}
+مصاريف الـ {ce} كام {w:ar?}؟
+مصاريفي على الـ {ce} {w:ar}
+مجموع الـ {ce} {w:ar}
+إجمالي الـ {ce} {w:ar?}
+عايز أعرف الـ {ce} كام {w:ar}
+عايز أعرف صرفت كام في {n:en} {w:ar}
+عايز أشوف الـ spending على {c:ar} {w:ar}
+قولي صرفت كام على الـ {ce} {w:ar}
+وريني الـ {ce} {w:ar}
+وريني الـ spending بتاع {W:ar}
+احسبلي الـ {ce} {w:ar}
+احسبلي الـ total {w:ar}
+كام اتدفع في {n:en} {w:ar}؟
+كام على {ce} {w:en}
+طلبت من {food:en} بكام {w:ar?}؟
+اشتريت من {shop:en} بكام {w:ar}؟
+ركبت {ride:en} بكام {w:ar}؟
+حولت كام لـ {p:en} {w:ar?}؟
+بعت لـ {p:en} كام {w:ar}؟
+الـ transfers لـ {p:en} {w:ar}
+عملت transfer بكام لـ {p:en} {w:ar}؟
+عملت shopping بكام {w:ar}؟ | category=Shopping
+عملت recharge بكام {w:ar}؟ | category=Phone and internet
+طلبت delivery بكام {w:ar}؟ | category=Eating out
+دفعت bills بكام {w:ar}؟ | category=Bills
+دفعت كام bank fees {w:ar}؟ | category=Bank fees
+how much صرفت على {c:ar} {w:ar?}؟
+how much did I spend على {c:ar} {w:ar}؟
+how much على {c:ar} {w:en}?
+how much دفعت في {n:en} {w:ar}؟
+what did I spend على {c:ar}?
+spending بتاع {W:ar} كام
+my spending على {c:ar} {w:ar}
+طب والـ {ce}؟
+[received]
+الـ income {w:ar}
+الـ income كام {w:ar}؟
+income بتاع {W:ar}
+الـ salary نزل كام {w:ar}؟
+الـ salary كان كام {w:ar}؟
+استلمت كام {w:en}؟
+استلمت كام من {p:en} {w:ar?}؟
+جالي كام من {p:en} {w:ar?}؟
+{pe} بعتلي كام {w:ar?}؟
+جالي transfers بكام {w:ar}؟
+جالي refund كام من {n:en} {w:ar?}؟
+قبضت كام {w:en}؟
+الـ deposits {w:ar} كام؟
+كام دخلي {w:en}؟
+how much جالي {w:ar}؟
+how much did I get من {p:ar}؟
+[compare]
+compare {A:ar} و {B:ar}
+compare {A:en} و {B:en}
+compare الـ {ce} {A:ar} و{B:ar}
+compare {c:ar} {A:en} و {B:en}
+اعمل comparison بين {A:ar} و{B:ar}
+اعمللي comparison للـ {ce} بين {A:ar} و{B:ar}
+{A:ar} vs {B:ar}
+{A:en} ولا {B:en} صرفت أكتر؟
+{A:en} ولا {B:en}؟
+الـ {ce} {A:ar} vs {B:ar}
+صرفت أكتر من {B:en}؟
+صرفت على الـ {ce} أكتر من {B:ar}؟
+صرفت في {n:en} أكتر من {B:ar}؟
+بصرف على الـ {ce} أكتر من {B:en}؟
+الـ spending أعلى من {B:ar}؟
+الـ spending بتاعي أقل من {B:ar}؟
+الـ {ce} زاد عن {B:ar}؟
+الـ {ce} أعلى ولا أقل من {B:ar}؟
+قارن الـ {ce} {A:ar} ب{B:ar}
+قارن الـ spending {A:ar} ب{B:ar}
+الفرق بين {A:en} و {B:en} في الـ {ce}
+الـ difference بين {A:ar} و{B:ar}
+am I spending أكتر من {B:ar}؟
+وفرت compared to {B:en}؟
+[by_category]
+الـ breakdown بتاع {W:ar}
+عايز breakdown {w:ar?}
+عايز breakdown للمصاريف {w:ar?}
+وريني الـ breakdown {w:ar?}
+الـ categories {w:ar}
+الـ categories بتاعتي {w:ar?}
+الـ top categories {w:ar?}
+إيه الـ top category {w:ar?}؟
+إيه أكتر category {w:ar}؟
+أكتر category صرفت عليها {w:ar?}
+مصاريفي by category {w:ar?}
+الـ spending by category {w:ar}
+قسم الـ spending {w:ar?}
+فلوسي بتروح فين {w:en}؟
+الـ money راحت فين {w:ar}؟
+where did my money go {w:ar}؟
+كل category كام {w:ar}؟
+وريني كل category صرفت عليها كام {w:ar}
+اعمل analysis للمصاريف {w:ar}
+الـ salary راح فين {w:ar?}؟
+[biggest]
+أكبر transaction {w:ar?}
+أكبر transaction كانت إيه {w:ar}؟
+أكبر payment {w:ar?}
+أكبر payment لـ {n:en} {w:ar?}
+أكبر {k} transactions {w:ar}
+أعلى {k} payments {w:ar}
+إيه أكبر expense {w:ar?}؟
+إيه أغلى purchase {w:ar?}؟
+أغلى order من {food:en} {w:ar?}
+أغلى حاجة من {shop:en} {w:en}
+الـ top {k} expenses {w:ar}
+الـ biggest expense {w:ar}
+top {k} مصاريف {w:ar?}
+biggest حاجة اشتريتها {w:ar}
+وريني الـ biggest payments {w:ar}
+أكبر مصروف على الـ {ce} {w:ar?}
+أكبر bill دفعتها {w:ar} | category=Bills
+الـ most expensive حاجة جبتها {w:ar}
+[balances]
+الـ balance كام؟
+الـ balance بتاعي كام؟
+الـ total balance
+وريني الـ balance
+وريني الـ accounts
+الـ accounts فيها كام؟
+في الـ account كام؟
+في الـ wallet كام؟
+الـ cash معايا كام؟
+معايا كام cash؟
+رصيد الـ credit card كام؟
+رصيد الـ wallet
+balance كل الحسابات
+كام left في الحساب؟
+how much معايا دلوقتي؟
+عندي كام في الـ bank؟
+فاضل كام في الـ bank account؟
+my balance كام؟
+[none]
+الـ average بتاعي في اليوم كام؟
+الـ average بتاع {c:ar} كام؟
+كام مرة عملت order من {food:en}؟
+كام order من {food:en} {w:ar}؟
+كام transaction عملت {w:ar}؟
+الـ budget بتاعي كام؟
+عديت الـ budget {w:ar}؟
+اعمل budget لـ {c:ar}
+الـ exchange rate كام؟
+الـ euro بكام؟
+الـ dollar rate دلوقتي
+ينفع أشتري {xe}؟
+can I afford {x:ar}؟
+معايا enough لـ {xe}؟
+هصرف كام {f:en}؟
+الـ forecast بتاع الشهر الجاي
+هيبقى معايا كام {f:en}؟
+صرفت كام بالـ credit card {w:ar}؟
+دفعت كام بالـ Visa {w:ar}؟
+صرفت كام في الـ weekend؟
+صرفت كام من {d:en} لـ {d:en}؟
+الـ balance كان كام {w:ar}؟
+الـ bills اللي جاية إمتى؟
+عليا installments كام؟
+الـ next payment إمتى؟
+add {m} على {c:ar}
+ضيف {m} في {n:en}
+سجل payment {m} لـ {p:en}
+اعمل transfer {m} لـ {p:en}
+delete آخر transaction
+cancel الـ {sub:en} subscription
+فكرني أدفع الـ rent
+ليه الـ {ce} عالي كده؟
+إزاي أعمل saving؟
+أعمل invest في إيه؟
+الـ spending بتاعي normal؟
+أصغر transaction {w:ar}
+آخر مرة روحت {n:en} إمتى؟
+{n:en} فين أقرب branch؟
+{ride:en} أرخص ولا {ride:en}؟
+الـ app مش شغال
+أغير الـ password إزاي؟
+الـ weather عامل إيه؟
+hello إزيك
+thanks يا دفتر
+الـ match الساعة كام؟
