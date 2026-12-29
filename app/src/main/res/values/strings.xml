@@ -234,6 +234,8 @@
     <string name="merge_question">Move everything from %1$s to %2$s? This cannot be undone.</string>
     <string name="merge">Move</string>
     <string name="balance_now">Balance now</string>
+    <string name="credit_limit">Credit limit</string>
+    <string name="credit_limit_why">The bank only says what is left to spend. With the limit, Daftar knows what you owe and takes it off your total.</string>
     <string name="part_of">Part of</string>
     <string name="no_parent">Nothing</string>
     <string name="delete_category_question">Remove %1$s? Its transactions become uncategorised.</string>

@@ -353,6 +353,7 @@ class BooksTest {
         message(purchase, "CA-Egypt")
         // What the first version left behind: no such table, and its own version and fingerprint.
         database.openHelper.writableDatabase.run {
+            dropCreditLimit()
             dropBills()
             execSQL("DROP TABLE repayments")
             execSQL("UPDATE room_master_table SET identity_hash = 'abea0605c78a3d4d24902051d5608e72'")
@@ -364,6 +365,8 @@ class BooksTest {
         assertTrue(plans().isEmpty())
     }
 
+    private fun SupportSQLiteDatabase.dropCreditLimit() = execSQL("ALTER TABLE accounts DROP COLUMN creditLimitMinor")
+
     private fun SupportSQLiteDatabase.dropBills() =
         listOf("bill_refusals", "bill_payments", "bills", "one_off_merchants").forEach { execSQL("DROP TABLE $it") }
 
@@ -371,6 +374,89 @@ class BooksTest {
         "CREATE TABLE `installments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
             "`monthlyMinor` INTEGER NOT NULL, `firstDay` INTEGER NOT NULL, `months` INTEGER NOT NULL)",
     )
+
+    private fun card() = runBlocking { database.books().accounts().first().single { it.account.last4 == "4321" } }
+    private fun worth() = runBlocking { worthOf(database.books().accounts().first(), emptyMap(), 0).totalMinor }
+
+    @Test
+    fun aCreditCardOwesWhatIsNoLongerLeftOfItsLimit() = runBlocking {
+        val bank = corrections.save(Account(name = "Bank", type = AccountType.BANK, currency = "EGP", openingBalanceMinor = 100_000, openingAt = 1))
+        message(purchase, "CA-Egypt")
+        assertNull("the message tells only what is left", card().balanceMinor)
+        assertEquals(100_000L, worth())
+        // The purchase was there before the limit was.
+        corrections.setCreditLimit(card().account.id, 1_000_000)
+        assertEquals(-24550L, card().balanceMinor)
+        assertEquals(100_000L - 24550, worth())
+        message("أضيف 45.50 جم إلى بطاقتك ***4321 يوم 15/03 12:10 - خدمات الكترونية", "CA-Egypt", minute = 10)
+        assertEquals("a payment of the card is owed no longer", -20000L, card().balanceMinor)
+        // Most payments of a card come without a message, but the next purchase tells of them.
+        message("خصم 30.00 جم  من بطاقة ***4321 في 15/03 TEST CAFE الرصيد المتاح جم 9,970.00 يمكنك متابعة", "CA-Egypt", minute = 20)
+        assertEquals(-3000L, card().balanceMinor)
+        corrections.setCreditLimit(card().account.id, 2_000_000)
+        assertEquals("a corrected limit counts at once", -1_003_000L, card().balanceMinor)
+        corrections.setCreditLimit(card().account.id, null)
+        assertNull(card().balanceMinor)
+        assertEquals(100_000L, database.books().accounts().first().single { it.account.id == bank }.balanceMinor)
+    }
+
+    @Test
+    fun aCardMergedIntoAnotherKeepsItsLimitAndDebt() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val old = card().account.id
+        corrections.setCreditLimit(old, 1_000_000)
+        val new = corrections.save(Account(name = "My card", type = AccountType.CARD, currency = "EGP"))
+        corrections.mergeAccounts(old, new)
+        assertEquals(-24550L, database.books().accounts().first().single { it.account.id == new }.balanceMinor)
+        message("خصم 30.00 جم  من بطاقة ***4321 في 15/03 TEST CAFE الرصيد المتاح جم 9,724.50 يمكنك متابعة", "CA-Egypt", minute = 20)
+        assertEquals(-27550L, database.books().accounts().first().single { it.account.id == new }.balanceMinor)
+    }
+
+    private fun balance(id: Long) = runBlocking { database.books().accounts().first().single { it.account.id == id }.balanceMinor }
+
+    @Test
+    fun aLimitLeavesABalanceThatIsNewerOrThatNoMessageTells() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val set = card().account.id
+        corrections.setBalance(set, -20000)
+        corrections.setCreditLimit(set, 1_000_000)
+        assertEquals("the user said it after the message", -20000L, balance(set))
+        val told = corrections.save(Account(name = "Told", type = AccountType.CARD, currency = "EGP", reportedBalanceMinor = -700, reportedBalanceAt = 5))
+        corrections.setCreditLimit(told, 1_000_000)
+        assertEquals(-700L, balance(told))
+    }
+
+    @Test
+    fun aLimitStaysWithCardsAndReadsTheMessagesAMergeBrings() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val found = card().account.id
+        val mine = corrections.save(Account(name = "My card", type = AccountType.CARD, currency = "EGP"))
+        corrections.setCreditLimit(mine, 1_000_000)
+        assertNull(balance(mine))
+        corrections.mergeAccounts(found, mine)
+        assertEquals(-24550L, balance(mine))
+        val bank = corrections.save(Account(name = "Bank", type = AccountType.BANK, currency = "EGP"))
+        corrections.mergeAccounts(mine, bank)
+        assertNull(database.ledger().account(bank)!!.creditLimitMinor)
+    }
+
+    @Test
+    fun accountsFromBeforeCreditLimitsAreKept() = runBlocking {
+        message("خصم 80.00 جم  من حساب ***2468 فى 15/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك", "CA-Egypt")
+        message(purchase, "CA-Egypt", minute = 5)
+        database.openHelper.writableDatabase.run {
+            dropCreditLimit()
+            execSQL("UPDATE room_master_table SET identity_hash = '502de36c9cfb53e797ebf9a78760f3e6'")
+            version = 4
+        }
+        database.close()
+        database = DaftarDatabase.open(context)
+        corrections = Corrections(database)
+        assertEquals(92000L, database.books().accounts().first().single { it.account.last4 == "2468" }.balanceMinor)
+        assertNull(card().balanceMinor)
+        corrections.setCreditLimit(card().account.id, 1_000_000)
+        assertEquals(-24550L, card().balanceMinor)
+    }
 
     @Test
     fun aPaybackLowersThePurchaseItRepaysAndFollowsIt() = runBlocking {
@@ -467,6 +553,7 @@ class BooksTest {
     fun dataFromBeforeRepaymentsIsKept() = runBlocking {
         message(purchase, "CA-Egypt")
         database.openHelper.writableDatabase.run {
+            dropCreditLimit()
             dropBills()
             createInstallments()
             execSQL("DROP TABLE repayments")
@@ -487,6 +574,7 @@ class BooksTest {
         message(purchase, "CA-Egypt")
         val today = LocalDate.now()
         database.openHelper.writableDatabase.run {
+            dropCreditLimit()
             dropBills()
             createInstallments()
             fun add(id: Int, name: String, amount: Int, first: LocalDate, months: Int) =

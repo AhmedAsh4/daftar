@@ -31,6 +31,7 @@ class BankMessageTest {
         assertEquals("EGP", read?.accountCurrency)
         assertEquals(listOf(Kind.EXPENSE, 24550L, "EGP", "4321", true, "TEST MARKET - CAIRO", null), read.summary())
         assertNull(read!!.balanceMinor)
+        assertEquals(975450L, read.availableCreditMinor)
         assertEquals(arrival, read.occurredAt)
     }
 
@@ -39,6 +40,7 @@ class BankMessageTest {
         val read = ca("خصم 80.00 جم  من حساب ***8765 فى 15/03 TEST CAFE   00001  Z الرصيد المتاح جم 1,920.00 يمكنك متابعة معاملات بطاقتك من خلال banki Mobile")
         assertEquals(listOf(Kind.EXPENSE, 8000L, "EGP", "8765", false, "TEST CAFE 00001 Z", null), read.summary())
         assertEquals(192000L, read!!.balanceMinor)
+        assertNull(read.availableCreditMinor)
     }
 
     @Test

@@ -25,12 +25,12 @@ data class TransactionRow(
     val isHistory: Boolean,
 )
 
-/** [movedMinor] is what transactions since [Account.openingAt] add up to, in the account's own currency. */
+/** [movedMinor] is what transactions since the last known balance add up to, in the account's own currency. */
 data class AccountRow(@Embedded val account: Account, val movedMinor: Long, val transactionCount: Int) {
 
     /** Null for a bank account that never reported a balance: a sum of some movements would only look like one. */
     val balanceMinor: Long?
-        get() = account.reportedBalanceMinor
+        get() = account.reportedBalanceMinor?.plus(movedMinor)
             ?: (account.openingBalanceMinor + movedMinor).takeIf { account.type == AccountType.CASH || account.openingAt > 0 }
 }
 
@@ -83,6 +83,10 @@ interface BooksDao {
     @Query("SELECT * FROM messages WHERE outcome = :outcome ORDER BY arrivedAt DESC")
     fun messages(outcome: Outcome): Flow<List<Message>>
 
+    /**
+     * A balance the bank reported has everything up to its own payment in it. Whether a payment came later goes by the
+     * time its own bank gave, because the user may have typed it in, or moved it to another day.
+     */
     @Query(
         """
         SELECT a.*, COALESCE((
@@ -93,7 +97,14 @@ interface BooksDao {
                 ELSE -t.amountMinor END)
             FROM transactions t
             WHERE (t.accountId = a.id OR t.otherAccountId = a.id) AND t.currency = a.currency
-              AND t.state IN ('UNREVIEWED', 'CONFIRMED') AND t.time >= a.openingAt), 0) AS movedMinor,
+              AND t.state IN ('UNREVIEWED', 'CONFIRMED')
+              AND CASE WHEN a.reportedBalanceAt IS NULL THEN t.time >= a.openingAt
+                  ELSE COALESCE(
+                      (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id AND m.isMoneyOut = (t.accountId = a.id)),
+                      (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id),
+                      t.time
+                  ) > a.reportedBalanceAt END
+            ), 0) AS movedMinor,
             (SELECT COUNT(*) FROM transactions t WHERE t.accountId = a.id OR t.otherAccountId = a.id) AS transactionCount
         FROM accounts a ORDER BY a.type = 'CASH' DESC, transactionCount DESC, a.id
         """,

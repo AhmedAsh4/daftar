@@ -87,12 +87,12 @@ class WidgetFaceTest {
         AccountRow(Account(name = "", type = type, currency = currency, reportedBalanceMinor = minor), 0, 0)
 
     @Test
-    fun `has cash, banks and wallets, without gold, credit cards and what is not known`() {
+    fun `has cash, banks and wallets less what a credit card owes, without gold and what is not known`() {
         val accounts = listOf(
             account(AccountType.CASH, 200_00), account(AccountType.BANK, 5000_00), account(AccountType.WALLET, 300_00), account(AccountType.BANK, null),
-            account(AccountType.CARD, 9000_00), account(AccountType.GOLD, 10_00, "G21"),
+            account(AccountType.CARD, -310_50), account(AccountType.CARD, null), account(AccountType.GOLD, 10_00, "G21"),
         )
-        assertEquals(5500_00, moneyOf(accounts, mapOf("G21" to 6000_000_000)))
+        assertEquals(5189_50, moneyOf(accounts, mapOf("G21" to 6000_000_000)))
         assertEquals(0, moneyOf(emptyList(), emptyMap()))
     }
 

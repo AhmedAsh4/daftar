@@ -240,6 +240,22 @@ class Corrections(private val database: DaftarDatabase) {
         if (account.id == 0L) dao.insert(account) else { dao.update(account); account.id }
     }
 
+    /** Balance from now on. A balance the bank reports later still wins. */
+    suspend fun setBalance(accountId: Long, balanceMinor: Long) = database.withTransaction {
+        val account = dao.account(accountId) ?: return@withTransaction
+        dao.update(
+            account.copy(
+                openingBalanceMinor = balanceMinor, openingAt = System.currentTimeMillis(), reportedBalanceMinor = null, reportedBalanceAt = null,
+            ),
+        )
+    }
+
+    /** What the bank says is left of [limitMinor] tells what the card owes. Null forgets the limit, and the debt with it. */
+    suspend fun setCreditLimit(cardId: Long, limitMinor: Long?) = database.withTransaction {
+        val card = dao.account(cardId) ?: return@withTransaction
+        if (card.creditLimitMinor != limitMinor) dao.update(booking.owing(card.copy(creditLimitMinor = limitMinor)))
+    }
+
     /** Everything about [fromId] now belongs to [toId], including messages still to come. */
     suspend fun mergeAccounts(fromId: Long, toId: Long) = database.withTransaction {
         val from = dao.account(fromId) ?: return@withTransaction
@@ -248,9 +264,12 @@ class Corrections(private val database: DaftarDatabase) {
         dao.moveMoneyIn(fromId, toId)
         dao.moveLinks(fromId, toId)
         dao.moveBills(fromId, toId)
-        if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: 0)) {
-            dao.update(to.copy(reportedBalanceMinor = from.reportedBalanceMinor, reportedBalanceAt = from.reportedBalanceAt))
-        }
+        val newer = if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: 0)) from else to
+        val merged = to.copy(
+            reportedBalanceMinor = newer.reportedBalanceMinor, reportedBalanceAt = newer.reportedBalanceAt,
+            creditLimitMinor = to.creditLimitMinor ?: from.creditLimitMinor.takeIf { to.type == AccountType.CARD },
+        )
+        dao.update(if (merged.creditLimitMinor != null) booking.owing(merged) else merged)
         dao.delete(from)
     }
 

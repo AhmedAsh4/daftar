@@ -36,6 +36,8 @@ data class BankTransaction(
     val reference: String?,
     val occurredAt: Instant,
     val balanceMinor: Long?,
+    /** What a credit card may still spend, in [accountCurrency]. */
+    val availableCreditMinor: Long?,
 )
 
 /** Whether any bank parser claims this sender. */
@@ -69,6 +71,8 @@ fun readBankMessage(body: String, sender: String, arrivedAt: Instant): BankTrans
         reference = parsed.reference?.takeIf(String::isNotBlank),
         occurredAt = transactionTime(body, arrivedAt),
         balanceMinor = parsed.balance?.let { minorUnits(it, parsed.accountCurrency ?: parsed.currency) },
+        // PennyWise's creditLimit is what is left of the limit.
+        availableCreditMinor = parsed.creditLimit?.takeIf { isCreditCard }?.let { minorUnits(it, parsed.accountCurrency ?: parsed.currency) },
     )
 }
 
