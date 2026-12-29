@@ -171,6 +171,7 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
     var type by rememberSaveable { mutableStateOf(old?.type ?: AccountType.BANK) }
     // Null until the user says what it is.
     var balanceMinor by rememberSaveable { mutableStateOf<Long?>(null) }
+    var limitMinor by rememberSaveable { mutableStateOf(old?.creditLimitMinor) }
     var into by remember { mutableStateOf<Account?>(null) }
     var picking by remember { mutableStateOf<Int?>(null) }
     val isCash = old?.type == AccountType.CASH
@@ -188,7 +189,10 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
             once {
                 app.change {
                     val account = (old ?: Account(name = "", type = type, currency = currency)).copy(name = name.trim(), type = type)
-                    corrections.save(if (newBalance != null && !isCash) account.startingAt(newBalance) else account)
+                    val id = corrections.save(account)
+                    corrections.setCreditLimit(id, limitMinor.takeIf { type == AccountType.CARD })
+                    // Last, because what the user says it holds now wins over what the last message said.
+                    if (newBalance != null && !isCash) corrections.setBalance(id, newBalance)
                     if (isCash && newBalance != null) setCash(row?.balanceMinor ?: 0, newBalance, isSpent = false)
                 }
                 onBack()
@@ -203,7 +207,11 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
                 ValueLine(stringResource(if (isGold) R.string.purity else R.string.currency), currencyName(currency, resources)) { picking = R.string.currency }
             }
             ValueLine(stringResource(balance), (newBalance ?: row?.balanceMinor)?.let { formatMoney(it, currency) }.orEmpty()) { picking = balance }
+            if (type == AccountType.CARD) {
+                ValueLine(stringResource(R.string.credit_limit), limitMinor?.let { formatMoney(it, currency) }.orEmpty()) { picking = R.string.credit_limit }
+            }
         }
+        if (type == AccountType.CARD) Detail(stringResource(R.string.credit_limit_why), Modifier.padding(horizontal = 4.dp))
         if (links.isNotEmpty()) {
             Column {
                 Heading(stringResource(R.string.messages_from), side = 4.dp)
@@ -241,6 +249,9 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
         balance -> NumberSheet(
             stringResource(balance), newBalance ?: row?.balanceMinor, currency, { it >= 0 || !(isCash || isGold) }, onClose = close,
         ) { balanceMinor = it }
+        R.string.credit_limit -> NumberSheet(
+            stringResource(R.string.credit_limit), limitMinor, currency, onRemove = { limitMinor = null }.takeIf { limitMinor != null }, onClose = close,
+        ) { limitMinor = it }
         R.string.merge_into -> PickSheet(stringResource(R.string.merge_into), others, null, { it.label(resources) }, close) { into = it }
     }
     into?.let { target ->
@@ -250,11 +261,6 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
         ) { into = null }
     }
 }
-
-/** Balance from now on. A balance the bank reports later still wins. */
-private fun Account.startingAt(balanceMinor: Long) = copy(
-    openingBalanceMinor = balanceMinor, openingAt = System.currentTimeMillis(), reportedBalanceMinor = null, reportedBalanceAt = null,
-)
 
 @Composable
 fun CategoriesScreen(open: (String) -> Unit, onBack: () -> Unit) {

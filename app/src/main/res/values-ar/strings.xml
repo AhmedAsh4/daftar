@@ -238,6 +238,8 @@
     <string name="merge_question">نقل كل شيء من %1$s إلى %2$s؟ لا يمكن التراجع عن ذلك.</string>
     <string name="merge">نقل</string>
     <string name="balance_now">الرصيد الآن</string>
+    <string name="credit_limit">الحد الائتماني</string>
+    <string name="credit_limit_why">البنك يذكر المتاح للصرف فقط. بمعرفة الحد يحسب دفتر ما عليك ويخصمه من الإجمالي.</string>
     <string name="part_of">جزء من</string>
     <string name="no_parent">لا شيء</string>
     <string name="delete_category_question">إزالة %1$s؟ ستصبح معاملاته بدون تصنيف.</string>

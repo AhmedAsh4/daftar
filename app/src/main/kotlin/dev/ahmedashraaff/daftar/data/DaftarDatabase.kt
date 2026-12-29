@@ -23,7 +23,7 @@ abstract class DaftarDatabase : RoomDatabase() {
 
     companion object {
         const val FILE_NAME = "daftar.db"
-        const val VERSION = 4
+        const val VERSION = 5
 
         fun open(context: Context, name: String = FILE_NAME): DaftarDatabase {
             System.loadLibrary("sqlcipher")
@@ -33,7 +33,7 @@ abstract class DaftarDatabase : RoomDatabase() {
             return Room.databaseBuilder(context, DaftarDatabase::class.java, name)
                 .openHelperFactory(SupportOpenHelperFactory(key))
                 .addCallback(StarterCategories)
-                .addMigrations(AddInstallments, AddRepayments, AddBills)
+                .addMigrations(AddInstallments, AddRepayments, AddBills, AddCreditLimit)
                 .build()
         }
     }
@@ -93,6 +93,10 @@ private object AddBills : Migration(3, 4) {
         )
         db.execSQL("DROP TABLE installments")
     }
+}
+
+private object AddCreditLimit : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE `accounts` ADD COLUMN `creditLimitMinor` INTEGER")
 }
 
 private object StarterCategories : RoomDatabase.Callback() {

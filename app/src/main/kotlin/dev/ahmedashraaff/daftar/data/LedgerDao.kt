@@ -164,6 +164,16 @@ interface LedgerDao {
     @Query("SELECT * FROM messages WHERE transactionId IN (:transactionIds)")
     suspend fun messagesOf(transactionIds: List<Long>): List<Message>
 
+    /** Newest first, as [dev.ahmedashraaff.daftar.capture.Booking] would have read them last. */
+    @Query(
+        """
+        SELECT m.* FROM messages m JOIN transactions t ON t.id = m.transactionId
+        WHERE m.source = 'SMS' AND (t.accountId = :accountId OR t.otherAccountId = :accountId)
+        ORDER BY m.transactionTime DESC, m.id DESC
+        """,
+    )
+    suspend fun smsAbout(accountId: Long): List<Message>
+
     @Query("UPDATE messages SET transactionId = :to WHERE transactionId = :from")
     suspend fun moveMessages(from: Long, to: Long)
 

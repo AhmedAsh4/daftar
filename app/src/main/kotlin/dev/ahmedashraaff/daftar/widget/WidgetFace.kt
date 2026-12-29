@@ -61,9 +61,9 @@ fun widgetFace(
     )
 }
 
-/** What could be spent now, in pounds: cash, bank accounts and wallets. Gold and credit cards are left out, and so is what is owed. */
+/** Cash, bank accounts and wallets less what credit cards owe, in pounds. Gold is left out, and so are installments still to come. */
 fun moneyOf(accounts: List<AccountRow>, rates: Map<String, Long>): Long =
-    worthOf(accounts.filter { it.account.type != AccountType.GOLD && it.account.type != AccountType.CARD }, rates, owedMinor = 0).totalMinor
+    worthOf(accounts.filter { it.account.type != AccountType.GOLD }, rates, owedMinor = 0).totalMinor
 
 /** As on Home: what has no category has nothing to name it by. */
 private fun Totals.byParent(categories: List<Category>) = byParent(byCategory, categories).filterKeys { it != null }

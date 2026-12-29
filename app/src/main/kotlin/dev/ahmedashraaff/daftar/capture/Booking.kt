@@ -288,16 +288,34 @@ class Booking(private val dao: LedgerDao) {
     private suspend fun account(read: BankTransaction, last4: String): Account {
         val known = accountNamed(read.bank, last4, read.accountCurrency)
         val at = read.occurredAt.toEpochMilli()
-        val hasNewerBalance = read.balanceMinor != null && at >= (known.reportedBalanceAt ?: Long.MIN_VALUE)
+        val balance = read.balanceOn(known)
+        val hasNewerBalance = balance != null && at >= (known.reportedBalanceAt ?: Long.MIN_VALUE)
         val becomesCard = read.isCreditCard && known.type != AccountType.CARD
         val updated = known.copy(
             type = if (becomesCard) AccountType.CARD else known.type,
-            reportedBalanceMinor = if (hasNewerBalance) read.balanceMinor else known.reportedBalanceMinor,
+            reportedBalanceMinor = if (hasNewerBalance) balance else known.reportedBalanceMinor,
             reportedBalanceAt = if (hasNewerBalance) at else known.reportedBalanceAt,
         )
         if (updated != known) dao.update(updated)
         if (becomesCard) dao.incomeToCardPayments(updated.id)
         return updated
+    }
+
+    /** What [account] held after this payment. A credit card owes what its bank says is no longer left of the limit. */
+    private fun BankTransaction.balanceOn(account: Account): Long? =
+        account.creditLimitMinor?.let { limit -> availableCreditMinor?.minus(limit) } ?: balanceMinor
+
+    /** [card] owing what its newest message says, now that its limit is another one. Without a limit nobody can tell. */
+    suspend fun owing(card: Account): Account {
+        if (card.creditLimitMinor == null) return card.copy(reportedBalanceMinor = null, reportedBalanceAt = null)
+        val told = dao.smsAbout(card.id).firstNotNullOfOrNull { message ->
+            readBankMessage(message.text, message.sender, Instant.ofEpochMilli(message.arrivedAt))
+                ?.takeIf { it.availableCreditMinor != null && dao.linkedAccount(it.bank, it.accountLast4.orEmpty())?.id == card.id }
+        } ?: return card
+        val at = told.occurredAt.toEpochMilli()
+        // The user has said since then what it holds.
+        if (card.reportedBalanceAt == null && at < card.openingAt) return card
+        return card.copy(reportedBalanceMinor = told.balanceOn(card), reportedBalanceAt = at)
     }
 
     private suspend fun accountNamed(bank: String, last4: String, currency: String): Account =

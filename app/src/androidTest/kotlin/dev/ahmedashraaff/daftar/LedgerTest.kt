@@ -7,7 +7,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.capture.Captured
 import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.AccountType
+import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.TransactionRow
@@ -167,6 +169,71 @@ class LedgerTest {
         assertEquals(listOf(TransactionType.TRANSFER, TransactionType.TRANSFER), paid.map { it.transaction.type })
         assertEquals(listOf("4321", "4321"), paid.map { it.otherLast4 })
         assertEquals(listOf(null, null), paid.map { it.accountLast4 })
+    }
+
+    /** A purchase whose message says the account now holds 920.00. */
+    private val reports920 = "خصم 80.00 جم  من حساب ***2468 فى 15/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك"
+
+    private fun ipn(change: String, clock: String, reference: String) =
+        "Your card/account 2468 was $change on 15/03 $clock - IPN transfer ${if ("debited" in change) "to" else "from"} TEST ref $reference. For details"
+
+    private fun account() = runBlocking { database.books().accounts().first() }.single { it.account.last4 == "2468" }
+
+    @Test
+    fun transfersAfterAReportedBalanceMoveItUntilTheNextReport() {
+        sms(reports920)
+        assertEquals("the purchase is in the balance already", 92000L, account().balanceMinor)
+        sms(ipn("debited by EGP130.50", "12:05", "0a1b2c3d"), minute = 5)
+        assertEquals(78950L, account().balanceMinor)
+        sms(ipn("credited by EGP50.00", "12:10", "1a1b2c3d"), minute = 10)
+        assertEquals(83950L, account().balanceMinor)
+        sms("خصم 100.00 جم  من حساب ***2468 فى 15/03 TEST MARKET الرصيد المتاح جم 660.00 يمكنك", minute = 20)
+        assertEquals("what the bank says wins", 66000L, account().balanceMinor)
+    }
+
+    @Test
+    fun aTransferFromBeforeTheReportedBalanceIsInItAlreadyHoweverLateItsMessageComes() {
+        sms(reports920, minute = 10)
+        sms(ipn("debited by EGP130.50", "12:05", "0a1b2c3d"), minute = 30)
+        assertEquals(92000L, account().balanceMinor)
+    }
+
+    @Test
+    fun aTransferBetweenOwnAccountsReachesEachWhenItsOwnBankSaysSo() {
+        sms("تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.00 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00", "BanK-AlAhly")
+        sms(reports920, minute = 2)
+        sms(ipn("credited by EGP500.00", "12:05", "0a1b2c3d"), minute = 5)
+        assertEquals(TransactionType.TRANSFER, rows().single { it.messageCount == 2 }.transaction.type)
+        assertEquals("sent before the balance, but received after it", 142000L, account().balanceMinor)
+    }
+
+    @Test
+    fun aBalanceIsAsOfItsPurchaseEvenWhenTheMessageComesADayLater() {
+        sms(ipn("credited by EGP500.00", "09:40", "0a1b2c3d"))
+        sms("خصم 80.00 جم  من حساب ***2468 فى 14/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك", minute = 60)
+        assertEquals("the credit of the 15th is not in the balance of the 14th", 142000L, account().balanceMinor)
+    }
+
+    @Test
+    fun aPurchaseTheBankCountedIsNotTakenOffAgainWhenItsTimeInDaftarIsLater() = runBlocking {
+        sms(ipn("credited by EGP1000.00", "11:50", "0a1b2c3d"))
+        val corrections = Corrections(database)
+        val typed = corrections.add(Edit(8000, accountId = account().account.id, merchant = "Lunch", time = start.plusSeconds(120).toEpochMilli()))
+        sms(reports920, minute = 1)
+        assertEquals("the message joins what was typed", 1, rows().single { it.transaction.id == typed }.messageCount)
+        assertEquals(92000L, account().balanceMinor)
+        corrections.edit(typed, Edit(8000, accountId = account().account.id, merchant = "Lunch", time = start.plusSeconds(86_400).toEpochMilli()))
+        assertEquals("nor when the user moves it to another day", 92000L, account().balanceMinor)
+    }
+
+    @Test
+    fun whatIsTypedInAfterAReportedBalanceCountsUnlessDismissed() = runBlocking {
+        sms(reports920)
+        val corrections = Corrections(database)
+        val typed = corrections.add(Edit(3000, accountId = account().account.id, merchant = "Top-up", time = start.plusSeconds(600).toEpochMilli()))
+        assertEquals(89000L, account().balanceMinor)
+        corrections.dismiss(listOf(typed))
+        assertEquals(92000L, account().balanceMinor)
     }
 
     @Test

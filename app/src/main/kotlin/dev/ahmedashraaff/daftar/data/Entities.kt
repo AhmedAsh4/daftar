@@ -20,8 +20,11 @@ data class Account(
     /** What the account held at [openingAt]. Older transactions never change the balance. */
     val openingBalanceMinor: Long = 0,
     val openingAt: Long = 0,
+    /** What the bank last said it held, at the time of that payment. Below zero is owed. */
     val reportedBalanceMinor: Long? = null,
     val reportedBalanceAt: Long? = null,
+    /** All a credit card may owe, from the user. Banks only tell what is left of it, so without this the debt is unknown. */
+    val creditLimitMinor: Long? = null,
 )
 
 /**
