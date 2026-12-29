@@ -99,6 +99,39 @@
     <string name="filter_all">الكل</string>
     <string name="nothing_found">لا توجد نتائج</string>
 
+    <!-- Ask Daftar -->
+    <string name="ask">اسأل</string>
+    <string name="ask_daftar">اسأل دفتر</string>
+    <string name="ask_ready_spent">كم صرفت هذا الشهر؟</string>
+    <string name="ask_ready_most">على ماذا صرفت أكثر؟</string>
+    <string name="ask_ready_compare">هل أصرف أكثر من الشهر الماضي؟</string>
+    <string name="ask_ready_biggest">أكبر دفعاتي هذا الشهر</string>
+    <string name="ask_ready_balances">كم معي الآن؟</string>
+    <string name="ask_compare">مقارنة</string>
+    <string name="ask_by_category">حسب التصنيف</string>
+    <string name="ask_biggest">الأكبر</string>
+    <string name="ask_balances">الأرصدة</string>
+    <string name="ask_against">مقابل %1$s</string>
+    <string name="ask_all_dates">كل التواريخ</string>
+    <string name="ask_this_week">هذا الأسبوع</string>
+    <string name="ask_last_week">الأسبوع الماضي</string>
+    <string name="ask_from_until">%1$s – %2$s</string>
+    <string name="ask_guess">%1$s؟</string>
+    <string name="ask_spent_on">المصروف على %1$s</string>
+    <string name="ask_received_from">الوارد من %1$s</string>
+    <string name="ask_biggest_on">أكبر ما صُرف على %1$s</string>
+    <string name="ask_more">أكثر</string>
+    <string name="ask_less">أقل</string>
+    <string name="ask_not_counted">لم تُحسب بعد</string>
+    <string name="ask_show_all">عرض الكل (%1$s)</string>
+    <string name="ask_look_in_all">ابحث في كل التواريخ</string>
+    <string name="ask_cannot">لا يستطيع دفتر الإجابة عن هذا. جرّب سؤالًا من هذه.</string>
+    <string name="ask_reading">جارٍ قراءة سؤالك</string>
+    <string name="ask_offer">لكتابة سؤالك بالعربية أو الإنجليزية، نزّل النموذج الذي يقرؤه.</string>
+    <string name="ask_model_terms">يستخدم Gemma من Google: \u2066ai.google.dev/gemma/terms\u2069</string>
+    <string name="ask_not_possible">معالج هذا الهاتف قديم ولا يستطيع قراءة الأسئلة المكتوبة</string>
+    <string name="wrong_ask_model">هذا ليس نموذجًا بصيغة \u200e.gguf</string>
+
     <!-- One transaction -->
     <string name="add_transaction">إضافة معاملة</string>
     <string name="amount">المبلغ</string>

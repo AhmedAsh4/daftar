@@ -21,6 +21,14 @@ val RECOMMENDED = listOf(
         "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/ar.tzf.gz",
         31_288_207, "5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4",
     ),
+    // FunctionGemma 270M, trained for Daftar's questions with tools/ask on the ask-daftar-model branch. It got 200 of
+    // 248 questions right that it had not seen. Under Google's Gemma Terms of Use: see NOTICE.
+    OnlineModel(
+        ModelKind.ASK, "daftar-ask-functiongemma-270m.gguf",
+        "https://huggingface.co/ahmedashraaff/daftar-ask-functiongemma-270m/resolve/4aef066b4499ad60c27bf5bd41a6cb6b25e73365/" +
+            "daftar-ask-functiongemma-270m-round-2-Q4_K_M.gguf",
+        253_127_008, "159ab59805015e473784ace8ce08fd5bed1d275cdd3edf4b454dbbdbed785deb",
+    ),
 )
 
 /** The same file at two hosts: what one pound buys of every currency and of gold, renewed daily. */

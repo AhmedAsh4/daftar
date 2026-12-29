@@ -22,6 +22,7 @@
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Bills and installments:** what is coming up, linked to the bank message that pays it. Cash bills are written down on their day, and payments that repeat are noticed.
 - **Import and export:** brings in your history from Wallet by BudgetBakers, and saves everything as a CSV file a spreadsheet can open.
+- **Ask Daftar:** type "how much did I spend on Uber last month?", in Arabic, English or a mix, from the bar on Home. You see what it understood and can change any part with a tap, and when it is not sure it asks first. Typing needs a 253 MB model, which runs on the phone. Five ready questions work without it.
 - **Voice entry:** tap the microphone and say "spent 250 on groceries yesterday from my card" in Arabic. The amount, kind, account, place, category and day are filled in for you to check. The first tap offers the model it needs, 31 MB, which runs on the phone.
 - **Home screen widget:** what you have, your month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
@@ -52,7 +53,7 @@ A newer version installs over the old one and keeps your data.
 
 What Daftar knows stays on your phone, in one database encrypted with SQLCipher. The key to it is itself encrypted with a key that never leaves the phone's keystore.
 
-It goes online for two things only: exchange rates and gold prices once a day, and the voice model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
+It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
 
 Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase. A file you export is not encrypted, so anyone who gets it can read it.
 
@@ -66,7 +67,7 @@ Android's own cloud backup is switched off, so a lost phone means lost data unle
 | Ignore battery optimisation | Many phones stop background apps, and then messages are only read when you open Daftar. |
 | Microphone | For voice entry. Asked the first time you speak. Recordings are never saved. |
 | Biometrics | For the app lock. |
-| Internet | For exchange rates, gold prices and the voice model. Android grants it without asking. |
+| Internet | For exchange rates, gold prices and the models. Android grants it without asking. |
 
 All but the internet can be refused, and Daftar still works as a notebook you fill in by hand.
 
@@ -86,15 +87,23 @@ It then learns from your answers in Review, on the phone. The shipped weights ne
 
 </details>
 
+## The model behind Ask Daftar
+
+The model only turns a question into a short form, such as "spent, Groceries, last month". It never sees a payment. Daftar's own code works out the dates and does the sums, the same way as on Home, so a number can be about the wrong thing but not made up. What it understood is always on the screen.
+
+It is Google's FunctionGemma 270M, trained on 14,000 invented questions in Egyptian Arabic, English, a mix of both and Franco. On 248 new questions, also invented, it got 200 right and 36 wrong. When it is less than 95% sure, Daftar shows its guess as a question instead of an answer, which leaves 10 wrong answers without a warning. Egyptian Arabic is its weakest: 66 of 93. The questions, the training and the scores are in [tools/ask](https://github.com/AhmedAsh4/daftar/tree/ask-daftar-model/tools/ask) on their own branch.
+
+The model is not part of the app and not under its licence. It is fetched over Wi-Fi when you ask for it, from [its page on Hugging Face](https://huggingface.co/ahmedashraaff/daftar-ask-functiongemma-270m), checked and set up. [Google's Gemma terms](https://ai.google.dev/gemma/terms) apply to it. [llama.cpp](https://github.com/ggml-org/llama.cpp) runs it.
+
 ## The voice model
 
 Voice entry is optional, and Daftar works without it. It comes with the programs that run speech models, [TinyASR](https://github.com/dkaraush/tinyasr) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with a model. The microphone offers the recommended one, and so does Settings, Offline models. It is fetched over Wi-Fi, checked and set up.
 
 That is TinyASR's Arabic model (31 MB). On ten recordings of Egyptian Arabic it got 42% of words wrong where the best Whisper model got 58%, in a thirtieth of the time. It hears Arabic only: a sentence in English comes out empty or in Arabic letters. In Settings you can also pick a file of your own: a TinyASR model, `.tzf` or `.tzf.gz`, or a whisper.cpp model, `ggml-*.bin`.
 
-It needs a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused.
+Both models need a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused.
 
-[llama.cpp](https://github.com/ggml-org/llama.cpp), which runs language models, is in the app too, but nothing uses it at the moment. Up to 0.5.0 it ran an optional model that suggested an amount and a place for messages no parser knows. An update removes that model from the phone.
+Up to 0.5.0 llama.cpp ran an optional model that suggested an amount and a place for messages no parser knows. An update removes that model from the phone.
 
 ## Build
 
