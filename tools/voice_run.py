@@ -46,11 +46,11 @@ def pid(): return adb("shell", "pidof", APP, check=False).strip()
 def tap_any(*names):
     for _ in range(15):
         for t, x, y in nodes():
-            if clean(t) in names: adb("shell", "input", "tap", str(x), str(y)); return clean(t)
+            if clean(t).lower() in [n.lower() for n in names]: adb("shell", "input", "tap", str(x), str(y)); return clean(t)
         time.sleep(1)
     shot("lost"); sys.exit(f"::error title=Voice::none of {names} on: {texts()}")
 
-print("::notice title=Heard on the emulator::" + " ".join(subprocess.run(["adb", "logcat", "-d", "-s", "DaftarHeard:I"], capture_output=True, text=True).stdout.split("\n")[-3:])[:700])
+print("::notice title=Heard on the emulator::" + " ".join(subprocess.run(["adb", "logcat", "-d", "-s", "DaftarHeard:I"], capture_output=True, text=True).stdout.split("\n")[-11:])[:3000])
 adb("uninstall", APP, check=False); adb("install", sys.argv[1])
 adb("shell", "cmd", "uimode", "night", "yes")
 adb("shell", "am", "start", "-n", f"{APP}/.ui.MainActivity")
@@ -71,7 +71,9 @@ else: shot("stuck"); sys.exit("::error title=Voice::it never became ready: " + "
 shot("ready"); print("::notice title=Ready::" + " | ".join(texts()))
 tap_any("Speak"); time.sleep(2); shot("permission"); asked = texts(); print("::notice title=Permission::" + " | ".join(asked))
 tap_any("While using the app"); time.sleep(1.2); shot("listening"); print("::notice title=Listening::" + " | ".join(texts()))
-if "Stop" in texts(): tap_any("Stop")
+stop = next(((x, y) for t, x, y in nodes() if clean(t) == "Stop"), None)
+subprocess.run(["paplay", "voice/1.wav"]); time.sleep(1)
+if stop: adb("shell", "input", "tap", str(stop[0]), str(stop[1]))
 time.sleep(6); shot("after"); print("::notice title=Afterwards::" + " | ".join(texts()))
 if pid() != before: sys.exit("::error title=Voice::the app ended")
 tap_any("Speak"); time.sleep(1); print("::notice title=The next tap::" + " | ".join(texts())); shot("again")
