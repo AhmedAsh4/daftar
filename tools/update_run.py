@@ -29,7 +29,7 @@ def screen(name, has=(), lacks=()):
         texts = [n[0] for n in nodes()]
         if all(any(h in t for t in texts) for h in has): break
         time.sleep(1)
-    print(f"::notice title=Update, {name}::{' | '.join(texts)}")
+    print(f"{name}: {' | '.join(texts)}")
     bad = [h for h in has if not any(h in t for t in texts)] + [f"not {l}" for l in lacks if any(l in t for t in texts)]
     if bad: sys.exit(f"::error title=Update::{name}: expected {bad}")
 
@@ -41,7 +41,7 @@ def inbox(): return subprocess.run(["adb", "shell", "content query --uri content
 adb("shell", "appops set com.android.shell WRITE_SMS allow", check=False); adb("shell", "appops set --uid 0 WRITE_SMS allow", check=False)
 put = subprocess.run(["adb", "shell", f"content insert --uri content://sms/inbox --bind address:s:CA-Egypt --bind body:s:'{text}' --bind date:l:{at} --bind date_sent:l:{at} --bind type:i:1 --bind read:i:1"], capture_output=True, text=True)
 seen = inbox()
-print("::notice title=Messages in the inbox::" + " ".join((seen.stdout + seen.stderr + " insert: " + put.stdout + put.stderr).split())[:600])
+print("inbox: " + " ".join((seen.stdout + seen.stderr + " insert: " + put.stdout + put.stderr).split())[:600])
 if "CA-Egypt" not in seen.stdout: sys.exit("::error title=Update::the message is not in the inbox")
 
 def crashes(): return adb("logcat", "-b", "crash", "-d", check=False).strip()
@@ -57,7 +57,7 @@ for _ in range(12):
     if "Review" in texts and "Budgets" in texts: break
     for name in ("Not now", "Next"):
         if name in texts: tap(name); break
-print(f"::notice title=0.5.0, set up::{' | '.join(path)}")
+print(f"0.5.0, set up: {' | '.join(path)}")
 def find(name):
     for _ in range(5):
         if any(n[0].lower() == name.lower() for n in nodes()): return
@@ -84,7 +84,7 @@ if crashes(): sys.exit("::error title=Update::" + crashes()[:900].replace("\n", 
 screen("Home after the update", ["Transactions", "Review", "Budgets"])
 for tab in ("Transactions", "Review", "Budgets", "Home"):
     tap(tab)
-    print(f"::notice title=After the update, {tab}::{' | '.join(n[0] for n in nodes())[:900]}")
+    print(f"after the update, {tab}: {' | '.join(n[0] for n in nodes())[:900]}")
 tap("Transactions"); screen("the payment is still there", ["245.50"])
 tap("Review"); screen("the question is still there", ["120"])
 tap("Home"); screen("the balance is still there", ["9,754"])
@@ -99,24 +99,27 @@ def opens(steps, shows):
             if any(n[0].lower() == step.lower() for n in nodes()): break
             adb("shell", "input", "swipe", "500", "1700", "500", "900"); time.sleep(1)
         tap(step)
-    print(f"::notice title={' > '.join(steps)}::{' | '.join(n[0] for n in nodes())[:900]}")
+    print(f"{' > '.join(steps)}: {' | '.join(n[0] for n in nodes())[:900]}")
     if crashes(): sys.exit("::error title=Update::" + crashes()[:900].replace("\n", " | "))
     if not any(shows in n[0] for n in nodes()): sys.exit(f"::error title=Update::{steps} does not show {shows}")
 opens(["Spent"], "245.50")
-opens(["Settings"], "Language")
+print("::notice title=Records::the payment, the question and the balance are all there after the update")
+opens(["Settings"], "Categories")
 opens(["Settings", "Import"], "Choose the file")
 opens(["Settings", "Offline models"], "Voice entry")
 adb("shell", "pm", "grant", APP, "android.permission.RECORD_AUDIO", check=False)
 opens(["Add transaction"], "Save")
 opens(["Add transaction", "Speak"], "Download")
-tap(next(n[0] for n in nodes() if n[0].startswith("Download")))
+print("::notice title=Voice offered::" + " | ".join(n[0] for n in nodes())[:300])
+tap(next(n[0] for n in nodes() if n[0].startswith("Download ")))
 for _ in range(60):
     texts = [n[0] for n in nodes()]
-    if "Speak" in texts and not any(t.startswith("Download") for t in texts): break
+    if "Speak" in texts and "Cancel" in texts and not any(t.startswith("Download ") for t in texts): break
     time.sleep(1)
 else: sys.exit(f"::error title=Update::the voice model never came: {texts}")
-tap("Speak"); time.sleep(1); print("::notice title=Listening::" + " | ".join(n[0] for n in nodes())[:300])
-tap("Stop"); time.sleep(6); print("::notice title=After speaking::" + " | ".join(n[0] for n in nodes())[:300])
+tap("Speak"); texts = [n[0] for n in nodes()]
+if "Stop" not in texts: sys.exit(f"::error title=Update::it does not listen: {texts}")
+tap("Stop"); time.sleep(6); print("::notice title=After speaking, to a silent microphone::" + " | ".join(n[0] for n in nodes())[:300])
 print(f"::notice title=Models with voice::{models()}")
 print("::notice title=Version::" + " ".join(re.findall(r"version(?:Name|Code)=\S+", adb("shell", "dumpsys", "package", APP))[:2]))
 if crashes(): sys.exit("::error title=Update::" + crashes()[:900].replace("\n", " | "))

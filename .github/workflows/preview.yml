@@ -11,46 +11,6 @@ env:
   SHA: da8fc3d90e2e696dc75ffa7f81413bc0b636f790
 
 jobs:
-  # The app as it will be published, not signed yet. The key is not on GitHub.
-  apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.SHA }}
-          submodules: true
-          persist-credentials: false
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      # TinyASR (native/tinyasr) is Rust.
-      - run: rustup target add aarch64-linux-android
-      - run: ./gradlew :app:assembleRelease test --stacktrace
-      - uses: actions/checkout@v7
-        if: always()
-        with:
-          path: tools-only
-          persist-credentials: false
-      - name: Unit test results
-        if: always()
-        run: python3 tools-only/tools/test_results.py "Unit tests" app/build/test-results parsers/build/test-results/test
-      - run: git diff --exit-code
-      - name: Keep it in a draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          apk=$(ls app/build/outputs/apk/release/*.apk); cp "$apk" daftar-0.6.0-unsigned.apk
-          tools=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
-          echo "::notice title=File::$(stat -c '%n %s bytes' daftar-0.6.0-unsigned.apk) sha256 $(sha256sum daftar-0.6.0-unsigned.apk | cut -d' ' -f1)"
-          echo "::notice title=APK::$($tools/aapt2 dump badging daftar-0.6.0-unsigned.apk | grep -E "^package|^native-code" | tr '\n' ' ')"
-          echo "::notice title=Signature::$($tools/apksigner verify daftar-0.6.0-unsigned.apk 2>&1 | head -2 | tr '\n' ' ')"
-          $tools/zipalign -c -P 16 4 daftar-0.6.0-unsigned.apk && echo "::notice title=Aligned::yes"
-          gh release create v0.6.0 daftar-0.6.0-unsigned.apk --draft --target $SHA --title "Daftar 0.6.0" --notes "Not signed yet."
-
   # The same release build for the emulator's processor, over 0.5.0 as published and as it was before the database
   # went from 4 to 5. Both signed with this machine's key.
   update:
