@@ -18,9 +18,6 @@ import java.util.zip.GZIPInputStream
 
 /** [magics] are how such a file can start. */
 enum class ModelKind(val fileName: String, vararg val magics: String) {
-    /** A language model for llama.cpp, to read messages no parser knows. */
-    READER("reader.gguf", "GGUF"),
-
     /** A speech model for TinyASR (.tzf) or whisper.cpp (.bin). */
     VOICE("voice.bin", TINYASR_MAGIC, "lmgg"),
 }
@@ -52,7 +49,7 @@ class Models(private val app: DaftarApp) {
     /** The file to run, or null. */
     fun file(kind: ModelKind): File? = File(folder, kind.fileName).takeIf { it.exists() && canRunModels }
 
-    /** Copies [source] in. Takes as long as copying up to a few gigabytes does. */
+    /** Copies [source] in. Takes as long as copying a big file does. */
     fun import(kind: ModelKind, source: Uri) = import(kind) {
         // It would take the place of the file the user has just picked.
         app.downloads.cancel(kind)
@@ -135,11 +132,9 @@ class Models(private val app: DaftarApp) {
             ImportProblem.FAILED
         }
         set(kind) { ModelState(name(kind), problem = problem) }
-        if (problem == null && kind == ModelKind.READER) ReadWorker.startOver(app)
     }
 
     fun remove(kind: ModelKind) {
-        if (kind == ModelKind.READER) ReadWorker.stop(app)
         File(folder, kind.fileName).delete()
         set(kind) { ModelState() }
     }

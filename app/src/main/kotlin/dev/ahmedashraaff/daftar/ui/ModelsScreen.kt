@@ -33,15 +33,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.model.ImportProblem
 import dev.ahmedashraaff.daftar.model.ModelKind
-import dev.ahmedashraaff.daftar.model.ReadWorker
 import dev.ahmedashraaff.daftar.model.canRunModels
 import dev.ahmedashraaff.daftar.online.Download
+import dev.ahmedashraaff.daftar.online.OnlineModel
 import dev.ahmedashraaff.daftar.online.RECOMMENDED
 import dev.ahmedashraaff.daftar.online.SetUpWorker
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -56,7 +58,6 @@ fun ModelsScreen(onBack: () -> Unit) = Page(stringResource(R.string.models), onB
                 Models()
                 Heading(stringResource(R.string.own_models), side = 4.dp)
                 Block {
-                    FileLine(ModelKind.READER)
                     FileLine(ModelKind.VOICE)
                 }
             }
@@ -66,28 +67,19 @@ fun ModelsScreen(onBack: () -> Unit) = Page(stringResource(R.string.models), onB
     }
 }
 
-private val ModelKind.title get() = if (this == ModelKind.READER) R.string.reading_model else R.string.voice_model
+private val ModelKind.title get() = when (this) { ModelKind.VOICE -> R.string.voice_model }
 
 /** One line for each model: get it with a tap, watch it come, or take it off again. */
 @Composable
 private fun Models() {
     val app = LocalApp.current
     val states by app.models.state.collectAsState()
-    var downloads by remember { mutableStateOf(emptyMap<ModelKind, Download?>()) }
-    suspend fun look() { downloads = withContext(Dispatchers.IO) { RECOMMENDED.associate { it.kind to app.downloads.progress(it.kind) } } }
-    LaunchedEffect(Unit) {
-        // In case the phone never told Daftar that one has arrived.
-        look()
-        if (downloads.values.any { it != null && (it.isFinished || it.hasFailed) }) SetUpWorker.run(app)
-        while (true) { look(); delay(LOOK_EVERY) }
-    }
-    val scope = rememberCoroutineScope()
-    fun change(block: () -> Unit) = scope.launch { withContext(Dispatchers.IO) { block() }; look() }
+    val downloads = rememberDownloads()
     Block {
         ModelKind.entries.forEach { kind ->
             val state = states.getValue(kind)
             val recommended = RECOMMENDED.firstOrNull { it.kind == kind }
-            val download = downloads[kind]
+            val download = downloads.all[kind]
             val problem = problemOf(kind)
             val canGet = state.name == null && !state.isCopying && download == null && recommended != null
             Line(
@@ -98,7 +90,7 @@ private fun Models() {
                     else -> state.name?.let(::isolate)
                 },
                 detailColor = if (problem != null) MaterialTheme.colorScheme.error else soft,
-                onClick = if (canGet) ({ change { app.models.report(kind, app.downloads.start(recommended)) } }) else null,
+                onClick = if (canGet) ({ downloads.start(recommended) }) else null,
             ) {
                 when {
                     state.isCopying || download?.isFinished == true && state.name == null -> Copying()
@@ -110,7 +102,7 @@ private fun Models() {
                         stringResource(R.string.download) + " " + isolate(Formatter.formatShortFileSize(LocalContext.current, recommended.size)),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    else -> IconButton({ change { app.downloads.cancel(kind) } }) {
+                    else -> IconButton({ downloads.cancel(kind) }) {
                         val cancel = stringResource(R.string.cancel)
                         Box(contentAlignment = Alignment.Center) {
                             CircularProgressIndicator({ download.share }, Modifier.size(36.dp), color = MarigoldAmber, strokeWidth = 2.dp, trackColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -123,19 +115,44 @@ private fun Models() {
     }
 }
 
+/** What is being fetched, looked up again every second. */
+class Downloads(private val app: DaftarApp, private val scope: CoroutineScope) {
+    var all by mutableStateOf(emptyMap<ModelKind, Download?>())
+        private set
+
+    suspend fun look() { all = withContext(Dispatchers.IO) { RECOMMENDED.associate { it.kind to app.downloads.progress(it.kind) } } }
+
+    fun start(model: OnlineModel) = change { app.models.report(model.kind, app.downloads.start(model)) }
+
+    fun cancel(kind: ModelKind) = change { app.downloads.cancel(kind) }
+
+    private fun change(block: () -> Unit) { scope.launch { withContext(Dispatchers.IO) { block() }; look() } }
+}
+
 @Composable
-private fun problemOf(kind: ModelKind): Int? {
+fun rememberDownloads(): Downloads {
     val app = LocalApp.current
-    val states by app.models.state.collectAsState()
-    val state = states.getValue(kind)
-    val isBroken = kind == ModelKind.READER && state.name != null && app.settings.readerCrashes >= ReadWorker.MOST_CRASHES
-    return when (state.problem) {
-        ImportProblem.WRONG_FILE -> if (kind == ModelKind.READER) R.string.wrong_reading_model else R.string.wrong_voice_model
+    val scope = rememberCoroutineScope()
+    val downloads = remember { Downloads(app, scope) }
+    LaunchedEffect(Unit) {
+        // In case the phone never told Daftar that one has arrived.
+        downloads.look()
+        if (downloads.all.values.any { it != null && (it.isFinished || it.hasFailed) }) SetUpWorker.run(app)
+        while (true) { downloads.look(); delay(LOOK_EVERY) }
+    }
+    return downloads
+}
+
+@Composable
+fun problemOf(kind: ModelKind): Int? {
+    val states by LocalApp.current.models.state.collectAsState()
+    return when (states.getValue(kind).problem) {
+        ImportProblem.WRONG_FILE -> when (kind) { ModelKind.VOICE -> R.string.wrong_voice_model }
         ImportProblem.TOO_BIG -> R.string.model_too_big
         ImportProblem.NO_SPACE -> R.string.no_space
         ImportProblem.FAILED -> R.string.import_failed
         ImportProblem.DOWNLOAD_FAILED -> R.string.download_failed
-        null -> R.string.model_broken.takeIf { isBroken }
+        null -> null
     }
 }
 

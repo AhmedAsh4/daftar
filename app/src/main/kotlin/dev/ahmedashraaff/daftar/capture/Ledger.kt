@@ -7,7 +7,6 @@ import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
-import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.parsers.isBankSender
 import java.time.Duration
 import java.time.Instant
@@ -60,20 +59,6 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
             val new = booking.completed(old)
             if (new != old) dao.update(new)
         }
-    }
-
-    /**
-     * Puts a better [reading] of a message into the guess made from it. It stays a guess. Returns its
-     * transaction, or null when the user or another message has settled it in the meantime.
-     */
-    suspend fun improve(messageId: Long, reading: Guess): Long? = database.withTransaction {
-        val message = dao.message(messageId) ?: return@withTransaction null
-        val old = message.transactionId?.let { dao.transaction(it) } ?: return@withTransaction null
-        if (old.state != TransactionState.NEEDS_CHECK || old.duplicateOfId != null || old.merchant != null) return@withTransaction null
-        val new = booking.guessed(message.sender, message.text, Instant.ofEpochMilli(message.arrivedAt), reading)
-        dao.update(new.transaction.copy(id = old.id, accountId = old.accountId))
-        dao.update(message.copy(isMoneyOut = new.isMoneyOut))
-        old.id
     }
 
     suspend fun forgetOldIgnored(now: Instant = Instant.now()) =

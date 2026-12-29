@@ -27,7 +27,10 @@ private fun hasNeededInstructions(): Boolean {
 /** One run at a time: two models at work are more than most phones have the memory and the cores for. */
 private val engine = Any()
 
-/** A language model held in memory until closed. Use it from one thread. */
+/**
+ * A language model held in memory until closed. Use it from one thread. Nothing in the app runs one at the moment:
+ * it is here, with its test, for questions about what was spent.
+ */
 class LanguageModel private constructor(private val handle: Long) : AutoCloseable {
 
     /** The answer to [question] in the form [grammar] allows, at most [most] tokens long. A line cut off there is left out. */

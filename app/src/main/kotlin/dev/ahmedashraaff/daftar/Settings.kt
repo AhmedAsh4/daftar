@@ -61,20 +61,10 @@ class Settings(context: Context) {
 
     var lastVersion by number("lastVersion", 0)
 
-    /** Which transactions came from which file, so an import can be taken back. Written at once, for the same reason as the next two. */
+    /** Which transactions came from which file, so an import can be taken back. Written at once, because the app may be about to die. */
     var imports: Set<String>
         get() = preferences.getStringSet("imports", null).orEmpty()
         set(value) = preferences.edit(commit = true) { putStringSet("imports", value) }
-
-    /** What the language model has read, so it reads nothing twice. Written at once, like the next one. */
-    var readByModel: Set<String>
-        get() = preferences.getStringSet("readByModel", null).orEmpty()
-        set(value) = preferences.edit(commit = true) { putStringSet("readByModel", value) }
-
-    /** Runs of the language model in a row that never came back. Written at once, because the app may be about to die. */
-    var readerCrashes: Int
-        get() = preferences.getInt("readerCrashes", 0)
-        set(value) = preferences.edit(commit = true) { putInt("readerCrashes", value) }
 
     /** Something now, and again whenever one of [keys] was written. */
     fun changes(keys: Set<String>): Flow<Unit> = callbackFlow {
