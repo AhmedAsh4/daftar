@@ -1,5 +1,7 @@
 package dev.ahmedashraaff.daftar.widget
 
+import dev.ahmedashraaff.daftar.data.AccountRow
+import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Budget
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.OVERALL
@@ -9,6 +11,7 @@ import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
+import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.ui.byParent
 import dev.ahmedashraaff.daftar.ui.topSpending
 import java.time.LocalDate
@@ -23,6 +26,8 @@ data class WidgetFace(
     val todayMinor: Long,
     /** Always [ROWS] of them, so there is always something to add to. */
     val top: List<Pair<Category, Long>>,
+    /** From [moneyOf]. */
+    val haveMinor: Long = 0,
 ) {
     val leftMinor get() = limitMinor - spentMinor
     val isOver get() = limitMinor > 0 && leftMinor < 0
@@ -55,6 +60,10 @@ fun widgetFace(
         top = ids.distinct().mapNotNull { id -> categories.firstOrNull { it.id == id } }.take(WidgetFace.ROWS).map { it to (spent[it.id] ?: 0) },
     )
 }
+
+/** What could be spent now, in pounds: cash, bank accounts and wallets. Gold and credit cards are left out, and so is what is owed. */
+fun moneyOf(accounts: List<AccountRow>, rates: Map<String, Long>): Long =
+    worthOf(accounts.filter { it.account.type != AccountType.GOLD && it.account.type != AccountType.CARD }, rates, owedMinor = 0).totalMinor
 
 /** As on Home: what has no category has nothing to name it by. */
 private fun Totals.byParent(categories: List<Category>) = byParent(byCategory, categories).filterKeys { it != null }

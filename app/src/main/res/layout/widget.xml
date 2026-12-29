@@ -33,67 +33,75 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/widget_head"
+                    android:id="@+id/widget_have_name"
                     style="@style/WidgetLabel"
-                    android:text="@string/widget_left" />
+                    android:text="@string/widget_have" />
 
                 <TextView
-                    android:id="@+id/widget_head_over"
-                    style="@style/WidgetLabel"
-                    android:textColor="@color/widget_bad"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/widget_big"
+                    android:id="@+id/widget_have"
                     style="@style/WidgetBig"
-                    android:text="3,293" />
-
-                <TextView
-                    android:id="@+id/widget_big_over"
-                    style="@style/WidgetBig"
-                    android:textColor="@color/widget_bad"
-                    android:visibility="gone" />
-
-                <ProgressBar
-                    android:id="@+id/widget_bar"
-                    style="@style/WidgetBar"
-                    android:progress="747"
-                    android:progressDrawable="@drawable/widget_bar"
-                    android:visibility="visible" />
-
-                <ProgressBar
-                    android:id="@+id/widget_bar_near"
-                    style="@style/WidgetBar"
-                    android:progressDrawable="@drawable/widget_bar_near" />
-
-                <ProgressBar
-                    android:id="@+id/widget_bar_over"
-                    style="@style/WidgetBar"
-                    android:progressDrawable="@drawable/widget_bar_over" />
+                    android:text="9,450" />
             </LinearLayout>
+
+            <!-- How much of the limit is used, over what is left of it. -->
+            <ProgressBar
+                android:id="@+id/widget_bar"
+                style="@style/WidgetBar"
+                android:progress="747"
+                android:progressDrawable="@drawable/widget_bar"
+                android:visibility="visible" />
+
+            <ProgressBar
+                android:id="@+id/widget_bar_near"
+                style="@style/WidgetBar"
+                android:progressDrawable="@drawable/widget_bar_near" />
+
+            <ProgressBar
+                android:id="@+id/widget_bar_over"
+                style="@style/WidgetBar"
+                android:progressDrawable="@drawable/widget_bar_over" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:baselineAligned="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="60"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/widget_left_name"
+                        style="@style/WidgetSmallLabel"
+                        android:text="@string/widget_short_left" />
+
+                    <TextView
+                        android:id="@+id/widget_left"
+                        style="@style/WidgetSmall"
+                        android:text="3,293" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/widget_day"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="40"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/widget_today_name"
-                        style="@style/WidgetLabel"
+                        style="@style/WidgetSmallLabel"
                         android:text="@string/today" />
 
                     <TextView
                         android:id="@+id/widget_today"
-                        style="@style/WidgetName"
-                        android:text="173"
-                        android:textSize="18sp" />
+                        style="@style/WidgetSmall"
+                        android:text="173" />
                 </LinearLayout>
 
                 <ImageView
@@ -101,6 +109,7 @@
                     style="@style/WidgetAdd"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
                     android:contentDescription="@string/add"
                     android:visibility="gone" />
             </LinearLayout>

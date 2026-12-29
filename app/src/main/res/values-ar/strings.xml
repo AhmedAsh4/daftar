@@ -405,11 +405,16 @@
     <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
 
     <!-- Widget on the home screen -->
-    <string name="widget_about">الباقي هذا الشهر، وإضافة سريعة لأكثر التصنيفات صرفًا</string>
+    <string name="widget_about">ما لديك وشهرك، وإضافة سريعة لأكثر التصنيفات صرفًا</string>
+    <string name="widget_have">لديك</string>
+    <!-- Short ones to look at, the longer ones after them to be read aloud -->
+    <string name="widget_short_left">باقي</string>
+    <string name="widget_short_spent">هذا الشهر</string>
+    <string name="widget_short_over">زيادة</string>
     <string name="widget_left">باقي هذا الشهر</string>
     <string name="widget_spent">مصروف هذا الشهر</string>
     <string name="widget_over">فوق الميزانية</string>
-    <string name="widget_month">%1$s: %2$s. %3$s: %4$s</string>
+    <string name="widget_month">%1$s: %2$s. %3$s: %4$s. %5$s: %6$s</string>
     <string name="widget_hidden">المبالغ مخفية. يفتح دفتر</string>
     <string name="widget_add_to">إضافة إلى %1$s</string>
     <string name="show_widget_amounts">إظهار المبالغ على الودجت</string>
