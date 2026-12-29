@@ -392,7 +392,7 @@
     <string name="reading_model">قراءة الرسائل</string>
     <string name="voice_model">الإدخال بالصوت</string>
     <string name="wrong_reading_model">هذا ليس نموذجًا لغويًا بصيغة \u200e.gguf</string>
-    <string name="wrong_voice_model">هذا ليس نموذج Whisper بصيغة \u200e.bin</string>
+    <string name="wrong_voice_model">هذا ليس نموذج صوت: TinyASR بصيغة \u200e.tzf أو Whisper بصيغة \u200e.bin</string>
     <string name="model_too_big">يحتاج هذا النموذج إلى ذاكرة أكبر من ذاكرة الهاتف</string>
     <string name="no_space">لا توجد مساحة كافية</string>
     <string name="import_failed">تعذرت قراءة الملف</string>
