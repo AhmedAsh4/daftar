@@ -400,6 +400,8 @@
     <string name="stop">إيقاف</string>
     <string name="writing">جارٍ الكتابة</string>
     <string name="not_heard">لم يُفهم شيء</string>
+    <string name="voice_offer">قل ما دفعته بالعربية ويكتبه دفتر. صوتك لا يغادر الهاتف.</string>
+    <string name="voice_not_possible">معالج هذا الهاتف قديم ولا يستطيع تشغيل الإدخال بالصوت</string>
     <string name="no_app_for_this">لا يوجد تطبيق على هذا الهاتف يمكنه فعل ذلك</string>
     <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
 

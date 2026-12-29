@@ -388,6 +388,8 @@
     <string name="stop">Stop</string>
     <string name="writing">Writing it down</string>
     <string name="not_heard">Nothing was understood</string>
+    <string name="voice_offer">Say what you paid in Arabic, and Daftar writes it down. Your voice never leaves the phone.</string>
+    <string name="voice_not_possible">The processor of this phone is too old for voice entry</string>
     <string name="no_app_for_this">This phone has no app that can do this</string>
     <string name="cannot_open">Daftar cannot open its data. Nothing was deleted.</string>
 

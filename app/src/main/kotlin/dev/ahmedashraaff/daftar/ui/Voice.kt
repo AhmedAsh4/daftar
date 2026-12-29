@@ -2,10 +2,15 @@ package dev.ahmedashraaff.daftar.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
@@ -13,13 +18,17 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,8 +39,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.model.ModelKind
+import dev.ahmedashraaff.daftar.model.canRunModels
 import dev.ahmedashraaff.daftar.model.recordSpeech
 import dev.ahmedashraaff.daftar.model.transcribe
+import dev.ahmedashraaff.daftar.online.RECOMMENDED
+import dev.ahmedashraaff.daftar.ui.theme.DeepInk
+import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,11 +52,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private enum class Listening { NO, YES, WRITING }
 
-/** Turns speech into text, for the user to look over. Not there until a speech model is imported. */
+/** Turns speech into text, for the user to look over. Without a speech model yet, it first offers to fetch one. */
 @Composable
 fun VoiceButton(onText: (String) -> Unit) {
     val app = LocalApp.current
-    val model = remember { app.models.file(ModelKind.VOICE) } ?: return
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
@@ -51,9 +63,11 @@ fun VoiceButton(onText: (String) -> Unit) {
     val isDone = remember { AtomicBoolean(true) }
     val give by rememberUpdatedState(onText)
     var state by remember { mutableStateOf(Listening.NO) }
+    var isGetting by rememberSaveable { mutableStateOf(false) }
 
     fun listen() {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+        val model = app.models.file(ModelKind.VOICE) ?: return
         isDone.set(false)
         state = Listening.YES
         scope.launch {
@@ -73,10 +87,18 @@ fun VoiceButton(onText: (String) -> Unit) {
     // Never listen while the screen is not in front.
     LifecycleResumeEffect(Unit) { onPauseOrDispose { isDone.set(true) } }
 
+    fun speak() {
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) listen()
+        else ask.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
     when (state) {
         Listening.NO -> IconButton({
-            if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) listen()
-            else ask.launch(Manifest.permission.RECORD_AUDIO)
+            when {
+                !canRunModels -> Toast.makeText(context, R.string.voice_not_possible, Toast.LENGTH_LONG).show()
+                app.models.file(ModelKind.VOICE) == null -> isGetting = true
+                else -> speak()
+            }
         }) { Icon(Icons.Filled.Mic, stringResource(R.string.speak)) }
         Listening.YES -> IconButton({ isDone.set(true) }) {
             Icon(Icons.Filled.Stop, stringResource(R.string.stop), tint = MaterialTheme.colorScheme.error)
@@ -87,5 +109,40 @@ fun VoiceButton(onText: (String) -> Unit) {
                 CircularProgressIndicator(Modifier.size(24.dp).semantics { contentDescription = writing }, strokeWidth = 2.dp)
             }
         }
+    }
+    if (isGetting) GetVoice({ isGetting = false }, ::speak)
+}
+
+/** Offers the speech model, shows it arrive, and then leads on to speaking. Closed halfway, it goes on arriving. */
+@Composable
+private fun GetVoice(onClose: () -> Unit, onSpeak: () -> Unit) = Sheet(onClose, stringResource(R.string.voice_model)) { close ->
+    val states by LocalApp.current.models.state.collectAsState()
+    val state = states.getValue(ModelKind.VOICE)
+    val model = RECOMMENDED.first { it.kind == ModelKind.VOICE }
+    val downloads = rememberDownloads()
+    val download = downloads.all[model.kind]
+    val isReady = state.name != null
+    val isComing = !isReady && (state.isCopying || download != null && !download.hasFailed)
+    val problem = problemOf(model.kind)
+    Text(
+        stringResource(problem ?: if (isComing && download?.isWaiting == true) R.string.waiting_for_wifi else R.string.voice_offer),
+        Modifier.padding(horizontal = 24.dp), color = if (problem != null) MaterialTheme.colorScheme.error else soft,
+    )
+    if (isComing) {
+        LinearProgressIndicator(
+            { download?.share ?: 1f }, Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp),
+            color = MarigoldAmber, trackColor = MaterialTheme.colorScheme.surfaceVariant, gapSize = 0.dp, drawStopIndicator = {},
+        )
+    }
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SheetButton(
+            stringResource(R.string.cancel), { if (isComing) downloads.cancel(model.kind); close {} },
+            MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface,
+        )
+        if (isReady) SheetButton(stringResource(R.string.speak), { close(onSpeak) }, MarigoldAmber, DeepInk)
+        else SheetButton(
+            stringResource(R.string.download) + " " + isolate(Formatter.formatShortFileSize(LocalContext.current, model.size)),
+            { downloads.start(model) }, MarigoldAmber, DeepInk, isOn = !isComing,
+        )
     }
 }
