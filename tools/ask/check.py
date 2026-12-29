@@ -49,23 +49,24 @@ def check_marking():
 
 
 def check_questions():
-    test, train, val = rows("test"), rows("train"), rows("validation")
+    test, final, train, val = rows("test"), rows("final"), rows("train"), rows("validation")
     assert len(test) == 100
     assert Counter(r["language"] if r["form"]["kind"] != "none" else "none" for r in test) == {
         "ar": 40, "en": 25, "mixed": 15, "franco": 10, "none": 10}
-    for row in test + train + val:
+    assert len({plain(r["question"]) for r in test + final}) == len(test + final)
+    for row in test + final + train + val:
         form, question = row["form"], row["question"]
         assert read(write(form)) == form, row
         assert "name" not in form or form["name"] in names_in(question), row
         assert grammar(question)
-    seen = {name: {plain(r["question"]) for r in part} for name, part in [("test", test), ("train", train), ("val", val)]}
+    seen = {name: {plain(r["question"]) for r in part} for name, part in [("test", test + final), ("train", train), ("val", val)]}
     assert not seen["test"] & (seen["train"] | seen["val"]) and not seen["train"] & seen["val"]
     sources = [{(r["language"], r["pattern"]) for r in part} for part in (train, val)]
     assert not sources[0] & sources[1]
     known = {}
     for row in train + val:
         assert known.setdefault(plain(row["question"]), meaning(row["form"])) == meaning(row["form"]), row
-    print(f"test {len(test)}, train {len(train)}, validation {len(val)}: all fine")
+    print(f"final {len(final)}, first test {len(test)}, train {len(train)}, validation {len(val)}: all fine")
 
 
 if __name__ == "__main__":

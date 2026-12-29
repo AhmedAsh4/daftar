@@ -1,14 +1,18 @@
-"""Scores models on the 100 questions with the llama.cpp that Daftar ships and the same limits on what they can answer.
+"""Scores models on the test questions with the llama.cpp that Daftar ships and the same limits on what they can answer.
 
     python evaluate.py rules
     python evaluate.py NAME MODEL.gguf --how rules|qwen|functiongemma|functiongemma-untrained --server PATH/llama-server
     python evaluate.py --table
 
+[--on] picks the questions: final (the 248), test (the first 100) or validation.
+
 [--how] says how the model is asked: 'qwen' and 'functiongemma' for the ones trained here, 'rules' for any untrained one.
 Untrained FunctionGemma is asked to call a function, in the words of its own tokenizer, which --tokenizer points to.
 """
 import argparse
+import csv
 import json
+import math
 import subprocess
 import time
 import urllib.error
@@ -17,7 +21,7 @@ from collections import Counter
 from pathlib import Path
 
 import rules
-from form import grammar, mark, meaning, read, shown
+from form import grammar, mark, meaning, read, shown, write
 from prompts import DEVELOPER, TOOLS, call_grammar, read_call, rules_prompt, trained_prompt
 
 HERE = Path(__file__).parent
@@ -73,9 +77,11 @@ def run(model, how, server, rows, folder=None):
             prompt, limits = asked(how, row["question"], tokenizer)
             tokens = post("/tokenize", {"content": prompt, "add_special": False, "parse_special": True})["tokens"]
             tokens = tokens if tokens[:len(bos)] == bos else bos + tokens  # once, whether or not the template wrote it
-            given = post("/completion", {"prompt": tokens, "grammar": limits, "temperature": 0, "n_predict": 96, "cache_prompt": True})["content"]
+            given = post("/completion", {"prompt": tokens, "grammar": limits, "temperature": 0, "n_predict": 96, "cache_prompt": True, "n_probs": 1})
+            sure = math.exp(min((token["logprob"] for token in given.get("completion_probabilities", [])), default=0))
+            given = given["content"]
             form = read_call(given) if how == "functiongemma-untrained" else read(given)
-            answers.append({"form": form, "said": given})
+            answers.append({"form": form, "said": given, "sure": round(sure, 3)})
         return answers
     finally:
         process.terminate()
@@ -97,15 +103,55 @@ def summary(name, results):
             **{g: f"{sum(v)}/{len(v)}" for g, v in by.items()}, **{f: f"{v:.0%}" for f, v in fields.items()}}
 
 
-def table():
-    found = [summary(file.stem, [json.loads(line) for line in file.read_text("utf-8").splitlines()]) for file in (HERE / "results").glob("*.jsonl")]
-    found.sort(key=lambda s: (-s["right"], s["wrong"]))
+def saved(on):
+    """Every model's marked answers to one set of questions."""
+    return {file.stem: [json.loads(line) for line in file.read_text("utf-8").splitlines()] for file in sorted((HERE / "results" / on).glob("*.jsonl"))}
+
+
+def table(on):
+    found = sorted((summary(name, results) for name, results in saved(on).items()), key=lambda s: (-s["right"], s["wrong"]))
     if found:
-        columns = [k for k in found[0] if k != "of"]
+        columns = list(found[0])
         print("| " + " | ".join(columns) + " |\n|" + " --- |" * len(columns))
         for row in found:
             print("| " + " | ".join(str(row[c]) for c in columns) + " |")
     return found
+
+
+def save_csv(file, rows):
+    with open(file, "w", encoding="utf-8-sig", newline="") as out:
+        writer = csv.DictWriter(out, list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def misses(on):
+    said = lambda form: write(form).replace("\n", ", ") if form else "nothing readable"
+    return [{"model": name, "question": r["question"], "should be": said(r["form"]), "said": said(r["answer"]), "mark": r["mark"], "sure": r.get("sure")}
+            for name, results in saved(on).items() for r in results if r["mark"] != "right"]
+
+
+def score(name, model, how="rules", server="llama-server", on="final", tokenizer=None, most=None):
+    """Asks a model every question, or the word rules when there is no model, and saves its marked answers."""
+    folder = HERE / "results" / on
+    folder.mkdir(parents=True, exist_ok=True)
+    rows = questions(on)[:most]
+    if model:
+        answers = run(model, how, server, rows, tokenizer)
+    else:
+        answers = [{"form": rules.answer(row["question"]), "said": "", "sure": 1} for row in rows]
+    results = [{"question": r["question"], "language": r["language"], "form": r["form"], "answer": a["form"], "said": a["said"],
+                "sure": a["sure"], "mark": mark(r["form"], a["form"])} for r, a in zip(rows, answers)]
+    with open(folder / f"{name}.jsonl", "w", encoding="utf-8") as file:
+        file.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in results)
+    found = summary(name, results)
+    print(f"{name}, {on}: {found['right']} right, {found['refused']} refused, {found['wrong']} wrong of {found['of']}", flush=True)
+    return results
+
+
+def refusing_below(results, least):
+    """The same answers, had Daftar refused the ones the model was less sure of."""
+    return [r if r["sure"] >= least else {**r, "answer": {"kind": "none"}, "mark": mark(r["form"], {"kind": "none"})} for r in results]
 
 
 def main():
@@ -116,23 +162,12 @@ def main():
     parser.add_argument("--server", default="llama-server")
     parser.add_argument("--tokenizer")
     parser.add_argument("--table", action="store_true")
-    parser.add_argument("--on", default="test", help="'validation' to look at a model without touching the 100")
+    parser.add_argument("--on", choices=["final", "test", "validation"], default="final")
     options = parser.parse_args()
-    (HERE / "results").mkdir(exist_ok=True)
     if options.table:
-        return table()
-    rows = questions(options.on)
-    if options.model:
-        answers = run(options.model, options.how, options.server, rows, options.tokenizer)
+        table(options.on)
     else:
-        answers = [{"form": rules.answer(row["question"]), "said": ""} for row in rows]
-    results = [{"question": r["question"], "language": r["language"], "form": r["form"], "answer": a["form"], "said": a["said"],
-                "mark": mark(r["form"], a["form"])} for r, a in zip(rows, answers)]
-    if options.on == "test":
-        with open(HERE / "results" / f"{options.name}.jsonl", "w", encoding="utf-8") as file:
-            file.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in results)
-    found = summary(options.name, results)
-    print(f"{options.name}: {found['right']} right, {found['refused']} refused, {found['wrong']} wrong of {found['of']}")
+        score(options.name, options.model, options.how, options.server, options.on, options.tokenizer)
 
 
 if __name__ == "__main__":

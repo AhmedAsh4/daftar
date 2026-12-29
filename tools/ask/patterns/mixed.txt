@@ -217,3 +217,187 @@ cancel الـ {sub:en} subscription
 hello إزيك
 thanks يا دفتر
 الـ match الساعة كام؟
+# Added after the first training run.
+[spent]
+كام {ce} {w:ar}؟
+كام صرفت على الـ {ce} {w:ar?}؟
+كام صرفت في {n:en} {w:ar?}؟
+كام خصم مني {n:en} {w:ar}؟
+{w:ar} دفعت كام على الـ {ce}؟
+{w:ar} الـ {ce} كام؟
+{w:en} دفعت كام في {n:en}؟
+{n:en} خد مني كام {w:ar?}؟
+{n:en} مكلفني كام {w:ar?}؟
+حسابي مع {n:en} {w:ar} كام؟
+مشترياتي من {shop:en} {w:ar?}
+مشاويري مع {ride:en} {w:ar} بكام
+مدفوعات {n:en} {w:ar?}
+مصاريف {n:en} {w:ar?}
+إجمالي {n:en} {w:ar?}
+مجموع اللي دفعته لـ {n:en} {w:ar?}
+الـ total اللي صرفته {w:ar}
+الـ total على الـ {ce} {w:ar?}
+الـ total في {n:en} {w:ar}
+عايز total الـ {ce} {w:ar}
+عايز total {w:en}
+هاتلي الـ {ce} {w:ar}
+هاتلي total {n:en} {w:ar?}
+شوفلي الـ {ce} {w:ar} كام
+شوفلي {n:en} كام {w:ar}
+وريني الـ expenses {w:ar}
+وريني spending الـ {ce} {w:ar}
+الـ spending {w:ar} كام؟
+الـ spending في {n:en} {w:ar?}
+الـ spending بتاعي على الـ {ce} {w:ar?}
+الـ payments لـ {n:en} {w:ar?}
+الـ {ce} مكلفاني كام {w:ar?}؟
+الـ {ce} أخدت مني كام {w:ar}؟
+الـ {ce} بتاعة {W:ar} كام؟
+صرفت قد إيه على الـ {ce} {w:ar}؟
+صرفت قد إيه {w:en}؟
+دفعت قد إيه لـ {n:en} {w:ar?}؟
+اشتريت {ce} بكام {w:ar}؟
+spent كام على الـ {ce} {w:ar?}؟
+spent كام في {n:en} {w:ar?}؟
+paid كام لـ {p:en} {w:ar?}؟
+total كام على {c:ar} {w:ar}؟
+what's my spending على الـ {ce} {w:ar}؟
+how much أخد مني {n:en} {w:ar?}؟
+how much دفعت على الـ {ce} {w:ar}؟
+how much was الـ {ce} {w:ar}؟
+طيب والـ {ce} {w:ar}؟
+طب و {n:en}؟
+[received]
+الـ salary {w:ar} كام؟
+الـ salary جالي كام {w:en}؟
+الـ money اللي دخلت {w:ar} كام؟
+الـ transfers اللي جاتلي {w:ar}
+الـ transfers اللي جاتلي من {p:en} {w:ar?}
+الـ total income {w:ar}
+كام received {w:ar}؟
+كام جالي من {p:en} {w:ar?}؟
+received كام {w:ar}؟
+received كام من {p:en}؟
+{n:en} عملي refund بكام {w:ar?}؟
+مرتبي كام {w:en}؟
+وريني الـ income {w:ar}
+حد عملي transfer {w:ar}؟
+[compare]
+الـ spending زاد ولا قل عن {B:ar}؟
+الـ {ce} أكتر ولا أقل من {B:ar}؟
+الـ {ce} زادت عن {B:en}؟
+الـ {ce} {A:ar} أكتر ولا {B:ar}؟
+الفرق في الـ {ce} بين {A:ar} و{B:ar}
+قارن {A:en} بـ {B:en}
+قارن {n:en} {A:ar} ب{B:ar}
+قارنلي الـ {ce} بين {A:en} و {B:en}
+صرفت {A:en} أكتر ولا {B:en}؟
+{A:ar} compared to {B:ar}
+{A:en} مقارنة بـ {B:en}
+{A:ar} versus {B:ar} في الـ {ce}
+عايز compare بين {A:ar} و{B:ar}
+am I spending أقل من {B:ar}؟
+is my spending أعلى من {B:ar}؟
+[by_category]
+breakdown {w:ar?}
+breakdown مصاريفي {w:ar?}
+breakdown للـ spending {w:ar?}
+هاتلي breakdown {w:ar?}
+هاتلي الـ categories {w:ar?}
+وريني الـ top categories {w:ar?}
+الـ biggest category {w:ar?}
+إيه الـ biggest category {w:ar?}؟
+إيه الـ categories اللي بصرف عليها {w:ar?}؟
+أعلى category {w:ar?}
+أكتر {k} categories {w:ar?}
+الـ spending متوزع إزاي {w:ar?}؟
+بصرف على إيه most {w:ar?}؟
+summary بتاع {W:ar}
+عايز summary {w:ar?}
+الـ report بتاع {W:ar}
+فين الـ money راحت {w:ar}؟
+فلوسي went فين {w:ar}؟
+مصاريفي per category {w:ar?}
+what do I spend على most؟
+[biggest]
+biggest transaction {w:ar?}
+biggest expense {w:ar?}
+الـ biggest payment {w:ar?}
+الـ biggest payment لـ {n:en} {w:ar?}
+الـ biggest {ce} payment {w:ar?}
+الـ highest payment {w:ar?}
+الـ top payments {w:ar?}
+top {k} transactions {w:ar?}
+top {k} purchases {w:ar?}
+أعلى expense {w:ar?}
+أعلى transaction {w:ar?}
+أغلى item اشتريته {w:ar?}
+أغلى purchase من {shop:en} {w:ar?}
+أغلى ride مع {ride:en} {w:ar?}
+أكبر purchase {w:ar?}
+أكبر transfer لـ {p:en} {w:ar?}
+أكبر {k} payments {w:ar?}
+وريني الـ top expenses {w:ar?}
+[balances]
+balance
+الـ balance
+الـ balance دلوقتي
+الـ balance الحالي كام
+الـ current balance كام؟
+الـ total اللي معايا كام؟
+الـ savings كام؟
+الـ cash كام؟
+cash معايا كام دلوقتي؟
+عايز أعرف الـ balance
+قولي الـ balance
+شوفلي الـ balance
+check الـ balance
+رصيد الـ bank account كام؟
+رصيد الـ accounts
+كام balance؟
+كام في الـ Vodafone Cash؟
+عندي money كام؟
+[none]
+هل عندي budget لـ {xe}؟
+أشتري {xe} ولا أستنى الـ sale؟
+الـ price بتاع {xe} كام؟
+هصرف كام على الـ {ce} {f:en}؟
+expected spending الشهر الجاي كام؟
+الـ daily average كام؟
+average الـ {ce} في الشهر كام؟
+كام مرة دفعت {ce} {w:ar}؟
+كام ride مع {ride:en} {w:ar}؟
+الـ number of transactions {w:ar}
+الـ budget فاضل فيه كام؟
+set budget للـ {ce}
+الـ gold بكام النهارده؟
+{m} dollar بكام جنيه؟
+الـ rent due إمتى؟
+الـ bill الجاية إمتى؟
+{pe} عليه كام ليا؟
+log {m} في {n:en}
+add transaction {m} في {n:en}
+سجل {m} {ce}
+send {m} لـ {p:en}
+undo آخر عملية
+edit آخر transaction
+export الـ data
+stop الـ {sub:en}
+نبهني لو عديت الـ limit
+الـ balance كان كام في {d:en}؟
+صرفت كام between {d:en} و {d:en}؟
+صرفت كام from my Visa {w:ar}؟
+صرفت كام online {w:ar}؟
+الـ smallest transaction {w:ar}
+أكتر day صرفت فيه {w:ar}
+tips أوفر بيها؟
+الـ certificates أحسن ولا الـ gold؟
+هو الـ spending بتاعي too much؟
+why الـ {ce} عالي {w:ar}؟
+last time روحت {n:en} إمتى؟
+{n:en} عندهم sale؟
+الـ dark mode فين؟
+الـ update إمتى؟
+good morning يا باشا
+ok تمام
+انت AI؟

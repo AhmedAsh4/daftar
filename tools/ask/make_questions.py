@@ -1,28 +1,31 @@
 """python make_questions.py: writes questions/train.jsonl and questions/validation.jsonl from patterns/ and words.py.
 
 Every question is invented. Each pattern goes to one side only, so validation measures wordings the model hasn't seen.
-Questions equal or close to one of the 100 in questions/test.jsonl are left out.
+Questions equal or close to one in questions/test.jsonl or questions/final.jsonl are left out.
 """
 import json
 import random
 import re
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
+from multiprocessing import Pool
 from pathlib import Path
 
+import latin
 import words
 from form import FIELDS, meaning, names_in, plain, read, shown, write
 
 HERE = Path(__file__).parent
-SIZE = {"train": 6000, "validation": 600}
-LANGUAGES = {"ar": .42, "en": .25, "mixed": .18, "franco": .15}
-KINDS = {"spent": .40, "received": .08, "compare": .12, "by_category": .09, "biggest": .10, "balances": .05, "none": .16}
+SIZE = {"train": 14000, "validation": 1200}
+LANGUAGES = {"ar": .38, "en": .22, "mixed": .16, "franco": .24}
+KINDS = {"spent": .36, "received": .08, "compare": .12, "by_category": .10, "biggest": .10, "balances": .06, "none": .18}
 VALIDATION_PATTERNS = .12
-MOST_PER_PATTERN = 14
+MOST_PER_PATTERN = 8
 TOO_CLOSE = .85
-# In the 100 questions, so never here: names as whole words, and wordings that would give the test away.
+# In the test questions, so never here: names as whole words, and wordings that would give the test away.
 TEST_ONLY = ("yango|hardees|oscar|zooba|sephora|anghami|homzmart|pull&bear|hazem|dina|shaimaa|يانجو|هارديز|اوسكار|زوبا|انغامي|"
-             "شيماء|حازم|طار|اتبخرت|وزعلي|اتقل|سحبت|واخد|بتخلص|damage|blown|takeaways|pricier|priciest|wasting|eats|raye7a|a8la")
+             "شيماء|حازم|adidas|nike|burger king|dominos|samsung|nada|sherif|tamer|rania|tailor|plants|el tarzy|اديداس|نايكي|برجر كينج|دومينوز|"
+             "ندي|شريف|تامر|رانيا|خالتي|ترزي|الترزي|الجنايني|صيانه العربيه|وقف عليا|وقفت عليا|فصصلي|خريطه|مسرف|وجعت|draining|sitting|fork|طار|اتبخرت|وزعلي|اتقل|سحبت|واخد|بتخلص|damage|blown|takeaways|pricier|priciest|wasting|eats|raye7a|a8la")
 TEST_ONLY = re.compile(rf"(?<!\w)(?:{TEST_ONLY})(?!\w)")
 SLOT = re.compile(r"\{(\w+?)(?::(ar|en|franco))?(\?)?(?::(ar|en|franco))?\}")
 
@@ -44,14 +47,21 @@ WEIGHT = {"Eating out": 4, "Groceries": 3, "Transport": 3, "Bills": 3, "Shopping
 
 
 def patterns():
+    """Every pattern as language, kind, name, words, and what it already says. The words are a list of choices for Arabic
+    patterns turned into Franco, which keep the name of the pattern they come from."""
+    seen = set()
     for language in LANGUAGES:
         kind = None
         for line in (HERE / "patterns" / f"{language}.txt").read_text("utf-8").splitlines():
             if re.fullmatch(r"\[\w+\]", line):
                 kind = line[1:-1]
-            elif line and not line.startswith("#"):
+            elif line and not line.startswith("#") and (language, line) not in seen:
+                seen.add((language, line))
                 text, _, says = line.partition(" | ")
-                yield language, kind, text, dict([says.split("=")] if says else [])
+                says = dict([says.split("=")] if says else [])
+                yield language, kind, text, text, says
+                if language == "ar" and (choices := latin.turned(text)):
+                    yield "franco", kind, text, choices, says
 
 
 def category(pick, language, only=None):
@@ -165,7 +175,9 @@ def pair(pick, language, alone):
 
 
 def fill(pick, language, kind, text, says):
-    """One question from a pattern with its form, or None when the words don't fit together."""
+    """One question from a pattern with its form."""
+    if not isinstance(text, str):
+        text = " ".join(pick.choice(choices) for choices in text)
     form = {"kind": kind, **says}
     home = "ar" if language == "mixed" else language
     if "{A" in text or "{B" in text:
@@ -180,7 +192,7 @@ def fill(pick, language, kind, text, says):
         speaks = match[2] or match[4] or home
         choose = lambda table: pick.choice(table[speaks].split("|"))
         if slot in ("c", "cf", "cm", "ce"):
-            said, means = category(pick, "bare" if slot == "ce" else speaks, {"cf": False, "cm": True}.get(slot))
+            said, means = category(pick, "bare" if slot == "ce" else speaks, {"cf": False, "cm": True}.get(slot) if speaks == "ar" else None)
             form["category"] = means
             return said
         if slot in ("w", "W"):
@@ -195,7 +207,7 @@ def fill(pick, language, kind, text, says):
             return said
         if slot in ("t", "te", "tm"):
             options = T_BARE.split("|") if slot == "te" else words.THINGS[speaks].split("|")
-            said = name = pick.choice([o for o in options if slot != "tm" or o in words.MASCULINE])
+            said = name = pick.choice([o for o in options if slot != "tm" or speaks != "ar" or o in words.MASCULINE])
             return said
         if slot in ("p", "pm", "pf", "pe"):
             options = words.PEOPLE["en" if slot == "pe" else speaks].split("|")
@@ -257,6 +269,8 @@ def roughen(pick, question, language, kept):
             question = re.sub(r"ي(?=\s|؟|$)", "ى", question)
     if language == "franco":
         question = swap(question, FRANCO, .45)
+        fixed = set(kept.split()) | {name for names in (words.MONTHS["en"], words.MONTHS["franco"]) for name in names}
+        question = " ".join(word if word in fixed or pick.random() > .12 else latin.more_spellings(pick, word) for word in question.split(" "))
         if pick.random() < .15:
             question = question.capitalize()
     if language == "en" and pick.random() < .4:
@@ -270,6 +284,23 @@ def roughen(pick, question, language, kept):
             at = pick.randrange(spot.start() + 1, spot.end() - 2)
             swapped = pick.random() < .5
             question = question[:at] + (question[at + 1] + question[at] if swapped else "") + question[at + 1 + swapped:]
+    return question
+
+
+AROUND = {  # said before or after a question without changing it
+    "ar": ("بقولك إيه|لو سمحت|معلش|يا ريت تقولي|بسرعة كده|يا معلم|طيب|من فضلك|يا دفتر|قولي", "لو سمحت|من فضلك|بسرعة|يا ريت|معلش"),
+    "en": ("hey|hi|please|ok so|quick question|um|just wondering|Daftar", "please|thanks|roughly|if you can|again"),
+    "mixed": ("بقولك|please|لو سمحت|hey|ok", "please|لو سمحت|thanks"),
+    "franco": ("ba2olak eh|law sama7t|please|ma3lesh|tayeb|ya daftar|boss", "law sama7t|please|besor3a|ma3lesh"),
+}
+
+
+def around(pick, question, language):
+    before, after = (part.split("|") for part in AROUND[language])
+    if len(question.split()) > 2 and pick.random() < .07:
+        question = f"{pick.choice(before)}{pick.choice([' ', '، ' if language == 'ar' else ', '])}{question}"
+    if len(question.split()) > 2 and pick.random() < .04:
+        question = f"{question.rstrip('?؟')} {pick.choice(after)}"
     return question
 
 
@@ -287,32 +318,41 @@ def closest(question, others):
     return best
 
 
+TEST = [plain(json.loads(line)["question"]) for name in ("test", "final")
+        for line in (HERE / f"questions/{name}.jsonl").read_text("utf-8").splitlines()]
+
+
+def closest_test(question):
+    return closest(plain(question), TEST)
+
+
 def main():
-    pick = random.Random(29)
-    test = [plain(json.loads(line)["question"]) for line in (HERE / "questions/test.jsonl").read_text("utf-8").splitlines()]
-    groups = defaultdict(list)
+    pick = random.Random(30)
+    groups, sides = defaultdict(list), {"train": defaultdict(list), "validation": defaultdict(list)}
+    side_of = {}
     for entry in patterns():
         groups[entry[0], entry[1]].append(entry)
-    sides = {"train": defaultdict(list), "validation": defaultdict(list)}
-    for key, entries in groups.items():
+    for (language, kind), entries in groups.items():
         pick.shuffle(entries)
-        cut = max(2, round(len(entries) * VALIDATION_PATTERNS))
-        sides["validation"][key], sides["train"][key] = entries[:cut], entries[cut:]
+        own = [entry for entry in entries if isinstance(entry[3], str)]
+        for place, entry in enumerate(own):
+            side_of[language, entry[2]] = "validation" if place < max(2, len(own) * VALIDATION_PATTERNS) else "train"
+        for entry in entries:  # a pattern turned into Franco stays on the side of the Arabic one
+            side = side_of[language if isinstance(entry[3], str) else "ar", entry[2]]
+            sides[side][language, kind].append(entry)
 
     known, dropped, spread = {}, Counter(), []
     for side, total in SIZE.items():
-        rows = []
+        made = {}
         for (language, kind), entries in sides[side].items():
-            wanted, used, tries = round(total * LANGUAGES[language] * KINDS[kind]), Counter(), 0
-            wanted = min(wanted, MOST_PER_PATTERN * len(entries))
-            got = 0
-            while got < wanted and tries < wanted * 40:
-                entry = entries[tries % len(entries)]
+            wanted, used, tries, rows = round(total * LANGUAGES[language] * KINDS[kind]), Counter(), 0, []
+            while len(rows) < wanted * 1.05 + 3 and tries < len(entries) * MOST_PER_PATTERN * 4:
+                _, _, name, text, says = entry = entries[tries % len(entries)]
                 tries += 1
-                if used[entry[2]] >= MOST_PER_PATTERN:
+                if used[name] >= MOST_PER_PATTERN:
                     continue
-                question, form = fill(pick, *entry)
-                question = shown(roughen(pick, question, language, form.get("name", "")))
+                question, form = fill(pick, language, kind, text, says)
+                question = shown(around(pick, roughen(pick, question, language, form.get("name", "")), language))
                 key = plain(question)
                 if "name" in form:
                     form["name"] = name_as_written(question, form["name"])
@@ -325,24 +365,33 @@ def main():
                 if TEST_ONLY.search(key):
                     dropped["test only words"] += 1
                     continue
-                close = closest(key, test)
-                if close >= TOO_CLOSE:
-                    dropped["close to a test question"] += 1
-                    continue
                 assert read(write(form)) == form, (question, form)
                 known[key] = meaning(form)
-                spread.append(close)
-                used[entry[2]] += 1
-                got += 1
-                rows.append({"question": question, "language": language, "form": form, "pattern": entry[2]})
-        pick.shuffle(rows)
+                used[name] += 1
+                rows.append({"question": question, "language": language, "form": form, "pattern": name})
+            made[language, kind] = wanted, rows
+        with Pool() as pool:
+            close = iter(pool.map(closest_test, [row["question"] for _, rows in made.values() for row in rows], 64))
+        kept = []
+        for wanted, rows in made.values():
+            rows = [row for row in rows if keep(next(close), spread, dropped)]
+            kept += rows[:wanted]
+        pick.shuffle(kept)
         with open(HERE / f"questions/{side}.jsonl", "w", encoding="utf-8", newline="\n") as file:
-            file.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
-        print(side, len(rows), "questions from", len({(r["language"], r["pattern"]) for r in rows}), "patterns")
-        print("  ", dict(Counter(r["language"] for r in rows)), dict(Counter(r["form"]["kind"] for r in rows)))
+            file.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in kept)
+        print(side, len(kept), "questions from", len({(r["language"], r["pattern"]) for r in kept}), "patterns")
+        print("  ", dict(Counter(r["language"] for r in kept)), dict(Counter(r["form"]["kind"] for r in kept)))
     spread.sort()
     print("left out:", dict(dropped))
     print("closest test question, 0 to 1: half below", round(spread[len(spread) // 2], 2), "- 9 in 10 below", round(spread[len(spread) * 9 // 10], 2), "- most", round(spread[-1], 2))
+
+
+def keep(close, spread, dropped):
+    if close >= TOO_CLOSE:
+        dropped["close to a test question"] += 1
+        return False
+    spread.append(close)
+    return True
 
 
 if __name__ == "__main__":

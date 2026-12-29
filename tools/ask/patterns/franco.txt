@@ -240,3 +240,293 @@ el sa3a kam?
 el app msh sha8al
 a8ayar el password ezay
 hahaha
+# Added after the first training run. Many more come from ar.txt, word by word, through latin.py.
+[spent]
+sarf {W} kam?
+el sarf {w} kam
+kam el sarf 3ala {c} {w}
+dafe3 kam fe {n} {w}
+dafe3 kam {w}?
+{c} {w} kano bekam?
+{c} {w} b kam
+{n} {w} bkam?
+{n} khasam menny kam {w?}
+{w} dafa3t kam
+{w} kolo saraft kam?
+{w} {c} kam
+fe {n} saraft kam {w?}?
+le {p} ba3at kam {w}
+ba3att le {p} kam {w?}
+ana ba3at kam le {p} {w}?
+ana dafe3 kam 3ala {t} {w}
+ana saref ad eh {w}
+ad eh saraft 3ala {c} {w}
+ad eh ra7 3ala {c} {w?}
+el feloos elly ra7et 3ala {c} {w} kam
+el feloos elly saraftaha {w}
+koll masareefy {w}
+koll masareef {c} {W}
+hatly masareef {W}
+hatly el total bta3 {c} {w}
+hatly total {n} {w?}
+shofly saraft kam {w}
+shofly {c} {w} bekam
+olly {n} {w} kam
+olly dafa3t kam le {p} {w?}
+3ayez total {W}
+3ayez el total bta3 {n} {w?}
+msh 3aref saraft kam {w}
+msh faker dafa3t kam fe {n} {w}
+nefsy a3raf saraft kam 3ala {c} {w}
+spending {w} kam?
+spending {c} {w}
+expenses {w} kam
+total {w} kam?
+total {n} {w?}
+total masareefy {w}
+rakebt taxi bekam {w}? | category=Transport
+gebna akl bekam {w}? | category=Eating out
+et3ashena barra bekam {w}? | category=Eating out
+sha7n el mobile {w} kam | category=Phone and internet
+fatoret el kahraba {w} bekam? | category=Bills
+kashaft bekam {w}? | category=Health
+gebt adweya bekam {w}? | category=Health
+fawwelt bekam {w}? | category=Fuel
+gebt hdeya bekam {w} | category=Gifts and charity
+7agazt fondo2 bekam {w}? | category=Travel
+w {n} kam?
+w 3ala {c}?
+[received]
+el da5l {w} kam?
+el feloos elly gatly {w}
+kam da5al el 7esab {w}
+kam gali {w}
+kam gali men {p} {w?}
+koll elly gali {w}
+{w} gali kam?
+{w} 2abadt kam
+men {p} gali kam {w?}?
+{pm} 7awelly kam {w?}?
+{pf} ba3atetly kam {w?}?
+{pm} edany kam {w}
+mortaby {w} kam
+mortaby kan kam {w}
+el 2abd {w} kan kam
+el salary {w} kam
+el salary nezel kam {w}?
+7ad ba3atly feloos {w}?
+income {w} kam
+[compare]
+ana saraft aktar wala a2al men {B}?
+ana zawedt el sarf 3an {B}?
+el sarf zad 3an {B}?
+el sarf zad wala 2al 3an {B}?
+el masareef zadet wala 2allet 3an {B}?
+{c} a3la men {B}?
+{c} zadet wala 2allet 3an {B}?
+{c} {A} aktar wala {B}?
+saraft {A} a2al wala {B}
+saraft 3ala {c} a2al men {B}?
+waffart {A} aktar wala {B}
+anhy a3la {A} wala {B}?
+meen aktar {A} wala {B}
+el far2 3an {B} kam?
+kam el far2 bein {A} w {B}
+2aren masareefy be {B}
+2arenly {A} w {B}
+2arenly {c} {A} w {B}
+3ayez a2aren {A} be {B}
+e3mel mo2arna bein {A} w {B}
+mo2arna bein {A} w {B}
+mo2arna {c} {A} w {B}
+compare {c} {A} w {B}
+compare masareefy be {B}
+{A} compared to {B} fel sarf
+[by_category]
+ana basraf 3ala eh {w?}?
+ana badayya3 felosy 3ala eh?
+felosy btroo7 3ala eh {w?}
+felosy da3et fein {w}?
+fein felosy {w}?
+fein ra7et el feloos {w}
+aktar 7aga betakhod felosy {w?}
+aktar tasneef saraft 3aleih {w?}
+aktar 5 categories {w?}
+a3la category {w?}
+eh a3la category {w?}?
+eh aktar 7aga badfa3 feha {w?}?
+warini el categories {w?}
+warini el masareef bel tasneef {w?}
+warini felosy ra7et fein {w}
+breakdown {w?}
+breakdown masareefy {w?}
+breakdown {W}
+el breakdown {w}
+el sarf bel category {w?}
+2assem sarfy {w?}
+ta2seem el masareef {w?}
+molakhas masareef {W}
+summary {W}
+7allely masareefy {w?}
+kol tasneef saraft 3aleih kam {w}
+3ayez a3raf felosy betroo7 fein {w?}
+3ayez breakdown {w?}
+[biggest]
+akbar mablagh {w?}
+akbar mablagh saraftoh {w?}
+akbar mablagh fe {n} {w?}
+akbar 7aga saraft 3aleiha marra wa7da {w?}
+akbar 7aga eshtareitha {w?}
+akbar moshtarayaty {w?}
+akbar transaction {w?}
+akbar {k} 3amaleyat {w?}
+akbar {k} mabalegh {w?}
+akbar masroof 3ala {c} {w?}
+akbar fatora {w?} | category=Bills
+a3la masroof {w?}
+a3la mablagh {w?}
+a3la mablagh dafa3to {w?}
+a3la {k} masareef {w?}
+aghla 7aga {w?}
+aghla 7aga dafa3t feha {w?}
+aghla {k} 7agat eshtareitohom {w?}
+aghla akla {w?} | category=Eating out
+aghla meshwar {w?} | category=Transport
+aghla order men {food} {w?}
+eh akbar masroof {w?}?
+eh akbar mablagh dafa3to {w?}?
+eh aghla 7aga gebtaha {w?}?
+{w} aghla 7aga eshtareitha eh
+{w} akbar masroof kan eh?
+warini akbar masareefy {w?}
+warini aghla 7aga {w?}
+hatly akbar masroof {w?}
+shofly akbar mablagh {w?}
+biggest masroof {w?}
+top masareef {w?}
+[balances]
+kam ma3aya?
+kam ma3aya delwa2ty
+kam 3andy?
+kam raseedy?
+kam fadelly
+kam fadel fel 7esab
+ana ma3aya kam?
+ana 3andy kam?
+3andy kam?
+3andy kam fel 7esab?
+el raseed
+raseed
+raseedy
+raseedy fel bank kam
+raseed el cash
+raseed instapay kam
+el felos elly ma3aya kam
+el feloos elly fel bank kam?
+el 7esabat feha kam
+el 7esabat
+balance
+my balance kam
+el balance bta3y kam?
+el cash kam
+fe feloos fel 7esab?
+ma3aya cash kam
+ma3aya floos ad eh
+lessa 3andy kam fel bank?
+olly ma3aya kam
+olly raseedy
+shofly el raseed
+warini el balance
+warini 7esabaty kolaha
+3ayez a3raf raseedy
+egmaly el 7esabat kam
+magmoo3 elly ma3aya
+[none]
+a2dar ageeb {x}?
+momken ashtery {x}?
+ageeb {x} wala la2?
+ma3aya taman {x}?
+hasraf kam el esbo3 el gay?
+hayeb2a ma3aya kam bokra?
+hawaffar kam law batalt {c}?
+raseedy hayeb2a kam a5er el shahr
+basraf kam yawmeyan?
+basraf kam fel motawaset?
+el motawaset bta3 {c} kam
+average {c} kam
+kam marra eshtareit men {shop}?
+kam marra rekebt {ride} {w}?
+kam marra akalt barra {w}
+kam order men {food} {w}?
+3adad el transactions {w}
+kan 3andy kam {w}?
+raseedy {w} kan kam?
+kam kan ma3aya {w}
+saraft kam bein {d} w {d}?
+saraft kam ba3d el 3eed?
+saraft kam abl ramadan?
+saraft kam bel leil?
+saraft kam bel credit {w}?
+daf3t kam cash {w}
+daf3t kam bel visa {w}
+daf3t kam be instapay {w}
+asghar masroof {w}
+arkhas 7aga eshtareitha {w}
+aktar yom saraft feeh {w}
+el budget fadel feh kam?
+ana gowa el budget?
+e3mely budget
+e3mely budget le {c}
+el dollar b kam enaharda?
+{m} dollar b kam geneh?
+se3r el dahab
+el banzeen b kam el litr?
+taman {x} kam?
+el egar ma3ado emta?
+el 2est b kam?
+el mortab hayenzel emta?
+{pm} modyen leya b kam
+ana modyen le meen?
+sagelly {m} {c}
+sagel {m} fe {n}
+7ot {m} 3ala {c}
+ektib masroof {m}
+daf3t {m} fe {n}
+saraft {m} 3ala {c} delwa2ty
+sheel a5er masroof
+emsa7 {n}
+3addel el mablagh
+7awel {m} men el bank lel cash
+ba3at {m} le {p} delwa2ty
+otlobly {ride}
+otlobly akl men {food}
+fakkarny a7awel le {p}
+ezay a7awesh?
+ezay awaffar fe {c}?
+ana kwayes fel sarf?
+sarfy kteer wala 3ady?
+leh {c} ghalya keda?
+leh felosy bte5las besor3a?
+emta daf3t le {p}?
+eh a5er 3amaleya?
+gebt eh men {n} {w}?
+{n} fat7 le7ad emta?
+ra2am {n} kam?
+a7san mat3am fein?
+el gaw bokra eh?
+enaharda eh?
+el ahly keseb?
+hi
+ahlan
+tamam
+ok shokran
+hey ezayak
+bethazar?
+enta bot?
+btefham 3araby?
+ezay a8ayar el lo8a?
+ezay adeef 7esab?
+el app by2fel
+lol
+asdasd
+msh fahem

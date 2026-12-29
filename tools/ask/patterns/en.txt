@@ -438,3 +438,548 @@ How do I back up?
 The app isn't working
 Why is my balance wrong?
 What's 12 times 9?
+# Added after the first training run.
+[spent]
+How much did I end up spending {w}?
+How much did I end up paying {n} {w?}?
+How much have I put into {c} {w}?
+How much have we paid {n} {w?}?
+How much has {c} cost me {w?}?
+How much has {n} cost me {w?}?
+How much has {n} taken from me {w?}?
+How much has gone to {c} {w?}?
+How much has gone on {t} {w?}?
+How much of my money went to {n} {w}?
+How much of my money went on {c} {w}?
+How much am I spending on {c} {w}?
+How much am I paying for {c}?
+How much am I paying {n}?
+How much is {c} costing me {w}?
+How much is {n} costing me?
+How much is my spending {w}?
+How much was spent {w}?
+How much was spent at {n} {w?}?
+How much was my {c} bill {w}?
+How much were {c} {w}?
+How much went out {w}?
+How much went out to {p} {w?}?
+How much money have I sent {p} {w?}?
+How much did {t} cost {w?}?
+How much did {c} come to {w}?
+How much did we pay {p} {w}?
+How much total {w}?
+how much total on {c} {w?}
+how much did {n} get from me {w?}
+What did {c} cost {w?}?
+What did {n} take {w?}?
+What did we spend on {c} {w}?
+What did I pay for {t} {w?}?
+What did I pay in {c} {w}?
+What did I give {p} {w?}?
+What have I paid {n} {w?}?
+What has {n} charged {w?}?
+What has {c} cost me {w}?
+What is my total spend {w}?
+What is my total for {c} {w?}?
+What's my spend at {n} {w?}?
+What's my spend on {c} {w?}?
+What's my bill with {n} {w}?
+What were my expenses {w}?
+What were my {c} costs {w}?
+What was my total {w}?
+What was my {c} total {w}?
+What was spent on {c} {w}?
+{w}, what did I spend?
+{w}, total spending
+{w}: {c}?
+{n}, {w}
+{n}, how much {w?}?
+{c}, how much {w?}?
+{c}, total {w?}
+{c} expenses {w?}
+{c} so far
+{n} payments {w?}
+{n} so far
+Overall spending {w}
+Overall {c} spend {w}
+Spend {w}
+Spend on {c} {w?}
+Spend at {n} {w?}
+Spendings {w}
+Spending at {n} {w?}
+Spending on {t} {w?}
+Total cost of {c} {w?}
+Total cost of {t} {w?}
+Total to {p} {w?}
+Total for {n} {w?}
+Total for {c} {w?}
+Total for {W}
+Sum up {W}
+Sum up my {c} {w}
+Sum everything I spent {w}
+Count up what I paid {n} {w}
+Work out my spending {w}
+Work out what I spent on {c} {w}
+Get me my {c} spending {w}
+Get my total {w}
+Give me {c} {w}
+Give me my spending {w}
+Give me what I paid {n} {w?}
+Check how much I spent {w}
+Check my {c} spending {w}
+Find out how much went to {n} {w?}
+Look up {n} {w?}
+Look up my {c} spending {w}
+Pull up my spending {w}
+Let me see {c} {w}
+Let me see what I spent {w}
+Let me know how much I paid {p} {w}
+Please show {c} spending {w}
+I'd like my {c} total {w}
+I'd like to know what I spent {w}
+I wonder how much I spent {w}
+I forgot how much I paid {p} {w}
+I don't know how much I spent on {c} {w}
+Do you know how much I spent {w}?
+Can I see my spending {w}?
+Can I see what {n} cost me {w?}?
+Could you tell me my spending {w}?
+Did I buy anything at {n} {w}?
+Did I send {p} anything {w}?
+Did I spend anything {w}?
+Did I spend a lot {w}?
+Did we spend anything on {c} {w}?
+Have I paid {n} {w}?
+Have I spent anything on {c} {w}?
+Also {c}
+Also {n} {w?}
+ok and {c} {w}?
+now {n} {w}
+and {w}?
+How much went on nights out eating {w}? | category=Eating out
+How much did I put in the tank {w}? | category=Fuel
+What did I pay for parking {w}? | category=Transport
+What did my phone cost me {w}? | category=Phone and internet
+What did the plumber charge {w}? | category=Home
+How much did I pay the landlord {w}? | name=landlord
+[received]
+How much came into my account {w}?
+How much came from {p} {w?}?
+How much money did I make {w}?
+How much money did {p} give me {w?}?
+How much income did I have {w}?
+How much have I earned {w}?
+How much have I received {w}?
+How much have I got from {p} {w?}?
+How much did I get back from {n} {w?}?
+How much did my job pay {w}?
+How much did they pay me {w}?
+How much was I paid {w}?
+How much was transferred to me {w}?
+What did I receive {w}?
+What did I make {w}?
+What did I get from {p} {w?}?
+What have I earned {w}?
+What was my salary {w}?
+What were my earnings {w}?
+What was deposited {w}?
+What money came from {p} {w?}?
+{w}, how much did I earn?
+Earnings {w}
+Salary {w}
+Paychecks {w}
+Money that came in {w}
+Money I got {w}
+Refunds from {n} {w?}
+Transfers from {p} {w?}
+Total from {p} {w?}
+Total earned {w}
+Total deposits {w}
+Show my earnings {w}
+Show money in {w}
+Has {p} paid me {w}?
+Has {p} sent anything {w}?
+Did my salary arrive {w}?
+Did I get paid {w}?
+Did anyone send me money {w}?
+[compare]
+Am I doing worse than {B}?
+Am I spending more or less than {B}?
+Am I saving more than {B}?
+Are my {c} costs higher than {B}?
+Are my expenses up on {B}?
+Are my expenses lower than {B}?
+Have I spent less on {c} than {B}?
+Have I spent more {A} than {B}?
+Have my expenses gone up since {B}?
+Has {c} gone down since {B}?
+Is my spending lower than {B}?
+Is {A} higher than {B}?
+Is {A} better than {B}?
+Is {A} on par with {B}?
+Was {A} cheaper than {B}?
+Was {A} more expensive than {B}?
+Was {A} higher or lower than {B}?
+Did {c} cost more {A} or {B}?
+Did {c} go down compared to {B}?
+Did I pay {n} more {A} or {B}?
+Did my spending go up from {B}?
+Did my spending go down since {B}?
+Do I spend more on {c} now than {B}?
+How did {A} go compared to {B}?
+How does my spending compare with {B}?
+How does my {c} spending compare to {B}?
+How different is {A} from {B}?
+How much higher is {A} than {B}?
+How much did my spending change from {B}?
+How much more is {c} costing than {B}?
+What changed in my spending since {B}?
+What's higher, {A} or {B}?
+Which was higher, {A} or {B}?
+Which was worse, {A} or {B}?
+Which had more spending, {A} or {B}?
+Which was higher for {c}, {A} or {B}?
+When did I spend less, {A} or {B}?
+{A} or {B}, which was higher?
+{A} or {B}, which cost more?
+{A} next to {B}
+{A} minus {B}
+{A} vs {B} for {c}
+{A} vs {B} on {c}
+{c} compared to {B}
+{c} up or down from {B}?
+Spending vs {B}
+Spending compared to {B}
+Compare spending {A} vs {B}
+Compare my spending {A} and {B}
+Compare this to {B}
+Put {A} and {B} side by side
+Show me {A} against {B}
+Show {c} for {A} and {B}
+Difference from {B}
+Change in {c} from {B}
+[by_category]
+What am I spending on {w?}?
+What am I spending the most on {w?}?
+What am I paying for {w?}?
+What did my money go on {w}?
+What did my money go to {w}?
+What did I mostly spend on {w}?
+What does my spending look like {w}?
+What does my spending look like by category {w?}?
+What makes up my spending {w?}?
+What kind of things do I spend on {w?}?
+What are my biggest categories {w?}?
+What are my main expenses by category {w?}?
+What area do I spend most in {w?}?
+What's taking most of my money {w?}?
+What's my spending breakdown {w?}?
+What percentage goes to each category {w?}?
+Which categories did I spend on {w}?
+Which categories are the highest {w?}?
+Which category costs me the most {w?}?
+Which category went up the most {w}?
+Where is all my money {w?}?
+Where is my salary going {w?}?
+Where did the money go {w}?
+Where did it all go {w}?
+Where do I spend the most {w?}?
+Where do I spend my money {w?}?
+Where has my money gone {w?}?
+How did I spend my money {w}?
+How do I spend my money?
+How is {W} split up?
+How is my money split by category {w?}?
+A breakdown {w?} please
+Breakdown {w?}
+Category breakdown {w?}
+Category spending {w?}
+Categories by spending {w?}
+Distribution of my spending {w?}
+Overview of {W}
+Overview of my spending {w?}
+Report for {W}
+Spending breakdown {w?}
+Spending summary {w?}
+Spending per category {w?}
+Summary {w}
+Summarise {W}
+Summarise my spending {w?}
+Sort my categories by spending {w?}
+Show where my money went {w}
+Show a breakdown {w?}
+Show me my top {k} categories {w?}
+Show me what I spend on {w?}
+Tell me where my money goes
+List categories {w?}
+List my spending by category {w?}
+Group my expenses by category {w?}
+Break my spending into categories {w?}
+Analyse {W}
+[biggest]
+What did I pay the most for {w?}?
+What did I spend the most on in one go {w?}?
+What's the biggest thing I paid for {w?}?
+What's the biggest amount I spent {w?}?
+What's the largest amount that left my account {w?}?
+What's the priciest order from {food} {w?}?
+What's my biggest expense {w?}?
+What's my largest payment {w?}?
+What's my most expensive purchase {w?}?
+What's my highest {c} payment {w?}?
+What were my top {k} purchases {w?}?
+What were the largest payments {w}?
+What was the biggest charge {w?}?
+What was the biggest charge from {n} {w?}?
+What was the highest bill {w?}? | category=Bills
+What was the largest transfer {w?}?
+What was my most expensive {food} order {w?}?
+Which was my biggest purchase {w?}?
+Which was the most expensive thing {w?}?
+Which transaction was the biggest {w?}?
+Which transactions were the largest {w}?
+{w}, what was my biggest expense?
+Biggest amount {w?}
+Biggest charge {w?}
+Biggest charges {w?}
+Biggest single payment {w?}
+Biggest spend at {n} {w?}
+Biggest transactions {w?}
+Biggest transaction at {n} {w?}
+Biggest payments on {c} {w?}
+{k} biggest expenses {w?}
+{k} largest purchases {w?}
+{k} most expensive things {w?}
+Expensive purchases {w?}
+Highest transaction {w?}
+Highest amount {w?}
+Highest {c} expense {w?}
+Largest purchase {w?}
+Largest transaction {w?}
+Largest {c} payments {w?}
+Large payments {w?}
+Most expensive thing {w?}
+Most expensive thing from {shop} {w?}
+Most expensive trip {w?} | category=Travel
+Top purchases {w?}
+Top payments {w?}
+Top transactions {w?}
+Show the biggest transaction {w?}
+Show the most expensive purchase {w?}
+Show large transactions {w?}
+Find my biggest expense {w?}
+Find the largest payment to {n} {w?}
+List the top {k} transactions {w?}
+Rank my purchases by price {w?}
+Order {W} by amount
+Did I make any big purchases {w}?
+[balances]
+How much do I have in total?
+How much do I have left?
+How much do I have in the bank?
+How much do I have in cash?
+How much have I got?
+How much have I got in the bank?
+How much money have I got left?
+How much is my balance?
+How much is left?
+How much is left in the bank?
+How much is in each account?
+How much is in all my accounts?
+How much is on my credit card?
+How much is there in my wallet?
+What do I have?
+What do I have in my accounts?
+What do I have in cash?
+What's available in my account?
+What's my credit card balance?
+What's my current balance?
+What's my balance now?
+What's my cash balance?
+What's my net worth?
+What's the balance on my card?
+What's the total in my accounts?
+Accounts
+Account balance
+Balance now
+Balance?
+Bank balance
+Bank balance please
+Cash on hand
+Cash balance
+Money in the bank
+Money in my accounts
+Money I have
+My accounts
+My money
+Remaining balance
+Total money
+Total in all accounts
+Give me my balance
+Give me my balances
+Let me see my balance
+See my accounts
+Show balance
+Show balances
+Show me the balance of each account
+Show me what I have
+Show my wallet
+Show my cash
+Tell me how much I have
+Tell me what's in my account
+Check balance
+Is there money in my account?
+Do I still have money in the bank?
+How are my accounts?
+[none]
+Can we afford {x}?
+Can I buy {x}?
+Can I spend {m} today?
+Is {x} too expensive for me?
+Is it a good time to buy {x}?
+Do I have the money for {x}?
+How long until I can afford {x}?
+How long will my money last?
+How much should I save for {x}?
+How much should I spend on {c}?
+How much can I spend {f}?
+How much can I save {f}?
+How much do I need for {f}?
+How much is {x}?
+How much will I earn {f}?
+Will I run out of money?
+Will I be able to pay rent {f}?
+What will I spend on {c} {f}?
+What if I stop {c}?
+Estimate my expenses {f}
+What's my average monthly spending?
+What's my average {c} bill?
+What's the average I pay {n}?
+What do I usually spend on {c}?
+How much do I spend a day?
+How much do I spend per week on {c}?
+How much per day {w}?
+On average how much is {c}?
+How many payments did I make to {n} {w?}?
+How many rides did I take {w}?
+How many {c} payments {w}?
+How many days since I went to {n}?
+How frequently do I use {ride}?
+Count my transactions {w}
+What was in my account {w}?
+What was my balance before payday?
+What did I have in the bank {w}?
+How much was in my wallet {w}?
+What did I spend from {d} to {d}?
+Spending between {d} and {d}
+Spending from May to August
+Spending since {d}
+How much did I spend before Ramadan?
+How much did I spend after Eid?
+How much did I spend in the summer?
+How much did I spend in the first week of the month?
+How much did I spend in the mornings?
+How much did I spend on Fridays?
+How much did I spend with my debit card {w}?
+How much did I spend using Vodafone Cash {w}?
+How much did I spend from my savings {w}?
+How much did I pay by InstaPay {w}?
+How much {c} did I put on my credit card {w}?
+What was my cheapest purchase {w}?
+What's my smallest expense {w}?
+Lowest category {w}
+What day did I spend the most {w}?
+Which month did I spend the most?
+Which day of the week do I spend most?
+Am I on budget?
+Am I within budget {w?}?
+How much budget is left?
+Remaining {c} budget
+Create a {c} budget of {m}
+Lower my {c} budget to {m}
+What's the exchange rate today?
+Convert {m} dollars to pounds
+How much is a kilo of chicken?
+How much is a metro ticket?
+How much does {sub} cost per month?
+What's {n} selling?
+When do I get paid?
+When will my salary come?
+When does {sub} renew?
+When's the electricity bill due?
+How many installments are left?
+How much is my installment?
+Did {p} pay me back yet?
+Who do I owe?
+Lend {p} {m}
+I paid {m} at {n}
+I spent {m} on {c}
+I got {m} from {p}
+Spent {m} at {n} today
+{m} for {c}
+Enter {m} for {c}
+New expense {m} {n}
+Note that {p} gave me {m}
+Remove the last expense
+Delete {n}
+Edit the last payment to {m}
+Move {n} to another category
+Mark that as a refund
+Move {m} from bank to cash
+Pay my electricity bill
+Pay {p} {m}
+Order from {food}
+Book me a {ride}
+Top up my phone with {m}
+Stop my {sub}
+Alert me when I spend over {m}
+Remind me to pay {p}
+Set a reminder for the bill
+What's the best way to save?
+What should I cut?
+How do I spend less on {c}?
+Should I put my money in a certificate?
+Is gold better than dollars?
+Which bank is best?
+Which is better, {n} or {food}?
+Am I bad with money?
+Is my {c} spending too high?
+Why is my spending so high {w}?
+Why did {n} charge me {m}?
+What is this charge?
+What was that transaction?
+When was my last payment to {n}?
+When did I buy {x}?
+What was my last purchase?
+Where did I eat {w}?
+Is {n} good?
+Does {n} have a sale?
+What are {n}'s opening hours?
+Best restaurant near me
+Will it rain tomorrow?
+What day is it?
+How old are you?
+Are you a robot?
+Do you speak Arabic?
+Where is my data stored?
+good morning
+hey
+bye
+cool
+never mind
+yes
+no
+lol
+???
+blah blah
+help
+Tell me about yourself
+Write an email to {p}
+Who is the president?
+What is {m} plus {m}?
+How do I add an account?
+How do I change the language?
+How do I delete my account?
+Turn on dark mode
+Import my Excel file
+The app crashed

@@ -1,0 +1,248 @@
+{"question": "مصروفات الشهر ده وصلت لفين؟", "language": "ar", "form": {"kind": "spent", "when": "this month"}}
+{"question": "هو البنزين أكل مني كام الشهر اللي فات؟", "language": "ar", "form": {"kind": "spent", "category": "Fuel", "when": "last month"}}
+{"question": "الشاورما والكشري كلفوني كام الأسبوع ده؟", "language": "ar", "form": {"kind": "spent", "category": "Eating out", "when": "this week"}}
+{"question": "دافع كام للترزي السنة دي؟", "language": "ar", "form": {"kind": "spent", "name": "ترزي", "when": "this year"}}
+{"question": "برجر كينج سحب مني كام في نوفمبر؟", "language": "ar", "form": {"kind": "spent", "name": "برجر كينج", "when": "november"}}
+{"question": "اللي صرفته امبارح كان كام؟", "language": "ar", "form": {"kind": "spent", "when": "yesterday"}}
+{"question": "عايز رقم مصاريف الأسبوع اللي فات", "language": "ar", "form": {"kind": "spent", "when": "last week"}}
+{"question": "كام راحوا على الدوا السنة دي؟", "language": "ar", "form": {"kind": "spent", "category": "Health", "when": "this year"}}
+{"question": "الفلوس اللي اتبعتت لندى الشهر ده كام؟", "language": "ar", "form": {"kind": "spent", "name": "ندى", "when": "this month"}}
+{"question": "اشتريت بكام من أديداس السنة اللي فاتت؟", "language": "ar", "form": {"kind": "spent", "name": "أديداس", "when": "last year"}}
+{"question": "يوم الجمعة اللي فات صرفت قد ايه؟", "language": "ar", "form": {"kind": "spent", "when": "friday"}}
+{"question": "النت والموبايل في شهر ١٠ كانوا بكام؟", "language": "ar", "form": {"kind": "spent", "category": "Phone and internet", "when": "october"}}
+{"question": "ممكن تجمعلي اللي راح على السوبر ماركت آخر أسبوعين؟", "language": "ar", "form": {"kind": "spent", "category": "Groceries", "when": "last 2 weeks"}}
+{"question": "فاتورة الكهربا الشهر اللي فات جت بكام؟", "language": "ar", "form": {"kind": "spent", "category": "Bills", "when": "last month"}}
+{"question": "من أول يناير وأنا دافع إيجار كام؟", "language": "ar", "form": {"kind": "spent", "category": "Home", "when": "this year"}}
+{"question": "العيادات والتحاليل كلفوني كام في 2025؟", "language": "ar", "form": {"kind": "spent", "category": "Health", "when": "2025"}}
+{"question": "صرفت في المصيف كام في أغسطس؟", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "august"}}
+{"question": "الولاد كلفوني كام مدارس في سبتمبر؟", "language": "ar", "form": {"kind": "spent", "category": "Education", "when": "september"}}
+{"question": "كام جنيه طلعوا مني النهارده؟", "language": "ar", "form": {"kind": "spent", "when": "today"}}
+{"question": "دومينوز بس خد كام من أول الشهر؟", "language": "ar", "form": {"kind": "spent", "name": "دومينوز", "when": "this month"}}
+{"question": "القهوة اللي بره خدت كام من فلوسي الشهر ده؟", "language": "ar", "form": {"kind": "spent", "category": "Eating out", "when": "this month"}}
+{"question": "جزم وشنط بكام السنة اللي فاتت؟", "language": "ar", "form": {"kind": "spent", "category": "Shopping", "when": "last year"}}
+{"question": "الزكاة والصدقات اللي طلعتها السنة دي كام؟", "language": "ar", "form": {"kind": "spent", "category": "Gifts and charity", "when": "this year"}}
+{"question": "كام دفعت للسباك أول امبارح؟", "language": "ar", "form": {"kind": "spent", "category": "Home", "when": "2 days ago"}}
+{"question": "مصاريف البنك نفسه خدت كام في آخر ست شهور؟", "language": "ar", "form": {"kind": "spent", "category": "Bank fees", "when": "last 6 months"}}
+{"question": "إجمالي اللي خرج مني في 2024", "language": "ar", "form": {"kind": "spent", "when": "2024"}}
+{"question": "قولي بس أنا صرفت كام وخلاص", "language": "ar", "form": {"kind": "spent"}}
+{"question": "شريف خد مني كام لحد دلوقتي السنة دي؟", "language": "ar", "form": {"kind": "spent", "name": "شريف", "when": "this year"}}
+{"question": "المواصلات لوحدها بكام الأسبوع اللي فات", "language": "ar", "form": {"kind": "spent", "category": "Transport", "when": "last week"}}
+{"question": "التاكسي امبارح وقف عليا بكام؟", "language": "ar", "form": {"kind": "spent", "category": "Transport", "when": "yesterday"}}
+{"question": "هدوم الولاد وقفت عليا بكام في ديسمبر؟", "language": "ar", "form": {"kind": "spent", "category": "Shopping", "when": "december"}}
+{"question": "نايكي السنة دي كام؟", "language": "ar", "form": {"kind": "spent", "name": "نايكي", "when": "this year"}}
+{"question": "السينما والخروج كلفونا كام في يوليو؟", "language": "ar", "form": {"kind": "spent", "category": "Entertainment", "when": "july"}}
+{"question": "الاشتراكات بتاعة التطبيقات خصمت كام الشهر اللي فات؟", "language": "ar", "form": {"kind": "spent", "category": "Subscriptions", "when": "last month"}}
+{"question": "أنا صارف كام على الفسح من أول السنة؟", "language": "ar", "form": {"kind": "spent", "category": "Entertainment", "when": "this year"}}
+{"question": "كام دخل جيب البقال الشهر ده؟", "language": "ar", "form": {"kind": "spent", "category": "Groceries", "when": "this month"}}
+{"question": "حاسبني على شهر مارس صرفت كام", "language": "ar", "form": {"kind": "spent", "when": "march"}}
+{"question": "وديت كام في صيانة العربية الشهر اللي فات؟", "language": "ar", "form": {"kind": "spent", "name": "صيانة العربية", "when": "last month"}}
+{"question": "دفعت لخالتي كام من ساعة ما سجلت؟", "language": "ar", "form": {"kind": "spent", "name": "خالتي", "when": "all time"}}
+{"question": "٥ ديسمبر صرفت فيه كام؟", "language": "ar", "form": {"kind": "spent", "when": "5 december"}}
+{"question": "الخضار واللحمة صرفت فيهم كام آخر ٣٠ يوم؟", "language": "ar", "form": {"kind": "spent", "category": "Groceries", "when": "last 30 days"}}
+{"question": "كشف دكتور العيون كان بكام؟", "language": "ar", "form": {"kind": "spent", "category": "Health"}}
+{"question": "التكييف والعفش بكام السنة اللي فاتت؟", "language": "ar", "form": {"kind": "spent", "category": "Home", "when": "last year"}}
+{"question": "الجنايني أخد كام مني السنة دي؟", "language": "ar", "form": {"kind": "spent", "name": "الجنايني", "when": "this year"}}
+{"question": "دفعت كام فوايد وعمولات للبنك السنة دي؟", "language": "ar", "form": {"kind": "spent", "category": "Bank fees", "when": "this year"}}
+{"question": "تذاكر الطيارة وقفت عليا بكام في يونيو ٢٠٢٥؟", "language": "ar", "form": {"kind": "spent", "category": "Travel", "when": "june 2025"}}
+{"question": "المصروف بتاع الأسبوع ده كام لحد النهارده", "language": "ar", "form": {"kind": "spent", "when": "this week"}}
+{"question": "طب وبرجر كينج؟", "language": "ar", "form": {"kind": "spent", "name": "برجر كينج"}}
+{"question": "إيه اللي نزل في حسابي الشهر اللي فات؟", "language": "ar", "form": {"kind": "received", "when": "last month"}}
+{"question": "المرتب بتاع نوفمبر كان كام؟", "language": "ar", "form": {"kind": "received", "when": "november"}}
+{"question": "تامر رجعلي كام من الفلوس؟", "language": "ar", "form": {"kind": "received", "name": "تامر"}}
+{"question": "كل اللي كسبته السنة دي كام؟", "language": "ar", "form": {"kind": "received", "when": "this year"}}
+{"question": "فيه فلوس دخلتلي النهارده؟", "language": "ar", "form": {"kind": "received", "when": "today"}}
+{"question": "رانيا بعتتلي كام الأسبوع ده؟", "language": "ar", "form": {"kind": "received", "name": "رانيا", "when": "this week"}}
+{"question": "مجموع قبضي آخر تلات شهور", "language": "ar", "form": {"kind": "received", "when": "last 3 months"}}
+{"question": "اتبعتلي كام يوم الاتنين؟", "language": "ar", "form": {"kind": "received", "when": "monday"}}
+{"question": "أنا مسرف الشهر ده عن اللي فات؟", "language": "ar", "form": {"kind": "compare", "when": "this month", "than": "last month"}}
+{"question": "الشهر ده ماشي أحسن من الشهر اللي فات؟", "language": "ar", "form": {"kind": "compare", "when": "this month", "than": "last month"}}
+{"question": "صرف أكتوبر كان أعلى ولا سبتمبر؟", "language": "ar", "form": {"kind": "compare", "when": "october", "than": "september"}}
+{"question": "بدفع مواصلات أكتر من السنة اللي فاتت؟", "language": "ar", "form": {"kind": "compare", "category": "Transport", "when": "this year", "than": "last year"}}
+{"question": "فاتورة الغاز زادت قد إيه عن شهر ٩؟", "language": "ar", "form": {"kind": "compare", "category": "Bills", "when": "this month", "than": "september"}}
+{"question": "الأكل من بره قل عن الأسبوع اللي فات؟", "language": "ar", "form": {"kind": "compare", "category": "Eating out", "when": "this week", "than": "last week"}}
+{"question": "2025 ولا 2026 دفعت فيها أكتر؟", "language": "ar", "form": {"kind": "compare", "when": "2025", "than": "2026"}}
+{"question": "الفرق في البقالة بين يوليو وأغسطس؟", "language": "ar", "form": {"kind": "compare", "category": "Groceries", "when": "july", "than": "august"}}
+{"question": "هو أنا وفرت ولا زودت عن الشهر اللي فات؟", "language": "ar", "form": {"kind": "compare", "when": "this month", "than": "last month"}}
+{"question": "السنة دي كلفتني أكتر من اللي قبلها؟", "language": "ar", "form": {"kind": "compare", "when": "this year", "than": "last year"}}
+{"question": "امبارح صرفت أكتر ولا النهارده؟", "language": "ar", "form": {"kind": "compare", "when": "yesterday", "than": "today"}}
+{"question": "الدكاترة السنة دي أغلى ولا السنة اللي فاتت؟", "language": "ar", "form": {"kind": "compare", "category": "Health", "when": "this year", "than": "last year"}}
+{"question": "حطلي نوفمبر جنب ديسمبر في الهدوم", "language": "ar", "form": {"kind": "compare", "category": "Shopping", "when": "november", "than": "december"}}
+{"question": "الشهر ده الفلوس خلصت على إيه؟", "language": "ar", "form": {"kind": "by_category", "when": "this month"}}
+{"question": "إيه أكتر باب بصرف فيه؟", "language": "ar", "form": {"kind": "by_category"}}
+{"question": "وريني كل نوع صرف خد كام السنة دي", "language": "ar", "form": {"kind": "by_category", "when": "this year"}}
+{"question": "المصاريف متقسمة على إيه الأسبوع ده؟", "language": "ar", "form": {"kind": "by_category", "when": "this week"}}
+{"question": "المرتب بيخلص على إيه؟", "language": "ar", "form": {"kind": "by_category"}}
+{"question": "إيه أكتر تلات حاجات بصرف عليهم؟", "language": "ar", "form": {"kind": "by_category"}}
+{"question": "فصصلي مصاريف أغسطس", "language": "ar", "form": {"kind": "by_category", "when": "august"}}
+{"question": "خريطة مصاريفي السنة اللي فاتت", "language": "ar", "form": {"kind": "by_category", "when": "last year"}}
+{"question": "إيه أغلى دفعة عملتها في ديسمبر؟", "language": "ar", "form": {"kind": "biggest", "when": "december"}}
+{"question": "أكتر مبلغ دفعته في ضربة واحدة كان كام؟", "language": "ar", "form": {"kind": "biggest"}}
+{"question": "إيه أكبر تلات مصاريف في الشهر اللي فات؟", "language": "ar", "form": {"kind": "biggest", "when": "last month"}}
+{"question": "أغلى حاجة اشتريتها من أديداس", "language": "ar", "form": {"kind": "biggest", "name": "أديداس"}}
+{"question": "أغلى أوبر ركبته السنة دي؟", "language": "ar", "form": {"kind": "biggest", "name": "أوبر", "when": "this year"}}
+{"question": "أكبر فلوس بعتها لشريف كانت كام؟", "language": "ar", "form": {"kind": "biggest", "name": "شريف"}}
+{"question": "إيه الحاجة اللي وجعت جيبي الشهر ده؟", "language": "ar", "form": {"kind": "biggest", "when": "this month"}}
+{"question": "أغلى كشف دفعته السنة اللي فاتت", "language": "ar", "form": {"kind": "biggest", "category": "Health", "when": "last year"}}
+{"question": "المصاريف التقيلة في نوفمبر", "language": "ar", "form": {"kind": "biggest", "when": "november"}}
+{"question": "معايا كام في المجموع؟", "language": "ar", "form": {"kind": "balances"}}
+{"question": "حسابي في البنك فيه كام دلوقتي؟", "language": "ar", "form": {"kind": "balances"}}
+{"question": "لسه فاضل كام في المحفظة؟", "language": "ar", "form": {"kind": "balances"}}
+{"question": "كام باقي في الحساب؟", "language": "ar", "form": {"kind": "balances"}}
+{"question": "وريني اللي متبقي معايا", "language": "ar", "form": {"kind": "balances"}}
+{"question": "رصيدي وصل كام؟", "language": "ar", "form": {"kind": "balances"}}
+{"question": "إيه الموقف في الحسابات؟", "language": "ar", "form": {"kind": "balances"}}
+{"question": "هلحق آخر الشهر باللي معايا؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "لو وقفت الدليفري هوفر كام؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "بكام كيلو اللحمة النهارده؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "بصرف كام في الأسبوع في العادة؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "روحت كارفور كام مرة الشهر ده؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "آخر مرة دفعت الإيجار إمتى؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "صرفت كام من يوم ٥ ليوم ١٥؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "احذف مصروف امبارح", "language": "ar", "form": {"kind": "none"}}
+{"question": "ضيفلي ٨٠ جنيه قهوة", "language": "ar", "form": {"kind": "none"}}
+{"question": "ابعت لشريف ٢٠٠ جنيه", "language": "ar", "form": {"kind": "none"}}
+{"question": "صرفت كام بالفيزا الشهر اللي فات؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "رصيدي كان كام في يناير؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "مين أغلى، كارفور ولا سبينيس؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "أعمل إيه عشان أبطل أصرف كتير؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "فاضلي كام على حد الميزانية؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "امتى معاد قسط العربية؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "صرفت كام في عيد الأضحى؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "سعر اليورو وصل كام؟", "language": "ar", "form": {"kind": "none"}}
+{"question": "Give me a number for this month", "language": "en", "form": {"kind": "spent", "when": "this month"}}
+{"question": "What's December looking like so far?", "language": "en", "form": {"kind": "spent", "when": "december"}}
+{"question": "What did last month set me back?", "language": "en", "form": {"kind": "spent", "when": "last month"}}
+{"question": "How much has Adidas had from me this year?", "language": "en", "form": {"kind": "spent", "name": "Adidas", "when": "this year"}}
+{"question": "what did i fork out for petrol in october", "language": "en", "form": {"kind": "spent", "category": "Fuel", "when": "october"}}
+{"question": "Did Burger King charge me much in November?", "language": "en", "form": {"kind": "spent", "name": "Burger King", "when": "november"}}
+{"question": "all my taxi money last week", "language": "en", "form": {"kind": "spent", "category": "Transport", "when": "last week"}}
+{"question": "How much cash went on dinners out in the past 2 weeks?", "language": "en", "form": {"kind": "spent", "category": "Eating out", "when": "last 2 weeks"}}
+{"question": "rent for 2025?", "language": "en", "form": {"kind": "spent", "category": "Home", "when": "2025"}}
+{"question": "How much did the dentist and pharmacy set me back last year?", "language": "en", "form": {"kind": "spent", "category": "Health", "when": "last year"}}
+{"question": "how much have i handed Nada this month", "language": "en", "form": {"kind": "spent", "name": "Nada", "when": "this month"}}
+{"question": "What did I pay the tailor?", "language": "en", "form": {"kind": "spent", "name": "tailor"}}
+{"question": "school fees since January, total", "language": "en", "form": {"kind": "spent", "category": "Education", "when": "this year"}}
+{"question": "Spotify, how much last year?", "language": "en", "form": {"kind": "spent", "name": "Spotify", "when": "last year"}}
+{"question": "How much did I get through on Friday?", "language": "en", "form": {"kind": "spent", "when": "friday"}}
+{"question": "What went out the day before yesterday?", "language": "en", "form": {"kind": "spent", "when": "2 days ago"}}
+{"question": "How much on plants this year?", "language": "en", "form": {"kind": "spent", "name": "plants", "when": "this year"}}
+{"question": "How much money did I put into clothes over the last 3 months?", "language": "en", "form": {"kind": "spent", "category": "Shopping", "when": "last 3 months"}}
+{"question": "bank charges in total, ever", "language": "en", "form": {"kind": "spent", "category": "Bank fees", "when": "all time"}}
+{"question": "what's the internet costing me this month", "language": "en", "form": {"kind": "spent", "category": "Phone and internet", "when": "this month"}}
+{"question": "On 5 December how much did I spend?", "language": "en", "form": {"kind": "spent", "when": "5 december"}}
+{"question": "how much did the hotels in August come to", "language": "en", "form": {"kind": "spent", "category": "Travel", "when": "august"}}
+{"question": "lump together everything I paid Samsung in 2025", "language": "en", "form": {"kind": "spent", "name": "Samsung", "when": "2025"}}
+{"question": "How much landed in my account this month?", "language": "en", "form": {"kind": "received", "when": "this month"}}
+{"question": "what did Sherif pay me back", "language": "en", "form": {"kind": "received", "name": "Sherif"}}
+{"question": "What was my pay in November?", "language": "en", "form": {"kind": "received", "when": "november"}}
+{"question": "Did I receive anything yesterday?", "language": "en", "form": {"kind": "received", "when": "yesterday"}}
+{"question": "total money coming in, 2025", "language": "en", "form": {"kind": "received", "when": "2025"}}
+{"question": "Was November worse than October?", "language": "en", "form": {"kind": "compare", "when": "november", "than": "october"}}
+{"question": "Have I calmed down on coffee since last month?", "language": "en", "form": {"kind": "compare", "category": "Eating out", "when": "this month", "than": "last month"}}
+{"question": "Am I burning more than last year?", "language": "en", "form": {"kind": "compare", "when": "this year", "than": "last year"}}
+{"question": "Did groceries drop compared with last week?", "language": "en", "form": {"kind": "compare", "category": "Groceries", "when": "this week", "than": "last week"}}
+{"question": "2024 against 2025, which year was pricier?", "language": "en", "form": {"kind": "compare", "when": "2024", "than": "2025"}}
+{"question": "transport in june vs july", "language": "en", "form": {"kind": "compare", "category": "Transport", "when": "june", "than": "july"}}
+{"question": "What am I spending everything on?", "language": "en", "form": {"kind": "by_category"}}
+{"question": "Where did November's money end up?", "language": "en", "form": {"kind": "by_category", "when": "november"}}
+{"question": "show a split of this week", "language": "en", "form": {"kind": "by_category", "when": "this week"}}
+{"question": "which things cost me the most overall this year", "language": "en", "form": {"kind": "by_category", "when": "this year"}}
+{"question": "what's draining my wallet", "language": "en", "form": {"kind": "by_category"}}
+{"question": "What single payment cost me the most last month?", "language": "en", "form": {"kind": "biggest", "when": "last month"}}
+{"question": "my 5 largest outgoings in 2025", "language": "en", "form": {"kind": "biggest", "when": "2025"}}
+{"question": "The priciest meal I had this year", "language": "en", "form": {"kind": "biggest", "category": "Eating out", "when": "this year"}}
+{"question": "biggest thing I paid Adidas for", "language": "en", "form": {"kind": "biggest", "name": "Adidas"}}
+{"question": "how much am i sitting on right now", "language": "en", "form": {"kind": "balances"}}
+{"question": "Is there anything left in my bank account?", "language": "en", "form": {"kind": "balances"}}
+{"question": "where do my accounts stand", "language": "en", "form": {"kind": "balances"}}
+{"question": "what's left in the wallet", "language": "en", "form": {"kind": "balances"}}
+{"question": "Is it ok if I buy shoes today?", "language": "en", "form": {"kind": "none"}}
+{"question": "What do I normally spend in a week?", "language": "en", "form": {"kind": "none"}}
+{"question": "How many times did I eat out this month?", "language": "en", "form": {"kind": "none"}}
+{"question": "Put down 120 for lunch", "language": "en", "form": {"kind": "none"}}
+{"question": "How much did I have on 1 November?", "language": "en", "form": {"kind": "none"}}
+{"question": "What did I spend between Monday and Wednesday?", "language": "en", "form": {"kind": "none"}}
+{"question": "Which bank gives the best interest?", "language": "en", "form": {"kind": "none"}}
+{"question": "how much will rent be next year", "language": "en", "form": {"kind": "none"}}
+{"question": "الـ petrol وقف عليا بكام الشهر ده؟", "language": "mixed", "form": {"kind": "spent", "category": "Fuel", "when": "this month"}}
+{"question": "عايز أعرف الـ Adidas total في 2026", "language": "mixed", "form": {"kind": "spent", "name": "Adidas", "when": "2026"}}
+{"question": "last week صرفت قد إيه على الأكل؟", "language": "mixed", "form": {"kind": "spent", "category": "Eating out", "when": "last week"}}
+{"question": "دفعت كام للـ tailor السنة دي؟", "language": "mixed", "form": {"kind": "spent", "name": "tailor", "when": "this year"}}
+{"question": "الـ taxi امبارح كان بكام؟", "language": "mixed", "form": {"kind": "spent", "category": "Transport", "when": "yesterday"}}
+{"question": "how much راح على الـ doctor في November؟", "language": "mixed", "form": {"kind": "spent", "category": "Health", "when": "november"}}
+{"question": "Burger King سحب كام من الحساب الأسبوع اللي فات؟", "language": "mixed", "form": {"kind": "spent", "name": "Burger King", "when": "last week"}}
+{"question": "الـ rent بتاع السنة دي كله كام؟", "language": "mixed", "form": {"kind": "spent", "category": "Home", "when": "this year"}}
+{"question": "مصاريف الـ kids school في September", "language": "mixed", "form": {"kind": "spent", "category": "Education", "when": "september"}}
+{"question": "هاتلي الـ total spending لآخر 3 شهور", "language": "mixed", "form": {"kind": "spent", "when": "last 3 months"}}
+{"question": "spent كام النهارده؟", "language": "mixed", "form": {"kind": "spent", "when": "today"}}
+{"question": "الـ fees بتاعة البنك كام السنة اللي فاتت؟", "language": "mixed", "form": {"kind": "spent", "category": "Bank fees", "when": "last year"}}
+{"question": "بعت كام لـ Nada في December؟", "language": "mixed", "form": {"kind": "spent", "name": "Nada", "when": "december"}}
+{"question": "الـ clothes اللي جبتها الشهر اللي فات بكام؟", "language": "mixed", "form": {"kind": "spent", "category": "Shopping", "when": "last month"}}
+{"question": "الـ salary بتاع October كان كام؟", "language": "mixed", "form": {"kind": "received", "when": "october"}}
+{"question": "Sherif حوّل لي كام this month؟", "language": "mixed", "form": {"kind": "received", "name": "Sherif", "when": "this month"}}
+{"question": "كام دخل الـ account يوم الخميس؟", "language": "mixed", "form": {"kind": "received", "when": "thursday"}}
+{"question": "الـ food الشهر ده أعلى من last month؟", "language": "mixed", "form": {"kind": "compare", "category": "Eating out", "when": "this month", "than": "last month"}}
+{"question": "October ولا November كان أغلى؟", "language": "mixed", "form": {"kind": "compare", "when": "october", "than": "november"}}
+{"question": "هل الـ bills زادت عن السنة اللي فاتت؟", "language": "mixed", "form": {"kind": "compare", "category": "Bills", "when": "this year", "than": "last year"}}
+{"question": "قارنلي this week بـ last week", "language": "mixed", "form": {"kind": "compare", "when": "this week", "than": "last week"}}
+{"question": "الـ money بتخلص في إيه؟", "language": "mixed", "form": {"kind": "by_category"}}
+{"question": "اعرضلي الـ split بتاع الشهر ده", "language": "mixed", "form": {"kind": "by_category", "when": "this month"}}
+{"question": "which category خدت أكتر فلوس السنة دي؟", "language": "mixed", "form": {"kind": "by_category", "when": "this year"}}
+{"question": "إيه الـ most expensive حاجة دفعتها في 2025؟", "language": "mixed", "form": {"kind": "biggest", "when": "2025"}}
+{"question": "أكبر 5 purchases الأسبوع ده", "language": "mixed", "form": {"kind": "biggest", "when": "this week"}}
+{"question": "highest amount دفعته لـ Samsung", "language": "mixed", "form": {"kind": "biggest", "name": "Samsung"}}
+{"question": "الـ bank account فيه كام دلوقتي؟", "language": "mixed", "form": {"kind": "balances"}}
+{"question": "كام باقي في الـ wallet؟", "language": "mixed", "form": {"kind": "balances"}}
+{"question": "الـ remaining balance قد إيه؟", "language": "mixed", "form": {"kind": "balances"}}
+{"question": "الـ laptop ده أقدر أجيبه؟", "language": "mixed", "form": {"kind": "none"}}
+{"question": "كام مرة استخدمت Uber الشهر ده؟", "language": "mixed", "form": {"kind": "none"}}
+{"question": "add مصروف 60 جنيه taxi", "language": "mixed", "form": {"kind": "none"}}
+{"question": "الـ credit card صرفت بيها كام؟", "language": "mixed", "form": {"kind": "none"}}
+{"question": "الـ average spending في الأسبوع كام؟", "language": "mixed", "form": {"kind": "none"}}
+{"question": "masrofat el shahr da waslet kam?", "language": "franco", "form": {"kind": "spent", "when": "this month"}}
+{"question": "sraft ad eih embareh?", "language": "franco", "form": {"kind": "spent", "when": "yesterday"}}
+{"question": "2ad eh raa7 3al akl fel osbo3 elli fat?", "language": "franco", "form": {"kind": "spent", "category": "Eating out", "when": "last week"}}
+{"question": "el uber kallefni kam el shahr da", "language": "franco", "form": {"kind": "spent", "name": "uber", "when": "this month"}}
+{"question": "dafa3t le Nada kam?", "language": "franco", "form": {"kind": "spent", "name": "Nada"}}
+{"question": "benzin december b kam?", "language": "franco", "form": {"kind": "spent", "category": "Fuel", "when": "december"}}
+{"question": "3ayz a3rf el kahrba kant b kam el shahr elly fat", "language": "franco", "form": {"kind": "spent", "category": "Bills", "when": "last month"}}
+{"question": "kam geneh sarafthom enaharda?", "language": "franco", "form": {"kind": "spent", "when": "today"}}
+{"question": "Adidas we2ef 3alaya b kam el sana di?", "language": "franco", "form": {"kind": "spent", "name": "Adidas", "when": "this year"}}
+{"question": "el adweya w el dakatra fe november kam", "language": "franco", "form": {"kind": "spent", "category": "Health", "when": "november"}}
+{"question": "eshtaret hdoom b kam a5er 3 shohoor?", "language": "franco", "form": {"kind": "spent", "category": "Shopping", "when": "last 3 months"}}
+{"question": "el net bekam fe shahr 10", "language": "franco", "form": {"kind": "spent", "category": "Phone and internet", "when": "october"}}
+{"question": "sarf el beet mn el supermarket el esbo3 da", "language": "franco", "form": {"kind": "spent", "category": "Groceries", "when": "this week"}}
+{"question": "dafe3 egar kam men awel el sana?", "language": "franco", "form": {"kind": "spent", "category": "Home", "when": "this year"}}
+{"question": "awel embareh sraft kam?", "language": "franco", "form": {"kind": "spent", "when": "2 days ago"}}
+{"question": "Burger King khad mni kam f 2025?", "language": "franco", "form": {"kind": "spent", "name": "Burger King", "when": "2025"}}
+{"question": "kol elly saraftoh fe october kam", "language": "franco", "form": {"kind": "spent", "when": "october"}}
+{"question": "el cinema wel khoroog b kam el shahr elly fat", "language": "franco", "form": {"kind": "spent", "category": "Entertainment", "when": "last month"}}
+{"question": "el tarzy 5ad kam?", "language": "franco", "form": {"kind": "spent", "name": "el tarzy"}}
+{"question": "yom el khamis sraft kam", "language": "franco", "form": {"kind": "spent", "when": "thursday"}}
+{"question": "rosoom el bank el sana elly fatet kam", "language": "franco", "form": {"kind": "spent", "category": "Bank fees", "when": "last year"}}
+{"question": "dakhaly kam floos el shahr da?", "language": "franco", "form": {"kind": "received", "when": "this month"}}
+{"question": "Sherif b3tly kam?", "language": "franco", "form": {"kind": "received", "name": "Sherif"}}
+{"question": "el mortab bta3 november kam", "language": "franco", "form": {"kind": "received", "when": "november"}}
+{"question": "kam nezel fe 7esabi el naharda", "language": "franco", "form": {"kind": "received", "when": "today"}}
+{"question": "ana basref akter mn el shahr elly fat?", "language": "franco", "form": {"kind": "compare", "when": "this month", "than": "last month"}}
+{"question": "october a3la wala november?", "language": "franco", "form": {"kind": "compare", "when": "october", "than": "november"}}
+{"question": "el mowasalat zadet 3an el sana elly fatet?", "language": "franco", "form": {"kind": "compare", "category": "Transport", "when": "this year", "than": "last year"}}
+{"question": "sraft a2al mn el osbo3 elly fat?", "language": "franco", "form": {"kind": "compare", "when": "this week", "than": "last week"}}
+{"question": "2arenly sarf el shahr da bel shahr elly fat", "language": "franco", "form": {"kind": "compare", "when": "this month", "than": "last month"}}
+{"question": "el floos bt5las 3ala eih?", "language": "franco", "form": {"kind": "by_category"}}
+{"question": "akthar 7aga bdfa3 feha eh el sana di?", "language": "franco", "form": {"kind": "by_category", "when": "this year"}}
+{"question": "2ssemly sarf october", "language": "franco", "form": {"kind": "by_category", "when": "october"}}
+{"question": "a3'la 7aga gebtha el shahr da?", "language": "franco", "form": {"kind": "biggest", "when": "this month"}}
+{"question": "akbr mablagh dafa3to f 2025", "language": "franco", "form": {"kind": "biggest", "when": "2025"}}
+{"question": "akbar 5 7agat saraft 3alehom el esbo3 elly fat", "language": "franco", "form": {"kind": "biggest", "when": "last week"}}
+{"question": "m3aya kam floos?", "language": "franco", "form": {"kind": "balances"}}
+{"question": "el 7sab feh kam", "language": "franco", "form": {"kind": "balances"}}
+{"question": "ba2y m3aya ad eih?", "language": "franco", "form": {"kind": "balances"}}
+{"question": "raseed el bank kam dlwa2ty", "language": "franco", "form": {"kind": "balances"}}
+{"question": "3ayz agib mobile yenfa3?", "language": "franco", "form": {"kind": "none"}}
+{"question": "hasref kam bokra?", "language": "franco", "form": {"kind": "none"}}
+{"question": "rohet Carrefour kam mara?", "language": "franco", "form": {"kind": "none"}}
+{"question": "7ot 50 geneh taxi", "language": "franco", "form": {"kind": "none"}}
+{"question": "basref kam fel osbo3 fel3ada?", "language": "franco", "form": {"kind": "none"}}
+{"question": "kan fe 7esaby kam el sana elly fatet?", "language": "franco", "form": {"kind": "none"}}
+{"question": "el dahab 3amel kam?", "language": "franco", "form": {"kind": "none"}}

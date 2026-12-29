@@ -1,7 +1,7 @@
 """python train.py qwen|functiongemma OUT [--model ID_OR_FOLDER] [--rows N] [--epochs N]
 
 Trains the whole model on questions/train.jsonl and keeps the pass that does best on questions/validation.jsonl.
-The 100 test questions are never opened here. Needs a GPU for the real models: an L4 on Colab is enough.
+The test questions are never opened here. Needs a GPU for the real models: an L4 on Colab is enough.
 """
 import argparse
 import json
@@ -22,6 +22,7 @@ HERE = Path(__file__).parent
 MODELS = {"qwen": ("Qwen/Qwen3.5-0.8B", 2e-5), "functiongemma": ("google/functiongemma-270m-it", 5e-5)}
 BATCH = 16
 IGNORED = -100
+PATIENCE = 2  # passes without a better validation score before it stops
 
 
 def load(name, family, tokenizer):
@@ -30,14 +31,14 @@ def load(name, family, tokenizer):
         row = json.loads(line)
         prompt = tokenizer(trained_prompt(family, row["question"]))["input_ids"]
         answer = tokenizer(write(row["form"]) + TRAINED[family][1], add_special_tokens=False)["input_ids"]
-        rows.append((prompt, answer))
+        rows.append((prompt, answer, row["language"]))
     return rows
 
 
 def batch(rows, device):
-    longest = max(len(prompt) + len(answer) for prompt, answer in rows)
+    longest = max(len(prompt) + len(answer) for prompt, answer, _ in rows)
     ids, labels, mask = [], [], []
-    for prompt, answer in rows:
+    for prompt, answer, _ in rows:
         empty = longest - len(prompt) - len(answer)
         ids.append(prompt + answer + [0] * empty)
         labels.append([IGNORED] * len(prompt) + answer + [IGNORED] * empty)
@@ -59,7 +60,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--model")
     parser.add_argument("--rows", type=int, help="train on fewer questions, to see how much more of them would help")
-    parser.add_argument("--epochs", type=int, default=4)
+    parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--rate", type=float)
     options = parser.parse_args()
     source, rate = options.model or MODELS[options.family][0], options.rate or MODELS[options.family][1]
@@ -84,7 +85,7 @@ def main():
         optimizer, lambda step: min((step + 1) / warmup, .5 + .5 * math.cos(math.pi * min(1, step / steps))))
     print(f"{source}: {sum(p.numel() for p in model.parameters()) / 1e6:.0f}M weights, {len(train)} questions, {steps} steps on {device}", flush=True)
 
-    best, started = -1, time.time()
+    best, best_pass, started = -1, 0, time.time()
     for epoch in range(1, options.epochs + 1):
         model.train()
         order, total = random.sample(train, len(train)), 0
@@ -102,19 +103,25 @@ def main():
             if start // BATCH % 100 == 0:
                 print(f"  pass {epoch}, {start}/{len(order)}, loss {loss.item():.4f}, {time.time() - started:.0f} s", flush=True)
         model.eval()
-        right = 0
+        right, by_language = 0, {}
         with torch.no_grad(), torch.autocast(device, dtype=half):
             for start in range(0, len(validation), 32):
-                right += scores(model, *batch(validation[start:start + 32], device))[1].sum().item()
-        print(f"pass {epoch}: loss {total / len(order):.4f}, validation {right}/{len(validation)} right word for word", flush=True)
+                rows = validation[start:start + 32]
+                for (_, _, language), good in zip(rows, scores(model, *batch(rows, device))[1].tolist()):
+                    right += good
+                    by_language.setdefault(language, []).append(good)
+        parts = ", ".join(f"{name} {sum(good) / len(good):.0%}" for name, good in sorted(by_language.items()))
+        print(f"pass {epoch}: loss {total / len(order):.4f}, validation {right}/{len(validation)} right word for word ({parts})", flush=True)
+        if right <= best and epoch - best_pass >= PATIENCE:
+            break
         if right > best:
-            best = right
+            best, best_pass = right, epoch
             model.save_pretrained(options.out)
     # The tokenizer hasn't changed, and llama.cpp's converter knows it by its original files.
     for pattern in ("tokenizer*", "vocab.json", "merges.txt", "special_tokens_map.json", "added_tokens.json", "chat_template*"):
         for file in folder.glob(pattern):
             shutil.copy(file, options.out)
-    print(f"kept the pass with {best}/{len(validation)}, in {options.out}")
+    print(f"kept pass {best_pass} with {best}/{len(validation)}, in {options.out}")
 
 
 if __name__ == "__main__":

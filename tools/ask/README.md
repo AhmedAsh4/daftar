@@ -30,15 +30,16 @@ when: last week
 
 | File | Questions | For |
 | --- | --- | --- |
-| `questions/test.jsonl` | 100 | Scoring only. 40 Egyptian Arabic, 25 English, 15 mixed, 10 in Latin letters, 10 Daftar can't answer |
-| `questions/train.jsonl` | 6,000 | Training |
-| `questions/validation.jsonl` | 600 | Picking the best pass while training |
+| `questions/final.jsonl` | 248 | Scoring the second round. 93 Egyptian Arabic, 47 English, 40 in Latin letters, 30 mixed, 38 Daftar can't answer |
+| `questions/test.jsonl` | 100 | Scoring the first round, kept to compare with |
+| `questions/train.jsonl` | 14,000 | Training |
+| `questions/validation.jsonl` | 1,201 | Picking the best pass while training |
 
-All invented. The training questions come from 1,309 sentence patterns in `patterns/`, filled with the words in `words.py`, with typos and spelling variants added. A pattern is in training or in validation, never both. No question equals one of the 100, any that comes close is left out, and the shops and people in the 100 are not in the training words.
+All invented. The training questions come from about 3,900 wordings: the patterns in `patterns/`, filled with the words in `words.py`, and Arabic patterns turned into Latin letters word by word with `latin.py`. Typos and spelling variants are added. A pattern is in training or in validation, never both. No question equals a test question, any that comes close is left out, and some shops and people are only in the test.
 
-6,000 because a study that trained this size of model to read bank payments used 6,125 ([arXiv 2606.08051](https://arxiv.org/abs/2606.08051)), and it keeps each pattern to about five questions. The last cell of the notebook shows whether more would help.
+The first round had 6,000 questions from 1,309 patterns. FunctionGemma knew them by heart after three passes (training loss 0.007, then 509 of 600 on validation and falling), so the second round adds wordings and not passes. The 248 were written before the new patterns, without looking at which of the first 100 the models missed.
 
-To change the training questions, edit `patterns/` or `words.py`, then:
+To change the training questions, edit `patterns/`, `words.py` or `latin.py`, then:
 
 ```
 python make_questions.py
@@ -47,8 +48,17 @@ python check.py
 
 ## The scores
 
-`evaluate.py` runs each model with the llama.cpp that Daftar ships, and a grammar that allows only a valid form. An answer is right when Daftar would show the same screen, refused when the model says `none` to a question it could have answered, and wrong otherwise.
+`evaluate.py` runs each model with the llama.cpp that Daftar ships, and a grammar that allows only a valid form. An answer is right when Daftar would show the same screen, refused when the model says `none` to a question it could have answered, and wrong otherwise. `round_two.py` scores both rounds side by side, and shows what happens when Daftar refuses the answers the model is less sure of.
 
-Plain word rules, with no model, get 59 right, 14 refused and 27 wrong.
+First round, on the first 100:
+
+| Model | Right | Refused | Wrong |
+| --- | --- | --- | --- |
+| Qwen3.5 0.8B trained, Q8_0 | 88 | 5 | 7 |
+| Qwen3.5 0.8B trained, Q4_K_M | 87 | 4 | 9 |
+| FunctionGemma trained, Q4_K_M | 87 | 1 | 12 |
+| FunctionGemma trained, Q8_0 | 87 | 0 | 13 |
+| Word rules, no model | 59 | 14 | 27 |
+| Best untrained model, Qwen2.5 1.5B | 19 | 0 | 81 |
 
 FunctionGemma is under [Google's Gemma terms](https://huggingface.co/google/functiongemma-270m-it), which are not an open-source licence. Qwen3.5 is Apache 2.0.
