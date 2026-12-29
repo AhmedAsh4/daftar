@@ -25,6 +25,14 @@ jobs:
       # TinyASR (native/tinyasr) is Rust.
       - run: rustup target add aarch64-linux-android
       - run: ./gradlew :app:assemblePreview --stacktrace
+      - name: The database layout in the repository is the one Room made
+        run: git diff --exit-code -- app/schemas
+      - name: What the APK is
+        run: |
+          aapt2=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          apk=$(ls app/build/outputs/apk/preview/*.apk)
+          echo "::notice title=APK::$($aapt2 dump badging "$apk" | grep -E "^package|^application-label:|^native-code" | tr '\n' ' ') $(stat -c %s "$apk") bytes"
+          echo "::notice title=Authorities::$($aapt2 dump xmltree --file AndroidManifest.xml "$apk" | grep -oE 'authorities.*="[^"]*"' | grep -oE '"[^"]*"' | tr '\n' ' ')"
       - uses: actions/upload-artifact@v7
         with:
           name: daftar-preview
@@ -32,3 +40,58 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - run: ./gradlew test
+      - name: Unit test results
+        if: always()
+        run: python3 tools/test_results.py "Unit tests" app/build/test-results/testDebugUnitTest parsers/build/test-results/test
+
+  # The tests that need Android, among them the encrypted database, its migrations and backups.
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Start an emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          bin=$ANDROID_HOME/cmdline-tools/latest/bin
+          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          $bin/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" < /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "system-images;android-34;default;x86_64" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb
+          for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
+          echo "::error title=Emulator::$($adb devices | tail -n +2 | tr '\n' ' ') $(tail -n 12 emulator.log | cut -c1-200 | tr '\n' '|')"
+          exit 1
+      - name: Spoken samples and the Arabic model for TinyAsrTest
+        run: |
+          sudo apt-get install -y -q espeak-ng ffmpeg > /dev/null
+          mkdir -p voice
+          say() { espeak-ng -v ar -s 130 -w raw.wav "$2"; ffmpeg -loglevel error -y -i raw.wav -ar 16000 -ac 1 -f s16le voice/$1.pcm; }
+          say 1 "صرفت مئة وعشرين جنيه في كارفور من الأهلي"
+          say 2 "دفعت خمسين جنيه كاش"
+          curl -sSfL https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/ar.tzf.gz | gunzip > voice/ar.tzf
+          adb=$ANDROID_HOME/platform-tools/adb
+          $adb push voice /data/local/tmp/ && $adb shell chmod -R a+rX /data/local/tmp/voice
+      - run: ./gradlew :app:connectedDebugAndroidTest
+      - name: Test results
+        if: always()
+        run: python3 tools/test_results.py "Tests on Android" app/build/outputs/androidTest-results/connected
+      - name: The microphone on the Add screen
+        if: always()
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH python3 tools/voice_run.py $(find app/build/outputs/apk/debug -name '*.apk')
+      - name: Leave the pictures on a branch of their own
+        if: always()
+        run: |
+          cd shots && git init -q -b tmp && git add . && git -c user.name=build -c user.email=noreply@github.com commit -qm "Pictures from the emulator, to be removed"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp:refs/heads/tmp/voice-shots
