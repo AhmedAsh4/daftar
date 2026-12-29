@@ -22,7 +22,6 @@ import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.model.Models
-import dev.ahmedashraaff.daftar.model.ReadWorker
 import dev.ahmedashraaff.daftar.notify.BillWorker
 import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.Notifications
@@ -66,12 +65,12 @@ class DaftarApp : Application() {
         CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
         BillWorker.schedule(this)
         scope.launch { HomeWidget.follow(this@DaftarApp) }
+        scope.launch { downloads.clearReader() }
     }
 
     /** Records a message and tells the user about it, unless it is old news. */
     suspend fun capture(captured: Captured) {
         val id = ledger.record(captured) ?: return
-        if (captured.inboxId == null) ReadWorker.readNew(this)
         val isNews = !captured.isHistory && Duration.between(captured.arrivedAt, Instant.now()) < STILL_NEWS
         if (!isNews) return
         // The same payment heard about twice needs no second answer.

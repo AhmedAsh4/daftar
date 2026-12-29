@@ -10,18 +10,23 @@ import dev.ahmedashraaff.daftar.online.OnlineModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import java.io.BufferedInputStream
 import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
 
-/** [magic] is how such a file starts. */
-enum class ModelKind(val fileName: String, val magic: String) {
-    /** A language model for llama.cpp, to read messages no parser knows. */
-    READER("reader.gguf", "GGUF"),
-
-    /** A speech model for whisper.cpp. */
-    VOICE("voice.bin", "lmgg"),
+/** [magics] are how such a file can start. */
+enum class ModelKind(val fileName: String, vararg val magics: String) {
+    /** A speech model for TinyASR (.tzf) or whisper.cpp (.bin). */
+    VOICE("voice.bin", TINYASR_MAGIC, "lmgg"),
 }
+
+/** How a TinyASR model file starts, before its format's version. */
+const val TINYASR_MAGIC = "TZF"
+
+/** Whether [start], the first bytes of a file, are one that [kind] takes. */
+fun ModelKind.takes(start: ByteArray): Boolean = magics.any { start.decodeToString().startsWith(it) }
 
 enum class ImportProblem { WRONG_FILE, TOO_BIG, NO_SPACE, FAILED, DOWNLOAD_FAILED }
 
@@ -44,18 +49,61 @@ class Models(private val app: DaftarApp) {
     /** The file to run, or null. */
     fun file(kind: ModelKind): File? = File(folder, kind.fileName).takeIf { it.exists() && canRunModels }
 
-    /** Copies [source] in. Takes as long as copying up to a few gigabytes does. */
+    /** Copies [source] in. Takes as long as copying a big file does. */
     fun import(kind: ModelKind, source: Uri) = import(kind) {
         // It would take the place of the file the user has just picked.
         app.downloads.cancel(kind)
         val (name, size) = describe(source)
-        app.contentResolver.openInputStream(source)?.use { copy(kind, it, name, size) } ?: ImportProblem.FAILED
+        app.contentResolver.openInputStream(source)?.use { input ->
+            // TinyASR's models come zipped, as .tzf.gz. The size the phone gives is then the zipped one.
+            val stream = BufferedInputStream(input)
+            if (isZipped(stream)) copy(kind, GZIPInputStream(stream), name.removeSuffix(".gz"), 0) else copy(kind, stream, name, size)
+        } ?: ImportProblem.FAILED
     }
 
     /** Copies in a [file] that was fetched, if it is exactly the one that was asked for. */
     fun import(model: OnlineModel, file: File) = import(model.kind) {
-        val problem = file.inputStream().use { copy(model.kind, it, model.name, model.size, model.sha256) }
+        val problem = if (model.address.endsWith(".gz")) {
+            // The check is of the file as it came; then it is unzipped on the way in.
+            if (!isExactly(file, model.size, model.sha256)) ImportProblem.FAILED
+            else GZIPInputStream(file.inputStream().buffered()).use { copy(model.kind, it, model.name, 0) }
+        } else {
+            file.inputStream().use { copy(model.kind, it, model.name, model.size, model.sha256) }
+        }
         if (problem == ImportProblem.WRONG_FILE || problem == ImportProblem.FAILED) ImportProblem.DOWNLOAD_FAILED else problem
+    }
+
+    /**
+     * Silero VAD, which a TinyASR model needs beside it to find the speech. It comes with the app (it is 2 MB)
+     * and is copied out once, because the engine reads files.
+     */
+    fun speechFinder(): File? = runCatching {
+        val file = File(folder, SPEECH_FINDER)
+        if (file.length() != SPEECH_FINDER_SIZE) {
+            folder.mkdirs()
+            val part = File(folder, "$SPEECH_FINDER.$PART")
+            app.assets.open(SPEECH_FINDER).use { input -> part.outputStream().use(input::copyTo) }
+            if (!part.renameTo(file)) error("Could not rename")
+        }
+        file
+    }.onFailure { Log.e("Daftar", "Could not set up the speech finder: ${it.javaClass.simpleName}") }.getOrNull()
+
+    private fun isZipped(stream: BufferedInputStream): Boolean {
+        stream.mark(2)
+        val start = ByteArray(2)
+        val read = stream.read(start)
+        stream.reset()
+        return read == 2 && start[0] == 0x1f.toByte() && start[1] == 0x8b.toByte()
+    }
+
+    private fun isExactly(file: File, size: Long, sha256: String): Boolean {
+        if (file.length() != size) return false
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(COPY_BUFFER)
+            while (true) digest.update(buffer, 0, input.read(buffer).takeIf { it >= 0 } ?: break)
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) } == sha256
     }
 
     fun report(kind: ModelKind, problem: ImportProblem?) = set(kind) { it.copy(problem = problem) }
@@ -84,11 +132,9 @@ class Models(private val app: DaftarApp) {
             ImportProblem.FAILED
         }
         set(kind) { ModelState(name(kind), problem = problem) }
-        if (problem == null && kind == ModelKind.READER) ReadWorker.startOver(app)
     }
 
     fun remove(kind: ModelKind) {
-        if (kind == ModelKind.READER) ReadWorker.stop(app)
         File(folder, kind.fileName).delete()
         set(kind) { ModelState() }
     }
@@ -102,10 +148,10 @@ class Models(private val app: DaftarApp) {
         val (largest, space) = largest to space
         val digest = MessageDigest.getInstance("SHA-256").takeIf { sha256 != null }
         try {
-            val start = ByteArray(kind.magic.length)
+            val start = ByteArray(kind.magics.maxOf { it.length })
             var read = 0
             while (read < start.size) read += input.read(start, read, start.size - read).takeIf { it > 0 } ?: break
-            if (read < start.size || start.decodeToString() != kind.magic) return ImportProblem.WRONG_FILE
+            if (read < start.size || !kind.takes(start)) return ImportProblem.WRONG_FILE
             part.outputStream().use { output ->
                 output.write(start)
                 digest?.update(start)
@@ -150,5 +196,8 @@ class Models(private val app: DaftarApp) {
         const val SPACE_TO_LEAVE = 200L * 1024 * 1024
         const val PART = "part"
         const val COPY_BUFFER = 1024 * 1024
+        const val SPEECH_FINDER = "silero_vad.onnx"
+        /** app/src/main/assets/silero_vad.onnx, Silero VAD v5 from TinyASR's models/. */
+        const val SPEECH_FINDER_SIZE = 2_204_103L
     }
 }

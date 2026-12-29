@@ -389,20 +389,19 @@
     <string name="download">تنزيل</string>
     <string name="waiting_for_wifi">في انتظار Wi-Fi</string>
     <string name="download_failed">لم ينجح التنزيل. حاول مرة أخرى.</string>
-    <string name="reading_model">قراءة الرسائل</string>
     <string name="voice_model">الإدخال بالصوت</string>
-    <string name="wrong_reading_model">هذا ليس نموذجًا لغويًا بصيغة \u200e.gguf</string>
-    <string name="wrong_voice_model">هذا ليس نموذج Whisper بصيغة \u200e.bin</string>
+    <string name="wrong_voice_model">هذا ليس نموذج صوت: TinyASR بصيغة \u200e.tzf أو Whisper بصيغة \u200e.bin</string>
     <string name="model_too_big">يحتاج هذا النموذج إلى ذاكرة أكبر من ذاكرة الهاتف</string>
     <string name="no_space">لا توجد مساحة كافية</string>
     <string name="import_failed">تعذرت قراءة الملف</string>
-    <string name="model_broken">هذا النموذج لا يعمل هنا. اختر نموذجًا آخر.</string>
     <string name="models_not_possible">معالج هذا الهاتف لا يستطيع تشغيل النماذج.</string>
     <string name="copying">جارٍ النسخ</string>
     <string name="speak">تحدث</string>
     <string name="stop">إيقاف</string>
     <string name="writing">جارٍ الكتابة</string>
     <string name="not_heard">لم يُفهم شيء</string>
+    <string name="voice_offer">قل ما دفعته بالعربية ويكتبه دفتر. صوتك لا يغادر الهاتف.</string>
+    <string name="voice_not_possible">معالج هذا الهاتف قديم ولا يستطيع تشغيل الإدخال بالصوت</string>
     <string name="no_app_for_this">لا يوجد تطبيق على هذا الهاتف يمكنه فعل ذلك</string>
     <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
 

@@ -36,29 +36,31 @@ data class Spoken(
  * The user sees every field before saving, so a field is filled when the words point to it and left alone otherwise.
  */
 fun readSpoken(said: String, accounts: List<Account>, categories: List<Category>, today: LocalDate): Spoken {
-    val tokens = joinNumberWords(tokenize(said))
+    val tokens = joinNumberWords(corrected(tokenize(said)))
     val used = BooleanArray(tokens.size)
     val date = readDate(tokens, used, today)
-    val mentions = readAccounts(tokens, used, accounts.filter { it.type != AccountType.GOLD })
+    val isTransfer = tokens.any { it.isAny(TRANSFER) }
+    // With two banks, "the bank" could be either. That only matters when money moved: then one side is left to fill in.
+    val mentions = readAccounts(tokens, used, accounts.filter { it.type != AccountType.GOLD }).filter { it.accountId != null || isTransfer }
     val (amount, currency) = readAmount(tokens, used)
     val cash = accounts.firstOrNull { it.type == AccountType.CASH }?.id
 
-    var accountId = mentions.firstOrNull()?.accountId
+    var accountId = mentions.firstNotNullOfOrNull { it.accountId }
     var otherId: Long? = null
     val distinct = mentions.distinctBy { it.accountId }
     val type = when {
         tokens.any { it.isAny(WITHDRAW) } && cash != null -> {
-            accountId = distinct.firstOrNull { it.accountId != cash }?.accountId
+            accountId = distinct.firstNotNullOfOrNull { mention -> mention.accountId.takeIf { it != cash } }
             otherId = cash
             TransactionType.TRANSFER
         }
-        distinct.size >= 2 && (tokens.any { it.isAny(TRANSFER) } || distinct.any { it.role != Role.NONE }) -> {
+        distinct.size >= 2 && (isTransfer || distinct.any { it.role != Role.NONE }) -> {
             val from = distinct.firstOrNull { it.role == Role.FROM } ?: distinct.first { it.role != Role.TO }
             accountId = from.accountId
             otherId = (distinct.firstOrNull { it.role == Role.TO && it !== from } ?: distinct.first { it !== from }).accountId
             TransactionType.TRANSFER
         }
-        distinct.size == 1 && distinct[0].role == Role.TO && tokens.any { it.isAny(TRANSFER) } -> {
+        distinct.size == 1 && distinct[0].role == Role.TO && isTransfer -> {
             accountId = null
             otherId = distinct[0].accountId
             TransactionType.TRANSFER
@@ -92,7 +94,8 @@ private class Token(val text: String, val key: String, val endsClause: Boolean, 
 
 private enum class Role { NONE, FROM, TO }
 
-private class Mention(val accountId: Long, val role: Role)
+/** [accountId] is null when a kind of account was said that there are several of, or none. */
+private class Mention(val accountId: Long?, val role: Role)
 
 // Reading the sentence into words.
 
@@ -127,6 +130,13 @@ private fun splitWord(word: String): List<String> {
         if (keyOf(letters) in CURRENCY_WORDS) return listOf(letters, number)
     }
     return listOf(word)
+}
+
+/** The first word is what was done, so there a word that only sounds like it is the verb the speech model missed. */
+private fun corrected(tokens: List<Token>): List<Token> {
+    val first = tokens.firstOrNull() ?: return tokens
+    val verb = MISHEARD_VERBS[first.key] ?: return tokens
+    return listOf(Token(verb, keyOf(verb), first.endsClause)) + tokens.drop(1)
 }
 
 private fun Token.ending() = Token(text, key, true, number)
@@ -337,7 +347,7 @@ private fun date(day: Int, month: Int, year: Int?, today: LocalDate): LocalDate?
 // The accounts.
 
 private fun readAccounts(tokens: List<Token>, used: BooleanArray, accounts: List<Account>): List<Mention> {
-    val found = mutableListOf<Pair<Int, Long>>()
+    val found = mutableListOf<Pair<Int, Long?>>()
     // By name, then by the last four digits, then by kind.
     val names = accounts.associateWith(::namesOf)
     for (i in tokens.indices) {
@@ -370,9 +380,10 @@ private fun readAccounts(tokens: List<Token>, used: BooleanArray, accounts: List
         if (used[i]) continue
         val kind = kindOf(tokens[i]) ?: continue
         used[i] = true
-        // "debit card" or "bank account" is one account, named by its first word. "للكاش" starts a new one.
+        // "debit card" or "bank account" is one account, named by its first word. "للكاش" starts a new one, and so
+        // does "كاش": a speech model drops that "to".
         var j = i + 1
-        while (j < tokens.size && !used[j] && KIND_WORDS.values.any { tokens[j].key in it }) used[j++] = true
+        while (j < tokens.size && !used[j] && KIND_WORDS.any { (other, words) -> other != AccountType.CASH && tokens[j].key in words }) used[j++] = true
         // With no card set up, "card" is the bank account the card draws on.
         val account = accounts.singleOrNull { it.type == kind }
             ?: if (kind == AccountType.CARD && accounts.none { it.type == AccountType.CARD }) {
@@ -381,7 +392,8 @@ private fun readAccounts(tokens: List<Token>, used: BooleanArray, accounts: List
                 null
             }
         // "card" right after a card's name says nothing new.
-        if (account != null && found.none { it.first == i - 1 && it.second == account.id }) found += i to account.id
+        val isRepeated = if (account == null) i > 0 && used[i - 1] else found.any { it.first == i - 1 && it.second == account.id }
+        if (!isRepeated) found += i to account?.id
     }
     return found.sortedBy { it.first }.distinctBy { it.second }.map { (index, id) -> Mention(id, roleAt(tokens, index)) }
 }
@@ -623,6 +635,10 @@ private val INCOME = setOf(
     "received", "receive", "salary", "earned", "income", "قبضت", "استلمت", "جالي", "جاتلي", "جاني", "وصلني", "وصلي",
     "اتحولي", "حولولي", "مرتب", "مرتبي", "راتب", "كسبت", "عيديه",
 )
+
+/** What TinyASR wrote for a verb at the start of a sentence. The last one is "spent": it writes English in Arabic letters. */
+private val MISHEARD_VERBS = mapOf("رفعت" to "دفعت", "هبطت" to "قبضت", "سبنت" to "صرفت")
+
 private val INCOME_PHRASES = listOf(listOf("got", "paid"))
 private val EXPENSE = setOf(
     "spent", "spend", "paid", "pay", "bought", "buy", "sent", "gave", "دفعت", "صرفت", "اشتريت", "جبت", "ادفع", "بعت", "اديت",
@@ -670,7 +686,7 @@ private val STOP: Set<String> = buildSet {
             "i", "i've", "ive", "me", "we", "just", "some", "about", "around", "and", "also", "with", "using", "via", "by", "of",
             "it", "this", "that", "was", "is", "got", "money", "back", "worth", "total", "today", "yesterday", "ago", "there",
             "انا", "احنا", "ده", "دي", "دا", "حوالي", "بس", "كمان", "و", "يعني", "مثلا", "النهارده", "امبارح", "فلوس", "بتاع", "بتاعه",
-            "تقريبا", "مع", "عن", "فيه", "ليه", "لي", "ليا", "مني", "فات", "فاتت", "اللي",
+            "تقريبا", "مع", "ب", "عن", "فيه", "ليه", "لي", "ليا", "مني", "فات", "فاتت", "اللي",
         ),
     )
 }

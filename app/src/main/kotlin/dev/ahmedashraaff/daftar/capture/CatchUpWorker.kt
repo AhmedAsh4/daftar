@@ -16,7 +16,6 @@ import dev.ahmedashraaff.daftar.BuildConfig
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.data.Backup
 import dev.ahmedashraaff.daftar.data.Source
-import dev.ahmedashraaff.daftar.model.ReadWorker
 import dev.ahmedashraaff.daftar.ui.canReadSms
 import dev.ahmedashraaff.daftar.ui.noticeLostAccess
 import kotlinx.coroutines.CancellationException
@@ -43,7 +42,6 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
                 scan(app)
                 if (inputData.getBoolean(WITH_OLDER, false)) readOlder(app)
             }
-            ReadWorker.readWaiting(app)
             // In a file, because some phones silence every app's log.
             if (BuildConfig.DEBUG) File(app.filesDir, "totals.txt").writeText(app.database.ledger().totals())
             Result.success()

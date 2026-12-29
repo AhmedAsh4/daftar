@@ -7,19 +7,19 @@ import java.net.URL
 // Everything Daftar ever asks the internet for. These are fixed public files, and the requests carry nothing
 // about the user. The build fails when any other file of the app opens a connection.
 
-/** A model that Daftar can fetch by itself. The address names one exact version, and [sha256] is checked as well. */
+/**
+ * A model that Daftar can fetch by itself. The address names one exact version, and [size] and [sha256] are checked
+ * as well, of the file as it comes. One whose address ends in .gz is unzipped on the way in.
+ */
 data class OnlineModel(val kind: ModelKind, val name: String, val address: String, val size: Long, val sha256: String)
 
 val RECOMMENDED = listOf(
+    // TinyASR's Arabic model, from the repository Telegram's TinyASR page links to. On Egyptian Arabic it got 42%
+    // of words wrong where the best Whisper model got 58%, in a thirtieth of the time (tools/voice/bench.py).
     OnlineModel(
-        ModelKind.VOICE, "ggml-small-q5_1.bin",
-        "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin",
-        190_085_487, "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
-    ),
-    OnlineModel(
-        ModelKind.READER, "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        1_117_320_736, "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+        ModelKind.VOICE, "tinyasr-ar.tzf",
+        "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/ar.tzf.gz",
+        31_288_207, "5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4",
     ),
 )
 

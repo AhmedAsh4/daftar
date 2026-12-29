@@ -184,4 +184,60 @@ class SpokenTest {
         val gold = Account(9, "TEST GOLD", AccountType.GOLD, "XAU21")
         assertNull(read("100 from TEST GOLD", listOf(cash, gold)).accountId)
     }
+
+    // What TinyASR's Arabic model wrote for ten recordings, mistakes and full stops included. The comment is what was said.
+
+    @Test
+    fun `heard by TinyASR and filled in as it was meant`() {
+        // دفعت 50 جنيه كاش للتاكسي
+        assertEquals(
+            Spoken(50_00, "EGP", TransactionType.EXPENSE, cash.id, null, "تاكسي", category("Transport")),
+            read("رفعت 50 جنيه كاش للتاكسي."),
+        )
+        // صرفت 120 جنيه في كارفور امبارح من الأهلي
+        assertEquals(
+            Spoken(120_00, "EGP", TransactionType.EXPENSE, nbe.id, null, "كارفور", category("Groceries"), today.minusDays(1)),
+            read("صرفت 120 جنيه في كارفور إمبارح من الأهلي."),
+        )
+        // بنزين 400 جنيه امبارح, where the category says it all
+        assertEquals(
+            Spoken(400_00, "EGP", categoryId = category("Fuel"), date = today.minusDays(1)),
+            read("بنزين 400 جنيه امبارح."),
+        )
+        // حولت 500 من البنك للكاش
+        assertEquals(Spoken(500_00, null, TransactionType.TRANSFER, nbe.id, cash.id), read("حولت 500 من البنك كاش."))
+        // سحبت 2000 من الأهلي
+        assertEquals(Spoken(2000_00, null, TransactionType.TRANSFER, nbe.id, cash.id), read("سحبت 2000 من الأهلي."))
+        // قبضت 15000 مرتب
+        assertEquals(Spoken(15_000_00, null, TransactionType.INCOME), read("هبطت 15 ألف مرتب."))
+    }
+
+    @Test
+    fun `heard wrong by TinyASR, and only partly right`() {
+        // غدا 85 جنيه: another word, so there is nothing to tell the category from.
+        assertEquals(Spoken(85_00, "EGP", merchant = "رياضة"), read("رياضة 85 جنيه."))
+        // اشتريت شاحن ب 350 جنيه من TEST SHOP: the shop as it sounds, and the charger is lost.
+        assertEquals(Spoken(350_00, "EGP", TransactionType.EXPENSE, merchant = "تيست شغل"), read("اشتريت شاخن ب350 جنيه من تيست شغل."))
+        // spent 250 EGP on groceries at TEST MARKET yesterday from my credit card: it only knows Arabic.
+        assertEquals(
+            Spoken(250_00, "EGP", TransactionType.EXPENSE, categoryId = category("Groceries")),
+            read("سبنت 250 جنيه اتست ماركت يا ستردي والمايكرو."),
+        )
+    }
+
+    @Test
+    fun `a transfer from one of two banks leaves the bank to pick`() {
+        val twoBanks = accounts + Account(5, "CIB Egypt", AccountType.BANK, "EGP", last4 = "9999")
+        assertEquals(Spoken(500_00, null, TransactionType.TRANSFER, null, cash.id), read("حولت 500 من البنك كاش.", twoBanks))
+        assertEquals(Spoken(500_00, null, TransactionType.TRANSFER, 5, cash.id), read("حولت 500 من سي اي بي كاش", twoBanks))
+        // Without a word for moving money it is a payment, as before.
+        assertEquals(cash.id, read("دفعت 500 كاش مش من البنك", twoBanks).accountId)
+        assertEquals(TransactionType.EXPENSE, read("paid 100 from TEST WALLET by bank", twoBanks).type)
+    }
+
+    @Test
+    fun `a name that sounds like a verb stays a name`() {
+        assertEquals("رفعت", read("اديت رفعت 200").merchant)
+        assertEquals("شاحن", read("اشتريت شاحن ب 350").merchant)
+    }
 }

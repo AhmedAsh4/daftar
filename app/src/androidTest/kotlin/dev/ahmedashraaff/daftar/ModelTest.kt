@@ -1,10 +1,9 @@
 package dev.ahmedashraaff.daftar
 
+import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.model.LanguageModel
-import dev.ahmedashraaff.daftar.model.answersAbout
 import dev.ahmedashraaff.daftar.model.canRunModels
-import dev.ahmedashraaff.daftar.model.questionAbout
 import dev.ahmedashraaff.daftar.model.transcribe
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -24,19 +23,20 @@ class ModelTest {
     fun evenAModelThatKnowsNothingKeepsToTheRules() {
         assertTrue(canRunModels)
         writeTinyModel(model)
-        val messages = listOf(
-            "You paid EGP 245.50 at TEST MARKET. Balance EGP 1,000.00",
-            "تم خصم ٢٤٥٫٥٠ جنيه من محفظتك لدى متجر تجريبي 🛒 والرصيد ١٬٠٠٠ جنيه",
-        )
+        val rules = """
+            root ::= "kind: " kind "\nname: " name "\n"?
+            kind ::= "spent" | "كام"
+            name ::= [^\n]{40,60}
+        """.trimIndent()
         LanguageModel.open(model)!!.use { tiny ->
-            messages.forEach { message ->
+            listOf("How much did I spend at TEST MARKET?", "صرفت كام في متجر تجريبي 🛒 الشهر ده؟").forEach { question ->
                 // One token per byte needs more of them than a real model does.
-                val answer = tiny.answer(questionAbout(message), answersAbout(message)!!, most = 400)
+                val answer = tiny.answer(question, rules, most = 400)
                 val lines = answer!!.lines()
-                assertTrue(answer, lines[0].removePrefix("amount: ") in dev.ahmedashraaff.daftar.capture.amountsIn(message).map { it.written })
-                assertTrue(answer, lines[1].startsWith("place: "))
-                // Cut off in the place, which is then left out rather than shortened.
-                val cut = tiny.answer(questionAbout(message), answersAbout(message)!!, most = lines[0].encodeToByteArray().size + 12)!!
+                assertTrue(answer, lines[0].removePrefix("kind: ") in listOf("spent", "كام"))
+                assertTrue(answer, lines[1].startsWith("name: "))
+                // Cut off in the name, which is then left out rather than shortened.
+                val cut = tiny.answer(question, rules, most = lines[0].encodeToByteArray().size + 12)!!
                 assertEquals(lines[0] + "\n", cut)
             }
         }
@@ -53,6 +53,25 @@ class ModelTest {
             assertNull(transcribe(broken, FloatArray(17_600), "ar"))
         }
         assertNull(LanguageModel.open(File(context.cacheDir, "missing.gguf")))
+    }
+
+    /** Phones that had the model for reading messages, or were fetching it, get their space back. */
+    @Test
+    fun whatIsLeftOfTheReadingModelIsRemoved() {
+        val app = context.applicationContext as DaftarApp
+        val files = listOf(
+            File(app.filesDir, "models/reader.gguf"), File(app.filesDir, "models/reader.gguf.part"),
+            File(app.getExternalFilesDir(null), "reader.gguf.download"),
+        )
+        files.forEach { it.parentFile!!.mkdirs(); it.writeText("GGUF") }
+        app.settings.preferences.edit(commit = true) {
+            putString("reader.gguf", "model.gguf").putStringSet("readByModel", setOf("1:1")).putInt("readerCrashes", 1).putLong("download READER", 987_654)
+        }
+        repeat(2) {
+            app.downloads.clearReader()
+            assertTrue(files.none { it.exists() })
+            assertTrue(app.settings.preferences.all.keys.none { "read" in it.lowercase() && it != "hasReadSms" })
+        }
     }
 
     /** whisper.cpp brings an untrained model for tests. Copy it into the app's cache folder to run this. */

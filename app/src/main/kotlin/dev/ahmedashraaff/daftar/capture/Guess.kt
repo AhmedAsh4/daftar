@@ -4,10 +4,10 @@ import dev.ahmedashraaff.daftar.data.digitsOf
 import java.math.BigDecimal
 
 /** What can be told about a payment in an unknown wording. The user always checks it. */
-data class Guess(val amountMinor: Long, val currency: String, val kind: GuessedKind, val merchant: String? = null)
+data class Guess(val amountMinor: Long, val currency: String, val kind: GuessedKind)
 
 /** Money as a message names it. [isBalance] when the words before it say it is what is left. */
-data class Amount(val written: String, val minor: Long, val currency: String, val isBalance: Boolean)
+private class Amount(val minor: Long, val currency: String, val isBalance: Boolean)
 
 enum class GuessedKind { MONEY_OUT, MONEY_IN, REFUND, CASH_WITHDRAWAL }
 
@@ -20,7 +20,7 @@ fun guess(text: String): Guess? {
 }
 
 /** Every amount of money in [text], in order. */
-fun amountsIn(text: String): List<Amount> {
+private fun amountsIn(text: String): List<Amount> {
     val plain = text.replace(MARKS, "")
     var previousEnd = 0
     return AMOUNT.findAll(plain).mapNotNull { match ->
@@ -29,7 +29,7 @@ fun amountsIn(text: String): List<Amount> {
         previousEnd = match.range.last + 1
         val (after, currencyAfter, currencyBefore, before) = match.destructured
         val currency = currencyOf(currencyAfter + currencyBefore)
-        minorUnits(after + before, currency)?.takeIf { it > 0 }?.let { Amount(match.value, it, currency, BALANCE.containsMatchIn(words)) }
+        minorUnits(after + before, currency)?.takeIf { it > 0 }?.let { Amount(it, currency, BALANCE.containsMatchIn(words)) }
     }.toList()
 }
 

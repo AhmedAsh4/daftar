@@ -27,3 +27,7 @@ captures/
 .remember/
 .codegraph/
 .DS_Store
+
+# Rust builds
+/native/voice/target/
+/native/tinyasr/target/

@@ -22,7 +22,7 @@
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Bills and installments:** what is coming up, linked to the bank message that pays it. Cash bills are written down on their day, and payments that repeat are noticed.
 - **Import and export:** brings in your history from Wallet by BudgetBakers, and saves everything as a CSV file a spreadsheet can open.
-- **Voice entry:** with an optional model that runs on the phone. Say "spent 250 on groceries yesterday from my card", in Arabic, English or both, and the amount, kind, account, place, category and day are filled in for you to check.
+- **Voice entry:** tap the microphone and say "spent 250 on groceries yesterday from my card" in Arabic. The amount, kind, account, place, category and day are filled in for you to check. The first tap offers the model it needs, 31 MB, which runs on the phone.
 - **Home screen widget:** what you have, your month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
 - **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
 
@@ -52,7 +52,7 @@ A newer version installs over the old one and keeps your data.
 
 What Daftar knows stays on your phone, in one database encrypted with SQLCipher. The key to it is itself encrypted with a key that never leaves the phone's keystore.
 
-It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
+It goes online for two things only: exchange rates and gold prices once a day, and the voice model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
 
 Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase. A file you export is not encrypted, so anyone who gets it can read it.
 
@@ -64,17 +64,16 @@ Android's own cloud backup is switched off, so a lost phone means lost data unle
 | Notification access | Only for the apps you pick. Notifications of other apps are dropped unread. |
 | Show notifications | To ask about new transactions and cash. |
 | Ignore battery optimisation | Many phones stop background apps, and then messages are only read when you open Daftar. |
-| Microphone | For voice entry. Asked the first time you tap the microphone, which is only there once you add a speech model. Recordings are never saved. |
+| Microphone | For voice entry. Asked the first time you speak. Recordings are never saved. |
 | Biometrics | For the app lock. |
-| Internet | For exchange rates, gold prices and the recommended models. Android grants it without asking. |
+| Internet | For exchange rates, gold prices and the voice model. Android grants it without asking. |
 
 All but the internet can be refused, and Daftar still works as a notebook you fill in by hand.
 
 ## How it reads a message
 
 1. A parser for your bank reads the amount, the place and the account. No model is involved.
-2. A message no parser knows goes to a small classifier, which decides whether it describes a payment. If so, Daftar asks you about it in Review.
-3. If you added the message reading model, it suggests the amount and the place for that question.
+2. A message no parser knows goes to a small classifier, which decides whether it describes a payment. If so, plain rules guess the amount and whether money came in or went out, and Daftar asks you about it in Review.
 
 <details>
 <summary>How well the classifier works</summary>
@@ -87,22 +86,19 @@ It then learns from your answers in Review, on the phone. The shipped weights ne
 
 </details>
 
-## Offline models
+## The voice model
 
-Both are optional, and Daftar works without them. It comes with the programs that run the models, [llama.cpp](https://github.com/ggml-org/llama.cpp) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with the models. Settings, Offline models downloads the recommended ones from Hugging Face over Wi-Fi, checks them and sets them up. You can also add a file of your own:
+Voice entry is optional, and Daftar works without it. It comes with the programs that run speech models, [TinyASR](https://github.com/dkaraush/tinyasr) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with a model. The microphone offers the recommended one, and so does Settings, Offline models. It is fetched over Wi-Fi, checked and set up.
 
-| For | File |
-| --- | --- |
-| Message reading | An instruction-tuned language model as `.gguf`, 1 to 2 GB or smaller |
-| Voice entry | A whisper.cpp model, `ggml-*.bin`. The smallest ones are weak at Egyptian Arabic, so try `small` first. |
+That is TinyASR's Arabic model (31 MB). On ten recordings of Egyptian Arabic it got 42% of words wrong where the best Whisper model got 58%, in a thirtieth of the time. It hears Arabic only: a sentence in English comes out empty or in Arabic letters. In Settings you can also pick a file of your own: a TinyASR model, `.tzf` or `.tzf.gz`, or a whisper.cpp model, `ggml-*.bin`.
 
-The language model only looks at messages no parser could read. It can answer with nothing but an amount and a place that stand in the message. You still confirm every one.
+It needs a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused.
 
-They need a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused. On 30 real messages from two Egyptian banks, the recommended reading model named the right amount every time and nearly always the right shop or person. It got the kind of payment wrong in 25 of them, so it is no longer asked: plain rules decide that. The voice model has not been measured on Egyptian Arabic yet.
+[llama.cpp](https://github.com/ggml-org/llama.cpp), which runs language models, is in the app too, but nothing uses it at the moment. Up to 0.5.0 it ran an optional model that suggested an amount and a place for messages no parser knows. An update removes that model from the phone.
 
 ## Build
 
-Needs JDK 21 and the Android SDK with NDK 28.2.13676358 and CMake 3.22.1. The model programs are git submodules.
+Needs JDK 21, the Android SDK with NDK 28.2.13676358 and CMake 3.22.1, and Rust 1.85 or newer with the Android targets (`rustup target add aarch64-linux-android x86_64-linux-android`). llama.cpp and whisper.cpp are git submodules; TinyASR's source is in `native/tinyasr`.
 
 ```
 git clone --recurse-submodules https://github.com/AhmedAsh4/daftar.git

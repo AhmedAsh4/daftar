@@ -38,7 +38,7 @@ class ModelDownloads(private val app: DaftarApp) {
         val request = DownloadManager.Request(model.address.toUri())
             .setTitle(model.name)
             .setDestinationUri(target.toUri())
-            // More than a gigabyte would eat a mobile bundle.
+            // A model would eat into a mobile bundle.
             .setAllowedOverMetered(false)
             .addRequestHeader("User-Agent", "Daftar")
         val id = try {
@@ -89,6 +89,24 @@ class ModelDownloads(private val app: DaftarApp) {
         cancel(model.kind)
     }
 
+    /**
+     * Versions up to 0.5.0 offered a second model, of more than a gigabyte, to read messages. This takes what is left
+     * of it off the phone. The settings go last, so a run that was cut short is made up for at the next start.
+     */
+    fun clearReader() {
+        val files = listOfNotNull(
+            File(app.filesDir, "models/reader.gguf"), File(app.filesDir, "models/reader.gguf.part"),
+            app.getExternalFilesDir(null)?.let { File(it, "reader.gguf.download") },
+        )
+        if (READER_SETTINGS.none(preferences::contains) && files.none(File::exists)) return
+        listOf("read", "read-waiting").forEach { WorkManager.getInstance(app).cancelUniqueWork(it) }
+        val id = preferences.getLong("download READER", NONE)
+        // Throws where the phone's download service is switched off. Then nothing is coming either.
+        if (id != NONE) runCatching { service.remove(id) }
+        files.forEach(File::delete)
+        preferences.edit { READER_SETTINGS.forEach(::remove) }
+    }
+
     private fun id(kind: ModelKind) = preferences.getLong(key(kind), NONE).takeIf { it != NONE }
 
     private fun key(kind: ModelKind) = "download ${kind.name}"
@@ -97,10 +115,11 @@ class ModelDownloads(private val app: DaftarApp) {
 
     private companion object {
         const val NONE = -1L
+        val READER_SETTINGS = listOf("reader.gguf", "readByModel", "readerCrashes", "download READER")
     }
 }
 
-/** Copying and checking a gigabyte outlasts a broadcast. */
+/** Copying and checking a model can outlast a broadcast. */
 class SetUpWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
 
     override suspend fun doWork(): Result {
