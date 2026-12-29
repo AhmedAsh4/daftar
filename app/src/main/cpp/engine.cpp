@@ -22,6 +22,9 @@ namespace {
 
 // More threads than big cores slow every phone down.
 constexpr int THREADS = 4;
+// llama.cpp's threads wait for each other hundreds of times a word. With four, one core busy drawing the screen made an
+// answer ten times slower. Two stay quick, and a model this small hardly needs more.
+constexpr int LANGUAGE_THREADS = 2;
 
 using Context = std::unique_ptr<llama_context, decltype(&llama_free)>;
 using Sampler = std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)>;
@@ -88,8 +91,8 @@ bool answer(const llama_model * model, const std::string & question, const std::
     llama_context_params settings = llama_context_default_params();
     settings.n_ctx = count + most;
     settings.n_batch = count;
-    settings.n_threads = THREADS;
-    settings.n_threads_batch = THREADS;
+    settings.n_threads = LANGUAGE_THREADS;
+    settings.n_threads_batch = LANGUAGE_THREADS;
     Context context(llama_init_from_model(const_cast<llama_model *>(model), settings), llama_free);
     if (!context) return false;
 
