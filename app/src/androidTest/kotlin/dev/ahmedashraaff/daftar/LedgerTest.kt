@@ -228,6 +228,17 @@ class LedgerTest {
     private val nbeSent = "تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.50 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00"
 
     @Test
+    fun aTransferInTheMinuteOfAPurchaseIsTakenOffTogetherWithItsFee() = runBlocking {
+        sms(reports920)
+        sms("خصم 100.00 جم  من حساب ***2468 فى 15/03 TEST MARKET الرصيد المتاح جم 820.00 يمكنك", minute = 20)
+        sms(ipn("debited by EGP50.50", "12:20", "0a1b2c3d"), minute = 20)
+        assertEquals("820.00 lacks it", 76950L, account().balanceMinor)
+        val movements = database.ledger().movements(account().account.id, after = start.plusSeconds(600).toEpochMilli())
+        assertEquals("one payment, as the bank has it", setOf(-10000L, -5050L), movements.map { it.changeMinor }.toSet())
+        assertEquals(2, movements.size)
+    }
+
+    @Test
     fun ownAccountsPairOnceTheFeeIsApartInEitherOrder() {
         for (isSentFirst in listOf(true, false)) {
             val steps = listOf({ sms(nbeSent, "BanK-AlAhly") }, { sms(ipn("credited by EGP500.00", "12:01", "0a1b2c3d"), minute = 1) })
@@ -310,6 +321,46 @@ class LedgerTest {
         assertEquals(92000L, account().balanceMinor)
         corrections.edit(typed, Edit(8000, accountId = account().account.id, merchant = "Lunch", time = start.plusSeconds(86_400).toEpochMilli()))
         assertEquals("nor when the user moves it to another day", 92000L, account().balanceMinor)
+    }
+
+    /** 932.52 spent from 920.00 and 100.00 more, and 930.00 paid back in the same minute. */
+    private fun spendAndGetBack(left: String, isPaidBackFirst: Boolean) {
+        sms(reports920)
+        sms(ipn("credited by EGP100.00", "12:05", "0a1b2c3d"), minute = 5)
+        val payback = { sms(ipn("credited by EGP930.00", "12:20", "1a1b2c3d"), minute = 20) }
+        if (isPaidBackFirst) payback()
+        sms("خصم 932.52 جم  من حساب ***2468 فى 15/03 TEST MARKET الرصيد المتاح جم $left يمكنك", minute = 20)
+        if (!isPaidBackFirst) payback()
+    }
+
+    @Test
+    fun moneyBackInTheMinuteOfAPurchaseCountsWhenTheBalanceLacksIt() {
+        spendAndGetBack(left = "87.48", isPaidBackFirst = false)
+        assertEquals(101748L, account().balanceMinor)
+    }
+
+    @Test
+    fun soDoesMoneyBackWhoseMessageCameFirst() {
+        spendAndGetBack(left = "87.48", isPaidBackFirst = true)
+        assertEquals(101748L, account().balanceMinor)
+        sms("خصم 100.00 جم  من حساب ***2468 فى 15/03 TEST MARKET الرصيد المتاح جم 917.48 يمكنك", minute = 40)
+        assertEquals("the next balance has it", 91748L, account().balanceMinor)
+    }
+
+    @Test
+    fun moneyBackThatIsInTheBalanceIsNotCountedTwice() {
+        spendAndGetBack(left = "1,017.48", isPaidBackFirst = false)
+        assertEquals(101748L, account().balanceMinor)
+    }
+
+    @Test
+    fun aBalanceLeftWithoutMoneyBackIsPutRightByAnUpdate() = runBlocking {
+        spendAndGetBack(left = "87.48", isPaidBackFirst = false)
+        database.ledger().update(account().account.copy(reportedBalanceMinor = 8748))
+        ledger.settleAgain()
+        assertEquals(101748L, account().balanceMinor)
+        ledger.settleAgain()
+        assertEquals("only once", 101748L, account().balanceMinor)
     }
 
     @Test

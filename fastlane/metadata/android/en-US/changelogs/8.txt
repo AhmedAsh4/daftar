@@ -1,0 +1,1 @@
+An account's balance no longer misses money you were paid back in the same minute as a purchase. A balance that is wrong now is put right after the update.
