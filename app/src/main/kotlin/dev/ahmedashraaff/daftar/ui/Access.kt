@@ -2,14 +2,13 @@ package dev.ahmedashraaff.daftar.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AppOpsManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
-import android.os.Process
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -83,45 +82,49 @@ fun rememberAccess(): Access {
 }
 
 /**
- * Android 15 and later refuse SMS access to an app that was installed from a file, until the user allows its
- * "restricted settings" in App info. That is only offered there after Android has refused once, and only then is this true.
+ * Android 15 and later refuse SMS access by themselves to an app that was installed from a file, until the user allows
+ * its "restricted settings" in App info. No app can ask whether that is the case for it, only where it came from.
  */
-private fun Context.isSmsRestricted() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && runCatching {
-    getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow("android:access_restricted_settings", Process.myUid(), packageName)
-}.getOrNull() == AppOpsManager.MODE_IGNORED
+private fun Context.canBeRestricted() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+    packageManager.getInstallSourceInfo(packageName).packageSource in
+    setOf(PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE, PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
 
 /**
  * Asks for SMS access, and [withAlerts] to show notifications too. When Android refuses by itself, a sheet says how to
- * change that, and Daftar asks again once the user has. Opens App info once Android no longer shows the question.
+ * change that, and Daftar asks again once the user has been there. Opens App info once Android no longer shows the question.
  */
 @Composable
 fun rememberSmsRequest(withAlerts: Boolean = false, onAnswer: () -> Unit = {}): () -> Unit {
+    val app = LocalApp.current
     val context = LocalContext.current
     val activity = LocalActivity.current
     var isRestricted by rememberSaveable { mutableStateOf(false) }
+    var isInAppInfo by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        val isBlocked = activity?.shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS) == false
+        val explains = activity?.shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS)
+        val isBlocked = explains == false
+        // Android wants a reason once the user has said no, but not after its own no.
+        if (explains == true) app.settings.hasRefusedSms = true
+        isRestricted = !context.canReadSms() && isBlocked && !app.settings.hasRefusedSms && !app.settings.hasReadSms && context.canBeRestricted()
         when {
             context.canReadSms() -> { CatchUpWorker.runNow(context); onAnswer() }
-            context.isSmsRestricted() -> isRestricted = true
+            isRestricted -> {}
             isBlocked -> context.opening { context.startActivity(appInfo(context)) }
             else -> onAnswer()
         }
     }
-    val asksToNotify = withAlerts && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    fun ask() = launcher.launch(if (asksToNotify) SMS_PERMISSIONS + Manifest.permission.POST_NOTIFICATIONS else SMS_PERMISSIONS)
     LifecycleResumeEffect(Unit) {
-        if (isRestricted && !context.isSmsRestricted()) { isRestricted = false; ask() }
+        if (isInAppInfo) { isInAppInfo = false; launcher.launch(SMS_PERMISSIONS) }
         onPauseOrDispose {}
     }
-    if (isRestricted) RestrictedSheet { isRestricted = false }
-    return { if (context.isSmsRestricted()) isRestricted = true else ask() }
+    if (isRestricted) RestrictedSheet({ isRestricted = false }) { isInAppInfo = true; context.opening { context.startActivity(appInfo(context)) } }
+    val asksToNotify = withAlerts && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    return { launcher.launch(if (asksToNotify) SMS_PERMISSIONS + Manifest.permission.POST_NOTIFICATIONS else SMS_PERMISSIONS) }
 }
 
 /** Stays open while the user is in App info, to be there when they come back without having found it. */
 @Composable
-private fun RestrictedSheet(onClose: () -> Unit) {
-    val context = LocalContext.current
+private fun RestrictedSheet(onClose: () -> Unit, openAppInfo: () -> Unit) {
     Sheet(onClose, stringResource(R.string.sms_restricted)) {
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             listOf(R.string.restricted_step_1, R.string.restricted_step_2).forEachIndexed { index, step ->
@@ -133,7 +136,7 @@ private fun RestrictedSheet(onClose: () -> Unit) {
                 }
             }
         }
-        MainButton(stringResource(R.string.open_app_info), { context.opening { context.startActivity(appInfo(context)) } }, Modifier.padding(horizontal = 20.dp))
+        MainButton(stringResource(R.string.open_app_info), openAppInfo, Modifier.padding(horizontal = 20.dp))
     }
 }
 

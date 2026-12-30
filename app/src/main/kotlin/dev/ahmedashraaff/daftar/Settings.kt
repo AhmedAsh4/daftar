@@ -56,6 +56,9 @@ class Settings(context: Context) {
     /** Whether SMS was ever readable. Never having allowed it is a choice, and no reason for a warning. */
     var hasReadSms by flag("hasReadSms", false)
 
+    /** Whether the user, and not Android by itself, ever said no to SMS access. */
+    var hasRefusedSms by flag("hasRefusedSms", false)
+
     var lastVersion by number("lastVersion", 0)
 
     /** Which transactions came from which file, so an import can be taken back. Written at once, because the app may be about to die. */
