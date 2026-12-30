@@ -35,6 +35,7 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             if (app.settings.lastVersion != BuildConfig.VERSION_CODE) {
                 app.ledger.readAgain()
                 app.ledger.categoriseAgain()
+                app.ledger.settleAgain()
                 app.settings.lastVersion = BuildConfig.VERSION_CODE
             }
             app.ledger.forgetOldIgnored()

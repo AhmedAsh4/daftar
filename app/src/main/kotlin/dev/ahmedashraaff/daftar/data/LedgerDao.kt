@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
+import dev.ahmedashraaff.daftar.capture.Movement
 
 /** What recording and correcting transactions needs. Screens read through [BooksDao]. */
 @Dao
@@ -44,6 +45,9 @@ interface LedgerDao {
         """,
     )
     suspend fun totals(): String
+
+    @Query("SELECT id FROM accounts")
+    suspend fun accountIds(): List<Long>
 
     @Query("SELECT * FROM accounts WHERE id = :id")
     suspend fun account(id: Long): Account?
@@ -170,6 +174,20 @@ interface LedgerDao {
         """,
     )
     suspend fun smsAbout(accountId: Long): List<Message>
+
+    /** What counted in the account since [after]. A payment in another currency is left out: the bank's own rate is not known. */
+    @Query(
+        """
+        SELECT * FROM (
+            SELECT t.id AS transactionId, $TIME_AT_THE_ACCOUNT AS at,
+                CASE WHEN t.otherAccountId = a.id OR t.type IN ('INCOME', 'REFUND') THEN t.amountMinor ELSE -t.amountMinor END AS changeMinor
+            FROM transactions t JOIN accounts a ON a.id = :accountId
+            WHERE (t.accountId = a.id OR t.otherAccountId = a.id) AND t.accountId IS NOT t.otherAccountId
+              AND t.currency = a.currency AND t.state IN ('UNREVIEWED', 'CONFIRMED')
+        ) WHERE at > :after
+        """,
+    )
+    suspend fun movements(accountId: Long, after: Long): List<Movement>
 
     @Query("UPDATE messages SET transactionId = :to WHERE transactionId = :from")
     suspend fun moveMessages(from: Long, to: Long)
