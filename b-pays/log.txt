@@ -1,0 +1,12 @@
+
+=== bank_pays_bill: A bank message pays a bill, and with another amount
+   phone got: No result found.
+  [accs] Net worth | 0 | Cash | 0 | Back | Accounts | Add
+  clock: Wed Dec 30 10:00:00 EET 2026
+   phone got: No result found.
+  [bill-paid-by-bank] No bills yet | Back | Bills | Add
+  BAD bank_pays_bill stopped: no 'TEST GYM', on: No bills yet | Back | Bills | Add
+  (95 s)
+
+1 BAD
+ - bank_pays_bill stopped: no 'TEST GYM', on: No bills yet | Back | Bills | Add
