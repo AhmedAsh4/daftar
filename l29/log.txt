@@ -1,0 +1,18 @@
+
+=== lock_steps: Unlocking step by step, first plainly, then after Back
+   Pin set to '1234'
+  [s1-start] Daftar | Enter your device PIN to continue
+  [s2-after-pin] Daftar | Enter your device PIN to continue
+  [s3-after-second-pin] Daftar | Unlock
+  [s4-after-unlock-button] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [b1-after-back] Daftar | Enter your device PIN to continue
+  [b2-after-second-back] Daftar | Unlock
+  [b3-unlock-pressed] Daftar | Enter your device PIN to continue
+  [b4-after-pin] Daftar | Unlock
+  [b5-after-second-pin] Daftar | Enter your device PIN to continue
+  [h1-back-at-once] Daftar | Unlock
+  [h2-after-a-minute] Daftar | Unlock
+  [h3-after-pin] Daftar | Enter your device PIN to continue
+  (202 s)
+
+0 BAD
