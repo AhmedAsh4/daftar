@@ -1,0 +1,30 @@
+
+=== empty_tour: Every page of an empty app
+  [empty-home] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [empty-ask] Apps list | Search | Email | Gallery | Phone | Messaging | WebView Browser Tester | Camera
+  BAD empty_tour stopped: no 'How much did I spend this month?', on: Apps list | Search apps | Calendar | Camera | Clock | Contacts | Daftar | Email | Files | Gallery | Messaging | Phone | Search | Settings | WebView Browser Tester
+  BAD CRASH  	at android.view.ViewRootImpl.performMeasure(ViewRootImpl.java:3006) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.ViewRootImpl.measureHierarchy(ViewRootImpl.java:1833) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:2122) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:1721) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:7598) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:966) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.Choreographer.doCallbacks(Choreographer.java:790) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.Choreographer.doFrame(Choreographer.java:725) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:951) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:883) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930) / 
+  (52 s)
+
+=== add_by_hand: Spending, money in, sums, Where, category, the cash balance
+  [after-120-lunch] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   cash after one lunch and nothing else: ['−120', '120']
+  OK  sum worked out: ('195',)
+  [after-salary] Accounts | Cash | 4,805 | Spent | December | 195 | Eating out | Transport | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  cash is 5000-195: ('4,805',)
+  [transactions-by-hand] Today | Salary | Cash | +5,000 | Taxi | Transport | 75 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  three payments: ('Lunch', 'Taxi', 'Salary')
+  [edit-taxi] Spending | Received | Transfer | Amount 75 EGP | 75 | Cash | Transport | Where | Taxi | Where | Date | Today | Repeats | Never | Close | More | Save
+  [edit-menu] Close sheet | Did not happen | Same as another transaction
+  [after-did-not-happen] Today | Salary | Cash | +5,000 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  gone from the list: should not show ('Taxi',)
+   offers undo after 'Did not happen': False
+  [search-dismissed] Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+  OK  search finds it: ('Taxi', 'Did not happen')
+  BAD add_by_hand stopped: no 'More', on: Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+  (156 s)
+
+3 BAD
+ - empty_tour stopped: no 'How much did I spend this month?', on: Apps list | Search apps | Calendar | Camera | Clock | Contacts | Daftar | Email | Files | Gallery | Messaging | Phone | Search | Settings | WebView Browser Tester
+ - CRASH  	at android.view.ViewRootImpl.performMeasure(ViewRootImpl.java:3006) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.ViewRootImpl.measureHierarchy(ViewRootImpl.java:1833) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:2122) / 12-30 11:13:24.722  3622  3622 E AndroidRuntime: 	at android.view.ViewRootImp
+ - add_by_hand stopped: no 'More', on: Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
