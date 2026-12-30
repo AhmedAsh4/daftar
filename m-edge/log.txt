@@ -1,0 +1,8 @@
+
+=== add_edge: Leaving with a change, zero, too much, wrong sums, repeats, turning the phone
+   Save with 0: Save
+  BAD add_edge stopped: no 'Add transaction', on: Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | Save
+  (65 s)
+
+1 BAD
+ - add_edge stopped: no 'Add transaction', on: Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | Save
