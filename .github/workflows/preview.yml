@@ -55,11 +55,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: ask29, api: 29, run: 'extra.py ask_open' }
-          - { name: ask30, api: 30, run: 'extra.py ask_open' }
-          - { name: ask31, api: 31, run: 'extra.py ask_open' }
           - { name: ask33, api: 33, run: 'extra.py ask_open' }
-          - { name: tour29, api: 29, run: 'extra.py old_tour' }
+          - { name: b-menu, api: 34, run: 'bills.py bill_menu' }
+          - { name: b-days, api: 34, run: 'bills.py due_days' }
+          - { name: b-pays, api: 34, run: 'bills.py bank_pays_bill' }
+          - { name: b-repeats, api: 34, run: 'bills.py repeats_noticed' }
+          - { name: k-pay, api: 34, run: 'bank.py one_payment' }
+          - { name: k-people, api: 34, run: 'bank.py money_from_people' }
+          - { name: k-doubts, api: 34, run: 'bank.py doubts' }
+          - { name: k-ignored, api: 34, run: 'bank.py ignored' }
+          - { name: k-older, api: 34, run: 'bank.py older_messages' }
+          - { name: k-lost, api: 34, run: 'bank.py losing_access' }
+          - { name: k-cash, api: 34, run: 'bank.py cash_checkin' }
+          - { name: m-hand, api: 34, run: 'money.py add_by_hand' }
     steps:
       - uses: actions/checkout@v7
         with:

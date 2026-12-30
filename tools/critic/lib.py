@@ -118,6 +118,8 @@ def fresh(lang="English", perms=()):
     time.sleep(2)
     for w in ("Not now", "Next", "ليس الآن", "التالي"):
         if is_there(w): tap(w, scroll=0); break
+    else:
+        if is_there("Allow"): at(540, 2180)
     time.sleep(2)
 def tab(name): tap(name, last=True, scroll=0)
 def settings(row=None):
@@ -180,7 +182,7 @@ def sms(sender, text, wait=4):
         r = adb("emu", "sms", "pdu", pdu)
         if "OK" not in r: log("   sms:", r.strip())
         time.sleep(0.4)
-    time.sleep(wait)
+    time.sleep(wait); log('   phone got:', sh('content query --uri content://sms --projection address:body --sort "date DESC LIMIT 1"').strip()[:160])
 def today(fmt="%d/%m", days=0):
     now = datetime.datetime.strptime(sh("date +%Y%m%d%H%M%S").strip(), "%Y%m%d%H%M%S")
     return (now + datetime.timedelta(days=days)).strftime(fmt)
@@ -194,11 +196,9 @@ def clock(text):
     """Sets the phone's clock, such as '2026-12-31 09:05'."""
     d = datetime.datetime.strptime(text, "%Y-%m-%d %H:%M"); sh("settings put global auto_time 0")
     log("  clock:", sh("date " + d.strftime("%m%d%H%M%Y.00")).strip()); sh("am broadcast -a android.intent.action.TIME_SET"); time.sleep(2)
-def jobs(): return sorted(set(re.findall(rf"JOB #u0a\d+/(\d+):[^\n]*{re.escape(APP)}", sh("dumpsys jobscheduler"))))
 def run_jobs():
-    ids = jobs(); 
-    for i in ids: sh(f"cmd jobscheduler run -f {APP} {i}")
-    log("  ran background jobs:", len(ids)); time.sleep(6)
+    "Work is planned by time since start, which a moved clock doesn't touch, so the app is started again as after a restart of the phone"
+    restart(); time.sleep(5)
 
 CASES = []
 def case(f): CASES.append(f); return f

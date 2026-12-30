@@ -29,7 +29,7 @@ def add_by_hand():
     tap("Did not happen"); time.sleep(1); look("after-did-not-happen", pic=False); lacks("gone from the list", "Taxi")
     is_undo = is_there("Undo"); log("   offers undo after 'Did not happen':", is_undo)
     tap("Search"); typ("Taxi"); look("search-dismissed"); has("search finds it", "Taxi", "Did not happen")
-    tap("Taxi", last=True); tap("More"); tap("It did happen"); back(); back(); tab("Transactions"); has("it is back", "Taxi")
+    tap("Did not happen", last=True); tap("More"); tap("It did happen"); back(); back(); tab("Transactions"); has("it is back", "Taxi")
 
 @case
 def add_edge():

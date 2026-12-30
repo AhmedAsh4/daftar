@@ -56,8 +56,8 @@ def losing_access():
 @case
 def cash_checkin():
     "The evening question: with cash, without, answering, nothing, don't remember"
-    fresh(perms=SMS); clock(today("%Y-%m-%d") + " 21:05"); add("120", where="Lunch"); run_jobs(); log("  notes with cash below zero:", notes()); check(any(n[0] == "cash" for n in notes()), "asks in the evening after a day of spending cash")
-    sh(f"pm clear {APP}"); fresh(perms=SMS); tap("Cash", minY=300); tap("Count cash"); digits("500"); tap("Save"); time.sleep(1); run_jobs(); log("  notes with 500:", notes()); check(any(n[0] == "cash" for n in notes()), "asks when 500 in hand")
+    clock(today("%Y-%m-%d") + " 20:50"); fresh(perms=SMS); add("120", where="Lunch"); clock(today("%Y-%m-%d") + " 21:05"); run_jobs(); log("  notes with cash below zero:", notes()); check(any(n[0] == "cash" for n in notes()), "asks in the evening after a day of spending cash")
+    clock(today("%Y-%m-%d") + " 20:50"); fresh(perms=SMS); tap("Cash", minY=300); tap("Count cash"); digits("500"); tap("Save"); time.sleep(1); clock(today("%Y-%m-%d") + " 21:05"); run_jobs(); log("  notes with 500:", notes()); check(any(n[0] == "cash" for n in notes()), "asks when 500 in hand")
     shade(); shot("shade-cash"); 
     if shade_tap("Answer"): typ("lunch 120, taxi 40"); shot("shade-reply"); b = [n for n in shade_nodes() if n.desc.lower() == "send"]; (at(b[0].x, b[0].y, 3) if b else sh("input keyevent ENTER")); time.sleep(2); log("  notes:", notes()); close_shade()
     restart(); has("cash went down", "340"); look("after-reply", pic=False); shade(); shade_tap("Undo"); close_shade(); time.sleep(1); restart(); has("undone", "500")
