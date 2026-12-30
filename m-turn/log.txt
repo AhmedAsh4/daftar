@@ -1,0 +1,13 @@
+
+=== turning: Turning the phone and the system ending the app in the form, a repeating payment
+  [add-landscape] Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  BAD amount kept when turned: wanted ('77',), on: Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  OK  amount kept when turned back: ('77',)
+  OK  amount kept after the system ended the app: ('77',)
+  [after-kill] Spending | Received | Transfer | Amount 77 EGP | 77 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  [bill-from-payment] Next 30 days | 0 | Netflix | Sat 30 Jan | 77 | Back | Bills | Add
+  OK  a bill was made: ('Netflix',)
+  (108 s)
+
+1 BAD
+ - amount kept when turned: wanted ('77',), on: Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
