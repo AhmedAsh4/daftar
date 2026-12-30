@@ -1,0 +1,22 @@
+
+=== restricted: What Android tells about its block, before and after, and whether the way out works
+Success
+   installed: ACCESS_RESTRICTED_SETTINGS: default ACCESS_RESTRICTED_SETTINGS: default packageSource=4 android.permission.READ_SMS android.permission.READ_SMS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] 
+  [1-asked] App was denied access to SMS | The app requested access to a sensitive permission which can put your personal and financial info at risk.
+
+It's possible the app won't work properly without this restricted permission. Learn how to allow access | OK
+   dialog up: ACCESS_RESTRICTED_SETTINGS: ignore; rejectTime=+5s271ms ago ACCESS_RESTRICTED_SETTINGS: ignore; rejectTime=+5s278ms ago packageSource=4 android.permission.READ_SMS android.permission.READ_SMS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] 
+  [2-after] Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
+   after OK: ACCESS_RESTRICTED_SETTINGS: ignore; rejectTime=+14s966ms ago ACCESS_RESTRICTED_SETTINGS: ignore; rejectTime=+14s973ms ago packageSource=4 android.permission.READ_SMS android.permission.READ_SMS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] 
+  [3-then] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.01 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+   then: ACCESS_RESTRICTED_SETTINGS: ignore; rejectTime=+2s776ms ago ACCESS_RESTRICTED_SETTINGS: ignore; rejectTime=+2s783ms ago packageSource=4 android.permission.READ_SMS android.permission.READ_SMS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] 
+   dots: ['More options']
+  [4-menu] Allow restricted settings
+  [5-allowed] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.01 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | App info
+   allowed: ACCESS_RESTRICTED_SETTINGS: allow; rejectTime=+5s678ms ago ACCESS_RESTRICTED_SETTINGS: allow; rejectTime=+5s684ms ago packageSource=4 android.permission.READ_SMS android.permission.READ_SMS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] 
+  [6-app] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.01 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | App info
+  BAD restricted stopped: no 'Settings', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.01 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permissions, delete temporary files, stop notifications, and archive the app | version 0.6.0 | Navigate up | App info | Open
+  (96 s)
+
+1 BAD
+ - restricted stopped: no 'Settings', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.01 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permission
