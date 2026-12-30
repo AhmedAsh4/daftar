@@ -1,0 +1,13 @@
+
+=== big_text: The largest text size
+  [huge-home] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [huge-spending] 120 | Since 30 December | Pace | Days | December | Pace | Where it went | Eating out | 120 | Back | Spending | December
+  [huge-list] Today | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [huge-budgets] 120 | spent | Eating out | 120 | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [huge-add] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  [huge-form] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | Save
+  [huge-settings] Accounts | Categories | Bills and installments | Exchange rates | Read bank messages | Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Back | Settings
+  [huge-models] Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  (118 s)
+
+0 BAD
