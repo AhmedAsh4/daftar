@@ -34,8 +34,8 @@ def add_by_hand():
 @case
 def add_edge():
     "Leaving with a change, zero, too much, wrong sums, repeats, turning the phone"
-    restart(); tap("Add transaction"); digits("0"); log("   Save with 0:", str(find("Save"))); 
-    digits("5/0"); look("divide-by-zero", pic=False); back(); back(); look("leave-question", pic=False); tap("Leave")
+    fresh(); tap("Add transaction"); digits("0"); tap("Close the keypad"); log("   Save with 0:", str(find("Save"))); back(); 
+    tap("Add transaction"); digits("5/0"); look("divide-by-zero", pic=False); back(); look("after-back-1", pic=False); back(); look("leave-question", pic=False); restart()
     tap("Add transaction"); digits("77"); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); look("add-landscape")
     has("amount kept when turned", "77"); sh("settings put system user_rotation 0"); time.sleep(3); has("amount kept when turned back", "77")
     home_key(); sh(f"am kill {APP}"); time.sleep(1); start(); has("amount kept after the system ended the app", "77"); look("after-kill", pic=False)
@@ -117,9 +117,8 @@ def spending_page():
     d = [n for n in nodes() if re.search(r"\b10\b", n.name) and "December" not in n.name and n.on("enabled")]
     at(d[0].x, d[0].y); tap("Save", last=True); time.sleep(1); look("dated-back", pic=False); tap("Save"); time.sleep(1)
     tap("Spent"); look("pace"); at(540, 1100); look("pace-tapped", pic=False); tap("Months"); look("months"); tap("Days"); look("days")
-    dd = [n for n in nodes() if re.search(r"nothing|300", n.name) and n.y > 700]
-    if dd: at(dd[-1].x, dd[-1].y); look("day-picked", pic=False)
-    tap("Pace"); tap("Groceries", scroll=3); look("category-page"); back(); back()
+    tap("Yesterday: nothing"); look("day-picked", pic=False)
+    tap("Pace"); tap("Groceries", scroll=3); look("category-page"); restart()
     for q in ("How much did I spend this month?", "What did I spend the most on?", "Am I spending more than last month?", "My biggest payments this month", "How much do I have now?"):
         tap("Ask Daftar"); tap(q); look("ask-" + re.sub(r"\W+", "-", q)[:22]); back(); back()
     tap("Ask Daftar"); tap("How much did I spend this month?"); tap("December"); look("ask-dates", pic=False); tap("November"); has("asks November", "900"); tap("Spent"); look("ask-kinds", pic=False); tap("Received"); look("ask-received-none", pic=False)

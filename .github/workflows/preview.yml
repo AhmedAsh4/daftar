@@ -82,10 +82,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: k-people2, api: 34, run: 'bank.py money_from_people' }
-          - { name: k-doubts2, api: 34, run: 'bank.py doubts' }
-          - { name: k-ignored2, api: 34, run: 'bank.py ignored' }
-          - { name: k-lost2, api: 34, run: 'bank.py losing_access' }
+          - { name: m-edge, api: 34, run: 'money.py add_edge' }
+          - { name: m-spend, api: 34, run: 'money.py spending_page' }
     steps:
       - uses: actions/checkout@v7
         with:
