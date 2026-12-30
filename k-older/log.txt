@@ -1,0 +1,13 @@
+
+=== older_messages: The last 90 days, from Import
+   
+  OK  old message left alone: should not show ('OLD MARKET',)
+  [import-with-older] Choose the file | Last 90 days of messages | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [older-ask] Close sheet | Add the payments in the last 90 days of messages? | Cancel | Add
+  [older-after] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  OK  old one read: ('OLD MARKET',)
+  [review-history] Already counted | OLD MARKET | Fri 25 Dec | 432.10 | All correct | Review | Home | Transactions | Review | Budgets
+  [older-line-gone] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  (102 s)
+
+0 BAD
