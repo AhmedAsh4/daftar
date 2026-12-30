@@ -53,10 +53,11 @@ time.sleep(3); say("Before: Home")
 # A payment from another app's notification, as an older version recorded it. The shell stands in for the app.
 adb("shell", "am", "force-stop", APP)
 prefs = f"/data/data/{APP}/shared_prefs/settings.xml"
-xml = adb("shell", "cat", prefs).replace("</map>", '<set name="notificationApps"><string>com.android.shell</string></set></map>')
+xml = adb("shell", "cat", prefs).replace("</map>", '<set name="notificationApps"><string>com.android.shell</string><string>root</string></set></map>')
 pathlib.Path("settings.xml").write_text(xml); adb("push", "settings.xml", "/data/local/tmp/settings.xml"); adb("shell", f"cat /data/local/tmp/settings.xml > {prefs}")
 adb("shell", "cmd", "notification", "allow_listener", f"{APP}/{APP}.capture.NotificationRecorder")
-start(); adb("shell", "cmd notification post -t 'Test Pay' paid 'You paid EGP 70.00 at TEST MARKET successfully'"); time.sleep(6)
+start(); adb("shell", "su shell cmd notification post -t Payment paid 'Purchase of EGP 70.00 at Corner Cafe on card 9082'"); time.sleep(6)
+print("::notice title=Reads notifications::" + adb("shell", "settings get secure enabled_notification_listeners; grep -c shell " + prefs + "; dumpsys notification | grep -m3 -E 'pkg=(root|com.android.shell)'").replace("\n", " | ")[:700])
 tap("Review"); expect("Before: a payment from a notification", ["70.00"]); tap("Home")
 
 tap("Settings"); find("Home tiles"); shot("before-settings")
@@ -84,7 +85,7 @@ tap("Ask Daftar"); start("--es", "route", "review"); expect("After: an alert tha
 tap("Home"); expect("After: Home from there", ["Settings", "Ask Daftar"])
 adb("emu", "sms", "send", "19123", "Purchase of EGP 120.00 at Corner Cafe on card 9082"); time.sleep(6)
 tap("Review"); expect("After: SMS are still read", ["120.00"])
-adb("shell", "cmd notification post -t 'Test Pay' paid2 'You paid EGP 88.00 at TEST SHOP successfully'"); time.sleep(5)
+adb("shell", "su shell cmd notification post -t Payment paid2 'Purchase of EGP 88.00 at Corner Shop on card 9082'"); time.sleep(5)
 if any("88.00" in t for t in texts()): fail("a notification was read")
 print("::notice title=After::a new notification from the same app is not read")
 services = adb("shell", "dumpsys", "package", APP)

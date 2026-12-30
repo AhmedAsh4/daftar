@@ -43,14 +43,15 @@ class TabsTest {
     @Test
     fun aTabComesBackAsItWasLeft() = screens {
         openTab(Screen.TRANSACTIONS)
-        currentBackStackEntry!!.savedStateHandle["place"] = 7
+        // The same one, with what it had saved, and not a new one of its kind.
+        val left = currentBackStackEntry!!.id
         openTab(Screen.HOME)
         openTab(Screen.TRANSACTIONS)
         shows(Screen.HOME, Screen.TRANSACTIONS)
-        assertEquals(7, currentBackStackEntry!!.savedStateHandle.get<Int>("place"))
+        assertEquals(left, currentBackStackEntry!!.id)
         openTab(Screen.BUDGETS)
         openTab(Screen.TRANSACTIONS)
-        assertEquals(7, currentBackStackEntry!!.savedStateHandle.get<Int>("place"))
+        assertEquals(left, currentBackStackEntry!!.id)
     }
 
     /** The app's addresses with nothing on them. */
