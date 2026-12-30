@@ -1,4 +1,4 @@
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Access.kt:146: Warning: Field requires API level 33 (current min is 29): android.Manifest.permission#POST_NOTIFICATIONS [InlinedApi]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Access.kt:149: Warning: Field requires API level 33 (current min is 29): android.Manifest.permission#POST_NOTIFICATIONS [InlinedApi]
         val isBlocked = activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == false
                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -67,7 +67,7 @@
    can be unused too, such as the new <tag> element in layouts introduced in
    API 21.
 
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/Settings.kt:93: Warning: Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the bundle configuration [AppBundleLocaleChanges]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/Settings.kt:96: Warning: Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the bundle configuration [AppBundleLocaleChanges]
     val configuration = Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
