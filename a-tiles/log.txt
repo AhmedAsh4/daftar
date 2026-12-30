@@ -1,0 +1,27 @@
+
+=== tiles: Arranging Home: add all, resize, take off, drag, leave
+  [arranging] Accounts | Cash | −120 | Take Accounts off Home | Spent | December | 120 | Eating out | Make Spent smaller | Take Spent off Home | Latest | Net worth | Received | Vs last month | Cash in hand | Top categories | Coming up | Daftar | Done | Home | Transactions | Review | Budgets
+  OK  arranging opened: ('Done',)
+  [all-tiles-top] Accounts | Cash | −120 | Take Accounts off Home | Spent | December | 120 | Eating out | Make Spent smaller | Take Spent off Home | Latest | Lunch | Today | 120 | Take Latest off Home | Net worth | −120 | Take Net worth off Home | Received | +0 | Take Received off Home | Vs November | – | Take Vs last month off Home | Cash in hand | −120 | Take Cash in hand off Home | Daftar | Done | Home | Transactions | Review | Budgets
+  [all-tiles-bottom] Latest | Lunch | Today | 120 | Take Latest off Home | Net worth | −120 | Take Net worth off Home | Received | +0 | Take Received off Home | Vs November | – | Take Vs last month off Home | Cash in hand | −120 | Take Cash in hand off Home | Top categories | Eating out | 120 | Take Top categories off Home | Coming up | No bills yet | Take Coming up off Home | Daftar | Done | Home | Transactions | Review | Budgets
+  [home-all-tiles] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Latest | Lunch | Today | 120 | Net worth | −120 | Received | +0 | Vs November | – | Cash in hand | −120 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [home-all-tiles-2] December | 120 | Eating out | Latest | Lunch | Today | 120 | Net worth | −120 | Received | +0 | Vs November | – | Cash in hand | −120 | Top categories | Eating out | 120 | Coming up | No bills yet | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   tile Net worth opens: Net worth | −120 | Cash | −120 | Back | Accounts | Add
+   tile Cash in hand opens: How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own questi
+   tile Received opens: Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+   tile Vs November opens: How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own questi
+  [received-filter] Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  BAD filter from the tile left on: should not show ('Nothing found',), shows ['Nothing found'] on Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [filter-still-on] Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [no-tiles] Accounts | Spent | Latest | Net worth | Received | Vs last month | Cash in hand | Top categories | Coming up | Daftar | Done | Home | Transactions | Review | Budgets
+  [home-without-tiles] Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [home-without-tiles-restarted] Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  (249 s)
+
+=== tile_drag: Dragging a tile with a finger
+  [dragged] Accounts | Cash | −50 | Spent | December | 50 | Groceries | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   order now: Spent at 721 Accounts at 371
+  (66 s)
+
+1 BAD
+ - filter from the tile left on: should not show ('Nothing found',), shows ['Nothing found'] on Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
