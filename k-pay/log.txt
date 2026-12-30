@@ -1,0 +1,33 @@
+
+=== one_payment: A bank message, its notification and each button on it
+   phone got: No result found.
+  notes: []
+  BAD told about the payment
+  [home-first-sms] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:27 | Wed, Dec 30 | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
+  OK  gone after Correct
+  OK  nothing left: ('Nothing to review',)
+   phone got: No result found.
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:27 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [from-change] 
+  BAD Change opens the form
+   phone got: No result found.
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 2 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 2 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:28 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  notes: []
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 2 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 3 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:28 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [after-withdrawal] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  BAD now a withdrawal: wanted ('Cash withdrawal',), on: No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+   phone got: No result found.
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 3 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 3 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:29 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:30 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+   phone got: No result found.
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:30 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 5 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 5 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:30 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [after-three-answers] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [home-balance] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  (307 s)
+
+3 BAD
+ - told about the payment
+ - Change opens the form
+ - now a withdrawal: wanted ('Cash withdrawal',), on: No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
