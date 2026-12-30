@@ -1,0 +1,31 @@
+
+=== due_days: 9 in the morning: written down, asked, reminded the day before, waiting for the bank
+  clock: Wed Dec 30 08:00:00 EET 2026
+  [bill-Rent] Amount 3,000 EGP | 3,000 | Cash | Category | Name | Rent | Name | Next payment | Tomorrow | Repeats | Every month | Ends | Never | On the day | Write it down | Remind me the day before | Close | Save
+  [bill-Fridge] Amount 500 EGP | 500 | Cash | Category | Name | Fridge | Name | Next payment | Tomorrow | Repeats | Every month | Ends | 10 payments left | On the day | Ask me | Remind me the day before | Close | Save
+  [bill-Internet] Amount 400 EGP | 400 | Test Bank | Category | Name | Internet | Name | Next payment | Fri 1 Jan | Repeats | Every month | Ends | Never | On the day | Wait for the bank | Remind me the day before | Close | Save
+  notes at 8, today: []
+  OK  quiet before the day
+  clock: Thu Dec 31 09:03:00 EET 2026
+  notes on the day: [('alerts', '', '', ()), ('alerts', 'Internet tomorrow, EGP 400.00', 'Test Bank', ()), ('alerts', 'Did you pay Fridge, EGP 500.00?', 'Cash', ('Paid', 'Not yet')), ('transactions', 'EGP 3,000.00, Rent', 'Written down from Cash', ('Correct', 'Change', 'Not paid'))]
+  OK  Rent written down and told
+  OK  asks about Fridge
+  OK  reminds of Internet the day before
+  tapped Not yet: True
+  notes after Not yet: [('alerts', '', '', ()), ('alerts', 'Internet tomorrow, EGP 400.00', 'Test Bank', ()), ('transactions', 'EGP 3,000.00, Rent', 'Written down from Cash', ('Correct', 'Change', 'Not paid'))]
+  tapped Not paid: True
+  notes after Not paid: [('alerts', '', '', ()), ('alerts', 'Internet tomorrow, EGP 400.00', 'Test Bank', ())]
+  [review-after-not-yet] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [list-on-the-day] Coming up | All | Rent | Today | 3,000 | Fridge | Today, 10 left | 500 | Internet | Tomorrow | 400 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  clock: Sun Jan  3 09:03:00 EET 2027
+  notes three days later: [('alerts', 'Did you pay Fridge, EGP 500.00?', 'Cash', ('Paid', 'Not yet'))]
+  OK  asks again after three days
+  tapped Paid: True
+  notes after Paid: []
+  [bills-after-paid] Next 30 days | 7,300 | Rent | Due Thu 31 Dec 2026 | 3,000 | Internet | Due Fri 1 Jan | 400 | Fridge | Sun 31 Jan, 9 left | 500 | Back | Bills | Add
+  clock: Mon Jan  4 09:03:00 EET 2027
+  [review-waiting] Did you pay it? | Rent | 3,000 | Due Thu 31 Dec 2026 | Cash | Yes | Not yet | No message came. Did you pay it? | Internet | 400 | Due Fri 1 Jan | Test Bank | Yes | Not yet | Review | Home | Transactions | Review | Budgets
+  OK  asks about the bank bill that never came: ('Internet',)
+  (372 s)
+
+0 BAD
