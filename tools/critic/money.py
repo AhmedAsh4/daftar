@@ -32,11 +32,21 @@ def add_by_hand():
     tap("Did not happen", last=True); tap("More"); tap("It did happen"); back(); back(); tab("Transactions"); has("it is back", "Taxi")
 
 @case
-def add_edge():
-    "Leaving with a change, zero, too much, wrong sums, repeats, turning the phone"
-    fresh(); tap("Add transaction"); digits("0"); tap("Close the keypad"); log("   Save with 0:", str(find("Save"))); back(); 
-    tap("Add transaction"); digits("5/0"); look("divide-by-zero", pic=False); back(); look("after-back-1", pic=False); back(); look("leave-question", pic=False); restart()
-    tap("Add transaction"); digits("77"); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); look("add-landscape")
+def leaving():
+    "What Back and the cross do in the form"
+    fresh()
+    def show(what): log(f"   {what}:", "keypad" if is_there("Close the keypad") else "", "form" if is_there("Transfer") else "", "asks to leave" if is_there("Leave without saving?") else "", "home" if is_there("Budgets") else "")
+    tap("Add transaction"); show("opened"); back(); show("back 1"); back(); show("back 2"); back(); show("back 3"); restart()
+    tap("Add transaction"); tap("Close the keypad"); show("keypad closed by its arrow"); back(); show("back 1"); back(); show("back 2"); restart()
+    tap("Add transaction"); tap("Close"); show("cross at once"); restart()
+    tap("Add transaction"); digits("55"); show("55 typed"); back(); show("back 1"); back(); show("back 2"); shot("leave-question"); restart()
+    tap("Add transaction"); digits("55"); tap("Close"); show("55 and the cross"); restart()
+    tap("Add transaction"); digits("5/0"); look("divide-by-zero"); restart()
+
+@case
+def turning():
+    "Turning the phone and the system ending the app in the form, a repeating payment"
+    fresh(); tap("Add transaction"); digits("77"); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); look("add-landscape")
     has("amount kept when turned", "77"); sh("settings put system user_rotation 0"); time.sleep(3); has("amount kept when turned back", "77")
     home_key(); sh(f"am kill {APP}"); time.sleep(1); start(); has("amount kept after the system ended the app", "77"); look("after-kill", pic=False)
     if is_there("Close the keypad"): tap("Close the keypad")

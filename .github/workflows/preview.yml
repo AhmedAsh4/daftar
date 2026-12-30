@@ -82,7 +82,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a-turn, api: 34, run: 'app.py rotate_pages' }
+          - { name: m-leave, api: 34, run: 'money.py leaving' }
+          - { name: m-turn, api: 34, run: 'money.py turning' }
     steps:
       - uses: actions/checkout@v7
         with:
