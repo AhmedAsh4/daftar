@@ -1,0 +1,1501 @@
+﻿Date,Time,Type,Amount,Currency,In pounds,Account,To account,Category,Where
+2026-12-30,08:00:00,Spending,20.00,EGP,20.00,Cash,,Groceries,Shop 0
+2026-12-30,09:01:01,Spending,21.00,EGP,21.00,Cash,,Eating out,Shop 1
+2026-12-30,10:02:02,Spending,22.00,EGP,22.00,Cash,,Transport,Shop 2
+2026-12-30,11:03:03,Spending,23.00,EGP,23.00,Cash,,Shopping,Shop 3
+2026-12-29,12:04:04,Spending,24.00,EGP,24.00,Cash,,Groceries,Shop 4
+2026-12-29,13:05:05,Spending,25.00,EGP,25.00,Cash,,Eating out,Shop 5
+2026-12-29,14:06:06,Spending,26.00,EGP,26.00,Cash,,Transport,Shop 6
+2026-12-29,15:07:07,Spending,27.00,EGP,27.00,Cash,,Shopping,Shop 7
+2026-12-28,16:08:08,Spending,28.00,EGP,28.00,Cash,,Groceries,Shop 8
+2026-12-28,17:09:09,Spending,29.00,EGP,29.00,Cash,,Eating out,Shop 9
+2026-12-28,18:10:10,Spending,30.00,EGP,30.00,Cash,,Transport,Shop 10
+2026-12-28,19:11:11,Spending,31.00,EGP,31.00,Cash,,Shopping,Shop 11
+2026-12-27,08:12:12,Spending,32.00,EGP,32.00,Cash,,Groceries,Shop 12
+2026-12-27,09:13:13,Spending,33.00,EGP,33.00,Cash,,Eating out,Shop 13
+2026-12-27,10:14:14,Spending,34.00,EGP,34.00,Cash,,Transport,Shop 14
+2026-12-27,11:15:15,Spending,35.00,EGP,35.00,Cash,,Shopping,Shop 15
+2026-12-26,12:16:16,Spending,36.00,EGP,36.00,Cash,,Groceries,Shop 16
+2026-12-26,13:17:17,Spending,37.00,EGP,37.00,Cash,,Eating out,Shop 17
+2026-12-26,14:18:18,Spending,38.00,EGP,38.00,Cash,,Transport,Shop 18
+2026-12-26,15:19:19,Spending,39.00,EGP,39.00,Cash,,Shopping,Shop 19
+2026-12-25,16:20:20,Spending,40.00,EGP,40.00,Cash,,Groceries,Shop 20
+2026-12-25,17:21:21,Spending,41.00,EGP,41.00,Cash,,Eating out,Shop 21
+2026-12-25,18:22:22,Spending,42.00,EGP,42.00,Cash,,Transport,Shop 22
+2026-12-25,19:23:23,Spending,43.00,EGP,43.00,Cash,,Shopping,Shop 23
+2026-12-24,08:24:24,Spending,44.00,EGP,44.00,Cash,,Groceries,Shop 24
+2026-12-24,09:25:25,Spending,45.00,EGP,45.00,Cash,,Eating out,Shop 25
+2026-12-24,10:26:26,Spending,46.00,EGP,46.00,Cash,,Transport,Shop 26
+2026-12-24,11:27:27,Spending,47.00,EGP,47.00,Cash,,Shopping,Shop 27
+2026-12-23,12:28:28,Spending,48.00,EGP,48.00,Cash,,Groceries,Shop 28
+2026-12-23,13:29:29,Spending,49.00,EGP,49.00,Cash,,Eating out,Shop 29
+2026-12-23,14:30:30,Spending,50.00,EGP,50.00,Cash,,Transport,Shop 30
+2026-12-23,15:31:31,Spending,51.00,EGP,51.00,Cash,,Shopping,Shop 31
+2026-12-22,16:32:32,Spending,52.00,EGP,52.00,Cash,,Groceries,Shop 32
+2026-12-22,17:33:33,Spending,53.00,EGP,53.00,Cash,,Eating out,Shop 33
+2026-12-22,18:34:34,Spending,54.00,EGP,54.00,Cash,,Transport,Shop 34
+2026-12-22,19:35:35,Spending,55.00,EGP,55.00,Cash,,Shopping,Shop 35
+2026-12-21,08:36:36,Spending,56.00,EGP,56.00,Cash,,Groceries,Shop 36
+2026-12-21,09:37:37,Spending,57.00,EGP,57.00,Cash,,Eating out,Shop 37
+2026-12-21,10:38:38,Spending,58.00,EGP,58.00,Cash,,Transport,Shop 38
+2026-12-21,11:39:39,Spending,59.00,EGP,59.00,Cash,,Shopping,Shop 39
+2026-12-20,12:40:40,Spending,60.00,EGP,60.00,Cash,,Groceries,Shop 0
+2026-12-20,13:41:41,Spending,61.00,EGP,61.00,Cash,,Eating out,Shop 1
+2026-12-20,14:42:42,Spending,62.00,EGP,62.00,Cash,,Transport,Shop 2
+2026-12-20,15:43:43,Spending,63.00,EGP,63.00,Cash,,Shopping,Shop 3
+2026-12-19,16:44:44,Spending,64.00,EGP,64.00,Cash,,Groceries,Shop 4
+2026-12-19,17:45:45,Spending,65.00,EGP,65.00,Cash,,Eating out,Shop 5
+2026-12-19,18:46:46,Spending,66.00,EGP,66.00,Cash,,Transport,Shop 6
+2026-12-19,19:47:47,Spending,67.00,EGP,67.00,Cash,,Shopping,Shop 7
+2026-12-18,08:48:48,Spending,68.00,EGP,68.00,Cash,,Groceries,Shop 8
+2026-12-18,09:49:49,Spending,69.00,EGP,69.00,Cash,,Eating out,Shop 9
+2026-12-18,10:50:50,Spending,70.00,EGP,70.00,Cash,,Transport,Shop 10
+2026-12-18,11:51:51,Spending,71.00,EGP,71.00,Cash,,Shopping,Shop 11
+2026-12-17,12:52:52,Spending,72.00,EGP,72.00,Cash,,Groceries,Shop 12
+2026-12-17,13:53:53,Spending,73.00,EGP,73.00,Cash,,Eating out,Shop 13
+2026-12-17,14:54:54,Spending,74.00,EGP,74.00,Cash,,Transport,Shop 14
+2026-12-17,15:55:55,Spending,75.00,EGP,75.00,Cash,,Shopping,Shop 15
+2026-12-16,16:56:56,Spending,76.00,EGP,76.00,Cash,,Groceries,Shop 16
+2026-12-16,17:57:57,Spending,77.00,EGP,77.00,Cash,,Eating out,Shop 17
+2026-12-16,18:58:58,Spending,78.00,EGP,78.00,Cash,,Transport,Shop 18
+2026-12-16,19:59:00,Spending,79.00,EGP,79.00,Cash,,Shopping,Shop 19
+2026-12-15,08:00:01,Spending,80.00,EGP,80.00,Cash,,Groceries,Shop 20
+2026-12-15,09:01:02,Spending,81.00,EGP,81.00,Cash,,Eating out,Shop 21
+2026-12-15,10:02:03,Spending,82.00,EGP,82.00,Cash,,Transport,Shop 22
+2026-12-15,11:03:04,Spending,83.00,EGP,83.00,Cash,,Shopping,Shop 23
+2026-12-14,12:04:05,Spending,84.00,EGP,84.00,Cash,,Groceries,Shop 24
+2026-12-14,13:05:06,Spending,85.00,EGP,85.00,Cash,,Eating out,Shop 25
+2026-12-14,14:06:07,Spending,86.00,EGP,86.00,Cash,,Transport,Shop 26
+2026-12-14,15:07:08,Spending,87.00,EGP,87.00,Cash,,Shopping,Shop 27
+2026-12-13,16:08:09,Spending,88.00,EGP,88.00,Cash,,Groceries,Shop 28
+2026-12-13,17:09:10,Spending,89.00,EGP,89.00,Cash,,Eating out,Shop 29
+2026-12-13,18:10:11,Spending,90.00,EGP,90.00,Cash,,Transport,Shop 30
+2026-12-13,19:11:12,Spending,91.00,EGP,91.00,Cash,,Shopping,Shop 31
+2026-12-12,08:12:13,Spending,92.00,EGP,92.00,Cash,,Groceries,Shop 32
+2026-12-12,09:13:14,Spending,93.00,EGP,93.00,Cash,,Eating out,Shop 33
+2026-12-12,10:14:15,Spending,94.00,EGP,94.00,Cash,,Transport,Shop 34
+2026-12-12,11:15:16,Spending,95.00,EGP,95.00,Cash,,Shopping,Shop 35
+2026-12-11,12:16:17,Spending,96.00,EGP,96.00,Cash,,Groceries,Shop 36
+2026-12-11,13:17:18,Spending,97.00,EGP,97.00,Cash,,Eating out,Shop 37
+2026-12-11,14:18:19,Spending,98.00,EGP,98.00,Cash,,Transport,Shop 38
+2026-12-11,15:19:20,Spending,99.00,EGP,99.00,Cash,,Shopping,Shop 39
+2026-12-10,16:20:21,Spending,100.00,EGP,100.00,Cash,,Groceries,Shop 0
+2026-12-10,17:21:22,Spending,101.00,EGP,101.00,Cash,,Eating out,Shop 1
+2026-12-10,18:22:23,Spending,102.00,EGP,102.00,Cash,,Transport,Shop 2
+2026-12-10,19:23:24,Spending,103.00,EGP,103.00,Cash,,Shopping,Shop 3
+2026-12-09,08:24:25,Spending,104.00,EGP,104.00,Cash,,Groceries,Shop 4
+2026-12-09,09:25:26,Spending,105.00,EGP,105.00,Cash,,Eating out,Shop 5
+2026-12-09,10:26:27,Spending,106.00,EGP,106.00,Cash,,Transport,Shop 6
+2026-12-09,11:27:28,Spending,107.00,EGP,107.00,Cash,,Shopping,Shop 7
+2026-12-08,12:28:29,Spending,108.00,EGP,108.00,Cash,,Groceries,Shop 8
+2026-12-08,13:29:30,Spending,109.00,EGP,109.00,Cash,,Eating out,Shop 9
+2026-12-08,14:30:31,Spending,110.00,EGP,110.00,Cash,,Transport,Shop 10
+2026-12-08,15:31:32,Spending,111.00,EGP,111.00,Cash,,Shopping,Shop 11
+2026-12-07,16:32:33,Spending,112.00,EGP,112.00,Cash,,Groceries,Shop 12
+2026-12-07,17:33:34,Spending,113.00,EGP,113.00,Cash,,Eating out,Shop 13
+2026-12-07,18:34:35,Spending,114.00,EGP,114.00,Cash,,Transport,Shop 14
+2026-12-07,19:35:36,Spending,115.00,EGP,115.00,Cash,,Shopping,Shop 15
+2026-12-06,08:36:37,Spending,116.00,EGP,116.00,Cash,,Groceries,Shop 16
+2026-12-06,09:37:38,Spending,117.00,EGP,117.00,Cash,,Eating out,Shop 17
+2026-12-06,10:38:39,Spending,118.00,EGP,118.00,Cash,,Transport,Shop 18
+2026-12-06,11:39:40,Spending,119.00,EGP,119.00,Cash,,Shopping,Shop 19
+2026-12-05,12:40:41,Spending,120.00,EGP,120.00,Cash,,Groceries,Shop 20
+2026-12-05,13:41:42,Spending,121.00,EGP,121.00,Cash,,Eating out,Shop 21
+2026-12-05,14:42:43,Spending,122.00,EGP,122.00,Cash,,Transport,Shop 22
+2026-12-05,15:43:44,Spending,123.00,EGP,123.00,Cash,,Shopping,Shop 23
+2026-12-04,16:44:45,Spending,124.00,EGP,124.00,Cash,,Groceries,Shop 24
+2026-12-04,17:45:46,Spending,125.00,EGP,125.00,Cash,,Eating out,Shop 25
+2026-12-04,18:46:47,Spending,126.00,EGP,126.00,Cash,,Transport,Shop 26
+2026-12-04,19:47:48,Spending,127.00,EGP,127.00,Cash,,Shopping,Shop 27
+2026-12-03,08:48:49,Spending,128.00,EGP,128.00,Cash,,Groceries,Shop 28
+2026-12-03,09:49:50,Spending,129.00,EGP,129.00,Cash,,Eating out,Shop 29
+2026-12-03,10:50:51,Spending,130.00,EGP,130.00,Cash,,Transport,Shop 30
+2026-12-03,11:51:52,Spending,131.00,EGP,131.00,Cash,,Shopping,Shop 31
+2026-12-02,12:52:53,Spending,132.00,EGP,132.00,Cash,,Groceries,Shop 32
+2026-12-02,13:53:54,Spending,133.00,EGP,133.00,Cash,,Eating out,Shop 33
+2026-12-02,14:54:55,Spending,134.00,EGP,134.00,Cash,,Transport,Shop 34
+2026-12-02,15:55:56,Spending,135.00,EGP,135.00,Cash,,Shopping,Shop 35
+2026-12-01,16:56:57,Spending,136.00,EGP,136.00,Cash,,Groceries,Shop 36
+2026-12-01,17:57:58,Spending,137.00,EGP,137.00,Cash,,Eating out,Shop 37
+2026-12-01,18:58:00,Spending,138.00,EGP,138.00,Cash,,Transport,Shop 38
+2026-12-01,19:59:01,Spending,139.00,EGP,139.00,Cash,,Shopping,Shop 39
+2026-11-30,08:00:02,Spending,140.00,EGP,140.00,Cash,,Groceries,Shop 0
+2026-11-30,09:01:03,Spending,141.00,EGP,141.00,Cash,,Eating out,Shop 1
+2026-11-30,10:02:04,Spending,142.00,EGP,142.00,Cash,,Transport,Shop 2
+2026-11-30,11:03:05,Spending,143.00,EGP,143.00,Cash,,Shopping,Shop 3
+2026-11-29,12:04:06,Spending,144.00,EGP,144.00,Cash,,Groceries,Shop 4
+2026-11-29,13:05:07,Spending,145.00,EGP,145.00,Cash,,Eating out,Shop 5
+2026-11-29,14:06:08,Spending,146.00,EGP,146.00,Cash,,Transport,Shop 6
+2026-11-29,15:07:09,Spending,147.00,EGP,147.00,Cash,,Shopping,Shop 7
+2026-11-28,16:08:10,Spending,148.00,EGP,148.00,Cash,,Groceries,Shop 8
+2026-11-28,17:09:11,Spending,149.00,EGP,149.00,Cash,,Eating out,Shop 9
+2026-11-28,18:10:12,Spending,150.00,EGP,150.00,Cash,,Transport,Shop 10
+2026-11-28,19:11:13,Spending,151.00,EGP,151.00,Cash,,Shopping,Shop 11
+2026-11-27,08:12:14,Spending,152.00,EGP,152.00,Cash,,Groceries,Shop 12
+2026-11-27,09:13:15,Spending,153.00,EGP,153.00,Cash,,Eating out,Shop 13
+2026-11-27,10:14:16,Spending,154.00,EGP,154.00,Cash,,Transport,Shop 14
+2026-11-27,11:15:17,Spending,155.00,EGP,155.00,Cash,,Shopping,Shop 15
+2026-11-26,12:16:18,Spending,156.00,EGP,156.00,Cash,,Groceries,Shop 16
+2026-11-26,13:17:19,Spending,157.00,EGP,157.00,Cash,,Eating out,Shop 17
+2026-11-26,14:18:20,Spending,158.00,EGP,158.00,Cash,,Transport,Shop 18
+2026-11-26,15:19:21,Spending,159.00,EGP,159.00,Cash,,Shopping,Shop 19
+2026-11-25,16:20:22,Spending,160.00,EGP,160.00,Cash,,Groceries,Shop 20
+2026-11-25,17:21:23,Spending,161.00,EGP,161.00,Cash,,Eating out,Shop 21
+2026-11-25,18:22:24,Spending,162.00,EGP,162.00,Cash,,Transport,Shop 22
+2026-11-25,19:23:25,Spending,163.00,EGP,163.00,Cash,,Shopping,Shop 23
+2026-11-24,08:24:26,Spending,164.00,EGP,164.00,Cash,,Groceries,Shop 24
+2026-11-24,09:25:27,Spending,165.00,EGP,165.00,Cash,,Eating out,Shop 25
+2026-11-24,10:26:28,Spending,166.00,EGP,166.00,Cash,,Transport,Shop 26
+2026-11-24,11:27:29,Spending,167.00,EGP,167.00,Cash,,Shopping,Shop 27
+2026-11-23,12:28:30,Spending,168.00,EGP,168.00,Cash,,Groceries,Shop 28
+2026-11-23,13:29:31,Spending,169.00,EGP,169.00,Cash,,Eating out,Shop 29
+2026-11-23,14:30:32,Spending,170.00,EGP,170.00,Cash,,Transport,Shop 30
+2026-11-23,15:31:33,Spending,171.00,EGP,171.00,Cash,,Shopping,Shop 31
+2026-11-22,16:32:34,Spending,172.00,EGP,172.00,Cash,,Groceries,Shop 32
+2026-11-22,17:33:35,Spending,173.00,EGP,173.00,Cash,,Eating out,Shop 33
+2026-11-22,18:34:36,Spending,174.00,EGP,174.00,Cash,,Transport,Shop 34
+2026-11-22,19:35:37,Spending,175.00,EGP,175.00,Cash,,Shopping,Shop 35
+2026-11-21,08:36:38,Spending,176.00,EGP,176.00,Cash,,Groceries,Shop 36
+2026-11-21,09:37:39,Spending,177.00,EGP,177.00,Cash,,Eating out,Shop 37
+2026-11-21,10:38:40,Spending,178.00,EGP,178.00,Cash,,Transport,Shop 38
+2026-11-21,11:39:41,Spending,179.00,EGP,179.00,Cash,,Shopping,Shop 39
+2026-11-20,12:40:42,Spending,180.00,EGP,180.00,Cash,,Groceries,Shop 0
+2026-11-20,13:41:43,Spending,181.00,EGP,181.00,Cash,,Eating out,Shop 1
+2026-11-20,14:42:44,Spending,182.00,EGP,182.00,Cash,,Transport,Shop 2
+2026-11-20,15:43:45,Spending,183.00,EGP,183.00,Cash,,Shopping,Shop 3
+2026-11-19,16:44:46,Spending,184.00,EGP,184.00,Cash,,Groceries,Shop 4
+2026-11-19,17:45:47,Spending,185.00,EGP,185.00,Cash,,Eating out,Shop 5
+2026-11-19,18:46:48,Spending,186.00,EGP,186.00,Cash,,Transport,Shop 6
+2026-11-19,19:47:49,Spending,187.00,EGP,187.00,Cash,,Shopping,Shop 7
+2026-11-18,08:48:50,Spending,188.00,EGP,188.00,Cash,,Groceries,Shop 8
+2026-11-18,09:49:51,Spending,189.00,EGP,189.00,Cash,,Eating out,Shop 9
+2026-11-18,10:50:52,Spending,190.00,EGP,190.00,Cash,,Transport,Shop 10
+2026-11-18,11:51:53,Spending,191.00,EGP,191.00,Cash,,Shopping,Shop 11
+2026-11-17,12:52:54,Spending,192.00,EGP,192.00,Cash,,Groceries,Shop 12
+2026-11-17,13:53:55,Spending,193.00,EGP,193.00,Cash,,Eating out,Shop 13
+2026-11-17,14:54:56,Spending,194.00,EGP,194.00,Cash,,Transport,Shop 14
+2026-11-17,15:55:57,Spending,195.00,EGP,195.00,Cash,,Shopping,Shop 15
+2026-11-16,16:56:58,Spending,196.00,EGP,196.00,Cash,,Groceries,Shop 16
+2026-11-16,17:57:00,Spending,197.00,EGP,197.00,Cash,,Eating out,Shop 17
+2026-11-16,18:58:01,Spending,198.00,EGP,198.00,Cash,,Transport,Shop 18
+2026-11-16,19:59:02,Spending,199.00,EGP,199.00,Cash,,Shopping,Shop 19
+2026-11-15,08:00:03,Spending,200.00,EGP,200.00,Cash,,Groceries,Shop 20
+2026-11-15,09:01:04,Spending,201.00,EGP,201.00,Cash,,Eating out,Shop 21
+2026-11-15,10:02:05,Spending,202.00,EGP,202.00,Cash,,Transport,Shop 22
+2026-11-15,11:03:06,Spending,203.00,EGP,203.00,Cash,,Shopping,Shop 23
+2026-11-14,12:04:07,Spending,204.00,EGP,204.00,Cash,,Groceries,Shop 24
+2026-11-14,13:05:08,Spending,205.00,EGP,205.00,Cash,,Eating out,Shop 25
+2026-11-14,14:06:09,Spending,206.00,EGP,206.00,Cash,,Transport,Shop 26
+2026-11-14,15:07:10,Spending,207.00,EGP,207.00,Cash,,Shopping,Shop 27
+2026-11-13,16:08:11,Spending,208.00,EGP,208.00,Cash,,Groceries,Shop 28
+2026-11-13,17:09:12,Spending,209.00,EGP,209.00,Cash,,Eating out,Shop 29
+2026-11-13,18:10:13,Spending,210.00,EGP,210.00,Cash,,Transport,Shop 30
+2026-11-13,19:11:14,Spending,211.00,EGP,211.00,Cash,,Shopping,Shop 31
+2026-11-12,08:12:15,Spending,212.00,EGP,212.00,Cash,,Groceries,Shop 32
+2026-11-12,09:13:16,Spending,213.00,EGP,213.00,Cash,,Eating out,Shop 33
+2026-11-12,10:14:17,Spending,214.00,EGP,214.00,Cash,,Transport,Shop 34
+2026-11-12,11:15:18,Spending,215.00,EGP,215.00,Cash,,Shopping,Shop 35
+2026-11-11,12:16:19,Spending,216.00,EGP,216.00,Cash,,Groceries,Shop 36
+2026-11-11,13:17:20,Spending,217.00,EGP,217.00,Cash,,Eating out,Shop 37
+2026-11-11,14:18:21,Spending,218.00,EGP,218.00,Cash,,Transport,Shop 38
+2026-11-11,15:19:22,Spending,219.00,EGP,219.00,Cash,,Shopping,Shop 39
+2026-11-10,16:20:23,Spending,220.00,EGP,220.00,Cash,,Groceries,Shop 0
+2026-11-10,17:21:24,Spending,221.00,EGP,221.00,Cash,,Eating out,Shop 1
+2026-11-10,18:22:25,Spending,222.00,EGP,222.00,Cash,,Transport,Shop 2
+2026-11-10,19:23:26,Spending,223.00,EGP,223.00,Cash,,Shopping,Shop 3
+2026-11-09,08:24:27,Spending,224.00,EGP,224.00,Cash,,Groceries,Shop 4
+2026-11-09,09:25:28,Spending,225.00,EGP,225.00,Cash,,Eating out,Shop 5
+2026-11-09,10:26:29,Spending,226.00,EGP,226.00,Cash,,Transport,Shop 6
+2026-11-09,11:27:30,Spending,227.00,EGP,227.00,Cash,,Shopping,Shop 7
+2026-11-08,12:28:31,Spending,228.00,EGP,228.00,Cash,,Groceries,Shop 8
+2026-11-08,13:29:32,Spending,229.00,EGP,229.00,Cash,,Eating out,Shop 9
+2026-11-08,14:30:33,Spending,230.00,EGP,230.00,Cash,,Transport,Shop 10
+2026-11-08,15:31:34,Spending,231.00,EGP,231.00,Cash,,Shopping,Shop 11
+2026-11-07,16:32:35,Spending,232.00,EGP,232.00,Cash,,Groceries,Shop 12
+2026-11-07,17:33:36,Spending,233.00,EGP,233.00,Cash,,Eating out,Shop 13
+2026-11-07,18:34:37,Spending,234.00,EGP,234.00,Cash,,Transport,Shop 14
+2026-11-07,19:35:38,Spending,235.00,EGP,235.00,Cash,,Shopping,Shop 15
+2026-11-06,08:36:39,Spending,236.00,EGP,236.00,Cash,,Groceries,Shop 16
+2026-11-06,09:37:40,Spending,237.00,EGP,237.00,Cash,,Eating out,Shop 17
+2026-11-06,10:38:41,Spending,238.00,EGP,238.00,Cash,,Transport,Shop 18
+2026-11-06,11:39:42,Spending,239.00,EGP,239.00,Cash,,Shopping,Shop 19
+2026-11-05,12:40:43,Spending,240.00,EGP,240.00,Cash,,Groceries,Shop 20
+2026-11-05,13:41:44,Spending,241.00,EGP,241.00,Cash,,Eating out,Shop 21
+2026-11-05,14:42:45,Spending,242.00,EGP,242.00,Cash,,Transport,Shop 22
+2026-11-05,15:43:46,Spending,243.00,EGP,243.00,Cash,,Shopping,Shop 23
+2026-11-04,16:44:47,Spending,244.00,EGP,244.00,Cash,,Groceries,Shop 24
+2026-11-04,17:45:48,Spending,245.00,EGP,245.00,Cash,,Eating out,Shop 25
+2026-11-04,18:46:49,Spending,246.00,EGP,246.00,Cash,,Transport,Shop 26
+2026-11-04,19:47:50,Spending,247.00,EGP,247.00,Cash,,Shopping,Shop 27
+2026-11-03,08:48:51,Spending,248.00,EGP,248.00,Cash,,Groceries,Shop 28
+2026-11-03,09:49:52,Spending,249.00,EGP,249.00,Cash,,Eating out,Shop 29
+2026-11-03,10:50:53,Spending,250.00,EGP,250.00,Cash,,Transport,Shop 30
+2026-11-03,11:51:54,Spending,251.00,EGP,251.00,Cash,,Shopping,Shop 31
+2026-11-02,12:52:55,Spending,252.00,EGP,252.00,Cash,,Groceries,Shop 32
+2026-11-02,13:53:56,Spending,253.00,EGP,253.00,Cash,,Eating out,Shop 33
+2026-11-02,14:54:57,Spending,254.00,EGP,254.00,Cash,,Transport,Shop 34
+2026-11-02,15:55:58,Spending,255.00,EGP,255.00,Cash,,Shopping,Shop 35
+2026-11-01,16:56:00,Spending,256.00,EGP,256.00,Cash,,Groceries,Shop 36
+2026-11-01,17:57:01,Spending,257.00,EGP,257.00,Cash,,Eating out,Shop 37
+2026-11-01,18:58:02,Spending,258.00,EGP,258.00,Cash,,Transport,Shop 38
+2026-11-01,19:59:03,Spending,259.00,EGP,259.00,Cash,,Shopping,Shop 39
+2026-10-31,08:00:04,Spending,260.00,EGP,260.00,Cash,,Groceries,Shop 0
+2026-10-31,09:01:05,Spending,261.00,EGP,261.00,Cash,,Eating out,Shop 1
+2026-10-31,10:02:06,Spending,262.00,EGP,262.00,Cash,,Transport,Shop 2
+2026-10-31,11:03:07,Spending,263.00,EGP,263.00,Cash,,Shopping,Shop 3
+2026-10-30,12:04:08,Spending,264.00,EGP,264.00,Cash,,Groceries,Shop 4
+2026-10-30,13:05:09,Spending,265.00,EGP,265.00,Cash,,Eating out,Shop 5
+2026-10-30,14:06:10,Spending,266.00,EGP,266.00,Cash,,Transport,Shop 6
+2026-10-30,15:07:11,Spending,267.00,EGP,267.00,Cash,,Shopping,Shop 7
+2026-10-29,16:08:12,Spending,268.00,EGP,268.00,Cash,,Groceries,Shop 8
+2026-10-29,17:09:13,Spending,269.00,EGP,269.00,Cash,,Eating out,Shop 9
+2026-10-29,18:10:14,Spending,270.00,EGP,270.00,Cash,,Transport,Shop 10
+2026-10-29,19:11:15,Spending,271.00,EGP,271.00,Cash,,Shopping,Shop 11
+2026-10-28,08:12:16,Spending,272.00,EGP,272.00,Cash,,Groceries,Shop 12
+2026-10-28,09:13:17,Spending,273.00,EGP,273.00,Cash,,Eating out,Shop 13
+2026-10-28,10:14:18,Spending,274.00,EGP,274.00,Cash,,Transport,Shop 14
+2026-10-28,11:15:19,Spending,275.00,EGP,275.00,Cash,,Shopping,Shop 15
+2026-10-27,12:16:20,Spending,276.00,EGP,276.00,Cash,,Groceries,Shop 16
+2026-10-27,13:17:21,Spending,277.00,EGP,277.00,Cash,,Eating out,Shop 17
+2026-10-27,14:18:22,Spending,278.00,EGP,278.00,Cash,,Transport,Shop 18
+2026-10-27,15:19:23,Spending,279.00,EGP,279.00,Cash,,Shopping,Shop 19
+2026-10-26,16:20:24,Spending,280.00,EGP,280.00,Cash,,Groceries,Shop 20
+2026-10-26,17:21:25,Spending,281.00,EGP,281.00,Cash,,Eating out,Shop 21
+2026-10-26,18:22:26,Spending,282.00,EGP,282.00,Cash,,Transport,Shop 22
+2026-10-26,19:23:27,Spending,283.00,EGP,283.00,Cash,,Shopping,Shop 23
+2026-10-25,08:24:28,Spending,284.00,EGP,284.00,Cash,,Groceries,Shop 24
+2026-10-25,09:25:29,Spending,285.00,EGP,285.00,Cash,,Eating out,Shop 25
+2026-10-25,10:26:30,Spending,286.00,EGP,286.00,Cash,,Transport,Shop 26
+2026-10-25,11:27:31,Spending,287.00,EGP,287.00,Cash,,Shopping,Shop 27
+2026-10-24,12:28:32,Spending,288.00,EGP,288.00,Cash,,Groceries,Shop 28
+2026-10-24,13:29:33,Spending,289.00,EGP,289.00,Cash,,Eating out,Shop 29
+2026-10-24,14:30:34,Spending,290.00,EGP,290.00,Cash,,Transport,Shop 30
+2026-10-24,15:31:35,Spending,291.00,EGP,291.00,Cash,,Shopping,Shop 31
+2026-10-23,16:32:36,Spending,292.00,EGP,292.00,Cash,,Groceries,Shop 32
+2026-10-23,17:33:37,Spending,293.00,EGP,293.00,Cash,,Eating out,Shop 33
+2026-10-23,18:34:38,Spending,294.00,EGP,294.00,Cash,,Transport,Shop 34
+2026-10-23,19:35:39,Spending,295.00,EGP,295.00,Cash,,Shopping,Shop 35
+2026-10-22,08:36:40,Spending,296.00,EGP,296.00,Cash,,Groceries,Shop 36
+2026-10-22,09:37:41,Spending,297.00,EGP,297.00,Cash,,Eating out,Shop 37
+2026-10-22,10:38:42,Spending,298.00,EGP,298.00,Cash,,Transport,Shop 38
+2026-10-22,11:39:43,Spending,299.00,EGP,299.00,Cash,,Shopping,Shop 39
+2026-10-21,12:40:44,Spending,300.00,EGP,300.00,Cash,,Groceries,Shop 0
+2026-10-21,13:41:45,Spending,301.00,EGP,301.00,Cash,,Eating out,Shop 1
+2026-10-21,14:42:46,Spending,302.00,EGP,302.00,Cash,,Transport,Shop 2
+2026-10-21,15:43:47,Spending,303.00,EGP,303.00,Cash,,Shopping,Shop 3
+2026-10-20,16:44:48,Spending,304.00,EGP,304.00,Cash,,Groceries,Shop 4
+2026-10-20,17:45:49,Spending,305.00,EGP,305.00,Cash,,Eating out,Shop 5
+2026-10-20,18:46:50,Spending,306.00,EGP,306.00,Cash,,Transport,Shop 6
+2026-10-20,19:47:51,Spending,307.00,EGP,307.00,Cash,,Shopping,Shop 7
+2026-10-19,08:48:52,Spending,308.00,EGP,308.00,Cash,,Groceries,Shop 8
+2026-10-19,09:49:53,Spending,309.00,EGP,309.00,Cash,,Eating out,Shop 9
+2026-10-19,10:50:54,Spending,310.00,EGP,310.00,Cash,,Transport,Shop 10
+2026-10-19,11:51:55,Spending,311.00,EGP,311.00,Cash,,Shopping,Shop 11
+2026-10-18,12:52:56,Spending,312.00,EGP,312.00,Cash,,Groceries,Shop 12
+2026-10-18,13:53:57,Spending,313.00,EGP,313.00,Cash,,Eating out,Shop 13
+2026-10-18,14:54:58,Spending,314.00,EGP,314.00,Cash,,Transport,Shop 14
+2026-10-18,15:55:00,Spending,315.00,EGP,315.00,Cash,,Shopping,Shop 15
+2026-10-17,16:56:01,Spending,316.00,EGP,316.00,Cash,,Groceries,Shop 16
+2026-10-17,17:57:02,Spending,317.00,EGP,317.00,Cash,,Eating out,Shop 17
+2026-10-17,18:58:03,Spending,318.00,EGP,318.00,Cash,,Transport,Shop 18
+2026-10-17,19:59:04,Spending,319.00,EGP,319.00,Cash,,Shopping,Shop 19
+2026-10-16,08:00:05,Spending,20.00,EGP,20.00,Cash,,Groceries,Shop 20
+2026-10-16,09:01:06,Spending,21.00,EGP,21.00,Cash,,Eating out,Shop 21
+2026-10-16,10:02:07,Spending,22.00,EGP,22.00,Cash,,Transport,Shop 22
+2026-10-16,11:03:08,Spending,23.00,EGP,23.00,Cash,,Shopping,Shop 23
+2026-10-15,12:04:09,Spending,24.00,EGP,24.00,Cash,,Groceries,Shop 24
+2026-10-15,13:05:10,Spending,25.00,EGP,25.00,Cash,,Eating out,Shop 25
+2026-10-15,14:06:11,Spending,26.00,EGP,26.00,Cash,,Transport,Shop 26
+2026-10-15,15:07:12,Spending,27.00,EGP,27.00,Cash,,Shopping,Shop 27
+2026-10-14,16:08:13,Spending,28.00,EGP,28.00,Cash,,Groceries,Shop 28
+2026-10-14,17:09:14,Spending,29.00,EGP,29.00,Cash,,Eating out,Shop 29
+2026-10-14,18:10:15,Spending,30.00,EGP,30.00,Cash,,Transport,Shop 30
+2026-10-14,19:11:16,Spending,31.00,EGP,31.00,Cash,,Shopping,Shop 31
+2026-10-13,08:12:17,Spending,32.00,EGP,32.00,Cash,,Groceries,Shop 32
+2026-10-13,09:13:18,Spending,33.00,EGP,33.00,Cash,,Eating out,Shop 33
+2026-10-13,10:14:19,Spending,34.00,EGP,34.00,Cash,,Transport,Shop 34
+2026-10-13,11:15:20,Spending,35.00,EGP,35.00,Cash,,Shopping,Shop 35
+2026-10-12,12:16:21,Spending,36.00,EGP,36.00,Cash,,Groceries,Shop 36
+2026-10-12,13:17:22,Spending,37.00,EGP,37.00,Cash,,Eating out,Shop 37
+2026-10-12,14:18:23,Spending,38.00,EGP,38.00,Cash,,Transport,Shop 38
+2026-10-12,15:19:24,Spending,39.00,EGP,39.00,Cash,,Shopping,Shop 39
+2026-10-11,16:20:25,Spending,40.00,EGP,40.00,Cash,,Groceries,Shop 0
+2026-10-11,17:21:26,Spending,41.00,EGP,41.00,Cash,,Eating out,Shop 1
+2026-10-11,18:22:27,Spending,42.00,EGP,42.00,Cash,,Transport,Shop 2
+2026-10-11,19:23:28,Spending,43.00,EGP,43.00,Cash,,Shopping,Shop 3
+2026-10-10,08:24:29,Spending,44.00,EGP,44.00,Cash,,Groceries,Shop 4
+2026-10-10,09:25:30,Spending,45.00,EGP,45.00,Cash,,Eating out,Shop 5
+2026-10-10,10:26:31,Spending,46.00,EGP,46.00,Cash,,Transport,Shop 6
+2026-10-10,11:27:32,Spending,47.00,EGP,47.00,Cash,,Shopping,Shop 7
+2026-10-09,12:28:33,Spending,48.00,EGP,48.00,Cash,,Groceries,Shop 8
+2026-10-09,13:29:34,Spending,49.00,EGP,49.00,Cash,,Eating out,Shop 9
+2026-10-09,14:30:35,Spending,50.00,EGP,50.00,Cash,,Transport,Shop 10
+2026-10-09,15:31:36,Spending,51.00,EGP,51.00,Cash,,Shopping,Shop 11
+2026-10-08,16:32:37,Spending,52.00,EGP,52.00,Cash,,Groceries,Shop 12
+2026-10-08,17:33:38,Spending,53.00,EGP,53.00,Cash,,Eating out,Shop 13
+2026-10-08,18:34:39,Spending,54.00,EGP,54.00,Cash,,Transport,Shop 14
+2026-10-08,19:35:40,Spending,55.00,EGP,55.00,Cash,,Shopping,Shop 15
+2026-10-07,08:36:41,Spending,56.00,EGP,56.00,Cash,,Groceries,Shop 16
+2026-10-07,09:37:42,Spending,57.00,EGP,57.00,Cash,,Eating out,Shop 17
+2026-10-07,10:38:43,Spending,58.00,EGP,58.00,Cash,,Transport,Shop 18
+2026-10-07,11:39:44,Spending,59.00,EGP,59.00,Cash,,Shopping,Shop 19
+2026-10-06,12:40:45,Spending,60.00,EGP,60.00,Cash,,Groceries,Shop 20
+2026-10-06,13:41:46,Spending,61.00,EGP,61.00,Cash,,Eating out,Shop 21
+2026-10-06,14:42:47,Spending,62.00,EGP,62.00,Cash,,Transport,Shop 22
+2026-10-06,15:43:48,Spending,63.00,EGP,63.00,Cash,,Shopping,Shop 23
+2026-10-05,16:44:49,Spending,64.00,EGP,64.00,Cash,,Groceries,Shop 24
+2026-10-05,17:45:50,Spending,65.00,EGP,65.00,Cash,,Eating out,Shop 25
+2026-10-05,18:46:51,Spending,66.00,EGP,66.00,Cash,,Transport,Shop 26
+2026-10-05,19:47:52,Spending,67.00,EGP,67.00,Cash,,Shopping,Shop 27
+2026-10-04,08:48:53,Spending,68.00,EGP,68.00,Cash,,Groceries,Shop 28
+2026-10-04,09:49:54,Spending,69.00,EGP,69.00,Cash,,Eating out,Shop 29
+2026-10-04,10:50:55,Spending,70.00,EGP,70.00,Cash,,Transport,Shop 30
+2026-10-04,11:51:56,Spending,71.00,EGP,71.00,Cash,,Shopping,Shop 31
+2026-10-03,12:52:57,Spending,72.00,EGP,72.00,Cash,,Groceries,Shop 32
+2026-10-03,13:53:58,Spending,73.00,EGP,73.00,Cash,,Eating out,Shop 33
+2026-10-03,14:54:00,Spending,74.00,EGP,74.00,Cash,,Transport,Shop 34
+2026-10-03,15:55:01,Spending,75.00,EGP,75.00,Cash,,Shopping,Shop 35
+2026-10-02,16:56:02,Spending,76.00,EGP,76.00,Cash,,Groceries,Shop 36
+2026-10-02,17:57:03,Spending,77.00,EGP,77.00,Cash,,Eating out,Shop 37
+2026-10-02,18:58:04,Spending,78.00,EGP,78.00,Cash,,Transport,Shop 38
+2026-10-02,19:59:05,Spending,79.00,EGP,79.00,Cash,,Shopping,Shop 39
+2026-10-01,08:00:06,Spending,80.00,EGP,80.00,Cash,,Groceries,Shop 0
+2026-10-01,09:01:07,Spending,81.00,EGP,81.00,Cash,,Eating out,Shop 1
+2026-10-01,10:02:08,Spending,82.00,EGP,82.00,Cash,,Transport,Shop 2
+2026-10-01,11:03:09,Spending,83.00,EGP,83.00,Cash,,Shopping,Shop 3
+2026-09-30,12:04:10,Spending,84.00,EGP,84.00,Cash,,Groceries,Shop 4
+2026-09-30,13:05:11,Spending,85.00,EGP,85.00,Cash,,Eating out,Shop 5
+2026-09-30,14:06:12,Spending,86.00,EGP,86.00,Cash,,Transport,Shop 6
+2026-09-30,15:07:13,Spending,87.00,EGP,87.00,Cash,,Shopping,Shop 7
+2026-09-29,16:08:14,Spending,88.00,EGP,88.00,Cash,,Groceries,Shop 8
+2026-09-29,17:09:15,Spending,89.00,EGP,89.00,Cash,,Eating out,Shop 9
+2026-09-29,18:10:16,Spending,90.00,EGP,90.00,Cash,,Transport,Shop 10
+2026-09-29,19:11:17,Spending,91.00,EGP,91.00,Cash,,Shopping,Shop 11
+2026-09-28,08:12:18,Spending,92.00,EGP,92.00,Cash,,Groceries,Shop 12
+2026-09-28,09:13:19,Spending,93.00,EGP,93.00,Cash,,Eating out,Shop 13
+2026-09-28,10:14:20,Spending,94.00,EGP,94.00,Cash,,Transport,Shop 14
+2026-09-28,11:15:21,Spending,95.00,EGP,95.00,Cash,,Shopping,Shop 15
+2026-09-27,12:16:22,Spending,96.00,EGP,96.00,Cash,,Groceries,Shop 16
+2026-09-27,13:17:23,Spending,97.00,EGP,97.00,Cash,,Eating out,Shop 17
+2026-09-27,14:18:24,Spending,98.00,EGP,98.00,Cash,,Transport,Shop 18
+2026-09-27,15:19:25,Spending,99.00,EGP,99.00,Cash,,Shopping,Shop 19
+2026-09-26,16:20:26,Spending,100.00,EGP,100.00,Cash,,Groceries,Shop 20
+2026-09-26,17:21:27,Spending,101.00,EGP,101.00,Cash,,Eating out,Shop 21
+2026-09-26,18:22:28,Spending,102.00,EGP,102.00,Cash,,Transport,Shop 22
+2026-09-26,19:23:29,Spending,103.00,EGP,103.00,Cash,,Shopping,Shop 23
+2026-09-25,08:24:30,Spending,104.00,EGP,104.00,Cash,,Groceries,Shop 24
+2026-09-25,09:25:31,Spending,105.00,EGP,105.00,Cash,,Eating out,Shop 25
+2026-09-25,10:26:32,Spending,106.00,EGP,106.00,Cash,,Transport,Shop 26
+2026-09-25,11:27:33,Spending,107.00,EGP,107.00,Cash,,Shopping,Shop 27
+2026-09-24,12:28:34,Spending,108.00,EGP,108.00,Cash,,Groceries,Shop 28
+2026-09-24,13:29:35,Spending,109.00,EGP,109.00,Cash,,Eating out,Shop 29
+2026-09-24,14:30:36,Spending,110.00,EGP,110.00,Cash,,Transport,Shop 30
+2026-09-24,15:31:37,Spending,111.00,EGP,111.00,Cash,,Shopping,Shop 31
+2026-09-23,16:32:38,Spending,112.00,EGP,112.00,Cash,,Groceries,Shop 32
+2026-09-23,17:33:39,Spending,113.00,EGP,113.00,Cash,,Eating out,Shop 33
+2026-09-23,18:34:40,Spending,114.00,EGP,114.00,Cash,,Transport,Shop 34
+2026-09-23,19:35:41,Spending,115.00,EGP,115.00,Cash,,Shopping,Shop 35
+2026-09-22,08:36:42,Spending,116.00,EGP,116.00,Cash,,Groceries,Shop 36
+2026-09-22,09:37:43,Spending,117.00,EGP,117.00,Cash,,Eating out,Shop 37
+2026-09-22,10:38:44,Spending,118.00,EGP,118.00,Cash,,Transport,Shop 38
+2026-09-22,11:39:45,Spending,119.00,EGP,119.00,Cash,,Shopping,Shop 39
+2026-09-21,12:40:46,Spending,120.00,EGP,120.00,Cash,,Groceries,Shop 0
+2026-09-21,13:41:47,Spending,121.00,EGP,121.00,Cash,,Eating out,Shop 1
+2026-09-21,14:42:48,Spending,122.00,EGP,122.00,Cash,,Transport,Shop 2
+2026-09-21,15:43:49,Spending,123.00,EGP,123.00,Cash,,Shopping,Shop 3
+2026-09-20,16:44:50,Spending,124.00,EGP,124.00,Cash,,Groceries,Shop 4
+2026-09-20,17:45:51,Spending,125.00,EGP,125.00,Cash,,Eating out,Shop 5
+2026-09-20,18:46:52,Spending,126.00,EGP,126.00,Cash,,Transport,Shop 6
+2026-09-20,19:47:53,Spending,127.00,EGP,127.00,Cash,,Shopping,Shop 7
+2026-09-19,08:48:54,Spending,128.00,EGP,128.00,Cash,,Groceries,Shop 8
+2026-09-19,09:49:55,Spending,129.00,EGP,129.00,Cash,,Eating out,Shop 9
+2026-09-19,10:50:56,Spending,130.00,EGP,130.00,Cash,,Transport,Shop 10
+2026-09-19,11:51:57,Spending,131.00,EGP,131.00,Cash,,Shopping,Shop 11
+2026-09-18,12:52:58,Spending,132.00,EGP,132.00,Cash,,Groceries,Shop 12
+2026-09-18,13:53:00,Spending,133.00,EGP,133.00,Cash,,Eating out,Shop 13
+2026-09-18,14:54:01,Spending,134.00,EGP,134.00,Cash,,Transport,Shop 14
+2026-09-18,15:55:02,Spending,135.00,EGP,135.00,Cash,,Shopping,Shop 15
+2026-09-17,16:56:03,Spending,136.00,EGP,136.00,Cash,,Groceries,Shop 16
+2026-09-17,17:57:04,Spending,137.00,EGP,137.00,Cash,,Eating out,Shop 17
+2026-09-17,18:58:05,Spending,138.00,EGP,138.00,Cash,,Transport,Shop 18
+2026-09-17,19:59:06,Spending,139.00,EGP,139.00,Cash,,Shopping,Shop 19
+2026-09-16,08:00:07,Spending,140.00,EGP,140.00,Cash,,Groceries,Shop 20
+2026-09-16,09:01:08,Spending,141.00,EGP,141.00,Cash,,Eating out,Shop 21
+2026-09-16,10:02:09,Spending,142.00,EGP,142.00,Cash,,Transport,Shop 22
+2026-09-16,11:03:10,Spending,143.00,EGP,143.00,Cash,,Shopping,Shop 23
+2026-09-15,12:04:11,Spending,144.00,EGP,144.00,Cash,,Groceries,Shop 24
+2026-09-15,13:05:12,Spending,145.00,EGP,145.00,Cash,,Eating out,Shop 25
+2026-09-15,14:06:13,Spending,146.00,EGP,146.00,Cash,,Transport,Shop 26
+2026-09-15,15:07:14,Spending,147.00,EGP,147.00,Cash,,Shopping,Shop 27
+2026-09-14,16:08:15,Spending,148.00,EGP,148.00,Cash,,Groceries,Shop 28
+2026-09-14,17:09:16,Spending,149.00,EGP,149.00,Cash,,Eating out,Shop 29
+2026-09-14,18:10:17,Spending,150.00,EGP,150.00,Cash,,Transport,Shop 30
+2026-09-14,19:11:18,Spending,151.00,EGP,151.00,Cash,,Shopping,Shop 31
+2026-09-13,08:12:19,Spending,152.00,EGP,152.00,Cash,,Groceries,Shop 32
+2026-09-13,09:13:20,Spending,153.00,EGP,153.00,Cash,,Eating out,Shop 33
+2026-09-13,10:14:21,Spending,154.00,EGP,154.00,Cash,,Transport,Shop 34
+2026-09-13,11:15:22,Spending,155.00,EGP,155.00,Cash,,Shopping,Shop 35
+2026-09-12,12:16:23,Spending,156.00,EGP,156.00,Cash,,Groceries,Shop 36
+2026-09-12,13:17:24,Spending,157.00,EGP,157.00,Cash,,Eating out,Shop 37
+2026-09-12,14:18:25,Spending,158.00,EGP,158.00,Cash,,Transport,Shop 38
+2026-09-12,15:19:26,Spending,159.00,EGP,159.00,Cash,,Shopping,Shop 39
+2026-09-11,16:20:27,Spending,160.00,EGP,160.00,Cash,,Groceries,Shop 0
+2026-09-11,17:21:28,Spending,161.00,EGP,161.00,Cash,,Eating out,Shop 1
+2026-09-11,18:22:29,Spending,162.00,EGP,162.00,Cash,,Transport,Shop 2
+2026-09-11,19:23:30,Spending,163.00,EGP,163.00,Cash,,Shopping,Shop 3
+2026-09-10,08:24:31,Spending,164.00,EGP,164.00,Cash,,Groceries,Shop 4
+2026-09-10,09:25:32,Spending,165.00,EGP,165.00,Cash,,Eating out,Shop 5
+2026-09-10,10:26:33,Spending,166.00,EGP,166.00,Cash,,Transport,Shop 6
+2026-09-10,11:27:34,Spending,167.00,EGP,167.00,Cash,,Shopping,Shop 7
+2026-09-09,12:28:35,Spending,168.00,EGP,168.00,Cash,,Groceries,Shop 8
+2026-09-09,13:29:36,Spending,169.00,EGP,169.00,Cash,,Eating out,Shop 9
+2026-09-09,14:30:37,Spending,170.00,EGP,170.00,Cash,,Transport,Shop 10
+2026-09-09,15:31:38,Spending,171.00,EGP,171.00,Cash,,Shopping,Shop 11
+2026-09-08,16:32:39,Spending,172.00,EGP,172.00,Cash,,Groceries,Shop 12
+2026-09-08,17:33:40,Spending,173.00,EGP,173.00,Cash,,Eating out,Shop 13
+2026-09-08,18:34:41,Spending,174.00,EGP,174.00,Cash,,Transport,Shop 14
+2026-09-08,19:35:42,Spending,175.00,EGP,175.00,Cash,,Shopping,Shop 15
+2026-09-07,08:36:43,Spending,176.00,EGP,176.00,Cash,,Groceries,Shop 16
+2026-09-07,09:37:44,Spending,177.00,EGP,177.00,Cash,,Eating out,Shop 17
+2026-09-07,10:38:45,Spending,178.00,EGP,178.00,Cash,,Transport,Shop 18
+2026-09-07,11:39:46,Spending,179.00,EGP,179.00,Cash,,Shopping,Shop 19
+2026-09-06,12:40:47,Spending,180.00,EGP,180.00,Cash,,Groceries,Shop 20
+2026-09-06,13:41:48,Spending,181.00,EGP,181.00,Cash,,Eating out,Shop 21
+2026-09-06,14:42:49,Spending,182.00,EGP,182.00,Cash,,Transport,Shop 22
+2026-09-06,15:43:50,Spending,183.00,EGP,183.00,Cash,,Shopping,Shop 23
+2026-09-05,16:44:51,Spending,184.00,EGP,184.00,Cash,,Groceries,Shop 24
+2026-09-05,17:45:52,Spending,185.00,EGP,185.00,Cash,,Eating out,Shop 25
+2026-09-05,18:46:53,Spending,186.00,EGP,186.00,Cash,,Transport,Shop 26
+2026-09-05,19:47:54,Spending,187.00,EGP,187.00,Cash,,Shopping,Shop 27
+2026-09-04,08:48:55,Spending,188.00,EGP,188.00,Cash,,Groceries,Shop 28
+2026-09-04,09:49:56,Spending,189.00,EGP,189.00,Cash,,Eating out,Shop 29
+2026-09-04,10:50:57,Spending,190.00,EGP,190.00,Cash,,Transport,Shop 30
+2026-09-04,11:51:58,Spending,191.00,EGP,191.00,Cash,,Shopping,Shop 31
+2026-09-03,12:52:00,Spending,192.00,EGP,192.00,Cash,,Groceries,Shop 32
+2026-09-03,13:53:01,Spending,193.00,EGP,193.00,Cash,,Eating out,Shop 33
+2026-09-03,14:54:02,Spending,194.00,EGP,194.00,Cash,,Transport,Shop 34
+2026-09-03,15:55:03,Spending,195.00,EGP,195.00,Cash,,Shopping,Shop 35
+2026-09-02,16:56:04,Spending,196.00,EGP,196.00,Cash,,Groceries,Shop 36
+2026-09-02,17:57:05,Spending,197.00,EGP,197.00,Cash,,Eating out,Shop 37
+2026-09-02,18:58:06,Spending,198.00,EGP,198.00,Cash,,Transport,Shop 38
+2026-09-02,19:59:07,Spending,199.00,EGP,199.00,Cash,,Shopping,Shop 39
+2026-09-01,08:00:08,Spending,200.00,EGP,200.00,Cash,,Groceries,Shop 0
+2026-09-01,09:01:09,Spending,201.00,EGP,201.00,Cash,,Eating out,Shop 1
+2026-09-01,10:02:10,Spending,202.00,EGP,202.00,Cash,,Transport,Shop 2
+2026-09-01,11:03:11,Spending,203.00,EGP,203.00,Cash,,Shopping,Shop 3
+2026-08-31,12:04:12,Spending,204.00,EGP,204.00,Cash,,Groceries,Shop 4
+2026-08-31,13:05:13,Spending,205.00,EGP,205.00,Cash,,Eating out,Shop 5
+2026-08-31,14:06:14,Spending,206.00,EGP,206.00,Cash,,Transport,Shop 6
+2026-08-31,15:07:15,Spending,207.00,EGP,207.00,Cash,,Shopping,Shop 7
+2026-08-30,16:08:16,Spending,208.00,EGP,208.00,Cash,,Groceries,Shop 8
+2026-08-30,17:09:17,Spending,209.00,EGP,209.00,Cash,,Eating out,Shop 9
+2026-08-30,18:10:18,Spending,210.00,EGP,210.00,Cash,,Transport,Shop 10
+2026-08-30,19:11:19,Spending,211.00,EGP,211.00,Cash,,Shopping,Shop 11
+2026-08-29,08:12:20,Spending,212.00,EGP,212.00,Cash,,Groceries,Shop 12
+2026-08-29,09:13:21,Spending,213.00,EGP,213.00,Cash,,Eating out,Shop 13
+2026-08-29,10:14:22,Spending,214.00,EGP,214.00,Cash,,Transport,Shop 14
+2026-08-29,11:15:23,Spending,215.00,EGP,215.00,Cash,,Shopping,Shop 15
+2026-08-28,12:16:24,Spending,216.00,EGP,216.00,Cash,,Groceries,Shop 16
+2026-08-28,13:17:25,Spending,217.00,EGP,217.00,Cash,,Eating out,Shop 17
+2026-08-28,14:18:26,Spending,218.00,EGP,218.00,Cash,,Transport,Shop 18
+2026-08-28,15:19:27,Spending,219.00,EGP,219.00,Cash,,Shopping,Shop 19
+2026-08-27,16:20:28,Spending,220.00,EGP,220.00,Cash,,Groceries,Shop 20
+2026-08-27,17:21:29,Spending,221.00,EGP,221.00,Cash,,Eating out,Shop 21
+2026-08-27,18:22:30,Spending,222.00,EGP,222.00,Cash,,Transport,Shop 22
+2026-08-27,19:23:31,Spending,223.00,EGP,223.00,Cash,,Shopping,Shop 23
+2026-08-26,08:24:32,Spending,224.00,EGP,224.00,Cash,,Groceries,Shop 24
+2026-08-26,09:25:33,Spending,225.00,EGP,225.00,Cash,,Eating out,Shop 25
+2026-08-26,10:26:34,Spending,226.00,EGP,226.00,Cash,,Transport,Shop 26
+2026-08-26,11:27:35,Spending,227.00,EGP,227.00,Cash,,Shopping,Shop 27
+2026-08-25,12:28:36,Spending,228.00,EGP,228.00,Cash,,Groceries,Shop 28
+2026-08-25,13:29:37,Spending,229.00,EGP,229.00,Cash,,Eating out,Shop 29
+2026-08-25,14:30:38,Spending,230.00,EGP,230.00,Cash,,Transport,Shop 30
+2026-08-25,15:31:39,Spending,231.00,EGP,231.00,Cash,,Shopping,Shop 31
+2026-08-24,16:32:40,Spending,232.00,EGP,232.00,Cash,,Groceries,Shop 32
+2026-08-24,17:33:41,Spending,233.00,EGP,233.00,Cash,,Eating out,Shop 33
+2026-08-24,18:34:42,Spending,234.00,EGP,234.00,Cash,,Transport,Shop 34
+2026-08-24,19:35:43,Spending,235.00,EGP,235.00,Cash,,Shopping,Shop 35
+2026-08-23,08:36:44,Spending,236.00,EGP,236.00,Cash,,Groceries,Shop 36
+2026-08-23,09:37:45,Spending,237.00,EGP,237.00,Cash,,Eating out,Shop 37
+2026-08-23,10:38:46,Spending,238.00,EGP,238.00,Cash,,Transport,Shop 38
+2026-08-23,11:39:47,Spending,239.00,EGP,239.00,Cash,,Shopping,Shop 39
+2026-08-22,12:40:48,Spending,240.00,EGP,240.00,Cash,,Groceries,Shop 0
+2026-08-22,13:41:49,Spending,241.00,EGP,241.00,Cash,,Eating out,Shop 1
+2026-08-22,14:42:50,Spending,242.00,EGP,242.00,Cash,,Transport,Shop 2
+2026-08-22,15:43:51,Spending,243.00,EGP,243.00,Cash,,Shopping,Shop 3
+2026-08-21,16:44:52,Spending,244.00,EGP,244.00,Cash,,Groceries,Shop 4
+2026-08-21,17:45:53,Spending,245.00,EGP,245.00,Cash,,Eating out,Shop 5
+2026-08-21,18:46:54,Spending,246.00,EGP,246.00,Cash,,Transport,Shop 6
+2026-08-21,19:47:55,Spending,247.00,EGP,247.00,Cash,,Shopping,Shop 7
+2026-08-20,08:48:56,Spending,248.00,EGP,248.00,Cash,,Groceries,Shop 8
+2026-08-20,09:49:57,Spending,249.00,EGP,249.00,Cash,,Eating out,Shop 9
+2026-08-20,10:50:58,Spending,250.00,EGP,250.00,Cash,,Transport,Shop 10
+2026-08-20,11:51:00,Spending,251.00,EGP,251.00,Cash,,Shopping,Shop 11
+2026-08-19,12:52:01,Spending,252.00,EGP,252.00,Cash,,Groceries,Shop 12
+2026-08-19,13:53:02,Spending,253.00,EGP,253.00,Cash,,Eating out,Shop 13
+2026-08-19,14:54:03,Spending,254.00,EGP,254.00,Cash,,Transport,Shop 14
+2026-08-19,15:55:04,Spending,255.00,EGP,255.00,Cash,,Shopping,Shop 15
+2026-08-18,16:56:05,Spending,256.00,EGP,256.00,Cash,,Groceries,Shop 16
+2026-08-18,17:57:06,Spending,257.00,EGP,257.00,Cash,,Eating out,Shop 17
+2026-08-18,18:58:07,Spending,258.00,EGP,258.00,Cash,,Transport,Shop 18
+2026-08-18,19:59:08,Spending,259.00,EGP,259.00,Cash,,Shopping,Shop 19
+2026-08-17,08:00:09,Spending,260.00,EGP,260.00,Cash,,Groceries,Shop 20
+2026-08-17,09:01:10,Spending,261.00,EGP,261.00,Cash,,Eating out,Shop 21
+2026-08-17,10:02:11,Spending,262.00,EGP,262.00,Cash,,Transport,Shop 22
+2026-08-17,11:03:12,Spending,263.00,EGP,263.00,Cash,,Shopping,Shop 23
+2026-08-16,12:04:13,Spending,264.00,EGP,264.00,Cash,,Groceries,Shop 24
+2026-08-16,13:05:14,Spending,265.00,EGP,265.00,Cash,,Eating out,Shop 25
+2026-08-16,14:06:15,Spending,266.00,EGP,266.00,Cash,,Transport,Shop 26
+2026-08-16,15:07:16,Spending,267.00,EGP,267.00,Cash,,Shopping,Shop 27
+2026-08-15,16:08:17,Spending,268.00,EGP,268.00,Cash,,Groceries,Shop 28
+2026-08-15,17:09:18,Spending,269.00,EGP,269.00,Cash,,Eating out,Shop 29
+2026-08-15,18:10:19,Spending,270.00,EGP,270.00,Cash,,Transport,Shop 30
+2026-08-15,19:11:20,Spending,271.00,EGP,271.00,Cash,,Shopping,Shop 31
+2026-08-14,08:12:21,Spending,272.00,EGP,272.00,Cash,,Groceries,Shop 32
+2026-08-14,09:13:22,Spending,273.00,EGP,273.00,Cash,,Eating out,Shop 33
+2026-08-14,10:14:23,Spending,274.00,EGP,274.00,Cash,,Transport,Shop 34
+2026-08-14,11:15:24,Spending,275.00,EGP,275.00,Cash,,Shopping,Shop 35
+2026-08-13,12:16:25,Spending,276.00,EGP,276.00,Cash,,Groceries,Shop 36
+2026-08-13,13:17:26,Spending,277.00,EGP,277.00,Cash,,Eating out,Shop 37
+2026-08-13,14:18:27,Spending,278.00,EGP,278.00,Cash,,Transport,Shop 38
+2026-08-13,15:19:28,Spending,279.00,EGP,279.00,Cash,,Shopping,Shop 39
+2026-08-12,16:20:29,Spending,280.00,EGP,280.00,Cash,,Groceries,Shop 0
+2026-08-12,17:21:30,Spending,281.00,EGP,281.00,Cash,,Eating out,Shop 1
+2026-08-12,18:22:31,Spending,282.00,EGP,282.00,Cash,,Transport,Shop 2
+2026-08-12,19:23:32,Spending,283.00,EGP,283.00,Cash,,Shopping,Shop 3
+2026-08-11,08:24:33,Spending,284.00,EGP,284.00,Cash,,Groceries,Shop 4
+2026-08-11,09:25:34,Spending,285.00,EGP,285.00,Cash,,Eating out,Shop 5
+2026-08-11,10:26:35,Spending,286.00,EGP,286.00,Cash,,Transport,Shop 6
+2026-08-11,11:27:36,Spending,287.00,EGP,287.00,Cash,,Shopping,Shop 7
+2026-08-10,12:28:37,Spending,288.00,EGP,288.00,Cash,,Groceries,Shop 8
+2026-08-10,13:29:38,Spending,289.00,EGP,289.00,Cash,,Eating out,Shop 9
+2026-08-10,14:30:39,Spending,290.00,EGP,290.00,Cash,,Transport,Shop 10
+2026-08-10,15:31:40,Spending,291.00,EGP,291.00,Cash,,Shopping,Shop 11
+2026-08-09,16:32:41,Spending,292.00,EGP,292.00,Cash,,Groceries,Shop 12
+2026-08-09,17:33:42,Spending,293.00,EGP,293.00,Cash,,Eating out,Shop 13
+2026-08-09,18:34:43,Spending,294.00,EGP,294.00,Cash,,Transport,Shop 14
+2026-08-09,19:35:44,Spending,295.00,EGP,295.00,Cash,,Shopping,Shop 15
+2026-08-08,08:36:45,Spending,296.00,EGP,296.00,Cash,,Groceries,Shop 16
+2026-08-08,09:37:46,Spending,297.00,EGP,297.00,Cash,,Eating out,Shop 17
+2026-08-08,10:38:47,Spending,298.00,EGP,298.00,Cash,,Transport,Shop 18
+2026-08-08,11:39:48,Spending,299.00,EGP,299.00,Cash,,Shopping,Shop 19
+2026-08-07,12:40:49,Spending,300.00,EGP,300.00,Cash,,Groceries,Shop 20
+2026-08-07,13:41:50,Spending,301.00,EGP,301.00,Cash,,Eating out,Shop 21
+2026-08-07,14:42:51,Spending,302.00,EGP,302.00,Cash,,Transport,Shop 22
+2026-08-07,15:43:52,Spending,303.00,EGP,303.00,Cash,,Shopping,Shop 23
+2026-08-06,16:44:53,Spending,304.00,EGP,304.00,Cash,,Groceries,Shop 24
+2026-08-06,17:45:54,Spending,305.00,EGP,305.00,Cash,,Eating out,Shop 25
+2026-08-06,18:46:55,Spending,306.00,EGP,306.00,Cash,,Transport,Shop 26
+2026-08-06,19:47:56,Spending,307.00,EGP,307.00,Cash,,Shopping,Shop 27
+2026-08-05,08:48:57,Spending,308.00,EGP,308.00,Cash,,Groceries,Shop 28
+2026-08-05,09:49:58,Spending,309.00,EGP,309.00,Cash,,Eating out,Shop 29
+2026-08-05,10:50:00,Spending,310.00,EGP,310.00,Cash,,Transport,Shop 30
+2026-08-05,11:51:01,Spending,311.00,EGP,311.00,Cash,,Shopping,Shop 31
+2026-08-04,12:52:02,Spending,312.00,EGP,312.00,Cash,,Groceries,Shop 32
+2026-08-04,13:53:03,Spending,313.00,EGP,313.00,Cash,,Eating out,Shop 33
+2026-08-04,14:54:04,Spending,314.00,EGP,314.00,Cash,,Transport,Shop 34
+2026-08-04,15:55:05,Spending,315.00,EGP,315.00,Cash,,Shopping,Shop 35
+2026-08-03,16:56:06,Spending,316.00,EGP,316.00,Cash,,Groceries,Shop 36
+2026-08-03,17:57:07,Spending,317.00,EGP,317.00,Cash,,Eating out,Shop 37
+2026-08-03,18:58:08,Spending,318.00,EGP,318.00,Cash,,Transport,Shop 38
+2026-08-03,19:59:09,Spending,319.00,EGP,319.00,Cash,,Shopping,Shop 39
+2026-08-02,08:00:10,Spending,20.00,EGP,20.00,Cash,,Groceries,Shop 0
+2026-08-02,09:01:11,Spending,21.00,EGP,21.00,Cash,,Eating out,Shop 1
+2026-08-02,10:02:12,Spending,22.00,EGP,22.00,Cash,,Transport,Shop 2
+2026-08-02,11:03:13,Spending,23.00,EGP,23.00,Cash,,Shopping,Shop 3
+2026-08-01,12:04:14,Spending,24.00,EGP,24.00,Cash,,Groceries,Shop 4
+2026-08-01,13:05:15,Spending,25.00,EGP,25.00,Cash,,Eating out,Shop 5
+2026-08-01,14:06:16,Spending,26.00,EGP,26.00,Cash,,Transport,Shop 6
+2026-08-01,15:07:17,Spending,27.00,EGP,27.00,Cash,,Shopping,Shop 7
+2026-07-31,16:08:18,Spending,28.00,EGP,28.00,Cash,,Groceries,Shop 8
+2026-07-31,17:09:19,Spending,29.00,EGP,29.00,Cash,,Eating out,Shop 9
+2026-07-31,18:10:20,Spending,30.00,EGP,30.00,Cash,,Transport,Shop 10
+2026-07-31,19:11:21,Spending,31.00,EGP,31.00,Cash,,Shopping,Shop 11
+2026-07-30,08:12:22,Spending,32.00,EGP,32.00,Cash,,Groceries,Shop 12
+2026-07-30,09:13:23,Spending,33.00,EGP,33.00,Cash,,Eating out,Shop 13
+2026-07-30,10:14:24,Spending,34.00,EGP,34.00,Cash,,Transport,Shop 14
+2026-07-30,11:15:25,Spending,35.00,EGP,35.00,Cash,,Shopping,Shop 15
+2026-07-29,12:16:26,Spending,36.00,EGP,36.00,Cash,,Groceries,Shop 16
+2026-07-29,13:17:27,Spending,37.00,EGP,37.00,Cash,,Eating out,Shop 17
+2026-07-29,14:18:28,Spending,38.00,EGP,38.00,Cash,,Transport,Shop 18
+2026-07-29,15:19:29,Spending,39.00,EGP,39.00,Cash,,Shopping,Shop 19
+2026-07-28,16:20:30,Spending,40.00,EGP,40.00,Cash,,Groceries,Shop 20
+2026-07-28,17:21:31,Spending,41.00,EGP,41.00,Cash,,Eating out,Shop 21
+2026-07-28,18:22:32,Spending,42.00,EGP,42.00,Cash,,Transport,Shop 22
+2026-07-28,19:23:33,Spending,43.00,EGP,43.00,Cash,,Shopping,Shop 23
+2026-07-27,08:24:34,Spending,44.00,EGP,44.00,Cash,,Groceries,Shop 24
+2026-07-27,09:25:35,Spending,45.00,EGP,45.00,Cash,,Eating out,Shop 25
+2026-07-27,10:26:36,Spending,46.00,EGP,46.00,Cash,,Transport,Shop 26
+2026-07-27,11:27:37,Spending,47.00,EGP,47.00,Cash,,Shopping,Shop 27
+2026-07-26,12:28:38,Spending,48.00,EGP,48.00,Cash,,Groceries,Shop 28
+2026-07-26,13:29:39,Spending,49.00,EGP,49.00,Cash,,Eating out,Shop 29
+2026-07-26,14:30:40,Spending,50.00,EGP,50.00,Cash,,Transport,Shop 30
+2026-07-26,15:31:41,Spending,51.00,EGP,51.00,Cash,,Shopping,Shop 31
+2026-07-25,16:32:42,Spending,52.00,EGP,52.00,Cash,,Groceries,Shop 32
+2026-07-25,17:33:43,Spending,53.00,EGP,53.00,Cash,,Eating out,Shop 33
+2026-07-25,18:34:44,Spending,54.00,EGP,54.00,Cash,,Transport,Shop 34
+2026-07-25,19:35:45,Spending,55.00,EGP,55.00,Cash,,Shopping,Shop 35
+2026-07-24,08:36:46,Spending,56.00,EGP,56.00,Cash,,Groceries,Shop 36
+2026-07-24,09:37:47,Spending,57.00,EGP,57.00,Cash,,Eating out,Shop 37
+2026-07-24,10:38:48,Spending,58.00,EGP,58.00,Cash,,Transport,Shop 38
+2026-07-24,11:39:49,Spending,59.00,EGP,59.00,Cash,,Shopping,Shop 39
+2026-07-23,12:40:50,Spending,60.00,EGP,60.00,Cash,,Groceries,Shop 0
+2026-07-23,13:41:51,Spending,61.00,EGP,61.00,Cash,,Eating out,Shop 1
+2026-07-23,14:42:52,Spending,62.00,EGP,62.00,Cash,,Transport,Shop 2
+2026-07-23,15:43:53,Spending,63.00,EGP,63.00,Cash,,Shopping,Shop 3
+2026-07-22,16:44:54,Spending,64.00,EGP,64.00,Cash,,Groceries,Shop 4
+2026-07-22,17:45:55,Spending,65.00,EGP,65.00,Cash,,Eating out,Shop 5
+2026-07-22,18:46:56,Spending,66.00,EGP,66.00,Cash,,Transport,Shop 6
+2026-07-22,19:47:57,Spending,67.00,EGP,67.00,Cash,,Shopping,Shop 7
+2026-07-21,08:48:58,Spending,68.00,EGP,68.00,Cash,,Groceries,Shop 8
+2026-07-21,09:49:00,Spending,69.00,EGP,69.00,Cash,,Eating out,Shop 9
+2026-07-21,10:50:01,Spending,70.00,EGP,70.00,Cash,,Transport,Shop 10
+2026-07-21,11:51:02,Spending,71.00,EGP,71.00,Cash,,Shopping,Shop 11
+2026-07-20,12:52:03,Spending,72.00,EGP,72.00,Cash,,Groceries,Shop 12
+2026-07-20,13:53:04,Spending,73.00,EGP,73.00,Cash,,Eating out,Shop 13
+2026-07-20,14:54:05,Spending,74.00,EGP,74.00,Cash,,Transport,Shop 14
+2026-07-20,15:55:06,Spending,75.00,EGP,75.00,Cash,,Shopping,Shop 15
+2026-07-19,16:56:07,Spending,76.00,EGP,76.00,Cash,,Groceries,Shop 16
+2026-07-19,17:57:08,Spending,77.00,EGP,77.00,Cash,,Eating out,Shop 17
+2026-07-19,18:58:09,Spending,78.00,EGP,78.00,Cash,,Transport,Shop 18
+2026-07-19,19:59:10,Spending,79.00,EGP,79.00,Cash,,Shopping,Shop 19
+2026-07-18,08:00:11,Spending,80.00,EGP,80.00,Cash,,Groceries,Shop 20
+2026-07-18,09:01:12,Spending,81.00,EGP,81.00,Cash,,Eating out,Shop 21
+2026-07-18,10:02:13,Spending,82.00,EGP,82.00,Cash,,Transport,Shop 22
+2026-07-18,11:03:14,Spending,83.00,EGP,83.00,Cash,,Shopping,Shop 23
+2026-07-17,12:04:15,Spending,84.00,EGP,84.00,Cash,,Groceries,Shop 24
+2026-07-17,13:05:16,Spending,85.00,EGP,85.00,Cash,,Eating out,Shop 25
+2026-07-17,14:06:17,Spending,86.00,EGP,86.00,Cash,,Transport,Shop 26
+2026-07-17,15:07:18,Spending,87.00,EGP,87.00,Cash,,Shopping,Shop 27
+2026-07-16,16:08:19,Spending,88.00,EGP,88.00,Cash,,Groceries,Shop 28
+2026-07-16,17:09:20,Spending,89.00,EGP,89.00,Cash,,Eating out,Shop 29
+2026-07-16,18:10:21,Spending,90.00,EGP,90.00,Cash,,Transport,Shop 30
+2026-07-16,19:11:22,Spending,91.00,EGP,91.00,Cash,,Shopping,Shop 31
+2026-07-15,08:12:23,Spending,92.00,EGP,92.00,Cash,,Groceries,Shop 32
+2026-07-15,09:13:24,Spending,93.00,EGP,93.00,Cash,,Eating out,Shop 33
+2026-07-15,10:14:25,Spending,94.00,EGP,94.00,Cash,,Transport,Shop 34
+2026-07-15,11:15:26,Spending,95.00,EGP,95.00,Cash,,Shopping,Shop 35
+2026-07-14,12:16:27,Spending,96.00,EGP,96.00,Cash,,Groceries,Shop 36
+2026-07-14,13:17:28,Spending,97.00,EGP,97.00,Cash,,Eating out,Shop 37
+2026-07-14,14:18:29,Spending,98.00,EGP,98.00,Cash,,Transport,Shop 38
+2026-07-14,15:19:30,Spending,99.00,EGP,99.00,Cash,,Shopping,Shop 39
+2026-07-13,16:20:31,Spending,100.00,EGP,100.00,Cash,,Groceries,Shop 0
+2026-07-13,17:21:32,Spending,101.00,EGP,101.00,Cash,,Eating out,Shop 1
+2026-07-13,18:22:33,Spending,102.00,EGP,102.00,Cash,,Transport,Shop 2
+2026-07-13,19:23:34,Spending,103.00,EGP,103.00,Cash,,Shopping,Shop 3
+2026-07-12,08:24:35,Spending,104.00,EGP,104.00,Cash,,Groceries,Shop 4
+2026-07-12,09:25:36,Spending,105.00,EGP,105.00,Cash,,Eating out,Shop 5
+2026-07-12,10:26:37,Spending,106.00,EGP,106.00,Cash,,Transport,Shop 6
+2026-07-12,11:27:38,Spending,107.00,EGP,107.00,Cash,,Shopping,Shop 7
+2026-07-11,12:28:39,Spending,108.00,EGP,108.00,Cash,,Groceries,Shop 8
+2026-07-11,13:29:40,Spending,109.00,EGP,109.00,Cash,,Eating out,Shop 9
+2026-07-11,14:30:41,Spending,110.00,EGP,110.00,Cash,,Transport,Shop 10
+2026-07-11,15:31:42,Spending,111.00,EGP,111.00,Cash,,Shopping,Shop 11
+2026-07-10,16:32:43,Spending,112.00,EGP,112.00,Cash,,Groceries,Shop 12
+2026-07-10,17:33:44,Spending,113.00,EGP,113.00,Cash,,Eating out,Shop 13
+2026-07-10,18:34:45,Spending,114.00,EGP,114.00,Cash,,Transport,Shop 14
+2026-07-10,19:35:46,Spending,115.00,EGP,115.00,Cash,,Shopping,Shop 15
+2026-07-09,08:36:47,Spending,116.00,EGP,116.00,Cash,,Groceries,Shop 16
+2026-07-09,09:37:48,Spending,117.00,EGP,117.00,Cash,,Eating out,Shop 17
+2026-07-09,10:38:49,Spending,118.00,EGP,118.00,Cash,,Transport,Shop 18
+2026-07-09,11:39:50,Spending,119.00,EGP,119.00,Cash,,Shopping,Shop 19
+2026-07-08,12:40:51,Spending,120.00,EGP,120.00,Cash,,Groceries,Shop 20
+2026-07-08,13:41:52,Spending,121.00,EGP,121.00,Cash,,Eating out,Shop 21
+2026-07-08,14:42:53,Spending,122.00,EGP,122.00,Cash,,Transport,Shop 22
+2026-07-08,15:43:54,Spending,123.00,EGP,123.00,Cash,,Shopping,Shop 23
+2026-07-07,16:44:55,Spending,124.00,EGP,124.00,Cash,,Groceries,Shop 24
+2026-07-07,17:45:56,Spending,125.00,EGP,125.00,Cash,,Eating out,Shop 25
+2026-07-07,18:46:57,Spending,126.00,EGP,126.00,Cash,,Transport,Shop 26
+2026-07-07,19:47:58,Spending,127.00,EGP,127.00,Cash,,Shopping,Shop 27
+2026-07-06,08:48:00,Spending,128.00,EGP,128.00,Cash,,Groceries,Shop 28
+2026-07-06,09:49:01,Spending,129.00,EGP,129.00,Cash,,Eating out,Shop 29
+2026-07-06,10:50:02,Spending,130.00,EGP,130.00,Cash,,Transport,Shop 30
+2026-07-06,11:51:03,Spending,131.00,EGP,131.00,Cash,,Shopping,Shop 31
+2026-07-05,12:52:04,Spending,132.00,EGP,132.00,Cash,,Groceries,Shop 32
+2026-07-05,13:53:05,Spending,133.00,EGP,133.00,Cash,,Eating out,Shop 33
+2026-07-05,14:54:06,Spending,134.00,EGP,134.00,Cash,,Transport,Shop 34
+2026-07-05,15:55:07,Spending,135.00,EGP,135.00,Cash,,Shopping,Shop 35
+2026-07-04,16:56:08,Spending,136.00,EGP,136.00,Cash,,Groceries,Shop 36
+2026-07-04,17:57:09,Spending,137.00,EGP,137.00,Cash,,Eating out,Shop 37
+2026-07-04,18:58:10,Spending,138.00,EGP,138.00,Cash,,Transport,Shop 38
+2026-07-04,19:59:11,Spending,139.00,EGP,139.00,Cash,,Shopping,Shop 39
+2026-07-03,08:00:12,Spending,140.00,EGP,140.00,Cash,,Groceries,Shop 0
+2026-07-03,09:01:13,Spending,141.00,EGP,141.00,Cash,,Eating out,Shop 1
+2026-07-03,10:02:14,Spending,142.00,EGP,142.00,Cash,,Transport,Shop 2
+2026-07-03,11:03:15,Spending,143.00,EGP,143.00,Cash,,Shopping,Shop 3
+2026-07-02,12:04:16,Spending,144.00,EGP,144.00,Cash,,Groceries,Shop 4
+2026-07-02,13:05:17,Spending,145.00,EGP,145.00,Cash,,Eating out,Shop 5
+2026-07-02,14:06:18,Spending,146.00,EGP,146.00,Cash,,Transport,Shop 6
+2026-07-02,15:07:19,Spending,147.00,EGP,147.00,Cash,,Shopping,Shop 7
+2026-07-01,16:08:20,Spending,148.00,EGP,148.00,Cash,,Groceries,Shop 8
+2026-07-01,17:09:21,Spending,149.00,EGP,149.00,Cash,,Eating out,Shop 9
+2026-07-01,18:10:22,Spending,150.00,EGP,150.00,Cash,,Transport,Shop 10
+2026-07-01,19:11:23,Spending,151.00,EGP,151.00,Cash,,Shopping,Shop 11
+2026-06-30,08:12:24,Spending,152.00,EGP,152.00,Cash,,Groceries,Shop 12
+2026-06-30,09:13:25,Spending,153.00,EGP,153.00,Cash,,Eating out,Shop 13
+2026-06-30,10:14:26,Spending,154.00,EGP,154.00,Cash,,Transport,Shop 14
+2026-06-30,11:15:27,Spending,155.00,EGP,155.00,Cash,,Shopping,Shop 15
+2026-06-29,12:16:28,Spending,156.00,EGP,156.00,Cash,,Groceries,Shop 16
+2026-06-29,13:17:29,Spending,157.00,EGP,157.00,Cash,,Eating out,Shop 17
+2026-06-29,14:18:30,Spending,158.00,EGP,158.00,Cash,,Transport,Shop 18
+2026-06-29,15:19:31,Spending,159.00,EGP,159.00,Cash,,Shopping,Shop 19
+2026-06-28,16:20:32,Spending,160.00,EGP,160.00,Cash,,Groceries,Shop 20
+2026-06-28,17:21:33,Spending,161.00,EGP,161.00,Cash,,Eating out,Shop 21
+2026-06-28,18:22:34,Spending,162.00,EGP,162.00,Cash,,Transport,Shop 22
+2026-06-28,19:23:35,Spending,163.00,EGP,163.00,Cash,,Shopping,Shop 23
+2026-06-27,08:24:36,Spending,164.00,EGP,164.00,Cash,,Groceries,Shop 24
+2026-06-27,09:25:37,Spending,165.00,EGP,165.00,Cash,,Eating out,Shop 25
+2026-06-27,10:26:38,Spending,166.00,EGP,166.00,Cash,,Transport,Shop 26
+2026-06-27,11:27:39,Spending,167.00,EGP,167.00,Cash,,Shopping,Shop 27
+2026-06-26,12:28:40,Spending,168.00,EGP,168.00,Cash,,Groceries,Shop 28
+2026-06-26,13:29:41,Spending,169.00,EGP,169.00,Cash,,Eating out,Shop 29
+2026-06-26,14:30:42,Spending,170.00,EGP,170.00,Cash,,Transport,Shop 30
+2026-06-26,15:31:43,Spending,171.00,EGP,171.00,Cash,,Shopping,Shop 31
+2026-06-25,16:32:44,Spending,172.00,EGP,172.00,Cash,,Groceries,Shop 32
+2026-06-25,17:33:45,Spending,173.00,EGP,173.00,Cash,,Eating out,Shop 33
+2026-06-25,18:34:46,Spending,174.00,EGP,174.00,Cash,,Transport,Shop 34
+2026-06-25,19:35:47,Spending,175.00,EGP,175.00,Cash,,Shopping,Shop 35
+2026-06-24,08:36:48,Spending,176.00,EGP,176.00,Cash,,Groceries,Shop 36
+2026-06-24,09:37:49,Spending,177.00,EGP,177.00,Cash,,Eating out,Shop 37
+2026-06-24,10:38:50,Spending,178.00,EGP,178.00,Cash,,Transport,Shop 38
+2026-06-24,11:39:51,Spending,179.00,EGP,179.00,Cash,,Shopping,Shop 39
+2026-06-23,12:40:52,Spending,180.00,EGP,180.00,Cash,,Groceries,Shop 0
+2026-06-23,13:41:53,Spending,181.00,EGP,181.00,Cash,,Eating out,Shop 1
+2026-06-23,14:42:54,Spending,182.00,EGP,182.00,Cash,,Transport,Shop 2
+2026-06-23,15:43:55,Spending,183.00,EGP,183.00,Cash,,Shopping,Shop 3
+2026-06-22,16:44:56,Spending,184.00,EGP,184.00,Cash,,Groceries,Shop 4
+2026-06-22,17:45:57,Spending,185.00,EGP,185.00,Cash,,Eating out,Shop 5
+2026-06-22,18:46:58,Spending,186.00,EGP,186.00,Cash,,Transport,Shop 6
+2026-06-22,19:47:00,Spending,187.00,EGP,187.00,Cash,,Shopping,Shop 7
+2026-06-21,08:48:01,Spending,188.00,EGP,188.00,Cash,,Groceries,Shop 8
+2026-06-21,09:49:02,Spending,189.00,EGP,189.00,Cash,,Eating out,Shop 9
+2026-06-21,10:50:03,Spending,190.00,EGP,190.00,Cash,,Transport,Shop 10
+2026-06-21,11:51:04,Spending,191.00,EGP,191.00,Cash,,Shopping,Shop 11
+2026-06-20,12:52:05,Spending,192.00,EGP,192.00,Cash,,Groceries,Shop 12
+2026-06-20,13:53:06,Spending,193.00,EGP,193.00,Cash,,Eating out,Shop 13
+2026-06-20,14:54:07,Spending,194.00,EGP,194.00,Cash,,Transport,Shop 14
+2026-06-20,15:55:08,Spending,195.00,EGP,195.00,Cash,,Shopping,Shop 15
+2026-06-19,16:56:09,Spending,196.00,EGP,196.00,Cash,,Groceries,Shop 16
+2026-06-19,17:57:10,Spending,197.00,EGP,197.00,Cash,,Eating out,Shop 17
+2026-06-19,18:58:11,Spending,198.00,EGP,198.00,Cash,,Transport,Shop 18
+2026-06-19,19:59:12,Spending,199.00,EGP,199.00,Cash,,Shopping,Shop 19
+2026-06-18,08:00:13,Spending,200.00,EGP,200.00,Cash,,Groceries,Shop 20
+2026-06-18,09:01:14,Spending,201.00,EGP,201.00,Cash,,Eating out,Shop 21
+2026-06-18,10:02:15,Spending,202.00,EGP,202.00,Cash,,Transport,Shop 22
+2026-06-18,11:03:16,Spending,203.00,EGP,203.00,Cash,,Shopping,Shop 23
+2026-06-17,12:04:17,Spending,204.00,EGP,204.00,Cash,,Groceries,Shop 24
+2026-06-17,13:05:18,Spending,205.00,EGP,205.00,Cash,,Eating out,Shop 25
+2026-06-17,14:06:19,Spending,206.00,EGP,206.00,Cash,,Transport,Shop 26
+2026-06-17,15:07:20,Spending,207.00,EGP,207.00,Cash,,Shopping,Shop 27
+2026-06-16,16:08:21,Spending,208.00,EGP,208.00,Cash,,Groceries,Shop 28
+2026-06-16,17:09:22,Spending,209.00,EGP,209.00,Cash,,Eating out,Shop 29
+2026-06-16,18:10:23,Spending,210.00,EGP,210.00,Cash,,Transport,Shop 30
+2026-06-16,19:11:24,Spending,211.00,EGP,211.00,Cash,,Shopping,Shop 31
+2026-06-15,08:12:25,Spending,212.00,EGP,212.00,Cash,,Groceries,Shop 32
+2026-06-15,09:13:26,Spending,213.00,EGP,213.00,Cash,,Eating out,Shop 33
+2026-06-15,10:14:27,Spending,214.00,EGP,214.00,Cash,,Transport,Shop 34
+2026-06-15,11:15:28,Spending,215.00,EGP,215.00,Cash,,Shopping,Shop 35
+2026-06-14,12:16:29,Spending,216.00,EGP,216.00,Cash,,Groceries,Shop 36
+2026-06-14,13:17:30,Spending,217.00,EGP,217.00,Cash,,Eating out,Shop 37
+2026-06-14,14:18:31,Spending,218.00,EGP,218.00,Cash,,Transport,Shop 38
+2026-06-14,15:19:32,Spending,219.00,EGP,219.00,Cash,,Shopping,Shop 39
+2026-06-13,16:20:33,Spending,220.00,EGP,220.00,Cash,,Groceries,Shop 0
+2026-06-13,17:21:34,Spending,221.00,EGP,221.00,Cash,,Eating out,Shop 1
+2026-06-13,18:22:35,Spending,222.00,EGP,222.00,Cash,,Transport,Shop 2
+2026-06-13,19:23:36,Spending,223.00,EGP,223.00,Cash,,Shopping,Shop 3
+2026-06-12,08:24:37,Spending,224.00,EGP,224.00,Cash,,Groceries,Shop 4
+2026-06-12,09:25:38,Spending,225.00,EGP,225.00,Cash,,Eating out,Shop 5
+2026-06-12,10:26:39,Spending,226.00,EGP,226.00,Cash,,Transport,Shop 6
+2026-06-12,11:27:40,Spending,227.00,EGP,227.00,Cash,,Shopping,Shop 7
+2026-06-11,12:28:41,Spending,228.00,EGP,228.00,Cash,,Groceries,Shop 8
+2026-06-11,13:29:42,Spending,229.00,EGP,229.00,Cash,,Eating out,Shop 9
+2026-06-11,14:30:43,Spending,230.00,EGP,230.00,Cash,,Transport,Shop 10
+2026-06-11,15:31:44,Spending,231.00,EGP,231.00,Cash,,Shopping,Shop 11
+2026-06-10,16:32:45,Spending,232.00,EGP,232.00,Cash,,Groceries,Shop 12
+2026-06-10,17:33:46,Spending,233.00,EGP,233.00,Cash,,Eating out,Shop 13
+2026-06-10,18:34:47,Spending,234.00,EGP,234.00,Cash,,Transport,Shop 14
+2026-06-10,19:35:48,Spending,235.00,EGP,235.00,Cash,,Shopping,Shop 15
+2026-06-09,08:36:49,Spending,236.00,EGP,236.00,Cash,,Groceries,Shop 16
+2026-06-09,09:37:50,Spending,237.00,EGP,237.00,Cash,,Eating out,Shop 17
+2026-06-09,10:38:51,Spending,238.00,EGP,238.00,Cash,,Transport,Shop 18
+2026-06-09,11:39:52,Spending,239.00,EGP,239.00,Cash,,Shopping,Shop 19
+2026-06-08,12:40:53,Spending,240.00,EGP,240.00,Cash,,Groceries,Shop 20
+2026-06-08,13:41:54,Spending,241.00,EGP,241.00,Cash,,Eating out,Shop 21
+2026-06-08,14:42:55,Spending,242.00,EGP,242.00,Cash,,Transport,Shop 22
+2026-06-08,15:43:56,Spending,243.00,EGP,243.00,Cash,,Shopping,Shop 23
+2026-06-07,16:44:57,Spending,244.00,EGP,244.00,Cash,,Groceries,Shop 24
+2026-06-07,17:45:58,Spending,245.00,EGP,245.00,Cash,,Eating out,Shop 25
+2026-06-07,18:46:00,Spending,246.00,EGP,246.00,Cash,,Transport,Shop 26
+2026-06-07,19:47:01,Spending,247.00,EGP,247.00,Cash,,Shopping,Shop 27
+2026-06-06,08:48:02,Spending,248.00,EGP,248.00,Cash,,Groceries,Shop 28
+2026-06-06,09:49:03,Spending,249.00,EGP,249.00,Cash,,Eating out,Shop 29
+2026-06-06,10:50:04,Spending,250.00,EGP,250.00,Cash,,Transport,Shop 30
+2026-06-06,11:51:05,Spending,251.00,EGP,251.00,Cash,,Shopping,Shop 31
+2026-06-05,12:52:06,Spending,252.00,EGP,252.00,Cash,,Groceries,Shop 32
+2026-06-05,13:53:07,Spending,253.00,EGP,253.00,Cash,,Eating out,Shop 33
+2026-06-05,14:54:08,Spending,254.00,EGP,254.00,Cash,,Transport,Shop 34
+2026-06-05,15:55:09,Spending,255.00,EGP,255.00,Cash,,Shopping,Shop 35
+2026-06-04,16:56:10,Spending,256.00,EGP,256.00,Cash,,Groceries,Shop 36
+2026-06-04,17:57:11,Spending,257.00,EGP,257.00,Cash,,Eating out,Shop 37
+2026-06-04,18:58:12,Spending,258.00,EGP,258.00,Cash,,Transport,Shop 38
+2026-06-04,19:59:13,Spending,259.00,EGP,259.00,Cash,,Shopping,Shop 39
+2026-06-03,08:00:14,Spending,260.00,EGP,260.00,Cash,,Groceries,Shop 0
+2026-06-03,09:01:15,Spending,261.00,EGP,261.00,Cash,,Eating out,Shop 1
+2026-06-03,10:02:16,Spending,262.00,EGP,262.00,Cash,,Transport,Shop 2
+2026-06-03,11:03:17,Spending,263.00,EGP,263.00,Cash,,Shopping,Shop 3
+2026-06-02,12:04:18,Spending,264.00,EGP,264.00,Cash,,Groceries,Shop 4
+2026-06-02,13:05:19,Spending,265.00,EGP,265.00,Cash,,Eating out,Shop 5
+2026-06-02,14:06:20,Spending,266.00,EGP,266.00,Cash,,Transport,Shop 6
+2026-06-02,15:07:21,Spending,267.00,EGP,267.00,Cash,,Shopping,Shop 7
+2026-06-01,16:08:22,Spending,268.00,EGP,268.00,Cash,,Groceries,Shop 8
+2026-06-01,17:09:23,Spending,269.00,EGP,269.00,Cash,,Eating out,Shop 9
+2026-06-01,18:10:24,Spending,270.00,EGP,270.00,Cash,,Transport,Shop 10
+2026-06-01,19:11:25,Spending,271.00,EGP,271.00,Cash,,Shopping,Shop 11
+2026-05-31,08:12:26,Spending,272.00,EGP,272.00,Cash,,Groceries,Shop 12
+2026-05-31,09:13:27,Spending,273.00,EGP,273.00,Cash,,Eating out,Shop 13
+2026-05-31,10:14:28,Spending,274.00,EGP,274.00,Cash,,Transport,Shop 14
+2026-05-31,11:15:29,Spending,275.00,EGP,275.00,Cash,,Shopping,Shop 15
+2026-05-30,12:16:30,Spending,276.00,EGP,276.00,Cash,,Groceries,Shop 16
+2026-05-30,13:17:31,Spending,277.00,EGP,277.00,Cash,,Eating out,Shop 17
+2026-05-30,14:18:32,Spending,278.00,EGP,278.00,Cash,,Transport,Shop 18
+2026-05-30,15:19:33,Spending,279.00,EGP,279.00,Cash,,Shopping,Shop 19
+2026-05-29,16:20:34,Spending,280.00,EGP,280.00,Cash,,Groceries,Shop 20
+2026-05-29,17:21:35,Spending,281.00,EGP,281.00,Cash,,Eating out,Shop 21
+2026-05-29,18:22:36,Spending,282.00,EGP,282.00,Cash,,Transport,Shop 22
+2026-05-29,19:23:37,Spending,283.00,EGP,283.00,Cash,,Shopping,Shop 23
+2026-05-28,08:24:38,Spending,284.00,EGP,284.00,Cash,,Groceries,Shop 24
+2026-05-28,09:25:39,Spending,285.00,EGP,285.00,Cash,,Eating out,Shop 25
+2026-05-28,10:26:40,Spending,286.00,EGP,286.00,Cash,,Transport,Shop 26
+2026-05-28,11:27:41,Spending,287.00,EGP,287.00,Cash,,Shopping,Shop 27
+2026-05-27,12:28:42,Spending,288.00,EGP,288.00,Cash,,Groceries,Shop 28
+2026-05-27,13:29:43,Spending,289.00,EGP,289.00,Cash,,Eating out,Shop 29
+2026-05-27,14:30:44,Spending,290.00,EGP,290.00,Cash,,Transport,Shop 30
+2026-05-27,15:31:45,Spending,291.00,EGP,291.00,Cash,,Shopping,Shop 31
+2026-05-26,16:32:46,Spending,292.00,EGP,292.00,Cash,,Groceries,Shop 32
+2026-05-26,17:33:47,Spending,293.00,EGP,293.00,Cash,,Eating out,Shop 33
+2026-05-26,18:34:48,Spending,294.00,EGP,294.00,Cash,,Transport,Shop 34
+2026-05-26,19:35:49,Spending,295.00,EGP,295.00,Cash,,Shopping,Shop 35
+2026-05-25,08:36:50,Spending,296.00,EGP,296.00,Cash,,Groceries,Shop 36
+2026-05-25,09:37:51,Spending,297.00,EGP,297.00,Cash,,Eating out,Shop 37
+2026-05-25,10:38:52,Spending,298.00,EGP,298.00,Cash,,Transport,Shop 38
+2026-05-25,11:39:53,Spending,299.00,EGP,299.00,Cash,,Shopping,Shop 39
+2026-05-24,12:40:54,Spending,300.00,EGP,300.00,Cash,,Groceries,Shop 0
+2026-05-24,13:41:55,Spending,301.00,EGP,301.00,Cash,,Eating out,Shop 1
+2026-05-24,14:42:56,Spending,302.00,EGP,302.00,Cash,,Transport,Shop 2
+2026-05-24,15:43:57,Spending,303.00,EGP,303.00,Cash,,Shopping,Shop 3
+2026-05-23,16:44:58,Spending,304.00,EGP,304.00,Cash,,Groceries,Shop 4
+2026-05-23,17:45:00,Spending,305.00,EGP,305.00,Cash,,Eating out,Shop 5
+2026-05-23,18:46:01,Spending,306.00,EGP,306.00,Cash,,Transport,Shop 6
+2026-05-23,19:47:02,Spending,307.00,EGP,307.00,Cash,,Shopping,Shop 7
+2026-05-22,08:48:03,Spending,308.00,EGP,308.00,Cash,,Groceries,Shop 8
+2026-05-22,09:49:04,Spending,309.00,EGP,309.00,Cash,,Eating out,Shop 9
+2026-05-22,10:50:05,Spending,310.00,EGP,310.00,Cash,,Transport,Shop 10
+2026-05-22,11:51:06,Spending,311.00,EGP,311.00,Cash,,Shopping,Shop 11
+2026-05-21,12:52:07,Spending,312.00,EGP,312.00,Cash,,Groceries,Shop 12
+2026-05-21,13:53:08,Spending,313.00,EGP,313.00,Cash,,Eating out,Shop 13
+2026-05-21,14:54:09,Spending,314.00,EGP,314.00,Cash,,Transport,Shop 14
+2026-05-21,15:55:10,Spending,315.00,EGP,315.00,Cash,,Shopping,Shop 15
+2026-05-20,16:56:11,Spending,316.00,EGP,316.00,Cash,,Groceries,Shop 16
+2026-05-20,17:57:12,Spending,317.00,EGP,317.00,Cash,,Eating out,Shop 17
+2026-05-20,18:58:13,Spending,318.00,EGP,318.00,Cash,,Transport,Shop 18
+2026-05-20,19:59:14,Spending,319.00,EGP,319.00,Cash,,Shopping,Shop 19
+2026-05-19,08:00:15,Spending,20.00,EGP,20.00,Cash,,Groceries,Shop 20
+2026-05-19,09:01:16,Spending,21.00,EGP,21.00,Cash,,Eating out,Shop 21
+2026-05-19,10:02:17,Spending,22.00,EGP,22.00,Cash,,Transport,Shop 22
+2026-05-19,11:03:18,Spending,23.00,EGP,23.00,Cash,,Shopping,Shop 23
+2026-05-18,12:04:19,Spending,24.00,EGP,24.00,Cash,,Groceries,Shop 24
+2026-05-18,13:05:20,Spending,25.00,EGP,25.00,Cash,,Eating out,Shop 25
+2026-05-18,14:06:21,Spending,26.00,EGP,26.00,Cash,,Transport,Shop 26
+2026-05-18,15:07:22,Spending,27.00,EGP,27.00,Cash,,Shopping,Shop 27
+2026-05-17,16:08:23,Spending,28.00,EGP,28.00,Cash,,Groceries,Shop 28
+2026-05-17,17:09:24,Spending,29.00,EGP,29.00,Cash,,Eating out,Shop 29
+2026-05-17,18:10:25,Spending,30.00,EGP,30.00,Cash,,Transport,Shop 30
+2026-05-17,19:11:26,Spending,31.00,EGP,31.00,Cash,,Shopping,Shop 31
+2026-05-16,08:12:27,Spending,32.00,EGP,32.00,Cash,,Groceries,Shop 32
+2026-05-16,09:13:28,Spending,33.00,EGP,33.00,Cash,,Eating out,Shop 33
+2026-05-16,10:14:29,Spending,34.00,EGP,34.00,Cash,,Transport,Shop 34
+2026-05-16,11:15:30,Spending,35.00,EGP,35.00,Cash,,Shopping,Shop 35
+2026-05-15,12:16:31,Spending,36.00,EGP,36.00,Cash,,Groceries,Shop 36
+2026-05-15,13:17:32,Spending,37.00,EGP,37.00,Cash,,Eating out,Shop 37
+2026-05-15,14:18:33,Spending,38.00,EGP,38.00,Cash,,Transport,Shop 38
+2026-05-15,15:19:34,Spending,39.00,EGP,39.00,Cash,,Shopping,Shop 39
+2026-05-14,16:20:35,Spending,40.00,EGP,40.00,Cash,,Groceries,Shop 0
+2026-05-14,17:21:36,Spending,41.00,EGP,41.00,Cash,,Eating out,Shop 1
+2026-05-14,18:22:37,Spending,42.00,EGP,42.00,Cash,,Transport,Shop 2
+2026-05-14,19:23:38,Spending,43.00,EGP,43.00,Cash,,Shopping,Shop 3
+2026-05-13,08:24:39,Spending,44.00,EGP,44.00,Cash,,Groceries,Shop 4
+2026-05-13,09:25:40,Spending,45.00,EGP,45.00,Cash,,Eating out,Shop 5
+2026-05-13,10:26:41,Spending,46.00,EGP,46.00,Cash,,Transport,Shop 6
+2026-05-13,11:27:42,Spending,47.00,EGP,47.00,Cash,,Shopping,Shop 7
+2026-05-12,12:28:43,Spending,48.00,EGP,48.00,Cash,,Groceries,Shop 8
+2026-05-12,13:29:44,Spending,49.00,EGP,49.00,Cash,,Eating out,Shop 9
+2026-05-12,14:30:45,Spending,50.00,EGP,50.00,Cash,,Transport,Shop 10
+2026-05-12,15:31:46,Spending,51.00,EGP,51.00,Cash,,Shopping,Shop 11
+2026-05-11,16:32:47,Spending,52.00,EGP,52.00,Cash,,Groceries,Shop 12
+2026-05-11,17:33:48,Spending,53.00,EGP,53.00,Cash,,Eating out,Shop 13
+2026-05-11,18:34:49,Spending,54.00,EGP,54.00,Cash,,Transport,Shop 14
+2026-05-11,19:35:50,Spending,55.00,EGP,55.00,Cash,,Shopping,Shop 15
+2026-05-10,08:36:51,Spending,56.00,EGP,56.00,Cash,,Groceries,Shop 16
+2026-05-10,09:37:52,Spending,57.00,EGP,57.00,Cash,,Eating out,Shop 17
+2026-05-10,10:38:53,Spending,58.00,EGP,58.00,Cash,,Transport,Shop 18
+2026-05-10,11:39:54,Spending,59.00,EGP,59.00,Cash,,Shopping,Shop 19
+2026-05-09,12:40:55,Spending,60.00,EGP,60.00,Cash,,Groceries,Shop 20
+2026-05-09,13:41:56,Spending,61.00,EGP,61.00,Cash,,Eating out,Shop 21
+2026-05-09,14:42:57,Spending,62.00,EGP,62.00,Cash,,Transport,Shop 22
+2026-05-09,15:43:58,Spending,63.00,EGP,63.00,Cash,,Shopping,Shop 23
+2026-05-08,16:44:00,Spending,64.00,EGP,64.00,Cash,,Groceries,Shop 24
+2026-05-08,17:45:01,Spending,65.00,EGP,65.00,Cash,,Eating out,Shop 25
+2026-05-08,18:46:02,Spending,66.00,EGP,66.00,Cash,,Transport,Shop 26
+2026-05-08,19:47:03,Spending,67.00,EGP,67.00,Cash,,Shopping,Shop 27
+2026-05-07,08:48:04,Spending,68.00,EGP,68.00,Cash,,Groceries,Shop 28
+2026-05-07,09:49:05,Spending,69.00,EGP,69.00,Cash,,Eating out,Shop 29
+2026-05-07,10:50:06,Spending,70.00,EGP,70.00,Cash,,Transport,Shop 30
+2026-05-07,11:51:07,Spending,71.00,EGP,71.00,Cash,,Shopping,Shop 31
+2026-05-06,12:52:08,Spending,72.00,EGP,72.00,Cash,,Groceries,Shop 32
+2026-05-06,13:53:09,Spending,73.00,EGP,73.00,Cash,,Eating out,Shop 33
+2026-05-06,14:54:10,Spending,74.00,EGP,74.00,Cash,,Transport,Shop 34
+2026-05-06,15:55:11,Spending,75.00,EGP,75.00,Cash,,Shopping,Shop 35
+2026-05-05,16:56:12,Spending,76.00,EGP,76.00,Cash,,Groceries,Shop 36
+2026-05-05,17:57:13,Spending,77.00,EGP,77.00,Cash,,Eating out,Shop 37
+2026-05-05,18:58:14,Spending,78.00,EGP,78.00,Cash,,Transport,Shop 38
+2026-05-05,19:59:15,Spending,79.00,EGP,79.00,Cash,,Shopping,Shop 39
+2026-05-04,08:00:16,Spending,80.00,EGP,80.00,Cash,,Groceries,Shop 0
+2026-05-04,09:01:17,Spending,81.00,EGP,81.00,Cash,,Eating out,Shop 1
+2026-05-04,10:02:18,Spending,82.00,EGP,82.00,Cash,,Transport,Shop 2
+2026-05-04,11:03:19,Spending,83.00,EGP,83.00,Cash,,Shopping,Shop 3
+2026-05-03,12:04:20,Spending,84.00,EGP,84.00,Cash,,Groceries,Shop 4
+2026-05-03,13:05:21,Spending,85.00,EGP,85.00,Cash,,Eating out,Shop 5
+2026-05-03,14:06:22,Spending,86.00,EGP,86.00,Cash,,Transport,Shop 6
+2026-05-03,15:07:23,Spending,87.00,EGP,87.00,Cash,,Shopping,Shop 7
+2026-05-02,16:08:24,Spending,88.00,EGP,88.00,Cash,,Groceries,Shop 8
+2026-05-02,17:09:25,Spending,89.00,EGP,89.00,Cash,,Eating out,Shop 9
+2026-05-02,18:10:26,Spending,90.00,EGP,90.00,Cash,,Transport,Shop 10
+2026-05-02,19:11:27,Spending,91.00,EGP,91.00,Cash,,Shopping,Shop 11
+2026-05-01,08:12:28,Spending,92.00,EGP,92.00,Cash,,Groceries,Shop 12
+2026-05-01,09:13:29,Spending,93.00,EGP,93.00,Cash,,Eating out,Shop 13
+2026-05-01,10:14:30,Spending,94.00,EGP,94.00,Cash,,Transport,Shop 14
+2026-05-01,11:15:31,Spending,95.00,EGP,95.00,Cash,,Shopping,Shop 15
+2026-04-30,12:16:32,Spending,96.00,EGP,96.00,Cash,,Groceries,Shop 16
+2026-04-30,13:17:33,Spending,97.00,EGP,97.00,Cash,,Eating out,Shop 17
+2026-04-30,14:18:34,Spending,98.00,EGP,98.00,Cash,,Transport,Shop 18
+2026-04-30,15:19:35,Spending,99.00,EGP,99.00,Cash,,Shopping,Shop 19
+2026-04-29,16:20:36,Spending,100.00,EGP,100.00,Cash,,Groceries,Shop 20
+2026-04-29,17:21:37,Spending,101.00,EGP,101.00,Cash,,Eating out,Shop 21
+2026-04-29,18:22:38,Spending,102.00,EGP,102.00,Cash,,Transport,Shop 22
+2026-04-29,19:23:39,Spending,103.00,EGP,103.00,Cash,,Shopping,Shop 23
+2026-04-28,08:24:40,Spending,104.00,EGP,104.00,Cash,,Groceries,Shop 24
+2026-04-28,09:25:41,Spending,105.00,EGP,105.00,Cash,,Eating out,Shop 25
+2026-04-28,10:26:42,Spending,106.00,EGP,106.00,Cash,,Transport,Shop 26
+2026-04-28,11:27:43,Spending,107.00,EGP,107.00,Cash,,Shopping,Shop 27
+2026-04-27,12:28:44,Spending,108.00,EGP,108.00,Cash,,Groceries,Shop 28
+2026-04-27,13:29:45,Spending,109.00,EGP,109.00,Cash,,Eating out,Shop 29
+2026-04-27,14:30:46,Spending,110.00,EGP,110.00,Cash,,Transport,Shop 30
+2026-04-27,15:31:47,Spending,111.00,EGP,111.00,Cash,,Shopping,Shop 31
+2026-04-26,16:32:48,Spending,112.00,EGP,112.00,Cash,,Groceries,Shop 32
+2026-04-26,17:33:49,Spending,113.00,EGP,113.00,Cash,,Eating out,Shop 33
+2026-04-26,18:34:50,Spending,114.00,EGP,114.00,Cash,,Transport,Shop 34
+2026-04-26,19:35:51,Spending,115.00,EGP,115.00,Cash,,Shopping,Shop 35
+2026-04-25,08:36:52,Spending,116.00,EGP,116.00,Cash,,Groceries,Shop 36
+2026-04-25,09:37:53,Spending,117.00,EGP,117.00,Cash,,Eating out,Shop 37
+2026-04-25,10:38:54,Spending,118.00,EGP,118.00,Cash,,Transport,Shop 38
+2026-04-25,11:39:55,Spending,119.00,EGP,119.00,Cash,,Shopping,Shop 39
+2026-04-24,12:40:56,Spending,120.00,EGP,120.00,Cash,,Groceries,Shop 0
+2026-04-24,13:41:57,Spending,121.00,EGP,121.00,Cash,,Eating out,Shop 1
+2026-04-24,14:42:58,Spending,122.00,EGP,122.00,Cash,,Transport,Shop 2
+2026-04-24,15:43:00,Spending,123.00,EGP,123.00,Cash,,Shopping,Shop 3
+2026-04-23,16:44:01,Spending,124.00,EGP,124.00,Cash,,Groceries,Shop 4
+2026-04-23,17:45:02,Spending,125.00,EGP,125.00,Cash,,Eating out,Shop 5
+2026-04-23,18:46:03,Spending,126.00,EGP,126.00,Cash,,Transport,Shop 6
+2026-04-23,19:47:04,Spending,127.00,EGP,127.00,Cash,,Shopping,Shop 7
+2026-04-22,08:48:05,Spending,128.00,EGP,128.00,Cash,,Groceries,Shop 8
+2026-04-22,09:49:06,Spending,129.00,EGP,129.00,Cash,,Eating out,Shop 9
+2026-04-22,10:50:07,Spending,130.00,EGP,130.00,Cash,,Transport,Shop 10
+2026-04-22,11:51:08,Spending,131.00,EGP,131.00,Cash,,Shopping,Shop 11
+2026-04-21,12:52:09,Spending,132.00,EGP,132.00,Cash,,Groceries,Shop 12
+2026-04-21,13:53:10,Spending,133.00,EGP,133.00,Cash,,Eating out,Shop 13
+2026-04-21,14:54:11,Spending,134.00,EGP,134.00,Cash,,Transport,Shop 14
+2026-04-21,15:55:12,Spending,135.00,EGP,135.00,Cash,,Shopping,Shop 15
+2026-04-20,16:56:13,Spending,136.00,EGP,136.00,Cash,,Groceries,Shop 16
+2026-04-20,17:57:14,Spending,137.00,EGP,137.00,Cash,,Eating out,Shop 17
+2026-04-20,18:58:15,Spending,138.00,EGP,138.00,Cash,,Transport,Shop 18
+2026-04-20,19:59:16,Spending,139.00,EGP,139.00,Cash,,Shopping,Shop 19
+2026-04-19,08:00:17,Spending,140.00,EGP,140.00,Cash,,Groceries,Shop 20
+2026-04-19,09:01:18,Spending,141.00,EGP,141.00,Cash,,Eating out,Shop 21
+2026-04-19,10:02:19,Spending,142.00,EGP,142.00,Cash,,Transport,Shop 22
+2026-04-19,11:03:20,Spending,143.00,EGP,143.00,Cash,,Shopping,Shop 23
+2026-04-18,12:04:21,Spending,144.00,EGP,144.00,Cash,,Groceries,Shop 24
+2026-04-18,13:05:22,Spending,145.00,EGP,145.00,Cash,,Eating out,Shop 25
+2026-04-18,14:06:23,Spending,146.00,EGP,146.00,Cash,,Transport,Shop 26
+2026-04-18,15:07:24,Spending,147.00,EGP,147.00,Cash,,Shopping,Shop 27
+2026-04-17,16:08:25,Spending,148.00,EGP,148.00,Cash,,Groceries,Shop 28
+2026-04-17,17:09:26,Spending,149.00,EGP,149.00,Cash,,Eating out,Shop 29
+2026-04-17,18:10:27,Spending,150.00,EGP,150.00,Cash,,Transport,Shop 30
+2026-04-17,19:11:28,Spending,151.00,EGP,151.00,Cash,,Shopping,Shop 31
+2026-04-16,08:12:29,Spending,152.00,EGP,152.00,Cash,,Groceries,Shop 32
+2026-04-16,09:13:30,Spending,153.00,EGP,153.00,Cash,,Eating out,Shop 33
+2026-04-16,10:14:31,Spending,154.00,EGP,154.00,Cash,,Transport,Shop 34
+2026-04-16,11:15:32,Spending,155.00,EGP,155.00,Cash,,Shopping,Shop 35
+2026-04-15,12:16:33,Spending,156.00,EGP,156.00,Cash,,Groceries,Shop 36
+2026-04-15,13:17:34,Spending,157.00,EGP,157.00,Cash,,Eating out,Shop 37
+2026-04-15,14:18:35,Spending,158.00,EGP,158.00,Cash,,Transport,Shop 38
+2026-04-15,15:19:36,Spending,159.00,EGP,159.00,Cash,,Shopping,Shop 39
+2026-04-14,16:20:37,Spending,160.00,EGP,160.00,Cash,,Groceries,Shop 0
+2026-04-14,17:21:38,Spending,161.00,EGP,161.00,Cash,,Eating out,Shop 1
+2026-04-14,18:22:39,Spending,162.00,EGP,162.00,Cash,,Transport,Shop 2
+2026-04-14,19:23:40,Spending,163.00,EGP,163.00,Cash,,Shopping,Shop 3
+2026-04-13,08:24:41,Spending,164.00,EGP,164.00,Cash,,Groceries,Shop 4
+2026-04-13,09:25:42,Spending,165.00,EGP,165.00,Cash,,Eating out,Shop 5
+2026-04-13,10:26:43,Spending,166.00,EGP,166.00,Cash,,Transport,Shop 6
+2026-04-13,11:27:44,Spending,167.00,EGP,167.00,Cash,,Shopping,Shop 7
+2026-04-12,12:28:45,Spending,168.00,EGP,168.00,Cash,,Groceries,Shop 8
+2026-04-12,13:29:46,Spending,169.00,EGP,169.00,Cash,,Eating out,Shop 9
+2026-04-12,14:30:47,Spending,170.00,EGP,170.00,Cash,,Transport,Shop 10
+2026-04-12,15:31:48,Spending,171.00,EGP,171.00,Cash,,Shopping,Shop 11
+2026-04-11,16:32:49,Spending,172.00,EGP,172.00,Cash,,Groceries,Shop 12
+2026-04-11,17:33:50,Spending,173.00,EGP,173.00,Cash,,Eating out,Shop 13
+2026-04-11,18:34:51,Spending,174.00,EGP,174.00,Cash,,Transport,Shop 14
+2026-04-11,19:35:52,Spending,175.00,EGP,175.00,Cash,,Shopping,Shop 15
+2026-04-10,08:36:53,Spending,176.00,EGP,176.00,Cash,,Groceries,Shop 16
+2026-04-10,09:37:54,Spending,177.00,EGP,177.00,Cash,,Eating out,Shop 17
+2026-04-10,10:38:55,Spending,178.00,EGP,178.00,Cash,,Transport,Shop 18
+2026-04-10,11:39:56,Spending,179.00,EGP,179.00,Cash,,Shopping,Shop 19
+2026-04-09,12:40:57,Spending,180.00,EGP,180.00,Cash,,Groceries,Shop 20
+2026-04-09,13:41:58,Spending,181.00,EGP,181.00,Cash,,Eating out,Shop 21
+2026-04-09,14:42:00,Spending,182.00,EGP,182.00,Cash,,Transport,Shop 22
+2026-04-09,15:43:01,Spending,183.00,EGP,183.00,Cash,,Shopping,Shop 23
+2026-04-08,16:44:02,Spending,184.00,EGP,184.00,Cash,,Groceries,Shop 24
+2026-04-08,17:45:03,Spending,185.00,EGP,185.00,Cash,,Eating out,Shop 25
+2026-04-08,18:46:04,Spending,186.00,EGP,186.00,Cash,,Transport,Shop 26
+2026-04-08,19:47:05,Spending,187.00,EGP,187.00,Cash,,Shopping,Shop 27
+2026-04-07,08:48:06,Spending,188.00,EGP,188.00,Cash,,Groceries,Shop 28
+2026-04-07,09:49:07,Spending,189.00,EGP,189.00,Cash,,Eating out,Shop 29
+2026-04-07,10:50:08,Spending,190.00,EGP,190.00,Cash,,Transport,Shop 30
+2026-04-07,11:51:09,Spending,191.00,EGP,191.00,Cash,,Shopping,Shop 31
+2026-04-06,12:52:10,Spending,192.00,EGP,192.00,Cash,,Groceries,Shop 32
+2026-04-06,13:53:11,Spending,193.00,EGP,193.00,Cash,,Eating out,Shop 33
+2026-04-06,14:54:12,Spending,194.00,EGP,194.00,Cash,,Transport,Shop 34
+2026-04-06,15:55:13,Spending,195.00,EGP,195.00,Cash,,Shopping,Shop 35
+2026-04-05,16:56:14,Spending,196.00,EGP,196.00,Cash,,Groceries,Shop 36
+2026-04-05,17:57:15,Spending,197.00,EGP,197.00,Cash,,Eating out,Shop 37
+2026-04-05,18:58:16,Spending,198.00,EGP,198.00,Cash,,Transport,Shop 38
+2026-04-05,19:59:17,Spending,199.00,EGP,199.00,Cash,,Shopping,Shop 39
+2026-04-04,08:00:18,Spending,200.00,EGP,200.00,Cash,,Groceries,Shop 0
+2026-04-04,09:01:19,Spending,201.00,EGP,201.00,Cash,,Eating out,Shop 1
+2026-04-04,10:02:20,Spending,202.00,EGP,202.00,Cash,,Transport,Shop 2
+2026-04-04,11:03:21,Spending,203.00,EGP,203.00,Cash,,Shopping,Shop 3
+2026-04-03,12:04:22,Spending,204.00,EGP,204.00,Cash,,Groceries,Shop 4
+2026-04-03,13:05:23,Spending,205.00,EGP,205.00,Cash,,Eating out,Shop 5
+2026-04-03,14:06:24,Spending,206.00,EGP,206.00,Cash,,Transport,Shop 6
+2026-04-03,15:07:25,Spending,207.00,EGP,207.00,Cash,,Shopping,Shop 7
+2026-04-02,16:08:26,Spending,208.00,EGP,208.00,Cash,,Groceries,Shop 8
+2026-04-02,17:09:27,Spending,209.00,EGP,209.00,Cash,,Eating out,Shop 9
+2026-04-02,18:10:28,Spending,210.00,EGP,210.00,Cash,,Transport,Shop 10
+2026-04-02,19:11:29,Spending,211.00,EGP,211.00,Cash,,Shopping,Shop 11
+2026-04-01,08:12:30,Spending,212.00,EGP,212.00,Cash,,Groceries,Shop 12
+2026-04-01,09:13:31,Spending,213.00,EGP,213.00,Cash,,Eating out,Shop 13
+2026-04-01,10:14:32,Spending,214.00,EGP,214.00,Cash,,Transport,Shop 14
+2026-04-01,11:15:33,Spending,215.00,EGP,215.00,Cash,,Shopping,Shop 15
+2026-03-31,12:16:34,Spending,216.00,EGP,216.00,Cash,,Groceries,Shop 16
+2026-03-31,13:17:35,Spending,217.00,EGP,217.00,Cash,,Eating out,Shop 17
+2026-03-31,14:18:36,Spending,218.00,EGP,218.00,Cash,,Transport,Shop 18
+2026-03-31,15:19:37,Spending,219.00,EGP,219.00,Cash,,Shopping,Shop 19
+2026-03-30,16:20:38,Spending,220.00,EGP,220.00,Cash,,Groceries,Shop 20
+2026-03-30,17:21:39,Spending,221.00,EGP,221.00,Cash,,Eating out,Shop 21
+2026-03-30,18:22:40,Spending,222.00,EGP,222.00,Cash,,Transport,Shop 22
+2026-03-30,19:23:41,Spending,223.00,EGP,223.00,Cash,,Shopping,Shop 23
+2026-03-29,08:24:42,Spending,224.00,EGP,224.00,Cash,,Groceries,Shop 24
+2026-03-29,09:25:43,Spending,225.00,EGP,225.00,Cash,,Eating out,Shop 25
+2026-03-29,10:26:44,Spending,226.00,EGP,226.00,Cash,,Transport,Shop 26
+2026-03-29,11:27:45,Spending,227.00,EGP,227.00,Cash,,Shopping,Shop 27
+2026-03-28,12:28:46,Spending,228.00,EGP,228.00,Cash,,Groceries,Shop 28
+2026-03-28,13:29:47,Spending,229.00,EGP,229.00,Cash,,Eating out,Shop 29
+2026-03-28,14:30:48,Spending,230.00,EGP,230.00,Cash,,Transport,Shop 30
+2026-03-28,15:31:49,Spending,231.00,EGP,231.00,Cash,,Shopping,Shop 31
+2026-03-27,16:32:50,Spending,232.00,EGP,232.00,Cash,,Groceries,Shop 32
+2026-03-27,17:33:51,Spending,233.00,EGP,233.00,Cash,,Eating out,Shop 33
+2026-03-27,18:34:52,Spending,234.00,EGP,234.00,Cash,,Transport,Shop 34
+2026-03-27,19:35:53,Spending,235.00,EGP,235.00,Cash,,Shopping,Shop 35
+2026-03-26,08:36:54,Spending,236.00,EGP,236.00,Cash,,Groceries,Shop 36
+2026-03-26,09:37:55,Spending,237.00,EGP,237.00,Cash,,Eating out,Shop 37
+2026-03-26,10:38:56,Spending,238.00,EGP,238.00,Cash,,Transport,Shop 38
+2026-03-26,11:39:57,Spending,239.00,EGP,239.00,Cash,,Shopping,Shop 39
+2026-03-25,12:40:58,Spending,240.00,EGP,240.00,Cash,,Groceries,Shop 0
+2026-03-25,13:41:00,Spending,241.00,EGP,241.00,Cash,,Eating out,Shop 1
+2026-03-25,14:42:01,Spending,242.00,EGP,242.00,Cash,,Transport,Shop 2
+2026-03-25,15:43:02,Spending,243.00,EGP,243.00,Cash,,Shopping,Shop 3
+2026-03-24,16:44:03,Spending,244.00,EGP,244.00,Cash,,Groceries,Shop 4
+2026-03-24,17:45:04,Spending,245.00,EGP,245.00,Cash,,Eating out,Shop 5
+2026-03-24,18:46:05,Spending,246.00,EGP,246.00,Cash,,Transport,Shop 6
+2026-03-24,19:47:06,Spending,247.00,EGP,247.00,Cash,,Shopping,Shop 7
+2026-03-23,08:48:07,Spending,248.00,EGP,248.00,Cash,,Groceries,Shop 8
+2026-03-23,09:49:08,Spending,249.00,EGP,249.00,Cash,,Eating out,Shop 9
+2026-03-23,10:50:09,Spending,250.00,EGP,250.00,Cash,,Transport,Shop 10
+2026-03-23,11:51:10,Spending,251.00,EGP,251.00,Cash,,Shopping,Shop 11
+2026-03-22,12:52:11,Spending,252.00,EGP,252.00,Cash,,Groceries,Shop 12
+2026-03-22,13:53:12,Spending,253.00,EGP,253.00,Cash,,Eating out,Shop 13
+2026-03-22,14:54:13,Spending,254.00,EGP,254.00,Cash,,Transport,Shop 14
+2026-03-22,15:55:14,Spending,255.00,EGP,255.00,Cash,,Shopping,Shop 15
+2026-03-21,16:56:15,Spending,256.00,EGP,256.00,Cash,,Groceries,Shop 16
+2026-03-21,17:57:16,Spending,257.00,EGP,257.00,Cash,,Eating out,Shop 17
+2026-03-21,18:58:17,Spending,258.00,EGP,258.00,Cash,,Transport,Shop 18
+2026-03-21,19:59:18,Spending,259.00,EGP,259.00,Cash,,Shopping,Shop 19
+2026-03-20,08:00:19,Spending,260.00,EGP,260.00,Cash,,Groceries,Shop 20
+2026-03-20,09:01:20,Spending,261.00,EGP,261.00,Cash,,Eating out,Shop 21
+2026-03-20,10:02:21,Spending,262.00,EGP,262.00,Cash,,Transport,Shop 22
+2026-03-20,11:03:22,Spending,263.00,EGP,263.00,Cash,,Shopping,Shop 23
+2026-03-19,12:04:23,Spending,264.00,EGP,264.00,Cash,,Groceries,Shop 24
+2026-03-19,13:05:24,Spending,265.00,EGP,265.00,Cash,,Eating out,Shop 25
+2026-03-19,14:06:25,Spending,266.00,EGP,266.00,Cash,,Transport,Shop 26
+2026-03-19,15:07:26,Spending,267.00,EGP,267.00,Cash,,Shopping,Shop 27
+2026-03-18,16:08:27,Spending,268.00,EGP,268.00,Cash,,Groceries,Shop 28
+2026-03-18,17:09:28,Spending,269.00,EGP,269.00,Cash,,Eating out,Shop 29
+2026-03-18,18:10:29,Spending,270.00,EGP,270.00,Cash,,Transport,Shop 30
+2026-03-18,19:11:30,Spending,271.00,EGP,271.00,Cash,,Shopping,Shop 31
+2026-03-17,08:12:31,Spending,272.00,EGP,272.00,Cash,,Groceries,Shop 32
+2026-03-17,09:13:32,Spending,273.00,EGP,273.00,Cash,,Eating out,Shop 33
+2026-03-17,10:14:33,Spending,274.00,EGP,274.00,Cash,,Transport,Shop 34
+2026-03-17,11:15:34,Spending,275.00,EGP,275.00,Cash,,Shopping,Shop 35
+2026-03-16,12:16:35,Spending,276.00,EGP,276.00,Cash,,Groceries,Shop 36
+2026-03-16,13:17:36,Spending,277.00,EGP,277.00,Cash,,Eating out,Shop 37
+2026-03-16,14:18:37,Spending,278.00,EGP,278.00,Cash,,Transport,Shop 38
+2026-03-16,15:19:38,Spending,279.00,EGP,279.00,Cash,,Shopping,Shop 39
+2026-03-15,16:20:39,Spending,280.00,EGP,280.00,Cash,,Groceries,Shop 0
+2026-03-15,17:21:40,Spending,281.00,EGP,281.00,Cash,,Eating out,Shop 1
+2026-03-15,18:22:41,Spending,282.00,EGP,282.00,Cash,,Transport,Shop 2
+2026-03-15,19:23:42,Spending,283.00,EGP,283.00,Cash,,Shopping,Shop 3
+2026-03-14,08:24:43,Spending,284.00,EGP,284.00,Cash,,Groceries,Shop 4
+2026-03-14,09:25:44,Spending,285.00,EGP,285.00,Cash,,Eating out,Shop 5
+2026-03-14,10:26:45,Spending,286.00,EGP,286.00,Cash,,Transport,Shop 6
+2026-03-14,11:27:46,Spending,287.00,EGP,287.00,Cash,,Shopping,Shop 7
+2026-03-13,12:28:47,Spending,288.00,EGP,288.00,Cash,,Groceries,Shop 8
+2026-03-13,13:29:48,Spending,289.00,EGP,289.00,Cash,,Eating out,Shop 9
+2026-03-13,14:30:49,Spending,290.00,EGP,290.00,Cash,,Transport,Shop 10
+2026-03-13,15:31:50,Spending,291.00,EGP,291.00,Cash,,Shopping,Shop 11
+2026-03-12,16:32:51,Spending,292.00,EGP,292.00,Cash,,Groceries,Shop 12
+2026-03-12,17:33:52,Spending,293.00,EGP,293.00,Cash,,Eating out,Shop 13
+2026-03-12,18:34:53,Spending,294.00,EGP,294.00,Cash,,Transport,Shop 14
+2026-03-12,19:35:54,Spending,295.00,EGP,295.00,Cash,,Shopping,Shop 15
+2026-03-11,08:36:55,Spending,296.00,EGP,296.00,Cash,,Groceries,Shop 16
+2026-03-11,09:37:56,Spending,297.00,EGP,297.00,Cash,,Eating out,Shop 17
+2026-03-11,10:38:57,Spending,298.00,EGP,298.00,Cash,,Transport,Shop 18
+2026-03-11,11:39:58,Spending,299.00,EGP,299.00,Cash,,Shopping,Shop 19
+2026-03-10,12:40:00,Spending,300.00,EGP,300.00,Cash,,Groceries,Shop 20
+2026-03-10,13:41:01,Spending,301.00,EGP,301.00,Cash,,Eating out,Shop 21
+2026-03-10,14:42:02,Spending,302.00,EGP,302.00,Cash,,Transport,Shop 22
+2026-03-10,15:43:03,Spending,303.00,EGP,303.00,Cash,,Shopping,Shop 23
+2026-03-09,16:44:04,Spending,304.00,EGP,304.00,Cash,,Groceries,Shop 24
+2026-03-09,17:45:05,Spending,305.00,EGP,305.00,Cash,,Eating out,Shop 25
+2026-03-09,18:46:06,Spending,306.00,EGP,306.00,Cash,,Transport,Shop 26
+2026-03-09,19:47:07,Spending,307.00,EGP,307.00,Cash,,Shopping,Shop 27
+2026-03-08,08:48:08,Spending,308.00,EGP,308.00,Cash,,Groceries,Shop 28
+2026-03-08,09:49:09,Spending,309.00,EGP,309.00,Cash,,Eating out,Shop 29
+2026-03-08,10:50:10,Spending,310.00,EGP,310.00,Cash,,Transport,Shop 30
+2026-03-08,11:51:11,Spending,311.00,EGP,311.00,Cash,,Shopping,Shop 31
+2026-03-07,12:52:12,Spending,312.00,EGP,312.00,Cash,,Groceries,Shop 32
+2026-03-07,13:53:13,Spending,313.00,EGP,313.00,Cash,,Eating out,Shop 33
+2026-03-07,14:54:14,Spending,314.00,EGP,314.00,Cash,,Transport,Shop 34
+2026-03-07,15:55:15,Spending,315.00,EGP,315.00,Cash,,Shopping,Shop 35
+2026-03-06,16:56:16,Spending,316.00,EGP,316.00,Cash,,Groceries,Shop 36
+2026-03-06,17:57:17,Spending,317.00,EGP,317.00,Cash,,Eating out,Shop 37
+2026-03-06,18:58:18,Spending,318.00,EGP,318.00,Cash,,Transport,Shop 38
+2026-03-06,19:59:19,Spending,319.00,EGP,319.00,Cash,,Shopping,Shop 39
+2026-03-05,08:00:20,Spending,20.00,EGP,20.00,Cash,,Groceries,Shop 0
+2026-03-05,09:01:21,Spending,21.00,EGP,21.00,Cash,,Eating out,Shop 1
+2026-03-05,10:02:22,Spending,22.00,EGP,22.00,Cash,,Transport,Shop 2
+2026-03-05,11:03:23,Spending,23.00,EGP,23.00,Cash,,Shopping,Shop 3
+2026-03-04,12:04:24,Spending,24.00,EGP,24.00,Cash,,Groceries,Shop 4
+2026-03-04,13:05:25,Spending,25.00,EGP,25.00,Cash,,Eating out,Shop 5
+2026-03-04,14:06:26,Spending,26.00,EGP,26.00,Cash,,Transport,Shop 6
+2026-03-04,15:07:27,Spending,27.00,EGP,27.00,Cash,,Shopping,Shop 7
+2026-03-03,16:08:28,Spending,28.00,EGP,28.00,Cash,,Groceries,Shop 8
+2026-03-03,17:09:29,Spending,29.00,EGP,29.00,Cash,,Eating out,Shop 9
+2026-03-03,18:10:30,Spending,30.00,EGP,30.00,Cash,,Transport,Shop 10
+2026-03-03,19:11:31,Spending,31.00,EGP,31.00,Cash,,Shopping,Shop 11
+2026-03-02,08:12:32,Spending,32.00,EGP,32.00,Cash,,Groceries,Shop 12
+2026-03-02,09:13:33,Spending,33.00,EGP,33.00,Cash,,Eating out,Shop 13
+2026-03-02,10:14:34,Spending,34.00,EGP,34.00,Cash,,Transport,Shop 14
+2026-03-02,11:15:35,Spending,35.00,EGP,35.00,Cash,,Shopping,Shop 15
+2026-03-01,12:16:36,Spending,36.00,EGP,36.00,Cash,,Groceries,Shop 16
+2026-03-01,13:17:37,Spending,37.00,EGP,37.00,Cash,,Eating out,Shop 17
+2026-03-01,14:18:38,Spending,38.00,EGP,38.00,Cash,,Transport,Shop 18
+2026-03-01,15:19:39,Spending,39.00,EGP,39.00,Cash,,Shopping,Shop 19
+2026-02-28,16:20:40,Spending,40.00,EGP,40.00,Cash,,Groceries,Shop 20
+2026-02-28,17:21:41,Spending,41.00,EGP,41.00,Cash,,Eating out,Shop 21
+2026-02-28,18:22:42,Spending,42.00,EGP,42.00,Cash,,Transport,Shop 22
+2026-02-28,19:23:43,Spending,43.00,EGP,43.00,Cash,,Shopping,Shop 23
+2026-02-27,08:24:44,Spending,44.00,EGP,44.00,Cash,,Groceries,Shop 24
+2026-02-27,09:25:45,Spending,45.00,EGP,45.00,Cash,,Eating out,Shop 25
+2026-02-27,10:26:46,Spending,46.00,EGP,46.00,Cash,,Transport,Shop 26
+2026-02-27,11:27:47,Spending,47.00,EGP,47.00,Cash,,Shopping,Shop 27
+2026-02-26,12:28:48,Spending,48.00,EGP,48.00,Cash,,Groceries,Shop 28
+2026-02-26,13:29:49,Spending,49.00,EGP,49.00,Cash,,Eating out,Shop 29
+2026-02-26,14:30:50,Spending,50.00,EGP,50.00,Cash,,Transport,Shop 30
+2026-02-26,15:31:51,Spending,51.00,EGP,51.00,Cash,,Shopping,Shop 31
+2026-02-25,16:32:52,Spending,52.00,EGP,52.00,Cash,,Groceries,Shop 32
+2026-02-25,17:33:53,Spending,53.00,EGP,53.00,Cash,,Eating out,Shop 33
+2026-02-25,18:34:54,Spending,54.00,EGP,54.00,Cash,,Transport,Shop 34
+2026-02-25,19:35:55,Spending,55.00,EGP,55.00,Cash,,Shopping,Shop 35
+2026-02-24,08:36:56,Spending,56.00,EGP,56.00,Cash,,Groceries,Shop 36
+2026-02-24,09:37:57,Spending,57.00,EGP,57.00,Cash,,Eating out,Shop 37
+2026-02-24,10:38:58,Spending,58.00,EGP,58.00,Cash,,Transport,Shop 38
+2026-02-24,11:39:00,Spending,59.00,EGP,59.00,Cash,,Shopping,Shop 39
+2026-02-23,12:40:01,Spending,60.00,EGP,60.00,Cash,,Groceries,Shop 0
+2026-02-23,13:41:02,Spending,61.00,EGP,61.00,Cash,,Eating out,Shop 1
+2026-02-23,14:42:03,Spending,62.00,EGP,62.00,Cash,,Transport,Shop 2
+2026-02-23,15:43:04,Spending,63.00,EGP,63.00,Cash,,Shopping,Shop 3
+2026-02-22,16:44:05,Spending,64.00,EGP,64.00,Cash,,Groceries,Shop 4
+2026-02-22,17:45:06,Spending,65.00,EGP,65.00,Cash,,Eating out,Shop 5
+2026-02-22,18:46:07,Spending,66.00,EGP,66.00,Cash,,Transport,Shop 6
+2026-02-22,19:47:08,Spending,67.00,EGP,67.00,Cash,,Shopping,Shop 7
+2026-02-21,08:48:09,Spending,68.00,EGP,68.00,Cash,,Groceries,Shop 8
+2026-02-21,09:49:10,Spending,69.00,EGP,69.00,Cash,,Eating out,Shop 9
+2026-02-21,10:50:11,Spending,70.00,EGP,70.00,Cash,,Transport,Shop 10
+2026-02-21,11:51:12,Spending,71.00,EGP,71.00,Cash,,Shopping,Shop 11
+2026-02-20,12:52:13,Spending,72.00,EGP,72.00,Cash,,Groceries,Shop 12
+2026-02-20,13:53:14,Spending,73.00,EGP,73.00,Cash,,Eating out,Shop 13
+2026-02-20,14:54:15,Spending,74.00,EGP,74.00,Cash,,Transport,Shop 14
+2026-02-20,15:55:16,Spending,75.00,EGP,75.00,Cash,,Shopping,Shop 15
+2026-02-19,16:56:17,Spending,76.00,EGP,76.00,Cash,,Groceries,Shop 16
+2026-02-19,17:57:18,Spending,77.00,EGP,77.00,Cash,,Eating out,Shop 17
+2026-02-19,18:58:19,Spending,78.00,EGP,78.00,Cash,,Transport,Shop 18
+2026-02-19,19:59:20,Spending,79.00,EGP,79.00,Cash,,Shopping,Shop 19
+2026-02-18,08:00:21,Spending,80.00,EGP,80.00,Cash,,Groceries,Shop 20
+2026-02-18,09:01:22,Spending,81.00,EGP,81.00,Cash,,Eating out,Shop 21
+2026-02-18,10:02:23,Spending,82.00,EGP,82.00,Cash,,Transport,Shop 22
+2026-02-18,11:03:24,Spending,83.00,EGP,83.00,Cash,,Shopping,Shop 23
+2026-02-17,12:04:25,Spending,84.00,EGP,84.00,Cash,,Groceries,Shop 24
+2026-02-17,13:05:26,Spending,85.00,EGP,85.00,Cash,,Eating out,Shop 25
+2026-02-17,14:06:27,Spending,86.00,EGP,86.00,Cash,,Transport,Shop 26
+2026-02-17,15:07:28,Spending,87.00,EGP,87.00,Cash,,Shopping,Shop 27
+2026-02-16,16:08:29,Spending,88.00,EGP,88.00,Cash,,Groceries,Shop 28
+2026-02-16,17:09:30,Spending,89.00,EGP,89.00,Cash,,Eating out,Shop 29
+2026-02-16,18:10:31,Spending,90.00,EGP,90.00,Cash,,Transport,Shop 30
+2026-02-16,19:11:32,Spending,91.00,EGP,91.00,Cash,,Shopping,Shop 31
+2026-02-15,08:12:33,Spending,92.00,EGP,92.00,Cash,,Groceries,Shop 32
+2026-02-15,09:13:34,Spending,93.00,EGP,93.00,Cash,,Eating out,Shop 33
+2026-02-15,10:14:35,Spending,94.00,EGP,94.00,Cash,,Transport,Shop 34
+2026-02-15,11:15:36,Spending,95.00,EGP,95.00,Cash,,Shopping,Shop 35
+2026-02-14,12:16:37,Spending,96.00,EGP,96.00,Cash,,Groceries,Shop 36
+2026-02-14,13:17:38,Spending,97.00,EGP,97.00,Cash,,Eating out,Shop 37
+2026-02-14,14:18:39,Spending,98.00,EGP,98.00,Cash,,Transport,Shop 38
+2026-02-14,15:19:40,Spending,99.00,EGP,99.00,Cash,,Shopping,Shop 39
+2026-02-13,16:20:41,Spending,100.00,EGP,100.00,Cash,,Groceries,Shop 0
+2026-02-13,17:21:42,Spending,101.00,EGP,101.00,Cash,,Eating out,Shop 1
+2026-02-13,18:22:43,Spending,102.00,EGP,102.00,Cash,,Transport,Shop 2
+2026-02-13,19:23:44,Spending,103.00,EGP,103.00,Cash,,Shopping,Shop 3
+2026-02-12,08:24:45,Spending,104.00,EGP,104.00,Cash,,Groceries,Shop 4
+2026-02-12,09:25:46,Spending,105.00,EGP,105.00,Cash,,Eating out,Shop 5
+2026-02-12,10:26:47,Spending,106.00,EGP,106.00,Cash,,Transport,Shop 6
+2026-02-12,11:27:48,Spending,107.00,EGP,107.00,Cash,,Shopping,Shop 7
+2026-02-11,12:28:49,Spending,108.00,EGP,108.00,Cash,,Groceries,Shop 8
+2026-02-11,13:29:50,Spending,109.00,EGP,109.00,Cash,,Eating out,Shop 9
+2026-02-11,14:30:51,Spending,110.00,EGP,110.00,Cash,,Transport,Shop 10
+2026-02-11,15:31:52,Spending,111.00,EGP,111.00,Cash,,Shopping,Shop 11
+2026-02-10,16:32:53,Spending,112.00,EGP,112.00,Cash,,Groceries,Shop 12
+2026-02-10,17:33:54,Spending,113.00,EGP,113.00,Cash,,Eating out,Shop 13
+2026-02-10,18:34:55,Spending,114.00,EGP,114.00,Cash,,Transport,Shop 14
+2026-02-10,19:35:56,Spending,115.00,EGP,115.00,Cash,,Shopping,Shop 15
+2026-02-09,08:36:57,Spending,116.00,EGP,116.00,Cash,,Groceries,Shop 16
+2026-02-09,09:37:58,Spending,117.00,EGP,117.00,Cash,,Eating out,Shop 17
+2026-02-09,10:38:00,Spending,118.00,EGP,118.00,Cash,,Transport,Shop 18
+2026-02-09,11:39:01,Spending,119.00,EGP,119.00,Cash,,Shopping,Shop 19
+2026-02-08,12:40:02,Spending,120.00,EGP,120.00,Cash,,Groceries,Shop 20
+2026-02-08,13:41:03,Spending,121.00,EGP,121.00,Cash,,Eating out,Shop 21
+2026-02-08,14:42:04,Spending,122.00,EGP,122.00,Cash,,Transport,Shop 22
+2026-02-08,15:43:05,Spending,123.00,EGP,123.00,Cash,,Shopping,Shop 23
+2026-02-07,16:44:06,Spending,124.00,EGP,124.00,Cash,,Groceries,Shop 24
+2026-02-07,17:45:07,Spending,125.00,EGP,125.00,Cash,,Eating out,Shop 25
+2026-02-07,18:46:08,Spending,126.00,EGP,126.00,Cash,,Transport,Shop 26
+2026-02-07,19:47:09,Spending,127.00,EGP,127.00,Cash,,Shopping,Shop 27
+2026-02-06,08:48:10,Spending,128.00,EGP,128.00,Cash,,Groceries,Shop 28
+2026-02-06,09:49:11,Spending,129.00,EGP,129.00,Cash,,Eating out,Shop 29
+2026-02-06,10:50:12,Spending,130.00,EGP,130.00,Cash,,Transport,Shop 30
+2026-02-06,11:51:13,Spending,131.00,EGP,131.00,Cash,,Shopping,Shop 31
+2026-02-05,12:52:14,Spending,132.00,EGP,132.00,Cash,,Groceries,Shop 32
+2026-02-05,13:53:15,Spending,133.00,EGP,133.00,Cash,,Eating out,Shop 33
+2026-02-05,14:54:16,Spending,134.00,EGP,134.00,Cash,,Transport,Shop 34
+2026-02-05,15:55:17,Spending,135.00,EGP,135.00,Cash,,Shopping,Shop 35
+2026-02-04,16:56:18,Spending,136.00,EGP,136.00,Cash,,Groceries,Shop 36
+2026-02-04,17:57:19,Spending,137.00,EGP,137.00,Cash,,Eating out,Shop 37
+2026-02-04,18:58:20,Spending,138.00,EGP,138.00,Cash,,Transport,Shop 38
+2026-02-04,19:59:21,Spending,139.00,EGP,139.00,Cash,,Shopping,Shop 39
+2026-02-03,08:00:22,Spending,140.00,EGP,140.00,Cash,,Groceries,Shop 0
+2026-02-03,09:01:23,Spending,141.00,EGP,141.00,Cash,,Eating out,Shop 1
+2026-02-03,10:02:24,Spending,142.00,EGP,142.00,Cash,,Transport,Shop 2
+2026-02-03,11:03:25,Spending,143.00,EGP,143.00,Cash,,Shopping,Shop 3
+2026-02-02,12:04:26,Spending,144.00,EGP,144.00,Cash,,Groceries,Shop 4
+2026-02-02,13:05:27,Spending,145.00,EGP,145.00,Cash,,Eating out,Shop 5
+2026-02-02,14:06:28,Spending,146.00,EGP,146.00,Cash,,Transport,Shop 6
+2026-02-02,15:07:29,Spending,147.00,EGP,147.00,Cash,,Shopping,Shop 7
+2026-02-01,16:08:30,Spending,148.00,EGP,148.00,Cash,,Groceries,Shop 8
+2026-02-01,17:09:31,Spending,149.00,EGP,149.00,Cash,,Eating out,Shop 9
+2026-02-01,18:10:32,Spending,150.00,EGP,150.00,Cash,,Transport,Shop 10
+2026-02-01,19:11:33,Spending,151.00,EGP,151.00,Cash,,Shopping,Shop 11
+2026-01-31,08:12:34,Spending,152.00,EGP,152.00,Cash,,Groceries,Shop 12
+2026-01-31,09:13:35,Spending,153.00,EGP,153.00,Cash,,Eating out,Shop 13
+2026-01-31,10:14:36,Spending,154.00,EGP,154.00,Cash,,Transport,Shop 14
+2026-01-31,11:15:37,Spending,155.00,EGP,155.00,Cash,,Shopping,Shop 15
+2026-01-30,12:16:38,Spending,156.00,EGP,156.00,Cash,,Groceries,Shop 16
+2026-01-30,13:17:39,Spending,157.00,EGP,157.00,Cash,,Eating out,Shop 17
+2026-01-30,14:18:40,Spending,158.00,EGP,158.00,Cash,,Transport,Shop 18
+2026-01-30,15:19:41,Spending,159.00,EGP,159.00,Cash,,Shopping,Shop 19
+2026-01-29,16:20:42,Spending,160.00,EGP,160.00,Cash,,Groceries,Shop 20
+2026-01-29,17:21:43,Spending,161.00,EGP,161.00,Cash,,Eating out,Shop 21
+2026-01-29,18:22:44,Spending,162.00,EGP,162.00,Cash,,Transport,Shop 22
+2026-01-29,19:23:45,Spending,163.00,EGP,163.00,Cash,,Shopping,Shop 23
+2026-01-28,08:24:46,Spending,164.00,EGP,164.00,Cash,,Groceries,Shop 24
+2026-01-28,09:25:47,Spending,165.00,EGP,165.00,Cash,,Eating out,Shop 25
+2026-01-28,10:26:48,Spending,166.00,EGP,166.00,Cash,,Transport,Shop 26
+2026-01-28,11:27:49,Spending,167.00,EGP,167.00,Cash,,Shopping,Shop 27
+2026-01-27,12:28:50,Spending,168.00,EGP,168.00,Cash,,Groceries,Shop 28
+2026-01-27,13:29:51,Spending,169.00,EGP,169.00,Cash,,Eating out,Shop 29
+2026-01-27,14:30:52,Spending,170.00,EGP,170.00,Cash,,Transport,Shop 30
+2026-01-27,15:31:53,Spending,171.00,EGP,171.00,Cash,,Shopping,Shop 31
+2026-01-26,16:32:54,Spending,172.00,EGP,172.00,Cash,,Groceries,Shop 32
+2026-01-26,17:33:55,Spending,173.00,EGP,173.00,Cash,,Eating out,Shop 33
+2026-01-26,18:34:56,Spending,174.00,EGP,174.00,Cash,,Transport,Shop 34
+2026-01-26,19:35:57,Spending,175.00,EGP,175.00,Cash,,Shopping,Shop 35
+2026-01-25,08:36:58,Spending,176.00,EGP,176.00,Cash,,Groceries,Shop 36
+2026-01-25,09:37:00,Spending,177.00,EGP,177.00,Cash,,Eating out,Shop 37
+2026-01-25,10:38:01,Spending,178.00,EGP,178.00,Cash,,Transport,Shop 38
+2026-01-25,11:39:02,Spending,179.00,EGP,179.00,Cash,,Shopping,Shop 39
+2026-01-24,12:40:03,Spending,180.00,EGP,180.00,Cash,,Groceries,Shop 0
+2026-01-24,13:41:04,Spending,181.00,EGP,181.00,Cash,,Eating out,Shop 1
+2026-01-24,14:42:05,Spending,182.00,EGP,182.00,Cash,,Transport,Shop 2
+2026-01-24,15:43:06,Spending,183.00,EGP,183.00,Cash,,Shopping,Shop 3
+2026-01-23,16:44:07,Spending,184.00,EGP,184.00,Cash,,Groceries,Shop 4
+2026-01-23,17:45:08,Spending,185.00,EGP,185.00,Cash,,Eating out,Shop 5
+2026-01-23,18:46:09,Spending,186.00,EGP,186.00,Cash,,Transport,Shop 6
+2026-01-23,19:47:10,Spending,187.00,EGP,187.00,Cash,,Shopping,Shop 7
+2026-01-22,08:48:11,Spending,188.00,EGP,188.00,Cash,,Groceries,Shop 8
+2026-01-22,09:49:12,Spending,189.00,EGP,189.00,Cash,,Eating out,Shop 9
+2026-01-22,10:50:13,Spending,190.00,EGP,190.00,Cash,,Transport,Shop 10
+2026-01-22,11:51:14,Spending,191.00,EGP,191.00,Cash,,Shopping,Shop 11
+2026-01-21,12:52:15,Spending,192.00,EGP,192.00,Cash,,Groceries,Shop 12
+2026-01-21,13:53:16,Spending,193.00,EGP,193.00,Cash,,Eating out,Shop 13
+2026-01-21,14:54:17,Spending,194.00,EGP,194.00,Cash,,Transport,Shop 14
+2026-01-21,15:55:18,Spending,195.00,EGP,195.00,Cash,,Shopping,Shop 15
+2026-01-20,16:56:19,Spending,196.00,EGP,196.00,Cash,,Groceries,Shop 16
+2026-01-20,17:57:20,Spending,197.00,EGP,197.00,Cash,,Eating out,Shop 17
+2026-01-20,18:58:21,Spending,198.00,EGP,198.00,Cash,,Transport,Shop 18
+2026-01-20,19:59:22,Spending,199.00,EGP,199.00,Cash,,Shopping,Shop 19
+2026-01-19,08:00:23,Spending,200.00,EGP,200.00,Cash,,Groceries,Shop 20
+2026-01-19,09:01:24,Spending,201.00,EGP,201.00,Cash,,Eating out,Shop 21
+2026-01-19,10:02:25,Spending,202.00,EGP,202.00,Cash,,Transport,Shop 22
+2026-01-19,11:03:26,Spending,203.00,EGP,203.00,Cash,,Shopping,Shop 23
+2026-01-18,12:04:27,Spending,204.00,EGP,204.00,Cash,,Groceries,Shop 24
+2026-01-18,13:05:28,Spending,205.00,EGP,205.00,Cash,,Eating out,Shop 25
+2026-01-18,14:06:29,Spending,206.00,EGP,206.00,Cash,,Transport,Shop 26
+2026-01-18,15:07:30,Spending,207.00,EGP,207.00,Cash,,Shopping,Shop 27
+2026-01-17,16:08:31,Spending,208.00,EGP,208.00,Cash,,Groceries,Shop 28
+2026-01-17,17:09:32,Spending,209.00,EGP,209.00,Cash,,Eating out,Shop 29
+2026-01-17,18:10:33,Spending,210.00,EGP,210.00,Cash,,Transport,Shop 30
+2026-01-17,19:11:34,Spending,211.00,EGP,211.00,Cash,,Shopping,Shop 31
+2026-01-16,08:12:35,Spending,212.00,EGP,212.00,Cash,,Groceries,Shop 32
+2026-01-16,09:13:36,Spending,213.00,EGP,213.00,Cash,,Eating out,Shop 33
+2026-01-16,10:14:37,Spending,214.00,EGP,214.00,Cash,,Transport,Shop 34
+2026-01-16,11:15:38,Spending,215.00,EGP,215.00,Cash,,Shopping,Shop 35
+2026-01-15,12:16:39,Spending,216.00,EGP,216.00,Cash,,Groceries,Shop 36
+2026-01-15,13:17:40,Spending,217.00,EGP,217.00,Cash,,Eating out,Shop 37
+2026-01-15,14:18:41,Spending,218.00,EGP,218.00,Cash,,Transport,Shop 38
+2026-01-15,15:19:42,Spending,219.00,EGP,219.00,Cash,,Shopping,Shop 39
+2026-01-14,16:20:43,Spending,220.00,EGP,220.00,Cash,,Groceries,Shop 0
+2026-01-14,17:21:44,Spending,221.00,EGP,221.00,Cash,,Eating out,Shop 1
+2026-01-14,18:22:45,Spending,222.00,EGP,222.00,Cash,,Transport,Shop 2
+2026-01-14,19:23:46,Spending,223.00,EGP,223.00,Cash,,Shopping,Shop 3
+2026-01-13,08:24:47,Spending,224.00,EGP,224.00,Cash,,Groceries,Shop 4
+2026-01-13,09:25:48,Spending,225.00,EGP,225.00,Cash,,Eating out,Shop 5
+2026-01-13,10:26:49,Spending,226.00,EGP,226.00,Cash,,Transport,Shop 6
+2026-01-13,11:27:50,Spending,227.00,EGP,227.00,Cash,,Shopping,Shop 7
+2026-01-12,12:28:51,Spending,228.00,EGP,228.00,Cash,,Groceries,Shop 8
+2026-01-12,13:29:52,Spending,229.00,EGP,229.00,Cash,,Eating out,Shop 9
+2026-01-12,14:30:53,Spending,230.00,EGP,230.00,Cash,,Transport,Shop 10
+2026-01-12,15:31:54,Spending,231.00,EGP,231.00,Cash,,Shopping,Shop 11
+2026-01-11,16:32:55,Spending,232.00,EGP,232.00,Cash,,Groceries,Shop 12
+2026-01-11,17:33:56,Spending,233.00,EGP,233.00,Cash,,Eating out,Shop 13
+2026-01-11,18:34:57,Spending,234.00,EGP,234.00,Cash,,Transport,Shop 14
+2026-01-11,19:35:58,Spending,235.00,EGP,235.00,Cash,,Shopping,Shop 15
+2026-01-10,08:36:00,Spending,236.00,EGP,236.00,Cash,,Groceries,Shop 16
+2026-01-10,09:37:01,Spending,237.00,EGP,237.00,Cash,,Eating out,Shop 17
+2026-01-10,10:38:02,Spending,238.00,EGP,238.00,Cash,,Transport,Shop 18
+2026-01-10,11:39:03,Spending,239.00,EGP,239.00,Cash,,Shopping,Shop 19
+2026-01-09,12:40:04,Spending,240.00,EGP,240.00,Cash,,Groceries,Shop 20
+2026-01-09,13:41:05,Spending,241.00,EGP,241.00,Cash,,Eating out,Shop 21
+2026-01-09,14:42:06,Spending,242.00,EGP,242.00,Cash,,Transport,Shop 22
+2026-01-09,15:43:07,Spending,243.00,EGP,243.00,Cash,,Shopping,Shop 23
+2026-01-08,16:44:08,Spending,244.00,EGP,244.00,Cash,,Groceries,Shop 24
+2026-01-08,17:45:09,Spending,245.00,EGP,245.00,Cash,,Eating out,Shop 25
+2026-01-08,18:46:10,Spending,246.00,EGP,246.00,Cash,,Transport,Shop 26
+2026-01-08,19:47:11,Spending,247.00,EGP,247.00,Cash,,Shopping,Shop 27
+2026-01-07,08:48:12,Spending,248.00,EGP,248.00,Cash,,Groceries,Shop 28
+2026-01-07,09:49:13,Spending,249.00,EGP,249.00,Cash,,Eating out,Shop 29
+2026-01-07,10:50:14,Spending,250.00,EGP,250.00,Cash,,Transport,Shop 30
+2026-01-07,11:51:15,Spending,251.00,EGP,251.00,Cash,,Shopping,Shop 31
+2026-01-06,12:52:16,Spending,252.00,EGP,252.00,Cash,,Groceries,Shop 32
+2026-01-06,13:53:17,Spending,253.00,EGP,253.00,Cash,,Eating out,Shop 33
+2026-01-06,14:54:18,Spending,254.00,EGP,254.00,Cash,,Transport,Shop 34
+2026-01-06,15:55:19,Spending,255.00,EGP,255.00,Cash,,Shopping,Shop 35
+2026-01-05,16:56:20,Spending,256.00,EGP,256.00,Cash,,Groceries,Shop 36
+2026-01-05,17:57:21,Spending,257.00,EGP,257.00,Cash,,Eating out,Shop 37
+2026-01-05,18:58:22,Spending,258.00,EGP,258.00,Cash,,Transport,Shop 38
+2026-01-05,19:59:23,Spending,259.00,EGP,259.00,Cash,,Shopping,Shop 39
+2026-01-04,08:00:24,Spending,260.00,EGP,260.00,Cash,,Groceries,Shop 0
+2026-01-04,09:01:25,Spending,261.00,EGP,261.00,Cash,,Eating out,Shop 1
+2026-01-04,10:02:26,Spending,262.00,EGP,262.00,Cash,,Transport,Shop 2
+2026-01-04,11:03:27,Spending,263.00,EGP,263.00,Cash,,Shopping,Shop 3
+2026-01-03,12:04:28,Spending,264.00,EGP,264.00,Cash,,Groceries,Shop 4
+2026-01-03,13:05:29,Spending,265.00,EGP,265.00,Cash,,Eating out,Shop 5
+2026-01-03,14:06:30,Spending,266.00,EGP,266.00,Cash,,Transport,Shop 6
+2026-01-03,15:07:31,Spending,267.00,EGP,267.00,Cash,,Shopping,Shop 7
+2026-01-02,16:08:32,Spending,268.00,EGP,268.00,Cash,,Groceries,Shop 8
+2026-01-02,17:09:33,Spending,269.00,EGP,269.00,Cash,,Eating out,Shop 9
+2026-01-02,18:10:34,Spending,270.00,EGP,270.00,Cash,,Transport,Shop 10
+2026-01-02,19:11:35,Spending,271.00,EGP,271.00,Cash,,Shopping,Shop 11
+2026-01-01,08:12:36,Spending,272.00,EGP,272.00,Cash,,Groceries,Shop 12
+2026-01-01,09:13:37,Spending,273.00,EGP,273.00,Cash,,Eating out,Shop 13
+2026-01-01,10:14:38,Spending,274.00,EGP,274.00,Cash,,Transport,Shop 14
+2026-01-01,11:15:39,Spending,275.00,EGP,275.00,Cash,,Shopping,Shop 15
+2025-12-31,12:16:40,Spending,276.00,EGP,276.00,Cash,,Groceries,Shop 16
+2025-12-31,13:17:41,Spending,277.00,EGP,277.00,Cash,,Eating out,Shop 17
+2025-12-31,14:18:42,Spending,278.00,EGP,278.00,Cash,,Transport,Shop 18
+2025-12-31,15:19:43,Spending,279.00,EGP,279.00,Cash,,Shopping,Shop 19
+2025-12-30,16:20:44,Spending,280.00,EGP,280.00,Cash,,Groceries,Shop 20
+2025-12-30,17:21:45,Spending,281.00,EGP,281.00,Cash,,Eating out,Shop 21
+2025-12-30,18:22:46,Spending,282.00,EGP,282.00,Cash,,Transport,Shop 22
+2025-12-30,19:23:47,Spending,283.00,EGP,283.00,Cash,,Shopping,Shop 23
+2025-12-29,08:24:48,Spending,284.00,EGP,284.00,Cash,,Groceries,Shop 24
+2025-12-29,09:25:49,Spending,285.00,EGP,285.00,Cash,,Eating out,Shop 25
+2025-12-29,10:26:50,Spending,286.00,EGP,286.00,Cash,,Transport,Shop 26
+2025-12-29,11:27:51,Spending,287.00,EGP,287.00,Cash,,Shopping,Shop 27
+2025-12-28,12:28:52,Spending,288.00,EGP,288.00,Cash,,Groceries,Shop 28
+2025-12-28,13:29:53,Spending,289.00,EGP,289.00,Cash,,Eating out,Shop 29
+2025-12-28,14:30:54,Spending,290.00,EGP,290.00,Cash,,Transport,Shop 30
+2025-12-28,15:31:55,Spending,291.00,EGP,291.00,Cash,,Shopping,Shop 31
+2025-12-27,16:32:56,Spending,292.00,EGP,292.00,Cash,,Groceries,Shop 32
+2025-12-27,17:33:57,Spending,293.00,EGP,293.00,Cash,,Eating out,Shop 33
+2025-12-27,18:34:58,Spending,294.00,EGP,294.00,Cash,,Transport,Shop 34
+2025-12-27,19:35:00,Spending,295.00,EGP,295.00,Cash,,Shopping,Shop 35
+2025-12-26,08:36:01,Spending,296.00,EGP,296.00,Cash,,Groceries,Shop 36
+2025-12-26,09:37:02,Spending,297.00,EGP,297.00,Cash,,Eating out,Shop 37
+2025-12-26,10:38:03,Spending,298.00,EGP,298.00,Cash,,Transport,Shop 38
+2025-12-26,11:39:04,Spending,299.00,EGP,299.00,Cash,,Shopping,Shop 39
+2025-12-25,12:40:05,Spending,300.00,EGP,300.00,Cash,,Groceries,Shop 0
+2025-12-25,13:41:06,Spending,301.00,EGP,301.00,Cash,,Eating out,Shop 1
+2025-12-25,14:42:07,Spending,302.00,EGP,302.00,Cash,,Transport,Shop 2
+2025-12-25,15:43:08,Spending,303.00,EGP,303.00,Cash,,Shopping,Shop 3
+2025-12-24,16:44:09,Spending,304.00,EGP,304.00,Cash,,Groceries,Shop 4
+2025-12-24,17:45:10,Spending,305.00,EGP,305.00,Cash,,Eating out,Shop 5
+2025-12-24,18:46:11,Spending,306.00,EGP,306.00,Cash,,Transport,Shop 6
+2025-12-24,19:47:12,Spending,307.00,EGP,307.00,Cash,,Shopping,Shop 7
+2025-12-23,08:48:13,Spending,308.00,EGP,308.00,Cash,,Groceries,Shop 8
+2025-12-23,09:49:14,Spending,309.00,EGP,309.00,Cash,,Eating out,Shop 9
+2025-12-23,10:50:15,Spending,310.00,EGP,310.00,Cash,,Transport,Shop 10
+2025-12-23,11:51:16,Spending,311.00,EGP,311.00,Cash,,Shopping,Shop 11
+2025-12-22,12:52:17,Spending,312.00,EGP,312.00,Cash,,Groceries,Shop 12
+2025-12-22,13:53:18,Spending,313.00,EGP,313.00,Cash,,Eating out,Shop 13
+2025-12-22,14:54:19,Spending,314.00,EGP,314.00,Cash,,Transport,Shop 14
+2025-12-22,15:55:20,Spending,315.00,EGP,315.00,Cash,,Shopping,Shop 15
+2025-12-21,16:56:21,Spending,316.00,EGP,316.00,Cash,,Groceries,Shop 16
+2025-12-21,17:57:22,Spending,317.00,EGP,317.00,Cash,,Eating out,Shop 17
+2025-12-21,18:58:23,Spending,318.00,EGP,318.00,Cash,,Transport,Shop 18
+2025-12-21,19:59:24,Spending,319.00,EGP,319.00,Cash,,Shopping,Shop 19
