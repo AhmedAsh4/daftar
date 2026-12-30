@@ -1,0 +1,8 @@
+
+=== received_dot: Top categories tile and its filter
+  [top-tile] Accounts | Cash | −420 | Spent | December | 420 | Groceries | Eating out | Top categories | Groceries | 300 | Eating out | 120 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [top-tile-opened] Today | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [transactions-later] Today | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  (122 s)
+
+0 BAD
