@@ -1,34 +1,79 @@
-name: Preview APK
+name: InstaPay fee on 1.0.1 checks
 
-# Builds an APK that installs beside Daftar. Start it by hand, or push to a build/ branch.
+# Tests feat/instapay-fee, with invented data. Never merged.
 on:
-  workflow_dispatch:
   push:
-    branches: ['build/**']
+    branches: ['build/instapay-fee-on-1.0.1']
 
 permissions:
   contents: read
 
 jobs:
-  preview:
+  unit:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: true
-          persist-credentials: false
+        with: { submodules: true, persist-credentials: false }
       - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      # TinyASR (native/tinyasr) is Rust.
+        with: { distribution: temurin, java-version: 21 }
       - run: rustup target add aarch64-linux-android
+      - run: ./gradlew test --stacktrace
       - run: ./gradlew :app:assemblePreview --stacktrace
       - uses: actions/upload-artifact@v7
-        with:
-          name: daftar-preview
-          path: app/build/outputs/apk/preview/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - run: ./gradlew test
+        with: { name: daftar-preview, path: 'app/build/outputs/apk/preview/*.apk', if-no-files-found: error, retention-days: 14 }
+      - if: always()
+        run: python3 -c "import glob,re;t=[open(f).read()[:2000] for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml')+glob.glob('parsers/build/test-results/test/*.xml')];print('RESULT tests failures errors skipped',[sum(int(re.search(k+'=.(\d+)',x)[1]) for x in t) for k in ('tests','failures','errors','skipped')])"
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true, persist-credentials: false }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          rustup target add x86_64-linux-android aarch64-linux-android
+          sed -i 's/abiFilters("arm64-v8a", "x86_64")/abiFilters("x86_64")/' app/build.gradle.kts
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - run: |
+          sudo chmod 666 /dev/kvm; bin=$ANDROID_HOME/cmdline-tools/latest/bin; export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          img="system-images;android-34;default;x86_64"; $bin/sdkmanager --install emulator platform-tools "$img" < /dev/null > /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "$img" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -cores 4 -memory 4096 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb; for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 10
+          ./gradlew :app:connectedDebugAndroidTest
+      - if: always()
+        run: |
+          python3 - <<'P'
+          import glob,re
+          t=[open(f).read() for f in glob.glob('app/build/outputs/androidTest-results/connected/**/*.xml',recursive=True)]
+          print('RESULT tests failures errors skipped',[sum(int(re.search('<testsuite [^>]*'+k+r'="(\d+)',x)[1]) for x in t) for k in ('tests','failures','errors','skipped')])
+          for x in t:
+              for m in re.findall(r'<testcase [^>]*>\s*<failure.*?</failure>',x,re.S): print('FAILED',m[:1200])
+              for n in ('aTransferInTheMinute','ownAccountsPair','moneyBackThatIsIn','aBalanceLeftWithout'): print(n, len(re.findall('testcase name="'+n,x)))
+          P
+
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true, fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          cp -r tools/critic ../critic; rustup target add x86_64-linux-android aarch64-linux-android
+          abi() { sed -i 's/abiFilters("arm64-v8a", "x86_64")/abiFilters("x86_64")/' app/build.gradle.kts; ./gradlew :app:assembleDebug; }
+          abi; cp app/build/outputs/apk/debug/*.apk ../new.apk
+          git checkout -q app/build.gradle.kts; git checkout -q v1.0.0; abi; cp app/build/outputs/apk/debug/*.apk ../old.apk
+      - run: |
+          sudo chmod 666 /dev/kvm; bin=$ANDROID_HOME/cmdline-tools/latest/bin; export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          img="system-images;android-33;default;x86_64"; $bin/sdkmanager --install emulator platform-tools "$img" < /dev/null > /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "$img" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -cores 4 -memory 4096 -partition-size 6000 -timezone Africa/Cairo -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb; for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 10
+          cd ..; PATH=$ANDROID_HOME/platform-tools:$PATH OUT=out timeout 40m python3 critic/fee.py
+      - if: always()
+        run: cd ..; find out -type f ! -name '*.png' | while read f; do echo "=== $f"; tail -c 6000 "$f"; done
