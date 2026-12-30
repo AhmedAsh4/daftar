@@ -167,9 +167,9 @@ interface BooksDao {
     @Query(
         """
         UPDATE transactions SET egpRateMicros = :egpRateMicros
-        WHERE egpRateMicros IS NULL AND (currency = :currency OR currency = 'EGP' AND :currency = (
-            SELECT a.currency FROM accounts a WHERE a.id IN (transactions.accountId, transactions.otherAccountId) AND a.currency != 'EGP'
-            ORDER BY a.id = transactions.accountId DESC LIMIT 1))
+        WHERE egpRateMicros IS NULL AND (currency = :currency OR currency = 'EGP' AND :currency = COALESCE(
+            (SELECT a.currency FROM accounts a WHERE a.id = accountId AND a.currency != 'EGP'),
+            (SELECT a.currency FROM accounts a WHERE a.id = otherAccountId AND a.currency != 'EGP')))
         """,
     )
     suspend fun fillMissingRates(currency: String, egpRateMicros: Long)
