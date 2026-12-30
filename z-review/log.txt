@@ -1,0 +1,11 @@
+
+=== review_rest: Different, and All correct
+  BAD undo offered: different payments
+  [after-different] Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  OK  undo offered: all correct
+  [after-all-correct] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [list-after] Today | TestPay | 333 | TEST MARKET | Groceries | 333 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  (76 s)
+
+1 BAD
+ - undo offered: different payments
