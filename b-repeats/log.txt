@@ -1,0 +1,16 @@
+
+=== repeats_noticed: The same shop three months running
+  clock: Wed Dec 30 12:00:00 EET 2026
+   phone got: No result found.
+  clock: Fri Jan 29 12:00:00 EET 2027
+   phone got: No result found.
+  clock: Sun Feb 28 12:00:00 EET 2027
+   phone got: No result found.
+  [review-repeats] Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD asks if it repeats: wanted ('repeat every month',), on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD repeats_noticed stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  (104 s)
+
+2 BAD
+ - asks if it repeats: wanted ('repeat every month',), on: Nothing to review | Review | Home | Transactions | Review | Budgets
+ - repeats_noticed stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
