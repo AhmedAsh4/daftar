@@ -1,0 +1,10 @@
+
+=== losing_access: SMS access switched off later
+  [lost-sms] Daftar can no longer read bank messages | Accounts | Crédit Agricole Egypt 2468 | 1,000 | Cash | 0 | Spent | December | 20 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  clock: Thu Dec 31 12:00:00 EET 2026
+  notes: [('alerts', 'Daftar can no longer read bank messages', '', ())]
+  [from-lost-note] Daftar can no longer read bank messages | Accounts | Crédit Agricole Egypt 2468 | 1,000 | Cash | 0 | Spent | December | 20 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [lost-tapped] Allow Daftar to send and view SMS messages? | ALLOW | DON’T ALLOW
+  (89 s)
+
+0 BAD
