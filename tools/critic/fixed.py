@@ -14,7 +14,7 @@ def sms_help():
     start(wait=5); tap("English"); time.sleep(2); tap("Allow"); time.sleep(3); look("1-android-refuses"); close_dialog(); deny(); time.sleep(1)
     look("2-sheet"); has("the help", "Android blocked SMS access", "Tap the three dots at the top", "Tap Allow restricted settings", "Open App info")
     back(2); look("3-sheet-closed", pic=False); tap("Allow"); time.sleep(3); close_dialog(); deny(); has("the help comes back", "Android blocked SMS access")
-    tap("Open App info"); time.sleep(3); start(wait=3); look("empty-handed", pic=False); close_dialog(); deny(); has("still there after coming back empty-handed", "Android blocked SMS access")
+    tap("Open App info"); time.sleep(3); back(3); look("empty-handed", pic=False); close_dialog(); deny(); has("still there after coming back empty-handed", "Android blocked SMS access")
     tap("Open App info"); time.sleep(3); tap("More options"); time.sleep(1); look("4-menu"); tap("Allow restricted settings"); time.sleep(2); back(3)
     look("5-asked-again"); has("Android asks now", "SMS messages"); tap("Allow", last=True); time.sleep(3); look("6-after")
     if is_there("Allow", part=True): deny(); time.sleep(2); look("7-after", pic=False)
