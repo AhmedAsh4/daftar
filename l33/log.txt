@@ -1,0 +1,11 @@
+
+=== lock_steps: Unlocking step by step, first plainly, then after Back
+   Pin set to '1234'
+  [s1-start] 
+  [s2-after-pin] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction
+  [s3-after-second-pin] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction
+  BAD lock_steps stopped: no 'Unlock', on: Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction
+  (114 s)
+
+1 BAD
+ - lock_steps stopped: no 'Unlock', on: Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction
