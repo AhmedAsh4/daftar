@@ -1,0 +1,13 @@
+
+=== payback: Money back for a purchase
+  [income-kind] Close sheet | Income | Paying me back
+  [payback-sheet] Close sheet | What was paid back? | +400 | Search | Dinner | Today | 600 | No purchase | Save
+  [payback-picked] Close sheet | What was paid back? | +400 | Search | Dinner | Today | 600 | Yours 200 | No purchase | Save
+  [payback-form] Spending | Received | Transfer | Amount 400 EGP | 400 | Cash | Money back | From | From | Pays back | Dinner | Date | Today | Close | Speak | Save
+  [home-after-payback] Accounts | Cash | −200 | Spent | December | 200 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  only my part counts: ('200',)
+  [dinner-yours] Spending | Received | Transfer | Amount 600 EGP | 600 | Yours 200 | Cash | Eating out | Where | Dinner | Where | Date | Today | Repeats | Never | Close | More | Save
+  OK  my part: ('Yours 200',)
+  (111 s)
+
+0 BAD
