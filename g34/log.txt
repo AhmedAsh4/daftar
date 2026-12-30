@@ -1,0 +1,9 @@
+
+=== search_amount: Searching for an amount the way it is written on screen
+  OK  shown as: ('1,240',)
+  OK  without a comma: ('Fridge shop',)
+  [search-comma] Today | Fridge shop | Cash | 1,240 | Back | 1,240 | Clear
+  OK  with the comma it is shown with: ('Fridge shop',)
+  (75 s)
+
+0 BAD
