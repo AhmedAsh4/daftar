@@ -82,9 +82,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: z-filters, api: 34, run: 'last.py filters' }
-          - { name: z-review, api: 34, run: 'last.py review_rest' }
-          - { name: z-top, api: 34, run: 'last.py received_dot' }
+          - { name: p35, api: 35, run: 'probe.py apk/daftar.apk' }
+          - { name: p34, api: 34, run: 'probe.py apk/daftar.apk' }
+          - { name: p33, api: 33, run: 'probe.py apk/daftar.apk' }
+          - { name: p36, api: 36, run: 'probe.py apk/daftar.apk' }
     steps:
       - uses: actions/checkout@v7
         with:
