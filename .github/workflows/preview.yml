@@ -82,7 +82,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: x-lint-sms, api: 34, run: 'smsdiag.py' }
+          - { name: k-pay, api: 34, run: 'bank.py one_payment' }
+          - { name: k-people, api: 34, run: 'bank.py money_from_people' }
+          - { name: k-doubts, api: 34, run: 'bank.py doubts' }
+          - { name: k-ignored, api: 34, run: 'bank.py ignored' }
+          - { name: k-lost, api: 34, run: 'bank.py losing_access' }
+          - { name: k-cash, api: 34, run: 'bank.py cash_checkin' }
+          - { name: b-pays, api: 34, run: 'bills.py bank_pays_bill' }
+          - { name: b-repeats, api: 34, run: 'bills.py repeats_noticed' }
+          - { name: m-payback, api: 34, run: 'money.py payback' }
     steps:
       - uses: actions/checkout@v7
         with:

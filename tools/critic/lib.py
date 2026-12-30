@@ -174,15 +174,27 @@ def sms(sender, text, wait=4):
     packed = _gsm7(sender); oa = "%02X" % ((len(sender) * 7 + 3) // 4) + "D0" + packed
     ts = _bcd(now.strftime("%y%m%d%H%M%S")) + "80"  # +2 hours: 08 quarters, nibbles swapped
     u = text.encode("utf-16-be"); parts = [u[i:i + 132] for i in range(0, len(u), 132)]
-    _ref[0] = (_ref[0] + 1) % 250
+    _ref[0] = (_ref[0] + 1) % 250; pdus = []
     for i, p in enumerate(parts):
         if len(parts) == 1: first, ud = "04", p.hex().upper()
         else: first, ud = "44", "050003%02X%02X%02X" % (_ref[0], len(parts), i + 1) + p.hex().upper()
-        pdu = "00" + first + oa + "0008" + ts + "%02X" % (len(ud) // 2) + ud
-        r = adb("emu", "sms", "pdu", pdu)
-        if "OK" not in r: log("   sms:", r.strip())
-        time.sleep(0.4)
-    time.sleep(wait); log('   phone got:', sh('content query --uri content://sms --projection address:body --sort "date DESC LIMIT 1"').strip()[:160])
+        pdus.append("00" + first + oa + "0008" + ts + "%02X" % (len(ud) // 2) + ud)
+    sender_dex(); ms = sh("date +%s").strip() + "000"; body = text.replace("'", "")
+    sh(f"content insert --uri content://sms/inbox --bind address:s:'{sender}' --bind body:s:'{body}' --bind date:l:{ms} --bind date_sent:l:{ms} --bind type:i:1 --bind read:i:1")
+    r = sh(f"CLASSPATH=/data/local/tmp/sms.jar app_process / SendSms {APP} " + " ".join(pdus))
+    if "sent" not in r: log("   sms failed:", r[-600:])
+    time.sleep(wait)
+_dex = []
+def sender_dex():
+    "Builds the little sender once and puts it on the emulator"
+    if _dex: return
+    import glob, tempfile
+    home = os.environ["ANDROID_HOME"]; here = pathlib.Path(__file__).parent; d = tempfile.mkdtemp()
+    jar = sorted(glob.glob(home + "/platforms/android-3[4-6]/android.jar"))[-1]; d8 = sorted(glob.glob(home + "/build-tools/*/d8"))[-1]
+    for c in (["javac", "-source", "11", "-target", "11", "-cp", jar, "-d", d, str(here / "SendSms.java")], [d8, "--lib", jar, "--output", d + "/sms.jar", d + "/SendSms.class"]):
+        r = subprocess.run(c, capture_output=True, text=True)
+        if r.returncode: log("  build:", r.stdout[-500:], r.stderr[-800:])
+    adb("push", d + "/sms.jar", "/data/local/tmp/sms.jar"); _dex.append(1)
 def today(fmt="%d/%m", days=0):
     now = datetime.datetime.strptime(sh("date +%Y%m%d%H%M%S").strip(), "%Y%m%d%H%M%S")
     return (now + datetime.timedelta(days=days)).strftime(fmt)
