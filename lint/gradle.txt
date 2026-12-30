@@ -1,3 +1,19 @@
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/daftar/daftar/new/app/src/main/res/layout/widget.xml:32: Warning: Nested weights are bad for performance [NestedWeights]
+                android:layout_weight="1"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "NestedWeights":
    Layout weights require a widget to be measured twice. When a LinearLayout
@@ -129,22 +145,6 @@
 
 [Incubating] Problems report is available at: file:///home/runner/work/daftar/daftar/new/build/reports/problems/problems-report.html
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: NULL_FOR_NONNULL_TYPE
-       Kotlin compiler error
-         Null cannot be a value of a non-null type 'List<Share>'.
-         Location: /home/runner/work/daftar/daftar/new/app/src/test/kotlin/dev/ahmedashraaff/daftar/ask/AnswersTest.kt:65
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 4m 1s
-40 actionable tasks: 40 executed
+BUILD SUCCESSFUL in 3m 57s
+43 actionable tasks: 43 executed
 Configuration cache entry stored.
