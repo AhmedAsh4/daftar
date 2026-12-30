@@ -82,8 +82,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: b-days3, api: 34, run: 'bills.py due_days' }
-          - { name: a-files, api: 34, run: 'app.py export_import' }
+          - { name: a-lock, api: 34, run: 'app.py lock' }
+          - { name: a-lock29, api: 29, run: 'app.py lock' }
+          - { name: a-kill, api: 34, run: 'app.py backup_kill' }
+          - { name: a-drag, api: 34, run: 'app.py tile_drag' }
+          - { name: a-arabic2, api: 34, run: 'app.py arabic_dark' }
     steps:
       - uses: actions/checkout@v7
         with:

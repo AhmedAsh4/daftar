@@ -27,7 +27,7 @@ def tiles():
 def tile_drag():
     "Dragging a tile with a finger"
     fresh(); add("50", where="A", category="Groceries"); 
-    n = find("Spent", minY=400); sh(f"input draganddrop {n.x} {n.y + 60} 540 450 2500"); time.sleep(2); look("dragged"); 
+    n = find("December", minY=400); sh(f"input draganddrop {n.x} {n.y} {n.x + 60} 420 3500"); time.sleep(2); look("dragged"); 
     if is_there("Done"): tap("Done")
     ns = {x.name: x.y for x in named()}; log("   order now: Spent at", ns.get("Spent"), "Accounts at", ns.get("Accounts"))
 
@@ -39,14 +39,14 @@ def arabic_dark():
     settings("Theme"); tap("Dark"); time.sleep(2); look("settings-dark"); settings("Language"); tap("العربية"); time.sleep(4); look("settings-ar")
     restart(); look("ar-home"); ts = texts()
     tap("اسأل دفتر", part=True); look("ar-ask"); back()
-    for i, t in enumerate(("المعاملات", "مراجعة", "الميزانيات")):
+    for i, t in enumerate(("المعاملات", "المراجعة", "الميزانية")):
         try: tab(t)
         except Miss as e: log("  ", e)
         look(f"ar-tab-{i}")
     restart(); tap("إضافة معاملة"); look("ar-add"); back(); back()
     leftovers = set()
     restart(); tap("الإعدادات"); rows = [t for t in texts()]; log("   rows:", rows)
-    for r in ("الحسابات", "الفئات", "الفواتير والأقساط", "أسعار الصرف", "الرسائل المتجاهلة", "نسخة احتياطية", "استيراد", "تصدير"):
+    for r in ("الحسابات", "التصنيفات", "المدفوعات المتكررة والأقساط", "أسعار العملات", "نماذج تعمل دون إنترنت", "سؤال المساء عن النقدي", "الرسائل المتجاهلة", "نسخة احتياطية", "استيراد", "تصدير"):
         restart(); tap("الإعدادات")
         try: tap(r, part=True); now = look("ar-" + str(len(leftovers)) + r[:6], pic=False); leftovers |= {t for t in now if re.search("[A-Za-z]{4,}", t)}
         except Miss as e: log("  ", str(e)[:300])
@@ -102,21 +102,22 @@ def backup_restore():
 @case
 def backup_kill():
     "The system ends the app while the file is being chosen"
-    settings("Back up"); field("Passphrase", "correct horse"); n = find("Passphrase again"); at(n.x, n.y); typ("correct horse"); back(); tap("Back up", last=True); time.sleep(3)
-    sh("settings put global always_finish_activities 1"); home_key(); sh(f"am kill {APP}"); time.sleep(1); sh("input keyevent APP_SWITCH"); time.sleep(2); at(540, 1200); time.sleep(3); look("killed-while-choosing"); sh("settings put global always_finish_activities 0")
+    fresh(); add("120", where="Before backup"); settings("Back up"); field("Passphrase", "correct horse"); n = find("Passphrase again"); at(n.x, n.y); typ("correct horse"); back(); tap("Back up", last=True); time.sleep(3)
+    pid = sh(f"pidof {APP}").strip(); sh(f"kill -9 {pid}"); time.sleep(2); log("   ended:", pid, "now:", sh(f"pidof {APP}").strip()); look("killed-while-choosing", pic=False); tap("Save", last=True); time.sleep(5); look("after-killed-save"); log(sh("ls -la /sdcard/Download")); time.sleep(3); look("after-killed-save-2", pic=False); crashes()
 
 @case
 def lock():
-    "App lock: no phone lock, on, cancel, wait, recents, widget line, notifications, lock taken off the phone"
-    fresh(perms=("POST_NOTIFICATIONS",)); settings(); down(); down(); look("lock-without-pin"); n = find("App lock", part=True); at(n.x, n.y); look("lock-tapped-without-pin", pic=False)
-    log("  ", sh("locksettings set-pin 1234")); settings(); n = find("App lock", part=True); at(n.x, n.y, 3); look("lock-prompt")
-    typ("1234"); sh("input keyevent ENTER"); time.sleep(3); settings(); down(); down(); look("lock-on"); 
-    kill(); start(wait=4); look("locked-start"); back(2); look("lock-cancelled"); check(not is_there("Budgets"), "nothing shows while locked")
+    "App lock: no phone lock, on, cancel, wait, notifications, lock taken off the phone"
+    def pin(): time.sleep(1); typ("1234"); sh("input keyevent ENTER"); time.sleep(3)
+    fresh(perms=("POST_NOTIFICATIONS",)); settings(); down(); down(); look("lock-without-pin", pic=False)
+    log("  ", sh("locksettings set-pin 1234").strip()); settings(); n = find("App lock", part=True); at(n.x, n.y, 3); look("lock-prompt"); log("  ", front())
+    pin(); look("lock-on"); kill(); start(wait=4); look("locked-start"); back(2); look("lock-cancelled"); check(not is_there("Budgets"), "nothing shows while locked")
     if is_there("Unlock"): tap("Unlock"); time.sleep(2)
-    typ("1234"); sh("input keyevent ENTER"); time.sleep(3); has("unlocked", "Budgets")
-    home_key(); time.sleep(5); start(); has("back within a minute stays open", "Budgets"); home_key(); time.sleep(65); start(); time.sleep(2); look("after-a-minute"); check(not is_there("Budgets"), "locks after a minute away")
-    route("review"); typ("1234"); sh("input keyevent ENTER"); time.sleep(3); look("notification-target-after-unlock", pic=False)
-    log("  ", sh("locksettings clear --old 1234")); kill(); start(wait=4); look("phone-lock-removed"); settings(); down(); down(); look("lock-after-pin-removed", pic=False)
+    pin(); has("unlocked", "Budgets")
+    home_key(); time.sleep(5); start(); has("back at once stays open", "Budgets"); sh("input keyevent APP_SWITCH"); time.sleep(2); shot("recents-while-locked-app"); home_key(); time.sleep(65); start(); time.sleep(2); look("after-a-minute"); check(not is_there("Budgets"), "locks after a minute away")
+    pin(); has("open again", "Budgets"); kill(); route("review"); pin(); look("notification-target-after-unlock", pic=False); log("   wrong pin:"); kill(); start(wait=4); typ("9999"); sh("input keyevent ENTER"); time.sleep(3); look("wrong-pin", pic=False); check(not is_there("Budgets"), "a wrong PIN opens nothing")
+    pin(); log("  ", sh("locksettings clear --old 1234").strip()); kill(); start(wait=4); look("phone-lock-removed"); 
+    if is_there("Settings"): tap("Settings"); down(); down(); look("lock-after-pin-removed", pic=False)
 
 @case
 def rotate_pages():
