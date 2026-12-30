@@ -1,0 +1,51 @@
+
+=== empty_tour: Every page of an empty app
+  [empty-home] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [empty-ask] How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-How-much-did-I-spend] How much did I spend this month? | Spent | Category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-What-did-I-spend-the] What did I spend the most on? | By category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-Am-I-spending-more-t] Am I spending more than last month? | Compare | Category | December | vs November | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-My-biggest-payments-] My biggest payments this month | Biggest | Category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-How-much-do-I-have-n] How much do I have now? | Balances | 0 | Cash | 0 | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  OK  back on Home: ('Ask Daftar', 'Budgets')
+  [empty-Transactions] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [empty-Review] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [empty-Budgets] 0 | spent | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [empty-set-limit] Close sheet | Category | Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | People | Bank fees | Other
+  [empty-spending] No transactions yet | Back | Spending
+  [empty-Accounts] Net worth | 0 | Cash | 0 | Back | Accounts | Add
+  [empty-Categories] Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | Back | Categories | Add
+  [empty-Bills-and-installments] No bills yet | Back | Bills | Add
+  [empty-Exchange-rates] AED | 14.67 | EUR | 57.47 | 18 karat gold | 4,699.82 | 21 karat gold | 5,483.13 | 24 karat gold | 6,266.43 | GBP | 68.83 | KWD | 172.91 | QAR | 14.80 | SAR | 14.37 | TRY | 1.04 | USD | 53.88 | Back | Exchange rates
+  [empty-Ignored-messages] No messages | Back | Ignored messages
+  [empty-Offline-models] Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  [empty-Evening-cash-check-in] Close sheet | Evening cash check-in | Select hour | 21 | Select minutes | 00 | 0 hours | 1 hours | 2 hours | 3 hours | 4 hours | 5 hours | 6 hours | 7 hours | 8 hours | 9 hours | 10 hours | 11 hours | 12 hours | 13 hours | 14 hours | 15 hours | 16 hours | 17 hours | 18 hours | 19 hours | 20 hours | 21 hours | 22 hours | 23 hours | Off | Save
+  [empty-Back-up] Passphrase | Passphrase | Passphrase again | Passphrase again | Without this passphrase nobody can open the backup, not even you. | Back | Back up | Back up | Restore a backup
+  [empty-Import] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [empty-Export] Payments in the file | 0 | Dates | All | Accounts | All | Anyone who gets this file can read it. To move to another phone, use Back up. | Back | Export | Save the file
+  [empty-Language] Close sheet | Language | Same as phone | العربية | English
+  [empty-Theme] Close sheet | Theme | Same as phone | Light | Dark
+  [settings-top] Accounts | Categories | Bills and installments | Exchange rates | Read bank messages | Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Back | Settings
+  [settings-bottom] Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Same as phone | App lock | Set a screen lock on the phone first | Version 0.6.0 · Free software, AGPL-3.0 | Back | Settings
+  (302 s)
+
+=== add_by_hand: Spending, money in, sums, Where, category, the cash balance
+  [after-120-lunch] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   cash after one lunch and nothing else: ['−120', '120']
+  OK  sum worked out: ('195',)
+  [after-salary] Accounts | Cash | 4,805 | Spent | December | 195 | Eating out | Transport | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  cash is 5000-195: ('4,805',)
+  [transactions-by-hand] Today | Salary | Cash | +5,000 | Taxi | Transport | 75 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  three payments: ('Lunch', 'Taxi', 'Salary')
+  [edit-taxi] Spending | Received | Transfer | Amount 75 EGP | 75 | Cash | Transport | Where | Taxi | Where | Date | Today | Repeats | Never | Close | More | Save
+  [edit-menu] Close sheet | Did not happen | Same as another transaction
+  [after-did-not-happen] Today | Salary | Cash | +5,000 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  gone from the list: should not show ('Taxi',)
+   offers undo after 'Did not happen': False
+  [search-dismissed] Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+  OK  search finds it: ('Taxi', 'Did not happen')
+  BAD add_by_hand stopped: no 'More', on: Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+  (195 s)
+
+1 BAD
+ - add_by_hand stopped: no 'More', on: Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
