@@ -1,0 +1,22 @@
+
+=== restricted: What Android tells about its block, before and after, and whether the way out works
+Exception occurred while executing 'install':
+java.lang.IllegalArgumentException: Unknown option --package-source
+	at com.android.server.pm.PackageManagerShellCommand.makeInstallParams(PackageManagerShellCommand.java:3363)
+	at com.android.server.pm.PackageManagerShellCommand.runInstall(PackageManagerShellCommand.java:1523)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+   installed: Error: No UID for dev.ahmedashraaff.daftar in user 0 Error: No UID for dev.ahmedashraaff.daftar in user 0 
+  BAD restricted stopped: no 'English', on: Calendar | Camera | Clock | Contacts | Files | Gallery | Messaging | Phone | Search | Settings | TMoble | WebView Browser Tester | Search apps | Home
+  (36 s)
+
+1 BAD
+ - restricted stopped: no 'English', on: Calendar | Camera | Clock | Contacts | Files | Gallery | Messaging | Phone | Search | Settings | TMoble | WebView Browser Tester | Search apps | Home
