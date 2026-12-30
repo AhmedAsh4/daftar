@@ -1,14 +1,17 @@
 
 === doubts: The same payment twice, an unknown bank, and saying no
-   phone got: No result found.
-   phone got: No result found.
-  notes: []
-  [review-double] Nothing to review | Review | Home | Transactions | Review | Budgets
-   phone got: No result found.
-  notes: []
-  [review-guess] Nothing to review | Review | Home | Transactions | Review | Budgets
-  BAD doubts stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
-  (102 s)
+  notes: [('transactions', 'EGP 333.00, TestPay', 'Not counted. Same as another payment?', ()), ('transactions', 'EGP 333.00, TEST MARKET', 'Groceries', ('Correct', 'Change', 'Not spending'))]
+  [review-double] Are these the same payment? | TestPay | 333 | Today | CA-Egypt | Today | TestPay | Same payment | Different | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  [after-same] Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  notes: [('transactions', 'EGP 88.00, TestPay', 'Looks like a payment. Tap to check.', ())]
+  [review-guess] Was this a payment? | TestPay | 88 | You paid EGP 88.00 at CORNER CAFE successfully. Thank you | Yes | No | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  [guess-yes] Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  [guess-no] What was it? | TestPay | 99 | Not a payment | My own transfer | Cash withdrawal | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  [guess-dismissed] Already counted | TEST MARKET | Today | 333 | All correct | Review | Not a payment | Undo | Home | Transactions | Review | Budgets
+  BAD undo: wanted ('Undo',), on: Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  BAD doubts stopped: no 'Undo', on: Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  (167 s)
 
-1 BAD
- - doubts stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+2 BAD
+ - undo: wanted ('Undo',), on: Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+ - doubts stopped: no 'Undo', on: Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
