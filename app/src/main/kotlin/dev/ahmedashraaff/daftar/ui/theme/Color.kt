@@ -20,7 +20,6 @@ val PureWhite = Color(0xFFFFFFFF)
 
 val MarigoldAmber = Color(0xFFF59E0B)
 val MarigoldAmberLight = Color(0xFFFBBF24)
-val MarigoldAmberDark = Color(0xFFD97706)
 val PendingTextLight = Color(0xFFB45309) // amber-700, AA on ivory
 val MarigoldAmberContainerLight = Color(0xFFFEF3C7)
 val MarigoldAmberOnContainerLight = Color(0xFF78350F)

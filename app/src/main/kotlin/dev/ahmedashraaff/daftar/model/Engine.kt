@@ -8,8 +8,7 @@ internal object Native {
     external fun openReader(path: ByteArray): Long
     external fun answer(model: Long, question: ByteArray, grammar: ByteArray, most: Int, sureness: FloatArray): ByteArray?
     external fun closeReader(model: Long)
-    external fun transcribe(path: ByteArray, samples: FloatArray, language: ByteArray): ByteArray?
-    external fun transcribeTiny(path: ByteArray, vad: ByteArray, samples: FloatArray, language: ByteArray): ByteArray?
+    external fun transcribe(path: ByteArray, vad: ByteArray, samples: FloatArray, language: ByteArray): ByteArray?
 }
 
 /** False on processors from before about 2018. Running the library there would end the app. */
@@ -60,19 +59,12 @@ class LanguageModel private constructor(private var handle: Long) : AutoCloseabl
 /**
  * What is said in [samples], or null when [model] cannot be used. [language] is a code such as "ar", or "auto".
  * A TinyASR model knows the languages it was made for and no "auto": it then takes its first, Arabic for the Arabic
- * one. It also needs [speechFinder], Silero VAD.
+ * one. It needs [speechFinder], Silero VAD.
  */
-fun transcribe(model: File, samples: FloatArray, language: String, speechFinder: File? = null): String? {
+fun transcribe(model: File, samples: FloatArray, language: String, speechFinder: File): String? {
     if (!canRunModels) return null
-    val path = model.path.encodeToByteArray()
-    val spoken = language.encodeToByteArray()
     val text = synchronized(engine) {
-        if (isTinyAsr(model)) speechFinder?.let { Native.transcribeTiny(path, it.path.encodeToByteArray(), samples, spoken) }
-        else Native.transcribe(path, samples, spoken)
+        Native.transcribe(model.path.encodeToByteArray(), speechFinder.path.encodeToByteArray(), samples, language.encodeToByteArray())
     }
     return text?.decodeToString()?.trim()
 }
-
-private fun isTinyAsr(model: File): Boolean = runCatching {
-    model.inputStream().use { input -> ByteArray(TINYASR_MAGIC.length).also { input.read(it) }.decodeToString() == TINYASR_MAGIC }
-}.getOrDefault(false)

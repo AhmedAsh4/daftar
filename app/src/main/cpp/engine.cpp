@@ -1,4 +1,4 @@
-// The bridge between model/Engine.kt and the three engines: llama.cpp, whisper.cpp and TinyASR (native/voice). Text crosses as UTF-8 bytes, because
+// The bridge between model/Engine.kt and the two engines: llama.cpp and TinyASR (native/voice). Text crosses as UTF-8 bytes, because
 // JNI strings use another encoding and abort on characters outside it. Failures return null.
 
 #include <algorithm>
@@ -12,7 +12,6 @@
 #include <vector>
 
 #include "llama.h"
-#include "whisper.h"
 
 // native/voice/src/lib.rs
 extern "C" int64_t daftar_voice_transcribe(const char * model, const char * vad, const char * language, const float * samples,
@@ -152,39 +151,8 @@ NATIVE(void, closeReader)(JNIEnv *, jobject, jlong model) {
     llama_model_free(reinterpret_cast<llama_model *>(model));
 }
 
-/** [samples] are 16,000 a second, from -1 to 1. */
-NATIVE(jbyteArray, transcribe)(JNIEnv * env, jobject, jbyteArray path, jfloatArray samples, jbyteArray language) {
-    try {
-        whisper_context_params settings = whisper_context_default_params();
-        settings.use_gpu = false;
-        std::unique_ptr<whisper_context, decltype(&whisper_free)> context(
-            whisper_init_from_file_with_params(text(env, path).c_str(), settings), whisper_free);
-        if (!context) return nullptr;
-
-        std::vector<float> sound(env->GetArrayLength(samples));
-        env->GetFloatArrayRegion(samples, 0, (jsize) sound.size(), sound.data());
-        const std::string spoken = text(env, language);
-
-        whisper_full_params how = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
-        how.n_threads = THREADS;
-        how.language = spoken.c_str();
-        how.no_timestamps = true;
-        how.suppress_nst = true;
-        how.print_progress = false;
-        how.print_realtime = false;
-        how.print_timestamps = false;
-        if (whisper_full(context.get(), how, sound.data(), (int) sound.size()) != 0) return nullptr;
-
-        std::string result;
-        for (int i = 0; i < whisper_full_n_segments(context.get()); i++) result += whisper_full_get_segment_text(context.get(), i);
-        return bytes(env, result);
-    } catch (...) {
-        return nullptr;
-    }
-}
-
-/** The same for a TinyASR model, which also needs Silero VAD at [vad]. */
-NATIVE(jbyteArray, transcribeTiny)(JNIEnv * env, jobject, jbyteArray path, jbyteArray vad, jfloatArray samples, jbyteArray language) {
+/** [samples] are 16,000 a second, from -1 to 1. [path] is a TinyASR model, and [vad] is Silero VAD. */
+NATIVE(jbyteArray, transcribe)(JNIEnv * env, jobject, jbyteArray path, jbyteArray vad, jfloatArray samples, jbyteArray language) {
     try {
         std::vector<float> sound(env->GetArrayLength(samples));
         env->GetFloatArrayRegion(samples, 0, (jsize) sound.size(), sound.data());

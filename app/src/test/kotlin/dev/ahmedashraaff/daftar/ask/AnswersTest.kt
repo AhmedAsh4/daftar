@@ -62,7 +62,7 @@ class AnswersTest {
 
     @Test
     fun `a month is what Home says it is`() {
-        val home = totalsOf(rows.filter { it.transaction.time >= december.from.atStartOfDay(zone).toInstant().toEpochMilli() }.map { it.transaction }, null, emptyList())
+        val home = totalsOf(rows.filter { it.transaction.time >= december.from.atStartOfDay(zone).toInstant().toEpochMilli() }.map { it.transaction }, emptyList())
         val spent = payments(Asked(Kind.SPENT, december))
         assertEquals(home.spentMinor, spent.minor)
         assertEquals(home.uncountedMinor, spent.unchecked)

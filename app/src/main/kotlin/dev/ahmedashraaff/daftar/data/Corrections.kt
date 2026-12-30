@@ -138,8 +138,9 @@ class Corrections(private val database: DaftarDatabase) {
             type = TransactionType.TRANSFER, categoryId = null,
             accountId = old.accountId.takeIf { !cameIn },
             otherAccountId = if (cameIn) old.accountId else toAccountId,
+            egpRateMicros = old.egpRateMicros.takeIf { old.currency != "EGP" },
             state = TransactionState.CONFIRMED, duplicateOfId = null,
-        )
+        ).let { booking.completed(it) }
         dao.update(new)
         bills.follow(new)
     }
@@ -233,8 +234,6 @@ class Corrections(private val database: DaftarDatabase) {
         dao.save(IgnoredSender(sender))
         dao.ignoreUnsure(sender)
     }
-
-    suspend fun stopIgnoring(sender: String) = dao.delete(IgnoredSender(sender))
 
     suspend fun save(account: Account): Long = database.withTransaction {
         if (account.id == 0L) dao.insert(account) else { dao.update(account); account.id }
@@ -384,13 +383,15 @@ class Corrections(private val database: DaftarDatabase) {
 
     private fun Transaction.with(edit: Edit): Transaction {
         val isMove = edit.type == TransactionType.TRANSFER || edit.type == TransactionType.CORRECTION
+        val otherAccountId = edit.otherAccountId.takeIf { isMove }
+        val isSameAccounts = edit.accountId == accountId && otherAccountId == this.otherAccountId
         return copy(
             amountMinor = edit.amountMinor,
             currency = edit.currency,
-            egpRateMicros = egpRateMicros.takeIf { edit.currency == currency },
+            egpRateMicros = egpRateMicros.takeIf { edit.currency == currency && (currency != "EGP" || isSameAccounts) },
             type = edit.type,
             accountId = edit.accountId,
-            otherAccountId = edit.otherAccountId.takeIf { isMove },
+            otherAccountId = otherAccountId,
             merchant = edit.merchant?.trim()?.ifEmpty { null },
             categoryId = edit.categoryId.takeUnless { isMove || edit.type == TransactionType.INCOME },
             time = edit.time,

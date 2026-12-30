@@ -10,7 +10,7 @@ import androidx.annotation.RequiresPermission
 private const val SAMPLES_A_SECOND = 16_000
 private const val LONGEST_SECONDS = 30
 
-/** Whisper refuses anything shorter than a second. */
+/** Shorter ones are filled up with silence. */
 private const val SHORTEST_SAMPLES = SAMPLES_A_SECOND * 11 / 10
 
 /** Listens until [isDone] or half a minute has passed. The sound stays in memory. Null when the microphone is taken. */

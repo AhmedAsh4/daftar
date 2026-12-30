@@ -77,8 +77,8 @@ class BooksTest {
 
     private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows().first() }
     private fun row(id: Long) = rows().single { it.transaction.id == id }
-    private fun totals(cash: Account? = null) = runBlocking {
-        totalsOf(rows().map { it.transaction }, cash, sharesOf(database.books().repayments().first()))
+    private fun totals() = runBlocking {
+        totalsOf(rows().map { it.transaction }, sharesOf(database.books().repayments().first()))
     }
     private fun spent() = totals().spentMinor
     private fun messages(outcome: Outcome) = runBlocking { database.books().messages(outcome).first() }
@@ -201,7 +201,6 @@ class BooksTest {
         message("تم خصم 1500.00 جم من حساب ***2468 يوم 15/03  - سحب banki ATM  يمكنك متابعة الرصيد المتاح جم 420.00", "CA-Egypt")
         corrections.save(corrections.cashAccount().copy(openingBalanceMinor = 20000, openingAt = start.toEpochMilli() + 86_400_000))
         assertEquals(20000L, cash().balanceMinor)
-        assertEquals(150000, totals(cash().account).cashNotItemisedMinor)
     }
 
     @Test
@@ -226,6 +225,69 @@ class BooksTest {
         assertEquals(50_000_000L, row(id).transaction.egpRateMicros)
         corrections.add(Edit(1000, "USD", accountId = bank, time = 2))
         assertEquals(110000, spent())
+    }
+
+    @Test
+    fun moneyInAnotherCurrencyStillMovesTheBalance() = runBlocking {
+        val now = System.currentTimeMillis()
+        fun opened(currency: String, minor: Long, type: AccountType = AccountType.BANK) =
+            Account(name = currency, type = type, currency = currency, openingBalanceMinor = minor, openingAt = now - 1000)
+        val (pounds, dollars, dinars) = listOf(opened("EGP", 1_000_000), opened("USD", 10_000), opened("KWD", 0)).map { corrections.save(it) }
+        val gold = corrections.save(opened("G21", 500, AccountType.GOLD))
+        fun balance(id: Long) = runBlocking { database.books().accounts().first().single { it.account.id == id }.balanceMinor }
+
+        // Nothing is known about dollars yet, so nothing can be said about them in pounds.
+        val lunch = corrections.add(Edit(1000, "USD", accountId = pounds, time = now))
+        assertEquals(1_000_000L, balance(pounds))
+        corrections.setRate("USD", 50_000_000)
+        assertEquals(950_000L, balance(pounds))
+        assertEquals(50_000_000L, row(lunch).transaction.egpRateMicros)
+
+        // 5,000 pounds into dollars, at the rate of that day and no other.
+        val exchange = corrections.add(Edit(500_000, type = TransactionType.TRANSFER, accountId = pounds, otherAccountId = dollars, time = now))
+        assertEquals(450_000L, balance(pounds))
+        assertEquals(20_000L, balance(dollars))
+        corrections.setRate("USD", 100_000_000)
+        assertEquals(450_000L, balance(pounds))
+        assertEquals(20_000L, balance(dollars))
+
+        // Moved to other accounts, it goes by their rate: a dinar has a thousand fils, and gold is counted in hundredths of a gram.
+        corrections.setRate("KWD", 160_000_000)
+        corrections.setRate("G21", 5_000_000_000)
+        val moved = Edit(500_000, type = TransactionType.TRANSFER, accountId = pounds, otherAccountId = dinars, time = now)
+        corrections.edit(exchange, moved)
+        assertEquals(10_000L, balance(dollars))
+        assertEquals(31_250L, balance(dinars))
+        corrections.edit(exchange, moved.copy(otherAccountId = gold))
+        assertEquals(0L, balance(dinars))
+        assertEquals(600L, balance(gold))
+
+        // From dollars to dinars there are two rates. The one stored is the dollar's.
+        corrections.dismiss(listOf(exchange))
+        corrections.add(Edit(1600, "USD", type = TransactionType.TRANSFER, accountId = dollars, otherAccountId = dinars, time = now))
+        assertEquals(8400L, balance(dollars))
+        assertEquals(10_000L, balance(dinars))
+        assertEquals(950_000L, balance(pounds))
+    }
+
+    @Test
+    fun poundsMovedBeforeTheirRateWasStoredKeepTheNextOne() = runBlocking {
+        val now = System.currentTimeMillis()
+        val dollars = corrections.save(Account(name = "USD", type = AccountType.BANK, currency = "USD", openingAt = now - 1000))
+        corrections.setRate("USD", 50_000_000)
+        // As versions up to 0.6.0 wrote it down.
+        val old = database.ledger().insert(
+            Transaction(
+                accountId = null, otherAccountId = dollars, amountMinor = 500_000, currency = "EGP", type = TransactionType.TRANSFER,
+                merchant = null, time = now, state = TransactionState.CONFIRMED,
+            ),
+        )
+        fun balance() = runBlocking { database.books().accounts().first().single { it.account.id == dollars }.balanceMinor }
+        assertEquals(10_000L, balance())
+        corrections.setRate("USD", 40_000_000)
+        assertEquals(40_000_000L, row(old).transaction.egpRateMicros)
+        corrections.setRate("USD", 60_000_000)
+        assertEquals(12_500L, balance())
     }
 
     @Test

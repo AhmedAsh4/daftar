@@ -152,13 +152,13 @@ fun HomeScreen(
         }
         val cash = accounts.cash()
         val shares = sharesOf(links)
-        val totals = totalsOf(rows.map { it.transaction }, cash?.account, shares)
+        val totals = totalsOf(rows.map { it.transaction }, shares)
         val prices = rates.associate { it.currency to it.egpRateMicros }
         val board = Board(
             month = month,
             totals = totals,
             rows = rows,
-            spentBeforeMinor = totalsOf(before.map { it.transaction }, cash = null, shares = shares).spentMinor,
+            spentBeforeMinor = totalsOf(before.map { it.transaction }, shares = shares).spentMinor,
             accounts = accounts,
             worthMinor = worthOf(accounts, prices, plans.owedMinor(prices)).totalMinor,
             categories = categories,

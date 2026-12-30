@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.sp
  * Tip: Apply fontFeatureSettings = "tnum" on currency amounts for crisp vertical alignment.
  */
 val DaftarFontFamily: FontFamily = FontFamily.SansSerif
-val DaftarMonoFamily: FontFamily = FontFamily.Monospace
 
 // Letters keep their normal spacing: pulling them together breaks joined Arabic and cuts the last digit off an amount.
 val DaftarTypography = Typography(

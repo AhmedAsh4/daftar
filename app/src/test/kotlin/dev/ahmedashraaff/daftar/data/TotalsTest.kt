@@ -36,12 +36,11 @@ class TotalsTest {
                 transaction(10000, state = TransactionState.NEEDS_CHECK, duplicateOf = 1),
                 transaction(99999, state = TransactionState.DISMISSED),
             ),
-            cash = null, shares = emptyList(),
+            shares = emptyList(),
         )
         assertEquals(13000, totals.spentMinor)
         assertEquals(90000, totals.receivedMinor)
         assertEquals(1240, totals.uncountedMinor)
-        assertEquals(1, totals.uncountedCount)
         assertEquals(mapOf<Long?, Long>(3L to 8000, 4L to 5000), totals.byCategory)
     }
 
@@ -53,29 +52,24 @@ class TotalsTest {
                 transaction(1250, currency = "KWD", rate = 154_000_000),
                 transaction(500, currency = "EUR"),
             ),
-            cash = null, shares = emptyList(),
+            shares = emptyList(),
         )
         assertEquals(47453 + 19250, totals.spentMinor)
         assertEquals(mapOf("EUR" to 500L), totals.foreignSpending)
     }
 
     @Test
-    fun `cash withdrawn before tracking started is shown apart`() {
-        val cash = Account(id = 9, name = "", type = AccountType.CASH, currency = "EGP", openingAt = 100)
-        val totals = totalsOf(
-            listOf(
-                transaction(30000, type = TransactionType.TRANSFER, other = 9, time = 50),
-                transaction(20000, type = TransactionType.TRANSFER, other = 9, time = 150),
-            ),
-            cash, shares = emptyList(),
-        )
-        assertEquals(30000, totals.cashNotItemisedMinor)
-        assertEquals(0, totals.spentMinor)
+    fun `money goes from one currency to another over pounds`() {
+        assertEquals(10_000L, convert(500_000, "EGP", null, "USD", 50_000_000))
+        assertEquals(31_250L, convert(500_000, "EGP", null, "KWD", 160_000_000))
+        assertEquals(200_000L, convert(12_500, "KWD", 160_000_000, "EGP", null))
+        assertEquals(500L, convert(500, "EUR", null, "EUR", null))
+        assertEquals(null, convert(500, "EUR", null, "USD", 50_000_000))
     }
 
     @Test
     fun `children count towards their parent's budget, never the other way round`() {
-        val totals = totalsOf(listOf(transaction(100, category = 3), transaction(50, category = 4), transaction(7)), cash = null, shares = emptyList())
+        val totals = totalsOf(listOf(transaction(100, category = 3), transaction(50, category = 4), transaction(7)), shares = emptyList())
         fun spent(id: Long) = totals.spentOn(Budget(id, 1), STARTER_CATEGORIES)
         assertEquals(150, spent(3))
         assertEquals(50, spent(4))

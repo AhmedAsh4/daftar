@@ -57,6 +57,7 @@ import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.capture.latinDigits
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
@@ -248,5 +249,11 @@ fun TransactionRow.contains(words: String, resources: Resources): Boolean {
         title(resources), accountsText(resources), category?.nameEn, category?.nameAr, sender,
         writeAmount(transaction.amountMinor, transaction.currency), transaction.currency,
     )
-    return names.any { it.contains(wanted, ignoreCase = true) }
+    return names.any { it.contains(wanted, ignoreCase = true) } || transaction.isAmount(wanted)
+}
+
+/** Whether [words] are part of the amount as Daftar shows it, such as "1,240". */
+fun Transaction.isAmount(words: String): Boolean {
+    val wanted = words.replace('٬', ',')
+    return ',' in wanted && wanted.any(Char::isDigit) && formatAmount(amountMinor, currency).contains(wanted)
 }

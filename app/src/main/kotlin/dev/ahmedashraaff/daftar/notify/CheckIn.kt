@@ -41,14 +41,14 @@ class CheckIn(context: Context, parameters: WorkerParameters) : CoroutineWorker(
         // A phone that slept through the evening is not asked about it in the middle of the night.
         val late = Duration.between(settings.checkInTime(), LocalTime.now())
         if (late.isNegative || late > LATEST) return
-        val cash = app.database.books().accounts().first().cash()?.balanceMinor ?: return
+        val cash = app.database.books().accounts().first().cash()
         val today = LocalDate.now().toEpochDay().toInt()
         val ignored = if (settings.isCheckInAnswered) 0 else settings.ignoredCheckIns + 1
-        if (!settings.isCheckInOn || !isCheckInDue(today, settings.lastCheckIn, ignored, cash)) return
+        if (!settings.isCheckInOn || !isCheckInDue(today, settings.lastCheckIn, ignored, cash?.balanceMinor?.takeIf { it != 0L || cash.transactionCount > 0 })) return
         settings.ignoredCheckIns = ignored
         settings.isCheckInAnswered = false
         settings.lastCheckIn = today
-        app.notifications.askAboutCash(cash)
+        app.notifications.askAboutCash(cash?.balanceMinor)
     }
 
     companion object {
@@ -83,8 +83,11 @@ class CheckIn(context: Context, parameters: WorkerParameters) : CoroutineWorker(
 
 fun List<AccountRow>.cash(): AccountRow? = firstOrNull { it.account.type == AccountType.CASH }
 
-/** Daily while answered, weekly after three ignored in a row, and never about pocket change. Days are epoch days. */
-fun isCheckInDue(today: Int, lastCheckIn: Int, ignoredInARow: Int, cashMinor: Long): Boolean =
-    cashMinor > SMALL_CHANGE_MINOR && today - lastCheckIn >= if (ignoredInARow >= 3) 7 else 1
+/**
+ * Daily while answered, weekly after three ignored in a row, and never about pocket change. [cashMinor] is null while
+ * nobody has written any cash down, and below zero when more was spent than Daftar knows of. Days are epoch days.
+ */
+fun isCheckInDue(today: Int, lastCheckIn: Int, ignoredInARow: Int, cashMinor: Long?): Boolean =
+    (cashMinor == null || cashMinor !in 0..SMALL_CHANGE_MINOR) && today - lastCheckIn >= if (ignoredInARow >= 3) 7 else 1
 
 private const val SMALL_CHANGE_MINOR = 50_00L

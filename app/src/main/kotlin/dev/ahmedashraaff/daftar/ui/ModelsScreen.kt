@@ -1,8 +1,6 @@
 package dev.ahmedashraaff.daftar.ui
 
 import android.text.format.Formatter
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,13 +52,7 @@ fun ModelsScreen(onBack: () -> Unit) = Page(stringResource(R.string.models), onB
     val isAble by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { canRunModels } }
     Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp)) {
         when (isAble) {
-            true -> {
-                Models()
-                Heading(stringResource(R.string.own_models), side = 4.dp)
-                Block {
-                    ModelKind.entries.forEach { FileLine(it) }
-                }
-            }
+            true -> Models()
             false -> Text(stringResource(R.string.models_not_possible), Modifier.padding(4.dp), color = soft)
             null -> {}
         }
@@ -150,13 +142,8 @@ fun rememberDownloads(): Downloads {
 fun problemOf(kind: ModelKind): Int? {
     val states by LocalApp.current.models.state.collectAsState()
     return when (states.getValue(kind).problem) {
-        ImportProblem.WRONG_FILE -> when (kind) {
-            ModelKind.VOICE -> R.string.wrong_voice_model
-            ModelKind.ASK -> R.string.wrong_ask_model
-        }
         ImportProblem.TOO_BIG -> R.string.model_too_big
         ImportProblem.NO_SPACE -> R.string.no_space
-        ImportProblem.FAILED -> R.string.import_failed
         ImportProblem.DOWNLOAD_FAILED -> R.string.download_failed
         null -> null
     }
@@ -169,15 +156,3 @@ private fun Copying() {
 }
 
 private const val LOOK_EVERY = 1000L
-
-/** Picks a model the user already has as a file. */
-@Composable
-private fun FileLine(kind: ModelKind) {
-    val app = LocalApp.current
-    val states by app.models.state.collectAsState()
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source ->
-        // Not tied to this screen, because a big file takes a while.
-        if (source != null) app.scope.launch { app.models.import(kind, source) }
-    }
-    Line(stringResource(kind.title), onClick = { if (!states.getValue(kind).isCopying) app.opening { pick.launch(arrayOf("*/*")) } })
-}
