@@ -1,0 +1,14 @@
+
+=== money_from_people: Money in: paying me back, or income, from the notification and in Review
+   phone got: No result found.
+   phone got: No result found.
+  notes: []
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:27 | Wed, Dec 30 | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
+  [review-paid-back] Nothing to review | Review | Home | Transactions | Review | Budgets
+   phone got: No result found.
+  [review-income] Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD money_from_people stopped: no 'Income', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  (128 s)
+
+1 BAD
+ - money_from_people stopped: no 'Income', on: Nothing to review | Review | Home | Transactions | Review | Budgets
