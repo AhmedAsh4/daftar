@@ -252,7 +252,9 @@ class Corrections(private val database: DaftarDatabase) {
     /** What the bank says is left of [limitMinor] tells what the card owes. Null forgets the limit, and the debt with it. */
     suspend fun setCreditLimit(cardId: Long, limitMinor: Long?) = database.withTransaction {
         val card = dao.account(cardId) ?: return@withTransaction
-        if (card.creditLimitMinor != limitMinor) dao.update(booking.owing(card.copy(creditLimitMinor = limitMinor)))
+        if (card.creditLimitMinor == limitMinor) return@withTransaction
+        dao.update(booking.owing(card.copy(creditLimitMinor = limitMinor)))
+        booking.settle(cardId)
     }
 
     /** Everything about [fromId] now belongs to [toId], including messages still to come. */
@@ -269,6 +271,7 @@ class Corrections(private val database: DaftarDatabase) {
             creditLimitMinor = to.creditLimitMinor ?: from.creditLimitMinor.takeIf { to.type == AccountType.CARD },
         )
         dao.update(if (merged.creditLimitMinor != null) booking.owing(merged) else merged)
+        booking.settle(toId)
         dao.delete(from)
     }
 

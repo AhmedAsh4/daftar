@@ -97,12 +97,7 @@ interface BooksDao {
             FROM transactions t
             WHERE (t.accountId = a.id OR t.otherAccountId = a.id)
               AND t.state IN ('UNREVIEWED', 'CONFIRMED')
-              AND CASE WHEN a.reportedBalanceAt IS NULL THEN t.time >= a.openingAt
-                  ELSE COALESCE(
-                      (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id AND m.isMoneyOut = (t.accountId = a.id)),
-                      (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id),
-                      t.time
-                  ) > a.reportedBalanceAt END
+              AND CASE WHEN a.reportedBalanceAt IS NULL THEN t.time >= a.openingAt ELSE $TIME_AT_THE_ACCOUNT > a.reportedBalanceAt END
             ), 0) AS movedMinor,
             (SELECT COUNT(*) FROM transactions t WHERE t.accountId = a.id OR t.otherAccountId = a.id) AS transactionCount
         FROM accounts a ORDER BY a.type = 'CASH' DESC, transactionCount DESC, a.id
@@ -197,6 +192,12 @@ private const val ROWS = """
     LEFT JOIN accounts a ON a.id = t.accountId
     LEFT JOIN accounts o ON o.id = t.otherAccountId
     LEFT JOIN categories c ON c.id = t.categoryId"""
+
+/** When the bank of account a says that transaction t happened. */
+const val TIME_AT_THE_ACCOUNT = """COALESCE(
+    (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id AND m.isMoneyOut = (t.accountId = a.id)),
+    (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id),
+    t.time)"""
 
 /** What transaction t is in the currency of account a: over pounds, at the rate of that day where one was stored. */
 private const val IN_THE_ACCOUNTS_CURRENCY = """

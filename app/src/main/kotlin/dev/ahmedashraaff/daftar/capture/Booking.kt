@@ -308,6 +308,29 @@ class Booking(private val dao: LedgerDao) {
     private fun BankTransaction.balanceOn(account: Account): Long? =
         account.creditLimitMinor?.let { limit -> availableCreditMinor?.minus(limit) } ?: balanceMinor
 
+    /**
+     * Adds to a reported balance the payments that its message was sent before, though the clock says otherwise.
+     * Goes by the messages alone, so doing it again changes nothing.
+     */
+    suspend fun settle(accountId: Long) {
+        val account = dao.account(accountId) ?: return
+        if (account.reportedBalanceAt == null) return
+        val told = dao.smsAbout(accountId).take(MESSAGES_LOOKED_AT).mapNotNull { reportedBy(it, account) }.take(REPORTS_LOOKED_AT).reversed()
+        // Otherwise the balance is not from these messages.
+        if (told.lastOrNull()?.at != account.reportedBalanceAt) return
+        val movements = dao.movements(accountId, after = told.first().at)
+        val settled = told.reduce { before, now -> now.copy(balanceMinor = now.balanceMinor + missingFrom(now, before, movements)) }
+        if (settled.balanceMinor != account.reportedBalanceMinor) dao.update(account.copy(reportedBalanceMinor = settled.balanceMinor))
+    }
+
+    private suspend fun reportedBy(message: Message, account: Account): Reported? {
+        val read = readBankMessage(message.text, message.sender, Instant.ofEpochMilli(message.arrivedAt)) ?: return null
+        val balance = read.balanceOn(account) ?: return null
+        if (dao.linkedAccount(read.bank, read.accountLast4 ?: return null)?.id != account.id) return null
+        val change = if (read.kind.isMoneyOut) -read.amountMinor else read.amountMinor
+        return Reported(balance, read.occurredAt.toEpochMilli(), message.transactionId, change.takeIf { read.currency == account.currency })
+    }
+
     /** [card] owing what its newest message says, now that its limit is another one. Without a limit nobody can tell. */
     suspend fun owing(card: Account): Account {
         if (card.creditLimitMinor == null) return card.copy(reportedBalanceMinor = null, reportedBalanceAt = null)
@@ -328,6 +351,10 @@ class Booking(private val dao: LedgerDao) {
 
     private suspend fun create(account: Account) = account.copy(id = dao.insert(account))
 }
+
+/** Enough for a few purchases in a row that were each paid back at once. */
+private const val REPORTS_LOOKED_AT = 5
+private const val MESSAGES_LOOKED_AT = 50
 
 /** How long ago a withdrawal can be and still be the cash now in hand. */
 private val JUST_HAPPENED: Duration = Duration.ofDays(1)

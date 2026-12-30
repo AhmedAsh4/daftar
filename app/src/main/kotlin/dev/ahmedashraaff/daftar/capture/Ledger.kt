@@ -60,6 +60,9 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
         }
     }
 
+    /** Puts right the balances that an older version left without a payment made at the same time. */
+    suspend fun settleAgain() = database.withTransaction { dao.accountIds().forEach { booking.settle(it) } }
+
     suspend fun forgetOldIgnored(now: Instant = Instant.now()) =
         dao.deleteIgnored(before = now.minus(KEEP_IGNORED).toEpochMilli())
 
@@ -120,6 +123,7 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
                 outcome = Outcome.RECORDED,
             ),
         )
+        dao.transaction(transactionId)?.let { listOfNotNull(it.accountId, it.otherAccountId) }?.forEach { booking.settle(it) }
         BillBook(dao).link(transactionId, isHeard = true)
         return transactionId
     }
