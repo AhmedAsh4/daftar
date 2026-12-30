@@ -138,10 +138,10 @@ def lock_steps():
 def rotate_pages():
     "Every main page sideways and with large text"
     fresh(); add("120", where="Lunch", category="Eating out"); sh("settings put system font_scale 1.5"); restart(); look("big-text-home"); tab("Budgets"); look("big-text-budgets"); tap("Home"); tap("Add transaction"); look("big-text-add"); back(); back(); sh("settings put system font_scale 1.0")
-    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); restart(); look("land-home"); tab("Budgets"); look("land-budgets"); tab("Home"); tap("Spent"); look("land-spending"); back(); tap("Add transaction"); look("land-add"); 
+    sh("cmd window user-rotation lock 1; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); restart(); look("land-home"); tab("Budgets"); look("land-budgets"); tab("Home"); tap("Spent"); look("land-spending"); back(); tap("Add transaction"); look("land-add"); 
     try: digits("5"); tap("Close the keypad"); tap("Save"); 
     except Miss as e: check(False, f"cannot save sideways: {e}")
-    sh("settings put system user_rotation 0")
+    sh("cmd window user-rotation lock 0; settings put system user_rotation 0")
 
 @case
 def models():

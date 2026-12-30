@@ -46,8 +46,8 @@ def leaving():
 @case
 def turning():
     "Turning the phone and the system ending the app in the form, a repeating payment"
-    fresh(); tap("Add transaction"); digits("77"); sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); look("add-landscape")
-    has("amount kept when turned", "77"); sh("settings put system user_rotation 0"); time.sleep(3); has("amount kept when turned back", "77")
+    fresh(); tap("Add transaction"); digits("77"); sh("cmd window user-rotation lock 1; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); look("add-landscape")
+    has("amount kept when turned", "77"); sh("cmd window user-rotation lock 0; settings put system user_rotation 0"); time.sleep(3); has("amount kept when turned back", "77")
     home_key(); sh(f"am kill {APP}"); time.sleep(1); start(); has("amount kept after the system ended the app", "77"); look("after-kill", pic=False)
     if is_there("Close the keypad"): tap("Close the keypad")
     field("Where", "Netflix"); back(); tap("Repeats"); tap("Every month"); tap("Save"); time.sleep(1)
