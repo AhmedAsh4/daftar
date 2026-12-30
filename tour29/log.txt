@@ -1,0 +1,22 @@
+
+=== old_tour: Every page but Ask, on this Android
+  [tour-Transactions] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [tour-Review] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [tour-Budgets] 0 | spent | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [tour-set-limit] Close sheet | Category | Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | People | Bank fees | Other
+  [tour-spending] No transactions yet | Back | Spending
+  [tour-Accounts] Net worth | 0 | Cash | 0 | Back | Accounts | Add
+  [tour-Categories] Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | Back | Categories | Add
+  [tour-Bills-and-installments] No bills yet | Back | Bills | Add
+  [tour-Exchange-rates] AED | 14.67 | EUR | 57.47 | 18 karat gold | 4,699.82 | 21 karat gold | 5,483.13 | 24 karat gold | 6,266.43 | GBP | 68.83 | KWD | 172.91 | QAR | 14.80 | SAR | 14.37 | TRY | 1.04 | USD | 53.88 | Back | Exchange rates
+  [tour-Ignored-messages] No messages | Back | Ignored messages
+  [tour-Offline-models] Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  [tour-Evening-cash-check-in] Close sheet | Evening cash check-in | Select hour | 21 | Select minutes | 00 | 0 hours | 1 hours | 2 hours | 3 hours | 4 hours | 5 hours | 6 hours | 7 hours | 8 hours | 9 hours | 10 hours | 11 hours | 12 hours | 13 hours | 14 hours | 15 hours | 16 hours | 17 hours | 18 hours | 19 hours | 20 hours | 21 hours | 22 hours | 23 hours | Off | Save
+  [tour-Back-up] Passphrase | Passphrase | Passphrase again | Passphrase again | Without this passphrase nobody can open the backup, not even you. | Back | Back up | Back up | Restore a backup
+  [tour-Import] Choose the file | Last 90 days of messages | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [tour-Export] Payments in the file | 0 | Dates | All | Accounts | All | Anyone who gets this file can read it. To move to another phone, use Back up. | Back | Export | Save the file
+  [tour-Language] Close sheet | Language | Same as phone | العربية | English
+  [tour-Theme] Close sheet | Theme | Same as phone | Light | Dark
+  (191 s)
+
+0 BAD
