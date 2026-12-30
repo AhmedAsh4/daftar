@@ -1,0 +1,26 @@
+
+=== export_import: CSV out, checked, in again, Wallet's file, undo, take back later
+  [export] Payments in the file | 2 | Dates | All | Accounts | All | Anyone who gets this file can read it. To move to another phone, use Back up. | Back | Export | Save the file
+  [export-dates] Close sheet | Dates | All | 2026 | December | November
+  [saver] Downloads | Files in Downloads | List view | Show roots | Downloads | New folder | More options | No items | daftar-2026-12-30.csv | SAVE
+  OK  saved: ('File saved',)
+   file: ['daftar-2026-12-30.csv']
+﻿Date,Time,Type,Amount,Currency,In pounds,Account,To account,Category,Where
+2026-12-30,11:36:18,Received,5000.00,EGP,5000.00,Cash,,,'=Salary
+2026-12-30,11:35:44,Spending,120.00,EGP,120.00,Cash,,Eating out,"Lunch, big"
+
+  [import] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [picker] Downloads | Images | Audio | Videos | Documents | Files in Downloads | List view | Show roots | Downloads | Search | More options | Preview the file daftar-2026-12-30.csv | daftar-2026-12-30.csv | 223 B | 11:37 AM
+  [own-file-again] Nothing new in this file | Everything in it is already in Daftar. | Back | Import | Choose another
+  OK  knows it has it: ('Nothing new',)
+  [wallet-file] To add | 5 | Accounts | Wallet Bank | 3 payments | New account | Wallet Cash | 3 payments | New account | Categories | My own thing | 1 payment | Other | Wallet’s categories | 2 matched | Back | Import | Add 5 payments
+  [wallet-added] Choose the file | Imported before | Wallet | 5 payments | Today | In Wallet, open the menu, then Others, Export, CSV. | Back | Import | Added: 5 | Undo
+  [imported-before] Choose the file | Imported before | Wallet | 5 payments | Today | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [accounts-after-import] Net worth | 13,670 | Cash | 4,880 | Wallet Bank | 8,500 | Wallet Cash | 290 | Back | Accounts | Add
+  [take-back] Close sheet | Remove 5 payments? | Cancel | Remove
+  [taken-back] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [accounts-after-take-back] Net worth | 4,880 | Cash | 4,880 | Back | Accounts | Add
+  [wrong-file] Daftar can’t read this file | It reads the CSV from Wallet, and its own. | Back | Import | Choose another
+  (303 s)
+
+0 BAD
