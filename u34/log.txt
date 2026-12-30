@@ -1,0 +1,38 @@
+
+=== models_page: Offline models without a file of one's own
+  [models] Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | Back | Offline models
+  BAD cut: should not show ('From a file', 'own'), shows ['own'] on Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | Back | Offline models
+  [voice-here] Voice entry | tinyasr-ar.tzf | Remove | Ask Daftar | Download 253 MB | Back | Offline models
+  OK  fetched: ('tinyasr',)
+  [listening] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Stop | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  [heard-silence] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  (80 s)
+
+=== update: The app as it is on main, then this one over it: records stay, and balances change as told
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 529 ms
+All files should be loaded. Notifying the device.
+  [old-home] Accounts | Dollars | 100 USD | Test Bank | 5,000 | Cash | −250 | Spent | December | 250 | Groceries | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [old-list] Today | Transfer between my accounts | From Test Bank to Dollars | 5,000 | Fridge shop | Groceries | 250 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [old-accounts] Net worth | 10,138.47 | Cash | −250 | Dollars | 100 USD | Test Bank | 5,000 | Back | Accounts | Add
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 477 ms
+All files should be loaded. Notifying the device.
+  [new-home] Accounts | Dollars | 192.79 USD | Test Bank | 5,000 | Cash | −250 | Spent | December | 250 | Groceries | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [new-list] Today | Transfer between my accounts | From Test Bank to Dollars | 5,000 | Fridge shop | Groceries | 250 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  records stay: ('Fridge shop',)
+  [new-accounts] Net worth | 15,138.43 | Cash | −250 | Dollars | 192.79 USD | Test Bank | 5,000 | Back | Accounts | Add
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 520 ms
+All files should be loaded. Notifying the device.
+  [back-to-old] Accounts | Dollars | 100 USD | Test Bank | 5,000 | Cash | −250 | Spent | December | 250 | Groceries | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  (239 s)
+
+1 BAD
+ - cut: should not show ('From a file', 'own'), shows ['own'] on Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | Back | Offline models
