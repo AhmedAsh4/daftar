@@ -1,0 +1,43 @@
+from lib import *
+import sys
+
+@case
+def search_amount():
+    "Searching for an amount the way it is written on screen"
+    fresh(); add("1240", where="Fridge shop"); tab("Transactions"); has("shown as", "1,240"); tap("Search"); typ("1240"); has("without a comma", "Fridge shop"); 
+    tap("Clear"); typ("1,240"); look("search-comma"); has("with the comma it is shown with", "Fridge shop")
+
+@case
+def other_currency():
+    "Pounds moved into a dollar account, and dollars spent from pounds"
+    fresh(); time.sleep(6); run_jobs(); settings("Accounts"); tap("Add"); field("Name", "Dollars"); back(); tap("Currency"); tap("USD"); tap("Balance now"); digits("100"); tap("Save", last=True); time.sleep(1); tap("Save"); time.sleep(1)
+    tap("Add"); field("Name", "Test Bank"); back(); tap("Balance now"); digits("10000"); tap("Save", last=True); time.sleep(1); tap("Save"); time.sleep(1); look("worth-before")
+    restart(); tap("Add transaction"); digits("5000"); tap("Close the keypad"); tap("Transfer"); tap("Cash"); tap("Test Bank"); tap("To"); tap("Dollars"); look("transfer-to-dollars", pic=False); tap("Save"); time.sleep(1); settings("Accounts"); look("worth-after")
+    restart(); tap("Add transaction"); digits("10"); tap("Currency"); tap("USD"); tap("Close the keypad"); tap("Cash"); tap("Test Bank"); field("Where", "Web shop"); back(); tap("Save"); time.sleep(1); look("home-after-dollar-spend"); settings("Accounts"); look("worth-after-spend", pic=False)
+
+@case
+def same_account_transfer():
+    "A transfer with nowhere to go"
+    fresh(); tap("Add transaction"); digits("100"); tap("Close the keypad"); tap("Transfer"); tap("Save"); time.sleep(1); look("transfer-to-nobody", pic=False); tab("Transactions"); look("transfer-to-nobody-list", pic=False)
+
+@case
+def bill_date_and_edit():
+    "Changing and leaving a bill; how many payments with the money keypad"
+    fresh(); settings("Bills and installments"); tap("Add"); digits("900"); tap("Close the keypad"); field("Name", "Loan"); back(); tap("Ends"); tap("After a number of payments"); look("how-many", pic=True); digits("2.5"); look("how-many-half", pic=False); back(); back(); back(); back(); look("leaving-bill", pic=False)
+
+@case
+def many():
+    "120 payments: does the list and the chart stay quick"
+    fresh(); sh("true")
+    w = '\ufeffDate,Time,Type,Amount,Currency,In pounds,Account,To account,Category,Where\r\n'
+    base = datetime.datetime.strptime(today("%Y-%m-%d"), "%Y-%m-%d")
+    for i in range(1500):
+        d = base - datetime.timedelta(days=i // 4); w += f"{d:%Y-%m-%d},{8 + i % 12:02d}:{i % 60:02d}:{i % 59:02d},Spending,{20 + i % 300}.00,EGP,{20 + i % 300}.00,Cash,,{['Groceries', 'Eating out', 'Transport', 'Shopping'][i % 4]},Shop {i % 40}\r\n"
+    p = OUT / "many.csv"; p.write_text(w, encoding="utf-8"); adb("push", str(p), "/sdcard/Download/many.csv"); sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/many.csv"); time.sleep(3)
+    settings("Import"); tap("Choose the file"); time.sleep(3)
+    if not is_there("many.csv"): tap("Show roots"); tap("Downloads"); time.sleep(2)
+    tap("many.csv"); time.sleep(4); look("many-check"); b = [n for n in named() if n.name.startswith("Add ")]; at(b[-1].x, b[-1].y, 6); look("many-added", pic=False)
+    restart(); look("many-home"); tab("Transactions"); look("many-list", pic=False); sh("dumpsys gfxinfo " + APP + " reset"); [down() for _ in range(6)]; log(re.findall(r"(Total frames.*|Janky frames:.*|90th.*|99th.*)", sh("dumpsys gfxinfo " + APP))[:4]); tab("Home"); tap("Spent"); look("many-pace"); tap("Months"); look("many-months"); tap("Days"); look("many-days"); restart(); tab("Budgets"); look("many-budgets"); settings("Spent") if False else None
+    settings("Import"); tap("Daftar"); tap("Remove", last=True); time.sleep(5); look("many-taken-back", pic=False)
+
+if __name__ == "__main__": main(sys.argv[1:])

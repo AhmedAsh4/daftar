@@ -55,11 +55,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: money, api: 34, run: money.py }
-          - { name: app, api: 34, run: app.py }
-          - { name: bank, api: 34, run: bank.py }
-          - { name: bills, api: 34, run: bills.py }
-          - { name: first35, api: 35, run: first.py apk/daftar.apk }
+          - { name: x-search, api: 34, run: 'extra.py search_amount same_account_transfer' }
+          - { name: x-currency, api: 34, run: 'extra.py other_currency' }
+          - { name: x-bill, api: 34, run: 'extra.py bill_date_and_edit' }
+          - { name: x-many, api: 34, run: 'extra.py many' }
+          - { name: old29, api: 29, run: 'money.py empty_tour add_by_hand' }
+          - { name: new36, api: 36, run: 'money.py empty_tour add_by_hand' }
     steps:
       - uses: actions/checkout@v7
         with:
