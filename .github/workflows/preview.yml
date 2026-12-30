@@ -10,6 +10,59 @@ permissions:
   contents: read
 
 jobs:
+  # The tests that need Android, then main and this branch in turn on the same phone.
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: new
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: 578d11e
+          path: old
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      - run: cd new && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: The database is the same
+        run: cd new && git status --short app/schemas && test -z "$(git status --short app/schemas)" && echo "::notice title=Database::no change"
+      - run: cd old && ./gradlew :app:assembleDebug
+      - name: Start an emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          bin=$ANDROID_HOME/cmdline-tools/latest/bin
+          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          $bin/sdkmanager --install emulator platform-tools "system-images;android-34;default;x86_64" < /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "system-images;android-34;default;x86_64" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -cores 4 -memory 4096 -partition-size 6000 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb
+          for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0; sleep 3; done
+          exit 1
+      - name: Before and after
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH python3 new/tools/settings_run.py $(ls old/app/build/outputs/apk/debug/*.apk) $(ls new/app/build/outputs/apk/debug/*.apk)
+      - name: Tests on Android
+        if: "!cancelled()"
+        run: $ANDROID_HOME/platform-tools/adb uninstall dev.ahmedashraaff.daftar; cd new && ./gradlew :app:connectedDebugAndroidTest
+      - name: Test results
+        if: always()
+        run: python3 new/tools/test_results.py "Tests on Android" new/app/build/outputs/androidTest-results/connected
+      - name: Leave the pictures on this branch
+        if: always()
+        run: |
+          mkdir -p shots new/shots && cp -r shots/. new/shots/ && cd new && git add shots
+          git -c user.name=build -c user.email=noreply@github.com commit -qm "Pictures from the emulator, invented data"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:${{ github.ref }}
+
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -32,3 +85,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - run: ./gradlew test
+      - if: always()
+        run: python3 tools/test_results.py "Unit tests" app/build/test-results parsers/build/test-results
