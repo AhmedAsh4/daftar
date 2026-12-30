@@ -1,0 +1,106 @@
+
+=== one_payment: A bank message, its notification and each button on it
+  ran background jobs: 0
+  notes: []
+  BAD told about the payment
+  [home-first-sms] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:08 | Wed, Dec 30 | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
+  OK  gone after Correct
+  OK  nothing left: ('Nothing to review',)
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:08 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [from-change] 
+  BAD Change opens the form
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 2 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 2 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:09 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  notes: []
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 2 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 2 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:09 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [after-withdrawal] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  BAD now a withdrawal: wanted ('Cash withdrawal',), on: No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 3 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 3 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:10 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:11 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:11 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:11 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [after-three-answers] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [home-balance] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  (297 s)
+
+=== money_from_people: Money in: paying me back, or income, from the notification and in Review
+  ran background jobs: 0
+  notes: []
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 6 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 6 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:13 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [review-paid-back] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [review-income] Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD money_from_people stopped: no 'Income', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  (123 s)
+
+=== doubts: The same payment twice, an unknown bank, and saying no
+  ran background jobs: 0
+  notes: []
+  [review-double] Nothing to review | Review | Home | Transactions | Review | Budgets
+  notes: []
+  [review-guess] Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD doubts stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  (97 s)
+
+=== ignored: Messages that are not payments: looking, bringing one back, muting, sharing
+  ran background jobs: 0
+  notes: []
+  [review-after-ads] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [ignored] No messages | Back | Ignored messages
+  BAD ignored stopped: no 'TestShop', on: No messages | Back | Ignored messages
+  (102 s)
+
+=== older_messages: The last 90 days, from Import
+   
+  ran background jobs: 0
+  OK  old message left alone: should not show ('OLD MARKET',)
+  [import-with-older] Choose the file | Last 90 days of messages | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [older-ask] Close sheet | Add the payments in the last 90 days of messages? | Cancel | Add
+  [older-after] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  OK  old one read: ('OLD MARKET',)
+  [review-history] Already counted | OLD MARKET | Fri 25 Dec | 432.10 | All correct | Review | Home | Transactions | Review | Budgets
+  [older-line-gone] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  (100 s)
+
+=== losing_access: SMS access switched off later
+  ran background jobs: 0
+  [lost-sms] Daftar can no longer read bank messages | Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  ran background jobs: 0
+  notes: []
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 13 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 13 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:20 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [from-lost-note] 
+  BAD losing_access stopped: no 'Daftar can no longer read bank messages', on: 
+  (110 s)
+
+=== cash_checkin: The evening question: with cash, without, answering, nothing, don't remember
+  clock: Wed Dec 30 21:05:00 EET 2026
+  ran background jobs: 0
+  notes with cash below zero: []
+  BAD asks in the evening after a day of spending cash
+  ran background jobs: 0
+  notes with 500: []
+  BAD asks when 500 in hand
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 9 hours ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 9 hours ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 9:06 | Wed, Dec 30 | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
+  BAD cash went down: wanted ('340',), on: 
+  [after-reply] 
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 10 hours ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 10 hours ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 9:07 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  OK  undone: ('500',)
+  clock: Thu Dec 31 21:06:00 EET 2026
+  ran background jobs: 0
+  notes next day: []
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 day ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 day ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 9:06 | Thu, Dec 31 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [dont-remember] 
+  BAD cash_checkin stopped: no key 4: ['', 'Internet, AndroidWifi', 'Internet', 'Bluetooth, On', 'Bluetooth', 'Flashlight, Off', 'Flashlight', 'Do Not Disturb, Off', 'Do Not Disturb', 'Silent', 'Android System', 'Collapse', '1 day ago', 'Serial console enabled', 'Performance is impacted. To disable, check bootloader.', 'AT Translated Set 2 keyboard configured', 'Keyboard layout set to English (US). Tap to change.', 'Manage', '9:06', 'Thu, Dec 31', 'Wifi signal full.', 'Phone signal full.', 'Battery charging, 100 percent.', '100%']
+  (214 s)
+
+11 BAD
+ - told about the payment
+ - Change opens the form
+ - now a withdrawal: wanted ('Cash withdrawal',), on: No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+ - money_from_people stopped: no 'Income', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+ - doubts stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+ - ignored stopped: no 'TestShop', on: No messages | Back | Ignored messages
+ - losing_access stopped: no 'Daftar can no longer read bank messages', on: 
+ - asks in the evening after a day of spending cash
+ - asks when 500 in hand
+ - cash went down: wanted ('340',), on: 
+ - cash_checkin stopped: no key 4: ['', 'Internet, AndroidWifi', 'Internet', 'Bluetooth, On', 'Bluetooth', 'Flashlight, Off', 'Flashlight', 'Do Not Disturb, Off', 'Do Not Disturb', 'Silent', 'Android System', 'Collapse', '1 day ago', 'Serial console enabled', 'Performance is impacted. To disable, check bootloader.', 'AT Translated Set 2 keyboard configured', 'Keyboard layout set to English (US). Tap 
