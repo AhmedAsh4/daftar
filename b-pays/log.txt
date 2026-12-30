@@ -1,12 +1,14 @@
 
 === bank_pays_bill: A bank message pays a bill, and with another amount
-   phone got: No result found.
-  [accs] Net worth | 0 | Cash | 0 | Back | Accounts | Add
+  [accs] Net worth | 5,000 | Cash | 0 | Crédit Agricole Egypt 2468 | 5,000 | Back | Accounts | Add
   clock: Wed Dec 30 10:00:00 EET 2026
-   phone got: No result found.
-  [bill-paid-by-bank] No bills yet | Back | Bills | Add
-  BAD bank_pays_bill stopped: no 'TEST GYM', on: No bills yet | Back | Bills | Add
-  (95 s)
+  [bill-TEST-GYM] Amount 300 EGP | 300 | Crédit Agricole Egypt 2468 | Category | Name | TEST GYM | Name | Next payment | Today | Repeats | Every month | Ends | Never | On the day | Wait for the bank | Remind me the day before | Close | Save
+  [bill-paid-by-bank] Next 30 days | 0 | TEST GYM | Sat 30 Jan | 300 | Back | Bills | Add
+  [bill-linked] Amount 300 EGP | 300 | Crédit Agricole Egypt 2468 | Category | Name | TEST GYM | Name | Next payment | Sat 30 Jan | Repeats | Every month | Ends | Never | On the day | Wait for the bank | Remind me the day before | Past payments | Today | 300 | Close | More | Save
+  [review-bill] Already counted | TEST CAFE | Today | 10 | TEST GYM | Today | 300 | All correct | Review | Home | Transactions | Review | Budgets
+  clock: Fri Jan 29 10:00:00 EET 2027
+  notes, other amount: [('transactions', 'EGP 345.00, TEST GYM', 'Was EGP 300.00', ('Correct', 'Change', 'Not spending'))]
+  [bill-second] Next 30 days | 345 | TEST GYM | Sun 28 Feb | 345 | Back | Bills | Add
+  (162 s)
 
-1 BAD
- - bank_pays_bill stopped: no 'TEST GYM', on: No bills yet | Back | Bills | Add
+0 BAD
