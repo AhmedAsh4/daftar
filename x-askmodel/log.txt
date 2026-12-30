@@ -1,0 +1,15 @@
+
+=== ask_model: Ask Daftar with its model: download, typed questions, a question it can't answer, chips
+  [ask-downloading] How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Cancel
+  [ask-has-model] How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | Ask Daftar | Ask
+  [typed-how-much-did-I-spend-on-] how much did I spend on groceries this month | Spent | Groceries | December | 300 | Market | Today | 300 | Back | Ask | Ask Daftar | Ask
+   took about 15 s
+  [typed-what-did-I-pay-at-Lunch] what did I pay at Lunch | Spent | Lunch | December | 120 | Lunch | Today | 120 | Back | Ask | Ask Daftar | Ask
+   took about 11 s
+  [typed-should-I-buy-a-car] should I buy a car | Daftar can’t answer that. Try one of these. | How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | Ask Daftar | Ask
+   took about 10 s
+  [typed-how-much-did-I-spend-yes] how much did I spend yesterday | Spent | Category | Yesterday | Nothing found | Look in all dates | Back | Ask | Ask Daftar | Ask
+   took about 11 s
+  (196 s)
+
+0 BAD
