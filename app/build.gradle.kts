@@ -13,8 +13,8 @@ android {
         applicationId = "dev.ahmedashraaff.daftar"
         minSdk = 29
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.1"
+        versionCode = 9
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Unoptimised inference would take minutes, also in a debug build.
         externalNativeBuild.cmake {

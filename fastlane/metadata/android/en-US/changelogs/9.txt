@@ -1,0 +1,1 @@
+InstaPay's fee is now a record of its own, under Bank fees, beside the transfer it was taken for. Transfers between your own accounts pair up even when a fee was taken. After this update, older versions can no longer open your data, so make a backup in Settings first.
