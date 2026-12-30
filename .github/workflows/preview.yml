@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  SHA: 121468e
+  SHA: 885ffaf
 
 jobs:
   build:
@@ -24,7 +24,7 @@ jobs:
       - if: steps.apk.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
-          ref: fix/settings-before-1.0
+          ref: fix/critic-before-1.0
           path: new
           submodules: true
           persist-credentials: false
@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: fix/settings-before-1.0
+          ref: fix/critic-before-1.0
           path: new
           submodules: true
           persist-credentials: false
@@ -64,8 +64,8 @@ jobs:
           java-version: 21
       - run: |
           cd new; printf '\nandroid { lint { abortOnError = false; textReport = true; checkReleaseBuilds = false } }\n' >> app/build.gradle.kts
-          ./gradlew :app:lintDebug || true
-          mkdir -p ../out/lint; cp app/build/reports/lint-results-debug.txt ../out/lint/log.txt || ls -R app/build/reports > ../out/lint/log.txt
+          (./gradlew test :app:lintDebug --continue > ../gradle.txt 2>&1 || true); tail -60 ../gradle.txt
+          mkdir -p ../out/lint; tail -150 ../gradle.txt > ../out/lint/gradle.txt; python3 -c "import glob,re;t=[open(f).read(2000) for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml')+glob.glob('*/build/test-results/test*/*.xml')];print(len(t),[sum(int(re.search(k+'=.(\d+)',x)[1]) for x in t) for k in ('tests','failures','errors','skipped')])" > ../out/lint/tests.txt; cp app/build/reports/lint-results-debug.txt ../out/lint/log.txt || ls -R app/build/reports > ../out/lint/log.txt
       - uses: actions/checkout@v7
         with:
           path: tools-only
@@ -73,6 +73,41 @@ jobs:
           cd tools-only; git config user.name build; git config user.email noreply@github.com
           git fetch -q origin tmp/critic && git checkout -q -f -B tmp/critic origin/tmp/critic
           rm -rf lint; cp -r ../out/lint . ; git add -A lint; git commit -qm "Critic: lint"; git push -q origin tmp/critic
+
+  database:
+    if: contains(github.event.head_commit.message, 'database')
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fix/critic-before-1.0
+          path: new
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          rustup target add x86_64-linux-android; cd new
+          sed -i 's/abiFilters("arm64-v8a")/abiFilters("x86_64")/' app/build.gradle.kts; grep -n abiFilters app/build.gradle.kts
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+          sudo chmod 666 /dev/kvm; bin=$ANDROID_HOME/cmdline-tools/latest/bin; export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          img="system-images;android-34;default;x86_64"; $bin/sdkmanager --install emulator platform-tools "$img" < /dev/null > /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "$img" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -cores 4 -memory 4096 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb; for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 10
+          cd new 2>/dev/null || true; mkdir -p ../out/database; ./gradlew :app:connectedDebugAndroidTest > ../out/database/all.txt 2>&1 || true
+          tail -150 ../out/database/all.txt | tee ../out/database/log.txt; rm ../out/database/all.txt
+          python3 -c "import glob,re;t=[open(f).read() for f in glob.glob('app/build/outputs/androidTest-results/connected/**/*.xml',recursive=True)];print(len(t),[sum(int(re.search('<testsuite [^>]*'+k+'=.(\d+)',x)[1]) for x in t) for k in ('tests','failures','errors','skipped')]);[print(m[:1500]) for x in t for m in re.findall(r'<testcase [^>]*>\s*<failure.*?</failure>',x,re.S)]" > ../out/database/tests.txt; cat ../out/database/tests.txt
+      - uses: actions/checkout@v7
+        with:
+          path: tools-only
+      - run: |
+          cd tools-only; git config user.name build; git config user.email noreply@github.com
+          for i in 1 2 3 4 5 6; do git fetch -q origin tmp/critic && git checkout -q -f -B tmp/critic origin/tmp/critic
+          rm -rf database; cp -r ../out/database . ; git add -A database; git commit -qm "Critic: database"; git push -q origin tmp/critic && break; sleep 5; done
 
   phone:
     needs: build
@@ -82,14 +117,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p35, api: 35, run: 'probe.py apk/daftar.apk' }
-          - { name: p34, api: 34, run: 'probe.py apk/daftar.apk' }
-          - { name: p33, api: 33, run: 'probe.py apk/daftar.apk' }
-          - { name: p36, api: 36, run: 'probe.py apk/daftar.apk' }
+          - { name: f35, api: 35, run: 'fixed.py apk/daftar.apk sms_help sms_help_settings' }
+          - { name: f36, api: 36, run: 'fixed.py apk/daftar.apk sms_help' }
+          - { name: f36ar, api: 36, run: 'fixed.py apk/daftar.apk arabic_menu' }
+          - { name: f33, api: 33, run: 'fixed.py apk/daftar.apk fixed_currency cash_question' }
+          - { name: g33, api: 33, run: 'extra.py ask_open search_amount' }
+          - { name: g30, api: 30, run: 'extra.py ask_open' }
+          - { name: g29, api: 29, run: 'extra.py ask_open' }
+          - { name: l29, api: 29, run: 'app.py lock_steps' }
+          - { name: u34, api: 34, run: 'fixed.py apk/daftar.apk update models_page' }
     steps:
       - uses: actions/checkout@v7
         with:
           path: tools-only
+      - uses: actions/cache/restore@v5
+        with:
+          path: apk
+          key: critic-apk-121468e-1
+      - run: mv apk old || true
       - uses: actions/cache/restore@v5
         with:
           path: apk
