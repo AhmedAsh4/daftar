@@ -1,0 +1,11 @@
+
+=== ask_open: Opening Ask Daftar and its ready questions on this Android
+  [ask-open] How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [ask-How-much-did-I-spend] How much did I spend this month? | Spent | Category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [ask-What-did-I-spend-the] What did I spend the most on? | By category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [ask-Am-I-spending-more-t] Am I spending more than last month? | Compare | Category | December | vs November | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [ask-My-biggest-payments-] My biggest payments this month | Biggest | Category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [ask-How-much-do-I-have-n] How much do I have now? | Balances | 0 | Cash | 0 | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  (52 s)
+
+0 BAD
