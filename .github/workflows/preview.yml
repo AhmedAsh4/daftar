@@ -21,7 +21,9 @@ jobs:
       - run: cp -r tools/critic ../critic
       - id: apks
         uses: actions/cache@v5
-        with: { path: apks, key: apks-${{ hashFiles('app/src/main/**', 'parsers/src/main/**') }} }
+        with:
+          path: apks
+          key: apks-${{ hashFiles('app/src/main/**', 'parsers/src/main/**') }}
       - if: steps.apks.outputs.cache-hit != 'true'
         run: |
           rustup target add x86_64-linux-android aarch64-linux-android
