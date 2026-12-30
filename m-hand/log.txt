@@ -1,0 +1,20 @@
+
+=== add_by_hand: Spending, money in, sums, Where, category, the cash balance
+  [after-120-lunch] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   cash after one lunch and nothing else: ['−120', '120']
+  OK  sum worked out: ('195',)
+  [after-salary] Accounts | Cash | 4,805 | Spent | December | 195 | Eating out | Transport | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  cash is 5000-195: ('4,805',)
+  [transactions-by-hand] Today | Salary | Cash | +5,000 | Taxi | Transport | 75 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  three payments: ('Lunch', 'Taxi', 'Salary')
+  [edit-taxi] Spending | Received | Transfer | Amount 75 EGP | 75 | Cash | Transport | Where | Taxi | Where | Date | Today | Repeats | Never | Close | More | Save
+  [edit-menu] Close sheet | Did not happen | Same as another transaction
+  [after-did-not-happen] Today | Salary | Cash | +5,000 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  gone from the list: should not show ('Taxi',)
+   offers undo after 'Did not happen': False
+  [search-dismissed] Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+  OK  search finds it: ('Taxi', 'Did not happen')
+  OK  it is back: ('Taxi',)
+  (186 s)
+
+0 BAD
