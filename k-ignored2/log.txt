@@ -1,0 +1,18 @@
+
+=== ignored: Messages that are not payments: looking, bringing one back, muting, sharing
+  notes: [('transactions', 'EGP 260.00, TestNet', 'Looks like a payment. Tap to check.', ())]
+  [review-after-ads] Was this a payment? | TestNet | 260 | Your bundle renews soon. Price EGP 260. Reply STOP to cancel | Yes | No | Review | Home | Transactions | Review | Budgets
+  [ignored] Other messages | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | Ignored | CA-Egypt | عميلنا العزيز، نتمنى لك يوما سعيدا | Back | Ignored messages | Share an unreadable message
+  [ignored-sheet] Close sheet | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | This was a payment | Never payments | Share
+  [after-never] Ignored | CA-Egypt | عميلنا العزيز، نتمنى لك يوما سعيدا | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | Back | Ignored messages | Share an unreadable message
+  [muted-sheet] Close sheet | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | This was a payment | Share
+   a way to unmute: ['Close sheet', 'TestShop', 'Big sale! Everything from EGP 199 this weekend only, visit us now', 'This was a payment', 'Share']
+  [share-page] CA-Egypt
+عميلنا العزيز، نتمنى لك يوما سعيدا | The digits are already changed. Remove names before you share. | Back | Share | Share
+  [share-chooser] Sharing text | CA-Egypt
+عميلنا العزيز، نتمنى لك يوما سعيدا | Copy | No recommended people to share with | Bluetooth | Messaging
+  [choose-message] Close sheet | Choose a message | CA-Egypt | عميلنا العزيز، نتمنى لك يوما سعيدا | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now
+  [was-a-payment] Spending | Received | Transfer | Amount 199 EGP | 199 | Account | Category | Where | Where | Date | Today | Repeats | Never | TestShop  Today | Big sale! Everything from EGP 199 this weekend only, visit us now | Close | More | Save
+  (159 s)
+
+0 BAD
