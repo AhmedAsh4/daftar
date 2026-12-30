@@ -1,0 +1,14 @@
+
+=== doubts: The same payment twice, an unknown bank, and saying no
+   phone got: No result found.
+   phone got: No result found.
+  notes: []
+  [review-double] Nothing to review | Review | Home | Transactions | Review | Budgets
+   phone got: No result found.
+  notes: []
+  [review-guess] Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD doubts stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  (102 s)
+
+1 BAD
+ - doubts stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
