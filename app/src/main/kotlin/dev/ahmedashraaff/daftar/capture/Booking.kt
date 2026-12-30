@@ -30,7 +30,7 @@ class Booking(private val dao: LedgerDao) {
 
     /** What a bank parser reads, or null. Brings the account's type and balance up to date. */
     suspend fun parsed(source: Source, sender: String, text: String, arrivedAt: Instant): Draft? {
-        // No parser has been written from real notifications yet.
+        // The parsers know the wording of SMS, not of the app notifications older versions kept.
         if (source != Source.SMS) return null
         val read = readBankMessage(text, sender, arrivedAt) ?: return null
         return Draft(completed(draft(read, sender)), read.reference, read.kind.isMoneyOut)

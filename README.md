@@ -12,7 +12,7 @@
 
 ## What it does
 
-- **Reads bank messages:** SMS, and the notifications of apps you choose, such as a payment app that sends no SMS.
+- **Reads bank messages:** the SMS your bank sends, as they arrive.
 - **Counts each payment once:** two messages about the same payment become one transaction. Money moved between your own accounts becomes a transfer, not spending.
 - **Asks when it is not sure:** nothing it guessed counts until you say so, and it learns from your answers.
 - **Tracks cash:** an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
@@ -62,7 +62,6 @@ Android's own cloud backup is switched off, so a lost phone means lost data unle
 | Permission | Why |
 | --- | --- |
 | Read and receive SMS | To see bank messages. Messages from other senders are not stored unless they name an amount of money. |
-| Notification access | Only for the apps you pick. Notifications of other apps are dropped unread. |
 | Show notifications | To ask about new transactions and cash. |
 | Ignore battery optimisation | Many phones stop background apps, and then messages are only read when you open Daftar. |
 | Microphone | For voice entry. Asked the first time you speak. Recordings are never saved. |

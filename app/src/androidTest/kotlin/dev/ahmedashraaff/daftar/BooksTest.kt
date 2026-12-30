@@ -72,7 +72,7 @@ class BooksTest {
     private fun message(text: String, sender: String = "SomeBank", minute: Long = 0, source: Source = Source.SMS, isHistory: Boolean = false) =
         runBlocking {
             val time = start.plusSeconds(minute * 60)
-            ledger.record(Captured(source, sender, text, time.takeIf { source == Source.SMS }, time, notificationKey = text, isHistory = isHistory))
+            ledger.record(Captured(source, sender, text, time.takeIf { source == Source.SMS }, time, isHistory = isHistory))
         }
 
     private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows().first() }

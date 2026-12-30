@@ -54,14 +54,14 @@ fun MessagesScreen(open: (String) -> Unit, onBack: () -> Unit) {
             listOf(R.string.unsure_messages to unsure, R.string.ignored to ignored).filter { it.second.isNotEmpty() }.forEach { (name, messages) ->
                 item(key = "heading $name") { Heading(stringResource(name)) }
                 cardItems(messages, key = { it.id }) { message ->
-                    Line(isolate(senderName(message.sender)), detail = message.text, onClick = { opened = message })
+                    Line(isolate(message.sender), detail = message.text, onClick = { opened = message })
                 }
             }
         }
     }
 
     opened?.let { message ->
-        Sheet({ opened = null }, isolate(senderName(message.sender))) { close ->
+        Sheet({ opened = null }, isolate(message.sender)) { close ->
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 SelectionContainer { Text(message.text, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), style = messageStyle, color = soft) }
             }
@@ -76,7 +76,7 @@ fun MessagesScreen(open: (String) -> Unit, onBack: () -> Unit) {
         Sheet({ isChoosing = false }, stringResource(R.string.choose_message)) { close ->
             LazyColumn(Modifier.weight(1f, fill = false)) {
                 items(unsure.orEmpty() + ignored.orEmpty(), key = { it.id }) { message ->
-                    Option(isolate(senderName(message.sender)), { close { open(Screen.share(message.id)) } }, detail = message.text)
+                    Option(isolate(message.sender), { close { open(Screen.share(message.id)) } }, detail = message.text)
                 }
             }
         }
