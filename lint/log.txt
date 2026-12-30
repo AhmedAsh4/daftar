@@ -1,0 +1,569 @@
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Access.kt:89: Warning: Field requires API level 33 (current min is 29): android.Manifest.permission#POST_NOTIFICATIONS [InlinedApi]
+        val isBlocked = activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == false
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ask/Dates.kt:38: Error: Field requires API level 34, or core library desugaring (current min is 29): java.time.LocalDate#EPOCH [NewApi]
+        val ALL_TIME = Dates(LocalDate.EPOCH, LocalDate.of(9999, 12, 31))
+                             ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewApi":
+   This check scans through all the Android API calls in the application and
+   warns about any calls that are not available on all versions targeted by
+   this application (according to its minimum SDK attribute in the manifest).
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+   If you are deliberately setting android: attributes in style definitions,
+   make sure you place this in a values-vNN folder in order to avoid running
+   into runtime conflicts on certain devices where manufacturers have added
+   custom attributes whose ids conflict with the new ones on later platforms.
+
+   Similarly, you can use tools:targetApi="11" in an XML file to indicate that
+   the element will only be inflated in an adequate context.
+
+/home/runner/work/daftar/daftar/new/app/build.gradle.kts:15: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 36
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdk specifies that it has been tested with, various
+   compatibility modes kick in. This ensures that your application continues
+   to work, but it may look out of place. For example, if the targetSdk is
+   less than 14, your app may get an option button in the UI.
+
+   To fix this issue, set the targetSdk to the highest available value. Then
+   test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/daftar/daftar/new/app/src/main/res/layout/widget.xml:9: Warning: Attribute clipToOutline is only used in API level 31 and higher (current min is 29) [UnusedAttribute]
+    android:clipToOutline="true"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/Settings.kt:93: Warning: Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the bundle configuration [AppBundleLocaleChanges]
+    val configuration = Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AppBundleLocaleChanges":
+   When changing locales at runtime (e.g. to provide an in-app language
+   switcher), the Android App Bundle must be configured to not split by locale
+   or the Play Core library must be used to download additional locales at
+   runtime.
+
+   https://developer.android.com/guide/app-bundle/configure-base#handling_language_changes
+
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/AskScreen.kt:360: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/AskScreen.kt:419: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+            stringResource(R.string.ask_guess, inWords(asked, categories, today, LocalContext.current.resources)),
+                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/AskScreen.kt:455: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+        dates.from == dates.to -> formatDay(dates.from, locale, LocalContext.current.resources)
+                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/AskScreen.kt:556: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+                            category?.name(LocalContext.current.resources) ?: stringResource(R.string.uncategorised), minor, most,
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/AskScreen.kt:590: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/AskScreen.kt:601: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/BillsScreen.kt:85: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/BillsScreen.kt:128: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/BudgetsScreen.kt:48: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/CashScreen.kt:63: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+                        item.words ?: stringResource(R.string.uncategorised), detail = category?.name(LocalContext.current.resources),
+                                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Components.kt:503: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/EditScreen.kt:124: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/EditScreen.kt:301: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/EditScreen.kt:327: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    account?.label(LocalContext.current.resources) ?: label, onClick,
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/EditScreen.kt:333: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    category?.name(LocalContext.current.resources) ?: stringResource(R.string.category), onClick,
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/EditScreen.kt:342: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    ValueLine(label, formatDay(old.toLocalDate(), locale, LocalContext.current.resources)) { isOpen = true }
+                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/EditScreen.kt:362: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val day = formatDay(localDate(message.sentAt ?: message.arrivedAt), locale, LocalContext.current.resources)
+                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ExportScreen.kt:53: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/HomeScreen.kt:420: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+                        category.name(LocalContext.current.resources), icon = { CategoryIcon(category) }, inset = 16.dp,
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/HomeScreen.kt:498: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+                            Text(category.name(LocalContext.current.resources), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/HomeScreen.kt:517: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+            row.account.label(LocalContext.current.resources),
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ImportScreen.kt:69: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = context.resources
+                    ~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ImportScreen.kt:270: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    is Target.Existing -> accounts.firstOrNull { it.id == id }?.label(LocalContext.current.resources).orEmpty()
+                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ImportScreen.kt:281: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    ) { Value(ours?.name(LocalContext.current.resources).orEmpty()) }
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ManageScreens.kt:66: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ManageScreens.kt:126: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+                            account.label(LocalContext.current.resources), Modifier.semantics { heading() },
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ManageScreens.kt:160: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ManageScreens.kt:261: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ManageScreens.kt:287: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ManageScreens.kt:371: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/PaybackSheet.kt:71: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/PaybackSheet.kt:143: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/widget/QuickAddActivity.kt:146: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/widget/QuickAddActivity.kt:205: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ReviewScreen.kt:72: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ReviewScreen.kt:205: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ReviewScreen.kt:258: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ReviewScreen.kt:312: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val name = first.title(LocalContext.current.resources)
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ReviewScreen.kt:339: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+            row.title(LocalContext.current.resources), formatMoney(transaction.amountMinor, transaction.currency, if (isIn) "+" else ""),
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Root.kt:163: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Sheets.kt:120: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/SpendingScreen.kt:170: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+        category?.name(LocalContext.current.resources) ?: stringResource(R.string.uncategorised), onBack,
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/SpendingScreen.kt:249: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+        return stringResource(R.string.most_on, formatDay(most, locale, LocalContext.current.resources), formatRounded(days.on(most)))
+                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/SpendingScreen.kt:259: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    R.string.amount_on, formatDay(date, locale, LocalContext.current.resources),
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/SpendingScreen.kt:306: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:143: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:178: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+        item(key = day.toString()) { Heading(formatDay(day, locale, LocalContext.current.resources)) }
+                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:191: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+    val resources = LocalContext.current.resources
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "LocalContextResourcesRead":
+   Changes to the Configuration object will not cause
+   LocalContext.current.resources reads to be invalidated, so calls to APIs
+   such as Resources.getString() will not be updated when the Configuration
+   changes. Instead, use LocalResources.current to retrieve the Resources -
+   this will invalidate callers when the Configuration changes, to ensure that
+   these calls reflect the latest values.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Components.kt:324: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+fun Question(text: String, detail: String? = null, modifier: Modifier = Modifier) =
+                                                   ~~~~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/daftar/daftar/new/app/build.gradle.kts:46: Warning: Missing x86_64 ABI support for ChromeOS [ChromeOsAbiSupport]
+            ndk { abiFilters += "arm64-v8a" }
+                                ~~~~~~~~~~~
+
+   Explanation for issues of type "ChromeOsAbiSupport":
+   To properly support ChromeOS, your Android application should have an x86
+   and/or x86_64 binary as part of the build configuration. To fix the issue,
+   ensure your files are properly optimized for ARM; the binary translator
+   will then ensure compatibility with x86. Alternatively, add an abiSplit for
+   x86 within your build.gradle file and create the required x86
+   dependencies.
+
+   https://developer.android.com/ndk/guides/abis
+
+/home/runner/work/daftar/daftar/new/app/src/main/AndroidManifest.xml:24: Warning: The attribute android:dataExtractionRules only applies for Android 12 and higher; since minSdkVersion is API 29 you should also set android:fullBackupContent [DataExtractionRules]
+        android:dataExtractionRules="@xml/data_extraction_rules"
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/home/runner/work/daftar/daftar/new/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 29. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/BillsScreen.kt:139: Hint: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var next by rememberSaveable { mutableStateOf(firstNext.noon()) }
+                                   ~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/EditScreen.kt:138: Hint: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var time by rememberSaveable { mutableStateOf(old?.time ?: System.currentTimeMillis()) }
+                                   ~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/ManageScreens.kt:292: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var color by rememberSaveable { mutableStateOf(old?.color ?: COLORS.first().color) }
+                                    ~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/widget/QuickAddActivity.kt:150: Hint: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var accountId by rememberSaveable { mutableStateOf(choices.accounts.first { it.type == AccountType.CASH }.id) }
+                                        ~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/SettingsScreen.kt:52: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var checkInAt by remember { mutableStateOf(settings.checkInAt) }
+                                ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/daftar/daftar/new/app/src/main/res/layout/widget.xml:32: Warning: Nested weights are bad for performance [NestedWeights]
+                android:layout_weight="1"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NestedWeights":
+   Layout weights require a widget to be measured twice. When a LinearLayout
+   with non-zero weights is nested inside another LinearLayout with non-zero
+   weights, then the number of measurements increase exponentially.
+
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:4: Warning: The resource R.color.deep_ink appears to be unused [UnusedResources]
+    <color name="deep_ink">#0F172A</color>
+           ~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:5: Warning: The resource R.color.slate_900 appears to be unused [UnusedResources]
+    <color name="slate_900">#1E293B</color>
+           ~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:7: Warning: The resource R.color.marigold_amber_dark appears to be unused [UnusedResources]
+    <color name="marigold_amber_dark">#D97706</color>
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:8: Warning: The resource R.color.marigold_amber_light appears to be unused [UnusedResources]
+    <color name="marigold_amber_light">#FEF3C7</color>
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:9: Warning: The resource R.color.warm_ivory appears to be unused [UnusedResources]
+    <color name="warm_ivory">#F8FAFC</color>
+           ~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:10: Warning: The resource R.color.steel_blue appears to be unused [UnusedResources]
+    <color name="steel_blue">#3B82F6</color>
+           ~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:13: Warning: The resource R.color.finance_income appears to be unused [UnusedResources]
+    <color name="finance_income">#059669</color>
+           ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:14: Warning: The resource R.color.finance_expense appears to be unused [UnusedResources]
+    <color name="finance_expense">#DC2626</color>
+           ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:15: Warning: The resource R.color.finance_transfer appears to be unused [UnusedResources]
+    <color name="finance_transfer">#3B82F6</color>
+           ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:16: Warning: The resource R.color.finance_pending appears to be unused [UnusedResources]
+    <color name="finance_pending">#B45309</color>
+           ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:17: Warning: The resource R.color.finance_gold appears to be unused [UnusedResources]
+    <color name="finance_gold">#B4860B</color>
+           ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:21: Warning: The resource R.color.bg_surface appears to be unused [UnusedResources]
+    <color name="bg_surface">#FFFFFF</color>
+           ~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:22: Warning: The resource R.color.bg_surface_variant appears to be unused [UnusedResources]
+    <color name="bg_surface_variant">#F1F5F9</color>
+           ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:23: Warning: The resource R.color.text_primary appears to be unused [UnusedResources]
+    <color name="text_primary">#0F172A</color>
+           ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:24: Warning: The resource R.color.text_secondary appears to be unused [UnusedResources]
+    <color name="text_secondary">#475569</color>
+           ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:25: Warning: The resource R.color.outline_subtle appears to be unused [UnusedResources]
+    <color name="outline_subtle">#E2E8F0</color>
+           ~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests=true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests=true.
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/model/Models.kt:127: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+    private val space get() = app.filesDir.usableSpace - SPACE_TO_LEAVE
+                                           ~~~~~~~~~~~
+
+   Explanation for issues of type "UsableSpace":
+   When you need to allocate disk space for large files, consider using the
+   new allocateBytes(FileDescriptor, long) API, which will automatically clear
+   cached files belonging to other apps (as needed) to meet your request.
+
+   When deciding if the device has enough disk space to hold your new data,
+   call getAllocatableBytes(UUID) instead of using getUsableSpace(), since the
+   former will consider any cached data that the system is willing to clear on
+   your behalf.
+
+   Note that these methods require API level 26. If your app is running on
+   older devices, you will probably need to use both APIs, conditionally
+   switching on Build.VERSION.SDK_INT. Lint only looks in the same compilation
+   unit to see if you are already using both APIs, so if it warns even though
+   you are already using the new API, consider moving the calls to the same
+   file or suppressing the warning.
+
+/home/runner/work/daftar/daftar/new/app/src/main/res/layout/widget.xml:12: Warning: This LinearLayout layout or its FrameLayout parent is unnecessary; transfer the background attribute to the other view [UselessParent]
+    <LinearLayout
+     ~~~~~~~~~~~~
+
+   Explanation for issues of type "UselessParent":
+   A layout with children that has no siblings, is not a scrollview or a root
+   layout, and does not have a background, can be removed and have its
+   children moved directly into the parent for a flatter and more efficient
+   layout hierarchy.
+
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/model/Models.kt:180: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        app.settings.preferences.edit().putString(kind.fileName, name).apply()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/daftar/daftar/new/app/src/main/res/layout/widget.xml:130: Warning: Missing contentDescription attribute on image [ContentDescription]
+                <ImageView
+                 ~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/layout/widget.xml:163: Warning: Missing contentDescription attribute on image [ContentDescription]
+                <ImageView
+                 ~~~~~~~~~
+/home/runner/work/daftar/daftar/new/app/src/main/res/layout/widget.xml:196: Warning: Missing contentDescription attribute on image [ContentDescription]
+                <ImageView
+                 ~~~~~~~~~
+
+   Explanation for issues of type "ContentDescription":
+   Non-textual widgets like ImageViews and ImageButtons should use the
+   contentDescription attribute to specify a textual description of the widget
+   such that screen readers and other accessibility tools can adequately
+   describe the user interface.
+
+   Note that elements in application screens that are purely decorative and do
+   not provide any content or enable a user action should not have
+   accessibility content descriptions. In this case, set their descriptions to
+   @null. If your app's minSdkVersion is 16 or higher, you can instead set
+   these graphical elements' android:importantForAccessibility attributes to
+   no.
+
+   Note that for text fields, you should not set both the hint and the
+   contentDescription attributes since the hint will never be shown. Just set
+   the hint.
+
+   https://developer.android.com/guide/topics/ui/accessibility/apps#special-cases
+
+1 error, 79 warnings, 5 hints
