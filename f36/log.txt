@@ -4,14 +4,24 @@ Success
   [1-android-refuses] App was denied access to SMS | The app requested access to a sensitive permission which can put your personal and financial info at risk.
 
 It's possible the app won't work properly without this restricted permission. Learn how to allow access | CLOSE
-  [2-sheet] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
-  BAD the help: wanted ('Android blocked SMS access', 'Tap the three dots at the top', 'Tap Allow restricted settings', 'Open App info'), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  [2-sheet] Close sheet | Android blocked SMS access | 1 | Tap the three dots at the top | 2 | Tap Allow restricted settings | Open App info
+  OK  the help: ('Android blocked SMS access', 'Tap the three dots at the top', 'Tap Allow restricted settings', 'Open App info')
   [3-sheet-closed] Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow | Not now
-  BAD the help comes back without Android's question: wanted ('Android blocked SMS access',), on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
-  BAD sms_help stopped: no 'Open App info', on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
-  (110 s)
+  OK  the help comes back: ('Android blocked SMS access',)
+  [empty-handed] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  BAD still there after coming back empty-handed: wanted ('Android blocked SMS access',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  BAD sms_help stopped: no 'Open App info', on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permissions, delete temporary files, stop notifications, and archive the app | version 0.6.0 | Navigate up | App info | Open | More options
+  (126 s)
 
-3 BAD
- - the help: wanted ('Android blocked SMS access', 'Tap the three dots at the top', 'Tap Allow restricted settings', 'Open App info'), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by de
- - the help comes back without Android's question: wanted ('Android blocked SMS access',), on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
- - sms_help stopped: no 'Open App info', on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
+=== sms_user_says_no: After the block is lifted, a user who says no twice is sent to App info, not to the help
+  [no-1] Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
+  [no-1-after] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  no help: should not show ('Android blocked',)
+  [no-2] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.69 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | App info
+  OK  App info: ('App info',)
+  OK  no help: should not show ('Android blocked',)
+  (61 s)
+
+2 BAD
+ - still there after coming back empty-handed: wanted ('Android blocked SMS access',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navi
+ - sms_help stopped: no 'Open App info', on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.68 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remov
