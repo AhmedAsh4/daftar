@@ -120,6 +120,21 @@ def lock():
     if is_there("Settings"): tap("Settings"); down(); down(); look("lock-after-pin-removed", pic=False)
 
 @case
+def lock_steps():
+    "Unlocking step by step, first plainly, then after Back"
+    def pin(): time.sleep(1); typ("1234"); sh("input keyevent ENTER"); time.sleep(4)
+    fresh(); log("  ", sh("locksettings set-pin 1234").strip()); settings(); n = find("App lock", part=True); at(n.x, n.y, 3); pin()
+    kill(); start(wait=5); look("s1-start"); pin(); look("s2-after-pin")
+    if not is_there("Budgets"): pin(); look("s3-after-second-pin")
+    if not is_there("Budgets"): tap("Unlock"); pin(); look("s4-after-unlock-button")
+    kill(); start(wait=5); back(3); look("b1-after-back"); back(3); look("b2-after-second-back")
+    if is_there("Unlock"): tap("Unlock"); time.sleep(2); look("b3-unlock-pressed", pic=False)
+    pin(); look("b4-after-pin"); 
+    if not is_there("Budgets"): pin(); look("b5-after-second-pin")
+    home_key(); time.sleep(3); start(wait=4); look("h1-back-at-once"); home_key(); time.sleep(65); start(wait=4); look("h2-after-a-minute"); pin(); look("h3-after-pin")
+    sh("locksettings clear --old 1234")
+
+@case
 def rotate_pages():
     "Every main page sideways and with large text"
     fresh(); add("120", where="Lunch", category="Eating out"); sh("settings put system font_scale 1.5"); restart(); look("big-text-home"); tab("Budgets"); look("big-text-budgets"); tap("Home"); tap("Add transaction"); look("big-text-add"); back(); back(); sh("settings put system font_scale 1.0")

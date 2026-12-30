@@ -82,8 +82,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: m-leave, api: 34, run: 'money.py leaving' }
-          - { name: m-turn, api: 34, run: 'money.py turning' }
+          - { name: l29, api: 29, run: 'app.py lock_steps' }
+          - { name: l30, api: 30, run: 'app.py lock_steps' }
+          - { name: l31, api: 31, run: 'app.py lock_steps' }
+          - { name: l33, api: 33, run: 'app.py lock_steps' }
     steps:
       - uses: actions/checkout@v7
         with:
