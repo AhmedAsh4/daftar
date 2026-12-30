@@ -1,0 +1,14 @@
+
+=== ignored: Messages that are not payments: looking, bringing one back, muting, sharing
+   phone got: No result found.
+   phone got: No result found.
+   phone got: No result found.
+   phone got: No result found.
+  notes: []
+  [review-after-ads] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [ignored] No messages | Back | Ignored messages
+  BAD ignored stopped: no 'TestShop', on: No messages | Back | Ignored messages
+  (107 s)
+
+1 BAD
+ - ignored stopped: no 'TestShop', on: No messages | Back | Ignored messages
