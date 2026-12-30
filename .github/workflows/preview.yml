@@ -82,15 +82,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: k-pay, api: 34, run: 'bank.py one_payment' }
-          - { name: k-people, api: 34, run: 'bank.py money_from_people' }
-          - { name: k-doubts, api: 34, run: 'bank.py doubts' }
-          - { name: k-ignored, api: 34, run: 'bank.py ignored' }
-          - { name: k-lost, api: 34, run: 'bank.py losing_access' }
-          - { name: k-cash, api: 34, run: 'bank.py cash_checkin' }
-          - { name: b-pays, api: 34, run: 'bills.py bank_pays_bill' }
-          - { name: b-repeats, api: 34, run: 'bills.py repeats_noticed' }
-          - { name: m-payback, api: 34, run: 'money.py payback' }
+          - { name: x-askmodel, api: 34, run: 'extra.py ask_model' }
+          - { name: x-big, api: 34, run: 'extra.py big_text' }
+          - { name: b-days2, api: 34, run: 'bills.py due_days' }
+          - { name: a-tiles, api: 34, run: 'app.py tiles tile_drag' }
+          - { name: a-arabic, api: 34, run: 'app.py arabic_dark' }
     steps:
       - uses: actions/checkout@v7
         with:

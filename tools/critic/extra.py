@@ -58,4 +58,24 @@ def old_tour():
         settings(row); look("tour-" + row.replace(" ", "-"), pic=row in ("Export", "Offline models")); crashes()
     bank("used", 250) if False else None
 
+@case
+def ask_model():
+    "Ask Daftar with its model: download, typed questions, a question it can't answer, chips"
+    fresh(); add("120", where="Lunch", category="Eating out"); add("300", where="Market", category="Groceries"); tap("Ask Daftar"); d = [t for t in texts() if t.startswith("Download")]; tap(d[0]); time.sleep(3); look("ask-downloading")
+    for _ in range(90):
+        if not is_there("Download", part=True) and not is_there("Cancel"): break
+        time.sleep(3)
+    look("ask-has-model")
+    for q in ("how much did I spend on groceries this month", "what did I pay at Lunch", "should I buy a car", "how much did I spend yesterday"):
+        e = [n for n in nodes() if n.a.get("class", "").endswith("EditText") or n.name == "Ask Daftar"]; at(e[-1].x, e[-1].y); typ(q); t = time.time(); sh("input keyevent ENTER")
+        for _ in range(40):
+            if not is_there("Stop"): break
+            time.sleep(1)
+        time.sleep(2); look("typed-" + q.replace(" ", "-")[:24]); log(f"   took about {time.time() - t:.0f} s"); crashes()
+
+@case
+def big_text():
+    "The largest text size"
+    fresh(); add("120", where="Lunch", category="Eating out"); sh("settings put system font_scale 2.0"); restart(); look("huge-home", pic=True); tap("Spent"); look("huge-spending"); back(); tab("Transactions"); look("huge-list"); tab("Budgets"); look("huge-budgets"); tab("Home"); tap("Add transaction"); look("huge-add"); tap("Close the keypad"); look("huge-form"); restart(); tap("Settings"); look("huge-settings"); settings("Offline models"); look("huge-models"); sh("settings put system font_scale 1.0")
+
 if __name__ == "__main__": main(sys.argv[1:])
