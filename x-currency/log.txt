@@ -1,0 +1,11 @@
+
+=== other_currency: Pounds moved into a dollar account, and dollars spent from pounds
+  ran background jobs: 0
+  [worth-before] Net worth | 15,388.47 | Cash | 0 | Dollars | 100 USD | Test Bank | 10,000 | Back | Accounts | Add
+  [transfer-to-dollars] Spending | Received | Transfer | Amount 5,000 EGP | 5,000 | Test Bank | Dollars | Date | Today | Close | Speak | Save
+  [worth-after] Net worth | 10,388.47 | Cash | 0 | Dollars | 100 USD | Test Bank | 5,000 | Back | Accounts | Add
+  [home-after-dollar-spend] Accounts | Test Bank | 5,000 | Dollars | 100 USD | Cash | 0 | Spent | December | 538.85 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [worth-after-spend] Net worth | 10,388.47 | Cash | 0 | Test Bank | 5,000 | Dollars | 100 USD | Back | Accounts | Add
+  (231 s)
+
+0 BAD
