@@ -1,0 +1,69 @@
+
+=== bill_menu: Making bills; paid, skip and remove, each with undo; installments in net worth
+  [no-bills] No bills yet | Back | Bills | Add
+  [bill-Rent] Amount 3,000 EGP | 3,000 | Cash | Category | Name | Rent | Name | Next payment | Tomorrow | Repeats | Every month | Ends | Never | On the day | Write it down | Remind me the day before | Close | Save
+  [bill-Fridge] Amount 500 EGP | 500 | Cash | Category | Name | Fridge | Name | Next payment | Tomorrow | Repeats | Every month | Ends | 10 payments left | On the day | Ask me | Remind me the day before | Close | Save
+  [bills] Next 30 days | 3,500 | Rent | Tomorrow | 3,000 | Fridge | Tomorrow, 10 left | 500 | Back | Bills | Add
+  [accounts-owe] Net worth | −5,000 | Cash | 0 | Installments | −5,000 | Back | Accounts | Add
+  OK  installments owed: ('Installments', '5,000')
+  [bill-menu] Close sheet | Paid | Skip this time | Remove
+  [bill-Paid] Next 30 days | 3,000 | Rent | Tomorrow | 3,000 | Fridge | Sun 31 Jan, 9 left | 500 | Back | Bills | Add | Paid | Undo
+  OK  undo after Paid
+  BAD bill_menu stopped: no 'Undo', on: Next 30 days | 3,000 | Rent | Tomorrow | 3,000 | Fridge | Sun 31 Jan, 9 left | 500 | Back | Bills | Add
+  (215 s)
+
+=== due_days: 9 in the morning: written down, asked, reminded the day before, waiting for the bank
+  clock: Wed Dec 30 08:00:00 EET 2026
+  [bill-Rent] Amount 3,000 EGP | 3,000 | Cash | Category | Name | Rent | Name | Next payment | Tomorrow | Repeats | Every month | Ends | Never | On the day | Write it down | Remind me the day before | Close | Save
+  [bill-Fridge] Amount 500 EGP | 500 | Cash | Category | Name | Fridge | Name | Next payment | Tomorrow | Repeats | Every month | Ends | 10 payments left | On the day | Ask me | Remind me the day before | Close | Save
+  [bill-Internet] Amount 400 EGP | 400 | Test Bank | Category | Name | Internet | Name | Next payment | Fri 1 Jan | Repeats | Every month | Ends | Never | On the day | Wait for the bank | Remind me the day before | Close | Save
+  ran background jobs: 0
+  notes at 8, today: []
+  OK  quiet before the day
+  clock: Thu Dec 31 09:03:00 EET 2026
+  ran background jobs: 0
+  notes on the day: [('alerts', '', '', ()), ('alerts', 'Internet tomorrow, EGP 400.00', 'Test Bank', ()), ('alerts', 'Did you pay Fridge, EGP 500.00?', 'Cash', ('Paid', 'Not yet')), ('transactions', 'EGP 3,000.00, Rent', 'Written down from Cash', ('Correct', 'Change', 'Not paid'))]
+  OK  Rent written down and told
+  OK  asks about Fridge
+  OK  reminds of Internet the day before
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Daftar | Collapse | now | Collapse | Internet tomorrow, EGP 400.00 | Test Bank | now | Alerted | Collapse | Did you pay Fridge, EGP 500.00? | Cash | PAID | NOT YET | EGP 3,000.00, Rent | • | now | Written down from Cash | Expand | Silent | Android System | Expand | 2 | Serial console enabled | Performance is impacted. To disable, check bootloader. | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | 9:03 | Thu, Dec 31 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  notes after Not yet: [('alerts', '', '', ()), ('alerts', 'Internet tomorrow, EGP 400.00', 'Test Bank', ()), ('alerts', 'Did you pay Fridge, EGP 500.00?', 'Cash', ('Paid', 'Not yet')), ('transactions', 'EGP 3,000.00, Rent', 'Written down from Cash', ('Correct', 'Change', 'Not paid'))]
+  [review-after-not-yet] Did you pay it? | Fridge | 500 | Due Thu 31 Dec | Cash | Yes | Not yet | Already counted | Rent | Today | 3,000 | All correct | Review | Home | Transactions | Review | Budgets
+  [list-on-the-day] Coming up | All | Fridge | Today, 10 left | 500 | Internet | Tomorrow | 400 | Rent | Sun 31 Jan | 3,000 | Today | Rent | Home | 3,000 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 21 hours ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 21 hours ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 9:04 | Thu, Dec 31 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+  [after-not-paid] Coming up | All | Fridge | Today, 10 left | 500 | Internet | Tomorrow | 400 | Rent | Sun 31 Jan | 3,000 | Today | Rent | Home | 3,000 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [review-not-paid] Did you pay it? | Fridge | 500 | Due Thu 31 Dec | Cash | Yes | Not yet | Already counted | Rent | Today | 3,000 | All correct | Review | Home | Transactions | Review | Budgets
+  clock: Sun Jan  3 09:03:00 EET 2027
+  ran background jobs: 0
+  notes three days later: []
+  BAD asks again after three days
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 days ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 days ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 9:03 | Sun, Jan 3 | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
+  [bills-after-paid] Next 30 days | 4,800 | Fridge | Due Thu 31 Dec 2026, 10 left | 500 | Internet | Due Fri 1 Jan | 400 | Rent | Sun 31 Jan | 3,000 | Back | Bills | Add
+  clock: Mon Jan  4 09:03:00 EET 2027
+  ran background jobs: 0
+  [review-waiting] Did you pay it? | Fridge | 500 | Due Thu 31 Dec 2026 | Cash | Yes | Not yet | No message came. Did you pay it? | Internet | 400 | Due Fri 1 Jan | Test Bank | Yes | Not yet | Already counted | Rent | Thu 31 Dec 2026 | 3,000 | All correct | Review | Home | Transactions | Review | Budgets
+  OK  asks about the bank bill that never came: ('Internet',)
+  (401 s)
+
+=== bank_pays_bill: A bank message pays a bill, and with another amount
+  [accs] Net worth | 0 | Cash | 0 | Back | Accounts | Add
+  clock: Mon Jan  4 10:00:00 EET 2027
+  [bill-paid-by-bank] No bills yet | Back | Bills | Add
+  BAD bank_pays_bill stopped: no 'TEST GYM', on: No bills yet | Back | Bills | Add
+  (91 s)
+
+=== repeats_noticed: The same shop three months running
+  clock: Mon Jan  4 12:00:00 EET 2027
+  clock: Wed Feb  3 12:00:00 EET 2027
+  clock: Fri Mar  5 12:00:00 EET 2027
+  [review-repeats] Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD asks if it repeats: wanted ('repeat every month',), on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  BAD repeats_noticed stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+  (100 s)
+
+5 BAD
+ - bill_menu stopped: no 'Undo', on: Next 30 days | 3,000 | Rent | Tomorrow | 3,000 | Fridge | Sun 31 Jan, 9 left | 500 | Back | Bills | Add
+ - asks again after three days
+ - bank_pays_bill stopped: no 'TEST GYM', on: No bills yet | Back | Bills | Add
+ - asks if it repeats: wanted ('repeat every month',), on: Nothing to review | Review | Home | Transactions | Review | Budgets
+ - repeats_noticed stopped: no 'Yes', on: Nothing to review | Review | Home | Transactions | Review | Budgets
