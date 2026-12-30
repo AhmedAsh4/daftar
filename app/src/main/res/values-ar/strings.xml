@@ -401,7 +401,7 @@
     <string name="welcome_sms_detail">كل شيء يبقى على هذا الهاتف.</string>
     <string name="sms_restricted">أندرويد منع قراءة الرسائل</string>
     <string name="restricted_step_1">اضغط على النقاط الثلاث بالأعلى</string>
-    <string name="restricted_step_2">اضغط على &lt;b>السماح بالإعدادات المقيدة&lt;/b></string>
+    <string name="restricted_step_2">اضغط على &lt;b>السماح بالإعدادات المحظورة&lt;/b></string>
     <string name="open_app_info">فتح معلومات التطبيق</string>
 
     <!-- Cannot open the data -->
