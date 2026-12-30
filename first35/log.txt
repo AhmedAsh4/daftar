@@ -1,0 +1,57 @@
+
+=== allow_sms: First run: the SMS question, allowed
+  [welcome] Daftar | Same as phone | العربية | English
+  [welcome-sms] Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow | Not now
+  [system-question] Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
+  [after-allow] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+    topResumedActivity=ActivityRecord{b4a2d5 u0 dev.ahmedashraaff.daftar/.ui.MainActivity t8} Failed to write while dumping service activity: Broken pipe 
+  (37 s)
+
+=== refuse_sms: First run: refused, then asked again from Settings
+  [after-refuse] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [settings-refused] Accounts | Categories | Bills and installments | Exchange rates | Read bank messages | Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Back | Settings
+  [asked-again] Allow Daftar to send and view SMS messages? | ALLOW | DON’T ALLOW
+    topResumedActivity=ActivityRecord{6946ad4 u0 com.android.settings/.spa.SpaActivity t10} Failed to write while dumping service activity: Broken pipe 
+  [refused-twice] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.03 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | App info
+  BAD refuse_sms stopped: no 'Settings', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.03 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permissions, delete temporary files, stop notifications, and archive the app | version 0.6.0 | Navigate up | App info | Open
+  (89 s)
+
+=== restricted: Installed from a file, as everyone will: Android refuses SMS before it asks
+  install: Success
+
+  appops: No operations.
+Default mode: allow
+
+    topResumedActivity=ActivityRecord{8f2ab4b u0 com.android.permissioncontroller/.ecm.EnhancedConfirmationDialogActivity t11} Failed to write while dumping service activity: Broken pipe 
+  [restricted-question] App was denied access to SMS | The app requested access to a sensitive permission which can put your personal and financial info at risk.
+
+It's possible the app won't work properly without this restricted permission. Learn how to allow access | OK
+    topResumedActivity=ActivityRecord{84bef09 u0 com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity t11} Failed to write while dumping service activity: Broken pipe 
+  [restricted-after] Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
+  [restricted-back] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.02 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  [restricted-restart] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.02 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  (45 s)
+
+=== background_line: Let Daftar run in the background, notifications
+  [background-question] Let app always run in background? | Allowing Daftar to always run in the background may reduce battery life. 
+
+You can change this later from Settings > Apps. | DENY | ALLOW
+  [background-after] Accounts | Categories | Bills and installments | Exchange rates | Read bank messages | Allow notifications | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Back | Settings
+  OK  line gone once allowed: should not show ('Let Daftar run',)
+  [notify-question] Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
+  (63 s)
+
+=== widget: Placing the widget and using it
+  [launcher-menu] Wallpaper & style | Widgets | Home settings
+  [widget-picker] Calendar | 1 widget | Clock | 2 widgets | Contacts | 3 shortcuts | Conversations | 1 widget | Daftar | 1 widget | Daftar widget, 4 wide by 2 high What you have, your month, and a quick way to add to your top categories | Daftar | You have | 9,450 | Left | Today | Groceries | 2,420 | Shopping | 2,340 | Transport | 2,082 | Widgets | Search
+  [widget-placed] Search | Daftar | You have: −120. Spent this month: 120. Today: 120 | You have | −120 | This month | 120 | Today | 120 | Add to Eating out, 120 | Eating out | 120 | Add to Groceries, 0 | Groceries | 0 | Add to Transport, 0 | Transport | 0 | Gallery | Home | Phone | Messaging | WebView Browser Tester | Camera
+  hosts: ['provider ProviderId{user:0, app:10149, cmp:ComponentInfo{dev.ahmedashraaff.daftar/dev.ahmedashraaff.daftar.widget.HomeWidget}}', 'provider=ProviderId{user:0, app:10149, cmp:ComponentInfo{dev.ahmedashraaff.daftar/dev.ahmedashraaff.daftar.widget.HomeWidget}}']
+  [quick-add] Close sheet | Eating out | Groceries | Transport | Amount 0 EGP | 0 | Cash | Account | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | + | Save
+  [quick-saved] Close sheet | 45 | Groceries · Cash | Undo
+  [widget-updated] Search | Daftar | You have: −165. Spent this month: 165. Today: 165 | You have | −165 | This month | 165 | Today | 165 | Add to Eating out, 120 | Eating out | 120 | Add to Groceries, 45 | Groceries | 45 | Add to Transport, 0 | Transport | 0 | Gallery | Home | Phone | Messaging | WebView Browser Tester | Camera
+  [widget-after-undo] Search | Daftar | You have: −165. Spent this month: 165. Today: 165 | You have | −165 | This month | 165 | Today | 165 | Add to Eating out, 120 | Eating out | 120 | Add to Groceries, 45 | Groceries | 45 | Add to Transport, 0 | Transport | 0 | Gallery | Home | Phone | Messaging | WebView Browser Tester | Camera
+  tap on the amounts:  topResumedActivity=ActivityRecord{731d05e u0 dev.ahmedashraaff.daftar/.ui.MainActivity t15} Failed to write while dumping service activity: Broken pipe 
+  (154 s)
+
+1 BAD
+ - refuse_sms stopped: no 'Settings', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 24.03 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permission
