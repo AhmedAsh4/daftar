@@ -65,7 +65,7 @@ jobs:
       - run: |
           cd new; printf '\nandroid { lint { abortOnError = false; textReport = true; checkReleaseBuilds = false } }\n' >> app/build.gradle.kts
           (./gradlew test :app:lintDebug --continue > ../gradle.txt 2>&1 || true); tail -60 ../gradle.txt
-          mkdir -p ../out/lint; tail -150 ../gradle.txt > ../out/lint/gradle.txt; python3 -c "import glob,re;t=[open(f).read(2000) for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml')+glob.glob('*/build/test-results/test*/*.xml')];print(len(t),[sum(int(re.search(k+'=.(\d+)',x)[1]) for x in t) for k in ('tests','failures','errors','skipped')])" > ../out/lint/tests.txt; cp app/build/reports/lint-results-debug.txt ../out/lint/log.txt || ls -R app/build/reports > ../out/lint/log.txt
+          mkdir -p ../out/lint; tail -150 ../gradle.txt > ../out/lint/gradle.txt; python3 -c "import glob,re;t=[open(f).read()[:2000] for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml')+glob.glob('*/build/test-results/test*/*.xml')];print(len(t),[sum(int(re.search(k+'=.(\d+)',x)[1]) for x in t) for k in ('tests','failures','errors','skipped')])" > ../out/lint/tests.txt; cp app/build/reports/lint-results-debug.txt ../out/lint/log.txt || ls -R app/build/reports > ../out/lint/log.txt
       - uses: actions/checkout@v7
         with:
           path: tools-only
@@ -90,7 +90,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: |
-          rustup target add x86_64-linux-android; cd new
+          rustup target add x86_64-linux-android aarch64-linux-android; cd new
           sed -i 's/abiFilters("arm64-v8a")/abiFilters("x86_64")/' app/build.gradle.kts; grep -n abiFilters app/build.gradle.kts
           ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
           sudo chmod 666 /dev/kvm; bin=$ANDROID_HOME/cmdline-tools/latest/bin; export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
@@ -110,6 +110,7 @@ jobs:
           rm -rf database; cp -r ../out/database . ; git add -A database; git commit -qm "Critic: database"; git push -q origin tmp/critic && break; sleep 5; done
 
   phone:
+    if: contains(github.event.head_commit.message, 'phones')
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 80
