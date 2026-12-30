@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  SHA: 560cd0b
+  SHA: 121468e
 
 jobs:
   build:
