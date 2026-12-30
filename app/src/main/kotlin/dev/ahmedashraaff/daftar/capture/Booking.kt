@@ -4,6 +4,7 @@ import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountLink
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.BillBook
+import dev.ahmedashraaff.daftar.data.INSTAPAY_FEE
 import dev.ahmedashraaff.daftar.data.LedgerDao
 import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.Source
@@ -20,8 +21,8 @@ import dev.ahmedashraaff.daftar.parsers.transactionTime
 import java.time.Duration
 import java.time.Instant
 
-/** A transaction as one message tells it. [isMoneyOut] is the side that message reported. */
-data class Draft(val transaction: Transaction, val reference: String?, val isMoneyOut: Boolean)
+/** A transaction as one message tells it. [isMoneyOut] is the side that message reported. [feeMinor] went to InstaPay, on top of the amount. */
+data class Draft(val transaction: Transaction, val reference: String?, val isMoneyOut: Boolean, val feeMinor: Long = 0)
 
 /** Turns messages into transactions and decides which are about the same payment. Call it inside a database transaction. */
 class Booking(private val dao: LedgerDao) {
@@ -33,7 +34,7 @@ class Booking(private val dao: LedgerDao) {
         // The parsers know the wording of SMS, not of the app notifications older versions kept.
         if (source != Source.SMS) return null
         val read = readBankMessage(text, sender, arrivedAt) ?: return null
-        return Draft(completed(draft(read, sender)), read.reference, read.kind.isMoneyOut)
+        return Draft(completed(draft(read, sender)), read.reference, read.kind.isMoneyOut, read.instaPayFeeMinor ?: 0)
     }
 
     /** What plain rules make of any other message, or null when it names no amount. Never counted until checked. */
@@ -61,6 +62,40 @@ class Booking(private val dao: LedgerDao) {
 
     /** Saves [draft], or folds it into the transaction it belongs to. Returns that transaction's id. */
     suspend fun book(draft: Draft, sender: String): Long {
+        val id = place(draft, sender)
+        addFee(id, draft)
+        dao.feesFollow()
+        return id
+    }
+
+    /** Makes the fee of [draft] a record of its own beside payment [id], which the draft was saved as. */
+    suspend fun addFee(id: Long, draft: Draft) {
+        val payment = dao.transaction(id) ?: return
+        val sentMinor = draft.transaction.amountMinor
+        if (draft.feeMinor == 0L || dao.feeOf(id) != null) return
+        if (payment.amountMinor == sentMinor + draft.feeMinor) {
+            // The other bank says that all of it arrived, so nothing was a fee.
+            if (dao.messagesOf(listOf(id)).any { it.isMoneyOut == false }) return
+            // The user, or another message, only had the total.
+            dao.update(payment.copy(amountMinor = sentMinor))
+        } else if (payment.amountMinor != sentMinor) {
+            return
+        }
+        val fee = Transaction(
+            accountId = payment.accountId, amountMinor = draft.feeMinor, currency = payment.currency, type = TransactionType.EXPENSE,
+            merchant = INSTAPAY_FEE, time = payment.time, state = TransactionState.CONFIRMED, feeOfId = id,
+        )
+        dao.insert(completed(fee))
+    }
+
+    /** What was taken for the fee of payment [id] was part of it after all. */
+    suspend fun joinFee(id: Long) {
+        val fee = dao.feeOf(id) ?: return
+        dao.transaction(id)?.let { dao.update(it.copy(amountMinor = it.amountMinor + fee.amountMinor)) }
+        dao.delete(fee)
+    }
+
+    private suspend fun place(draft: Draft, sender: String): Long {
         val new = draft.transaction
         bills.writtenDown(new, isHeard = true)?.let { old ->
             // The bank knows better what was paid and when. The user knows better what it was for.
@@ -74,8 +109,8 @@ class Booking(private val dao: LedgerDao) {
             }
             return old.id
         }
-        val known = sameAmount(new)
-        val payment = payment(new, setOf(sender), setOfNotNull(draft.reference), setOf(draft.isMoneyOut))
+        val known = sameAmount(new, draft.feeMinor)
+        val payment = payment(new, draft.feeMinor, setOf(sender), setOfNotNull(draft.reference), setOf(draft.isMoneyOut))
         // Only after matching, because money paid back is never half of a transfer.
         val saved = paidBack(new)
         when (val match = match(payment, known.map { it.second })) {
@@ -97,6 +132,7 @@ class Booking(private val dao: LedgerDao) {
                 // A wrong guess would hide real spending here. The pairing is tried again once the user has checked it.
                 if (old.isGuess || new.isGuess) return dao.insert(new)
                 dao.update(paired(old, new, newIsMoneyOut = draft.isMoneyOut))
+                if (new.amountMinor != old.amountMinor) joinFee(old.id)
                 return match.id
             }
         }
@@ -105,8 +141,9 @@ class Booking(private val dao: LedgerDao) {
     /** Runs the same rules for a saved transaction the user has just checked. Returns the id it ended up under. */
     suspend fun rebook(id: Long): Long {
         val checked = dao.transaction(id) ?: return id
-        val payment = payment(checked, dao.messagesOf(listOf(id)))
-        val known = sameAmount(checked).filter { (old) -> old.id != id && !old.isGuess }
+        val feeMinor = dao.feeOf(id)?.amountMinor ?: 0
+        val payment = payment(checked, feeMinor, dao.messagesOf(listOf(id)))
+        val known = sameAmount(checked, feeMinor).filter { (old) -> old.id != id && !old.isGuess }
         when (val match = match(payment, known.map { it.second })) {
             Match.None -> return id
             is Match.MaybeSame -> {
@@ -132,6 +169,7 @@ class Booking(private val dao: LedgerDao) {
                 val old = known.transaction(match.id)
                 merge(keep = match.id, other = id)
                 dao.update(paired(old, checked, newIsMoneyOut = payment.moneyOut?.reported == true))
+                if (checked.amountMinor != old.amountMinor) joinFee(old.id)
                 return match.id
             }
         }
@@ -142,7 +180,11 @@ class Booking(private val dao: LedgerDao) {
         if (keep == other) return keep
         val kept = dao.transaction(keep) ?: return other
         val gone = dao.transaction(other) ?: return keep
-        dao.update(completedFrom(kept, gone).copy(duplicateOfId = kept.duplicateOfId.takeIf { it != other }))
+        // A fee and its transfer become one payment again, whichever the user started from.
+        if (gone.feeOfId == keep) return keep.also { joinFee(it) }
+        if (kept.feeOfId == other) return other.also { joinFee(it) }
+        dao.update(completedFrom(kept, gone).copy(duplicateOfId = kept.duplicateOfId.takeIf { it != other }, feeOfId = null))
+        moveFee(gone, keep)
         dao.moveMessages(other, keep)
         dao.moveDuplicates(other, keep)
         dao.moveRefund(other, keep)
@@ -150,6 +192,16 @@ class Booking(private val dao: LedgerDao) {
         dao.moveBillPayment(other, keep)
         dao.delete(gone)
         return keep
+    }
+
+    /** Only the fee of the same payment goes along. */
+    private suspend fun moveFee(from: Transaction, keep: Long) {
+        val fee = dao.feeOf(from.id) ?: return
+        val kept = dao.transaction(keep) ?: return
+        if (dao.feeOf(keep) != null || kept.currency != from.currency) return
+        if (kept.amountMinor != from.amountMinor && kept.amountMinor != from.amountMinor + fee.amountMinor) return
+        dao.update(kept.copy(amountMinor = from.amountMinor))
+        dao.update(fee.copy(feeOfId = keep))
     }
 
     /** Cash is tracked from now on, or from the [first] withdrawal if that just happened. Older ones were spent long ago. */
@@ -181,11 +233,11 @@ class Booking(private val dao: LedgerDao) {
         return dao.categoryOf(merchantKey(merchant)) ?: starterCategoryId(merchant)?.takeIf { dao.categoryExists(it) }
     }
 
-    /** Transactions of the same amount, each with what the matching rules need to know about it. */
-    private suspend fun sameAmount(new: Transaction): List<Pair<Transaction, Recorded>> {
-        val transactions = dao.transactionsOf(new.amountMinor, new.currency)
+    /** Transactions of the same amount or total, each with what the matching rules need to know about it. */
+    private suspend fun sameAmount(new: Transaction, feeMinor: Long): List<Pair<Transaction, Recorded>> {
+        val transactions = dao.transactionsOf(new.amountMinor, new.amountMinor + feeMinor, new.currency)
         val messages = dao.messagesOf(transactions.map { it.id }).groupBy { it.transactionId }
-        return transactions.map { it to Recorded(it.id, payment(it, messages[it.id].orEmpty())) }
+        return transactions.map { it to Recorded(it.id, payment(it, dao.feeOf(it.id)?.amountMinor ?: 0, messages[it.id].orEmpty())) }
     }
 
     private fun List<Pair<Transaction, Recorded>>.transaction(id: Long) = first { it.first.id == id }.first
@@ -226,8 +278,8 @@ class Booking(private val dao: LedgerDao) {
 
     private fun Transaction.receivingAccountId() = if (type == TransactionType.TRANSFER) otherAccountId else accountId
 
-    private suspend fun payment(transaction: Transaction, heard: List<Message>) = payment(
-        transaction,
+    private suspend fun payment(transaction: Transaction, feeMinor: Long, heard: List<Message>) = payment(
+        transaction, feeMinor,
         sources = heard.mapTo(mutableSetOf()) { it.sender },
         references = heard.mapNotNullTo(mutableSetOf()) { it.reference },
         directions = heard.mapNotNullTo(mutableSetOf()) { it.isMoneyOut },
@@ -235,6 +287,7 @@ class Booking(private val dao: LedgerDao) {
 
     private suspend fun payment(
         transaction: Transaction,
+        feeMinor: Long,
         sources: Set<String>,
         references: Set<String>,
         directions: Set<Boolean>,
@@ -253,6 +306,7 @@ class Booking(private val dao: LedgerDao) {
             moneyIn = side(to, reported = false in directions || (isByHand && to != null)),
             canBeTransfer = !isByHand && !isCardPurchase && type != TransactionType.REFUND && type != TransactionType.CORRECTION &&
                 (otherAccountId == null || otherAccountId != dao.cashAccount()?.id),
+            feeMinor = feeMinor,
         )
     }
 
@@ -272,7 +326,7 @@ class Booking(private val dao: LedgerDao) {
                 Kind.CASH_WITHDRAWAL -> cashAccount(read.occurredAt.toEpochMilli()).id
                 else -> null
             },
-            amountMinor = read.amountMinor,
+            amountMinor = read.amountMinor - (read.instaPayFeeMinor ?: 0),
             currency = read.currency,
             type = when (kind) {
                 Kind.EXPENSE -> TransactionType.EXPENSE

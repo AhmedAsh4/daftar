@@ -7,6 +7,7 @@ import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Bill
 import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.GOLD
+import dev.ahmedashraaff.daftar.data.INSTAPAY_FEE
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionType
 
@@ -24,7 +25,7 @@ fun TransactionRow.title(resources: Resources): String {
         )
         TransactionType.REFUND ->
             merchant?.let { resources.getString(R.string.refund_from, isolate(it)) } ?: resources.getString(R.string.refund)
-        TransactionType.EXPENSE -> merchant ?: sender ?: resources.getString(R.string.spending)
+        TransactionType.EXPENSE -> if (merchant == INSTAPAY_FEE) resources.getString(R.string.instapay_fee) else merchant ?: sender ?: resources.getString(R.string.spending)
         TransactionType.INCOME -> merchant ?: resources.getString(R.string.money_in)
         TransactionType.CORRECTION -> resources.getString(R.string.balance_correction)
     }

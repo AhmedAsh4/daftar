@@ -392,6 +392,7 @@ class BooksTest {
         message(purchase, "CA-Egypt")
         // What the first version left behind: no such table, and its own version and fingerprint.
         database.openHelper.writableDatabase.run {
+            dropFees()
             dropCreditLimit()
             dropBills()
             execSQL("DROP TABLE repayments")
@@ -479,11 +480,138 @@ class BooksTest {
         assertNull(database.ledger().account(bank)!!.creditLimitMinor)
     }
 
+    private fun sent(amount: String, minute: Long = 0, to: String = "TEST P***** N****") = message(
+        "Your card/account 2468 was debited by EGP$amount on 15/03 12:${"%02d".format(minute)} - IPN transfer to $to ref 0a1b2c${10 + minute}. For details", "CA-Egypt", minute,
+    )!!
+
+    private fun fee() = rows().singleOrNull { it.transaction.feeOfId != null }?.transaction
+
+    @Test
+    fun aFeeFollowsItsTransfer() = runBlocking {
+        val id = sent("50.50")
+        assertEquals(mapOf<Long?, Long>(PEOPLE_ID to 5000L, 16L to 50L), totals().byCategory)
+        val before = row(id).transaction
+        corrections.dismiss(listOf(id))
+        assertEquals(0L, spent())
+        corrections.putBack(listOf(before))
+        assertEquals(5050L, spent())
+        corrections.dismiss(listOf(id))
+        corrections.restore(id)
+        assertEquals(5050L, spent())
+
+        val other = corrections.save(Account(name = "Mine", type = AccountType.BANK, currency = "EGP"))
+        val later = start.plusSeconds(86_400).toEpochMilli()
+        corrections.edit(id, Edit(5000, accountId = other, merchant = "Ali", categoryId = 2, time = later))
+        assertEquals(other to later, fee()!!.accountId to fee()!!.time)
+        // Moved to the user's other account, the fee is still what it cost.
+        corrections.makeTransfer(id, corrections.save(Account(name = "Wallet", type = AccountType.WALLET, currency = "EGP")))
+        assertEquals(50L, spent())
+        assertEquals(other, fee()!!.accountId)
+        corrections.undo(listOf(id))
+        assertTrue(rows().isEmpty())
+    }
+
+    @Test
+    fun aFeeThatWasNoneGoesBackToTheTransfer() = runBlocking {
+        val id = sent("50.50")
+        corrections.dismiss(listOf(fee()!!.id))
+        assertEquals(5050L, rows().single().transaction.amountMinor)
+        // The same by typing the total, and by joining the two.
+        val again = sent("60.50", minute = 5)
+        corrections.edit(again, Edit(6050, accountId = row(again).transaction.accountId, time = row(again).transaction.time))
+        assertNull(fee())
+        val third = sent("70.50", minute = 10)
+        corrections.merge(fee()!!.id, third)
+        assertEquals(7050L, row(third).transaction.amountMinor)
+        assertEquals(listOf(7050L, 6050L, 5050L), rows().map { it.transaction.amountMinor })
+        assertEquals(5050L + 6050 + 7050, spent())
+        assertEquals(5050L, row(id).transaction.amountMinor)
+    }
+
+    @Test
+    fun aFeeStaysWithAPaymentThatIsJoinedOrTakenApart() = runBlocking {
+        val typed = corrections.add(Edit(5050, accountId = null, merchant = "Ali", time = start.minusSeconds(7200).toEpochMilli()))
+        val id = sent("50.50")
+        corrections.merge(typed, id)
+        assertEquals(5000L, row(typed).transaction.amountMinor)
+        assertEquals(typed, fee()!!.feeOfId)
+        assertEquals(5050L, spent())
+
+        // Two messages in one payment by mistake.
+        val second = sent("80.50", minute = 20)
+        corrections.merge(typed, second)
+        assertEquals(5050L, spent())
+        corrections.split(typed)
+        assertEquals(setOf(5000L to 50L, 8000L to 50L), rows().filter { it.transaction.feeOfId == null }.map { one ->
+            one.transaction.amountMinor to rows().single { it.transaction.feeOfId == one.transaction.id }.transaction.amountMinor
+        }.toSet())
+        assertEquals(5050L + 8050, spent())
+    }
+
+    @Test
+    fun aFeeIsNoPaymentToAskAbout() = runBlocking {
+        val id = sent("500.50")
+        val counted = database.books().toReview().first()
+        assertEquals(listOf(id), counted.map { it.transaction.id })
+        assertEquals(listOf(id), database.books().spentSince(0).first().map { it.transaction.id })
+        // A bill of the round amount is paid by it, and stays round.
+        val rent = corrections.save(Bill(name = "Rent", amountMinor = 50000, accountId = row(id).transaction.accountId, firstDay = day.toEpochDay()))
+        sent("500.50", minute = 30, to = "OTHER Q*****")
+        assertEquals(50000L, plans().single { it.bill.id == rent }.bill.amountMinor)
+        assertEquals(day.plusMonths(1), plans().single { it.bill.id == rent }.next)
+    }
+
+    @Test
+    fun recordsFromBeforeFeesAreKeptAsTheyWere() = runBlocking {
+        val id = sent("50.50")
+        corrections.dismiss(listOf(fee()!!.id))
+        message(purchase, "CA-Egypt", minute = 5)
+        val before = rows()
+        database.openHelper.writableDatabase.run {
+            dropFees()
+            execSQL("UPDATE room_master_table SET identity_hash = '0cc14f5c187f104ff2d3406397e68ca5'")
+            version = 5
+        }
+        database.close()
+        database = DaftarDatabase.open(context)
+        ledger = Ledger(database) { "paid" in it }
+        corrections = Corrections(database)
+        assertEquals("nothing old is split", before, rows())
+        assertEquals(1, row(id).messageCount)
+        sent("60.50", minute = 10)
+        assertEquals(50L, fee()!!.amountMinor)
+        // The database itself keeps the two together.
+        corrections.undo(listOf(fee()!!.feeOfId!!))
+        assertEquals(before, rows())
+    }
+
+    /** The table as version 5 had it. SQLite cannot drop a column that refers to another row. */
+    private fun SupportSQLiteDatabase.dropFees() {
+        val columns = "id, accountId, otherAccountId, amountMinor, currency, egpRateMicros, type, merchant, categoryId, time, state, isCardPurchase, duplicateOfId"
+        execSQL("PRAGMA foreign_keys = OFF")
+        execSQL(
+            "CREATE TABLE old (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `accountId` INTEGER, `otherAccountId` INTEGER, `amountMinor` INTEGER NOT NULL, " +
+                "`currency` TEXT NOT NULL, `egpRateMicros` INTEGER, `type` TEXT NOT NULL, `merchant` TEXT, `categoryId` INTEGER, `time` INTEGER NOT NULL, " +
+                "`state` TEXT NOT NULL, `isCardPurchase` INTEGER NOT NULL, `duplicateOfId` INTEGER, " +
+                "FOREIGN KEY(`accountId`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , " +
+                "FOREIGN KEY(`otherAccountId`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , " +
+                "FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , " +
+                "FOREIGN KEY(`duplicateOfId`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        )
+        execSQL("INSERT INTO old SELECT $columns FROM transactions")
+        execSQL("DROP TABLE transactions")
+        execSQL("ALTER TABLE old RENAME TO transactions")
+        for (index in listOf("accountId", "otherAccountId", "categoryId", "duplicateOfId", "amountMinor_currency", "time"))
+            execSQL("CREATE INDEX `index_transactions_$index` ON `transactions` (${index.split("_").joinToString { "`$it`" }})")
+        execSQL("PRAGMA foreign_keys = ON")
+    }
+
     @Test
     fun accountsFromBeforeCreditLimitsAreKept() = runBlocking {
         message("خصم 80.00 جم  من حساب ***2468 فى 15/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك", "CA-Egypt")
         message(purchase, "CA-Egypt", minute = 5)
         database.openHelper.writableDatabase.run {
+            dropFees()
             dropCreditLimit()
             execSQL("UPDATE room_master_table SET identity_hash = '502de36c9cfb53e797ebf9a78760f3e6'")
             version = 4
@@ -592,6 +720,7 @@ class BooksTest {
     fun dataFromBeforeRepaymentsIsKept() = runBlocking {
         message(purchase, "CA-Egypt")
         database.openHelper.writableDatabase.run {
+            dropFees()
             dropCreditLimit()
             dropBills()
             createInstallments()
@@ -613,6 +742,7 @@ class BooksTest {
         message(purchase, "CA-Egypt")
         val today = LocalDate.now()
         database.openHelper.writableDatabase.run {
+            dropFees()
             dropCreditLimit()
             dropBills()
             createInstallments()

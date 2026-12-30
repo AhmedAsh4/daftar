@@ -27,12 +27,18 @@ private fun starter(en: String, ar: String, icon: String, color: Long, parentId:
 /** Where money to and from a person goes as long as nobody has said what it was for. */
 val PEOPLE_ID: Long = STARTER_CATEGORIES.first { it.nameEn == "People" }.id
 
+private val BANK_FEES_ID: Long = STARTER_CATEGORIES.first { it.nameEn == "Bank fees" }.id
+
+/** What a fee is saved under, until the user calls it something else. */
+const val INSTAPAY_FEE = "InstaPay fee"
+
 /** A merchant without branch numbers, punctuation and case, so every visit counts as the same shop. */
 fun merchantKey(merchant: String): String =
     merchant.lowercase().replace(NOT_LETTERS, " ").trim().take(60)
 
 /** The starter category for a merchant, or null. Matches whole words, or the start of one for longer names. */
 fun starterCategoryId(merchant: String): Long? {
+    if (merchant == INSTAPAY_FEE) return BANK_FEES_ID
     // Banks shorten a top-up to "Mobile R*******", which is no person.
     if (HIDDEN_NAME in merchant && !merchant.startsWith("Mobile ", ignoreCase = true)) {
         return PEOPLE_ID

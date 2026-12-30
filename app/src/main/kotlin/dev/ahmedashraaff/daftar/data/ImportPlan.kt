@@ -36,7 +36,10 @@ fun ownRecord(transactions: List<Transaction>, withMessages: Set<Long>, imported
     val own = transactions.filter { it.id in withMessages || !imported(it.id) }
     fun List<Transaction>.start() = (filter { it.id in withMessages }.ifEmpty { this }).minOfOrNull { it.time }
     val byAccount = own.flatMap { one -> setOfNotNull(one.accountId, one.otherAccountId).map { it to one } }.groupBy({ it.first }, { it.second })
-    return OwnRecord(own.start(), byAccount.mapNotNull { (id, all) -> all.start()?.let { id to it } }.toMap(), transactions.map { it.mark })
+    // A file from before fees were split has the bank's total.
+    val byId = transactions.associateBy { it.id }
+    val totals = transactions.mapNotNull { fee -> byId[fee.feeOfId]?.let { it.mark.copy(amountMinor = it.amountMinor + fee.amountMinor) } }
+    return OwnRecord(own.start(), byAccount.mapNotNull { (id, all) -> all.start()?.let { id to it } }.toMap(), transactions.map { it.mark } + totals)
 }
 
 /** When the payments of [account] stop being taken: at the start of the day Daftar's own record starts. Null takes them all. */

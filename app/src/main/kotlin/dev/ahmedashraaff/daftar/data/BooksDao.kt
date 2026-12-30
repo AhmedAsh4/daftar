@@ -38,11 +38,11 @@ data class AccountRow(@Embedded val account: Account, val movedMinor: Long, val 
 @Dao
 interface BooksDao {
 
-    @Query("$ROWS WHERE t.state != 'DISMISSED' AND t.time >= :from AND t.time < :until ORDER BY t.time DESC, t.id DESC")
+    @Query("$ROWS WHERE t.state != 'DISMISSED' AND t.time >= :from AND t.time < :until $NEWEST_FIRST")
     fun rows(from: Long, until: Long): Flow<List<TransactionRow>>
 
     // ponytail: searched and filtered in memory, which is fine for years of one person's spending.
-    @Query("$ROWS ORDER BY t.time DESC, t.id DESC")
+    @Query("$ROWS $NEWEST_FIRST")
     fun allRows(): Flow<List<TransactionRow>>
 
     @Query("$ROWS WHERE t.state IN ('UNREVIEWED', 'NEEDS_CHECK') ORDER BY t.state = 'UNREVIEWED', t.time DESC")
@@ -80,7 +80,7 @@ interface BooksDao {
 
     /**
      * A balance the bank reported has everything up to its own payment in it. Whether a payment came later goes by the
-     * time its own bank gave, because the user may have typed it in, or moved it to another day. A payment in another
+     * time its own bank gave, because the user may have typed it in, or moved it to another day. A fee goes by its transfer. A payment in another
      * currency than the account's counts at its stored rate, and not at all while there is none.
      */
     fun accounts(): Flow<List<AccountRow>> = accounts(inThousandths = currenciesWith(3), whole = currenciesWith(0))
@@ -144,7 +144,7 @@ interface BooksDao {
     @Query(
         """
         SELECT t.*, EXISTS (SELECT 1 FROM messages m WHERE m.transactionId = t.id) AS isHeard FROM transactions t
-        WHERE t.type = 'EXPENSE' AND t.state != 'DISMISSED' AND t.duplicateOfId IS NULL AND t.time >= :from ORDER BY t.time DESC
+        WHERE t.type = 'EXPENSE' AND t.state != 'DISMISSED' AND t.duplicateOfId IS NULL AND t.feeOfId IS NULL AND t.time >= :from ORDER BY t.time DESC
         """,
     )
     fun spentSince(from: Long): Flow<List<Spent>>
@@ -193,10 +193,13 @@ private const val ROWS = """
     LEFT JOIN accounts o ON o.id = t.otherAccountId
     LEFT JOIN categories c ON c.id = t.categoryId"""
 
-/** When the bank of account a says that transaction t happened. */
+/** A fee comes right after its transfer. */
+private const val NEWEST_FIRST = "ORDER BY t.time DESC, COALESCE(t.feeOfId, t.id) DESC, t.feeOfId IS NOT NULL"
+
+/** When the bank of account a says that transaction t happened. A fee has the messages of its transfer. */
 const val TIME_AT_THE_ACCOUNT = """COALESCE(
-    (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id AND m.isMoneyOut = (t.accountId = a.id)),
-    (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = t.id),
+    (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = COALESCE(t.feeOfId, t.id) AND m.isMoneyOut = (t.accountId = a.id)),
+    (SELECT MIN(m.transactionTime) FROM messages m WHERE m.transactionId = COALESCE(t.feeOfId, t.id)),
     t.time)"""
 
 /** What transaction t is in the currency of account a: over pounds, at the rate of that day where one was stored. */
