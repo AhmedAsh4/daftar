@@ -14,6 +14,7 @@
 
 - **Reads bank messages:** the SMS your bank sends, as they arrive.
 - **Counts each payment once:** two messages about the same payment become one transaction. Money moved between your own accounts becomes a transfer, not spending.
+- **Splits InstaPay fees:** 50.50 sent over InstaPay becomes 50 to the person and a 0.50 fee under Bank fees. Where the total does not show the fee, the payment stays whole.
 - **Asks when it is not sure:** nothing it guessed counts until you say so, and it learns from your answers.
 - **Tracks cash:** an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
 - **Shared bills:** say which purchase someone paid you back for, and only your part counts.

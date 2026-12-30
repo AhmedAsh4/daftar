@@ -19,6 +19,7 @@
     <string name="transfer_short">Transfer</string>
     <string name="refund">Money back</string>
     <string name="refund_from">Money back from %1$s</string>
+    <string name="instapay_fee">InstaPay fee</string>
     <string name="spending">Spending</string>
     <string name="money_in">Money received</string>
     <string name="received">Received</string>

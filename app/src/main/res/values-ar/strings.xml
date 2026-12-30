@@ -19,6 +19,7 @@
     <string name="transfer_short">تحويل</string>
     <string name="refund">استرداد</string>
     <string name="refund_from">استرداد من %1$s</string>
+    <string name="instapay_fee">رسوم إنستاباي</string>
     <string name="spending">مصروف</string>
     <string name="money_in">أموال واردة</string>
     <string name="received">وارد</string>

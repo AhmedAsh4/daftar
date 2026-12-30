@@ -63,7 +63,7 @@ fun List<Repaid>.with(refunds: List<Transaction>, purchases: List<Transaction>):
  */
 fun List<Transaction>.repayable(time: Long, others: List<Share>, picked: Set<Long>): List<Transaction> {
     val (later, before) = filter {
-        it.type == TransactionType.EXPENSE && it.isCounted && it.egpMinor() != null && (it.id in picked || (it.costMinor(others) ?: 0) > 0)
+        it.type == TransactionType.EXPENSE && it.feeOfId == null && it.isCounted && it.egpMinor() != null && (it.id in picked || (it.costMinor(others) ?: 0) > 0)
     }.partition { it.time > time }
     return before.sortedWith(compareByDescending<Transaction> { it.time }.thenByDescending { it.id }) + later.sortedWith(compareBy({ it.time }, { it.id }))
 }

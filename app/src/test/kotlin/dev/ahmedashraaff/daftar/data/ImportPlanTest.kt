@@ -54,6 +54,15 @@ class ImportPlanTest {
     }
 
     @Test
+    fun `a file from before fees were split has the total of a payment that is there already`() {
+        val sent = own(1, "2026-03-10T15:00:00", amount = 5000)
+        val record = ownRecord(listOf(sent, sent.copy(id = 2, amountMinor = 50, feeOfId = 1)), setOf(1)) { false }
+        fun added(vararg amounts: Long) = PaymentFile(FileSource.DAFTAR, amounts.map { payment("2026-03-10T15:00:00", it) }).added(choices("Cash" to Target.New), record).map { it.amountMinor }
+        assertEquals(listOf(6000L), added(5050, 6000))
+        assertEquals(emptyList<Long>(), added(5000, 50))
+    }
+
+    @Test
     fun `with several accounts each stops where its own record starts`() {
         val file = wallet(
             payment("2026-03-11T10:00:00", account = "A"), payment("2026-03-11T11:00:00", account = "B"),

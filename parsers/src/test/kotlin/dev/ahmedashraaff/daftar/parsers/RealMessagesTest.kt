@@ -50,6 +50,9 @@ class RealMessagesTest {
             delays.sort()
             println("$sender: $correct of ${real.size} transactions, $falseAlarms false alarms in ${all.size - real.size} other messages; " +
                 "minutes from written time to arrival: min ${delays.firstOrNull()} median ${delays.getOrNull(delays.size / 2)} max ${delays.lastOrNull()}")
+            val sent = all.filter { hasInstaPayFees(it.arrivedAt) && isInstaPayTransfer(it.body) }
+                .mapNotNull { readBankMessage(it.body, it.sender, it.arrivedAt) }.filter { it.kind == Kind.EXPENSE }
+            if (sent.isNotEmpty()) println("$sender: the fee shows in ${sent.count { it.instaPayFeeMinor != null }} of ${sent.size} InstaPay transfers")
             assertSoon { assertEquals(0, falseAlarms, "$sender false alarms") }
             assertSoon { assertTrue(correct >= real.size * 0.98, "$sender read $correct of ${real.size}") }
         }

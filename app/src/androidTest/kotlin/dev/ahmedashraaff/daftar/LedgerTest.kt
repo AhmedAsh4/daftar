@@ -192,6 +192,91 @@ class LedgerTest {
         assertEquals("what the bank says wins", 66000L, account().balanceMinor)
     }
 
+    /** Kind, amount and name of everything recorded, a transfer before its fee. */
+    private fun recorded() = rows().map { Triple(it.transaction.type, it.transaction.amountMinor, it.transaction.merchant) }
+
+    @Test
+    fun aTransferAndItsFeeAreTwoRecordsAndTheBalanceFallsByTheTotal() {
+        sms(reports920)
+        val id = sms(ipn("debited by EGP50.50", "12:05", "0a1b2c3d"), minute = 5)!!
+        val fee = Triple(TransactionType.EXPENSE, 50L, "InstaPay fee")
+        assertEquals(listOf(Triple(TransactionType.EXPENSE, 5000L, "TEST"), fee), recorded().take(2))
+        val row = rows()[1]
+        assertEquals(id, row.transaction.feeOfId)
+        assertEquals("Bank fees", row.category?.nameEn)
+        assertEquals("2468", row.accountLast4)
+        assertEquals("nothing to ask about a fee", TransactionState.CONFIRMED, row.transaction.state)
+        assertEquals(86950L, account().balanceMinor)
+        // The inbox copy, and a whole amount, which shows no fee.
+        sms(ipn("debited by EGP50.50", "12:05", "0a1b2c3d"), minute = 5, inboxId = 9)
+        assertEquals(3, rows().size)
+        sms(ipn("debited by EGP500.00", "12:20", "2a1b2c3d"), minute = 20)
+        assertEquals(4, rows().size)
+        assertEquals(36950L, account().balanceMinor)
+    }
+
+    @Test
+    fun aFeeFromBeforeTheReportedBalanceIsInItAlready() = runBlocking {
+        sms(reports920, minute = 10)
+        val id = sms(ipn("debited by EGP50.50", "12:05", "0a1b2c3d"), minute = 30)!!
+        assertEquals(92000L, account().balanceMinor)
+        // Nor does it count when the user moves the transfer to a later day, as for the transfer itself.
+        Corrections(database).edit(id, Edit(5000, accountId = account().account.id, merchant = "TEST", time = start.plusSeconds(86_400).toEpochMilli()))
+        assertEquals(92000L, account().balanceMinor)
+    }
+
+    private val nbeSent = "تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.50 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00"
+
+    @Test
+    fun ownAccountsPairOnceTheFeeIsApartInEitherOrder() {
+        for (isSentFirst in listOf(true, false)) {
+            val steps = listOf({ sms(nbeSent, "BanK-AlAhly") }, { sms(ipn("credited by EGP500.00", "12:01", "0a1b2c3d"), minute = 1) })
+            (if (isSentFirst) steps else steps.reversed()).forEach { it() }
+            assertEquals(
+                "sent first: $isSentFirst",
+                listOf(Triple(TransactionType.TRANSFER, 50000L, null), Triple(TransactionType.EXPENSE, 50L, "InstaPay fee")), recorded(),
+            )
+            val (transfer, fee) = rows()
+            assertEquals("8765" to "2468", transfer.accountLast4 to transfer.otherLast4)
+            assertEquals("8765", fee.accountLast4)
+            assertEquals(2, transfer.messageCount)
+            database.clearAllTables()
+        }
+    }
+
+    @Test
+    fun nothingWasAFeeWhenAllOfItArrives() {
+        for (isSentFirst in listOf(true, false)) {
+            val steps = listOf({ sms(nbeSent, "BanK-AlAhly") }, { sms(ipn("credited by EGP500.50", "12:01", "0a1b2c3d"), minute = 1) })
+            (if (isSentFirst) steps else steps.reversed()).forEach { it() }
+            assertEquals("sent first: $isSentFirst", listOf(Triple(TransactionType.TRANSFER, 50050L, null)), recorded())
+            database.clearAllTables()
+        }
+    }
+
+    @Test
+    fun aTransferTypedInBeforeItsMessageIsCountedOnce() = runBlocking {
+        sms(reports920)
+        val corrections = Corrections(database)
+        // The total, and then only what was sent.
+        for ((minute, typed) in listOf(20L to 5050L, 40L to 5000L)) {
+            val time = start.plusSeconds(minute * 60).toEpochMilli()
+            val id = corrections.add(Edit(typed, accountId = account().account.id, merchant = "Ali", time = time))
+            sms(ipn("debited by EGP50.50", "12:$minute", "0a1b2c$minute"), minute = minute)
+            assertEquals(listOf(Triple(TransactionType.EXPENSE, 5000L, "Ali"), Triple(TransactionType.EXPENSE, 50L, "InstaPay fee")), recorded().take(2))
+            assertEquals(1, rows().single { it.transaction.id == id }.messageCount)
+        }
+        assertEquals(92000L - 2 * 5050, account().balanceMinor)
+    }
+
+    @Test
+    fun aPurchaseIsNeverTakenForAFee() {
+        sms(ipn("debited by EGP50.50", "12:00", "0a1b2c3d"))
+        sms("خصم 0.50 جم  من حساب ***2468 فى 15/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك", sender = "CAEgypt", minute = 1)
+        sms("تم خصم مبلغ 0.50 جم لحظيا باستخدام (شبكة المدفوعات اللحظية) من حسابكم رقم 8765 عند TEST يوم 03-15 الساعة12:02 رقم مرجعي 1000000002", "BanK-AlAhly", minute = 2)
+        assertEquals(0, rows().single { it.transaction.feeOfId != null }.messageCount)
+    }
+
     @Test
     fun aTransferFromBeforeTheReportedBalanceIsInItAlreadyHoweverLateItsMessageComes() {
         sms(reports920, minute = 10)

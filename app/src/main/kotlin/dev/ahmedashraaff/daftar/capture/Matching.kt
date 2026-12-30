@@ -18,6 +18,8 @@ data class Payment(
     val moneyIn: Side?,
     /** False for card purchases, refunds and cash withdrawals, which are never half of a transfer. */
     val canBeTransfer: Boolean,
+    /** InstaPay's part, which came on top of [amountMinor]. */
+    val feeMinor: Long = 0,
 )
 
 data class Recorded(val id: Long, val payment: Payment)
@@ -35,7 +37,7 @@ sealed interface Match {
 /** Applies the rules of design sections 5.5 and 5.6. The first rule that fits wins. */
 fun match(new: Payment, recorded: List<Recorded>): Match {
     val candidates = recorded
-        .filter { it.payment.amountMinor == new.amountMinor && it.payment.currency == new.currency }
+        .filter { isSameAmount(it.payment, new) && it.payment.currency == new.currency }
         .sortedBy { gap(it.payment, new) }
 
     val sameDirection = candidates.mapNotNull { r -> accountsOnSharedSide(new, r.payment)?.let { r to it } }
@@ -51,6 +53,9 @@ fun match(new: Payment, recorded: List<Recorded>): Match {
 
     return candidates.firstOrNull { isOtherHalf(new, it.payment) }?.let { Match.OtherHalf(it.id) } ?: Match.None
 }
+
+/** Not every report of a payment shows its fee, so the totals may be all that agrees. */
+private fun isSameAmount(a: Payment, b: Payment) = a.amountMinor == b.amountMinor || a.amountMinor + a.feeMinor == b.amountMinor + b.feeMinor
 
 /** The account each payment gives for a side both reported, or null when they report no common side. */
 private fun accountsOnSharedSide(a: Payment, b: Payment): Pair<Long?, Long?>? {

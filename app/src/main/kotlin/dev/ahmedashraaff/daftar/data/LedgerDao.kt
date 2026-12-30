@@ -111,8 +111,33 @@ interface LedgerDao {
     )
     suspend fun isUsed(accountId: Long): Boolean
 
-    @Query("SELECT * FROM transactions WHERE amountMinor = :amountMinor AND currency = :currency AND state != 'DISMISSED' AND duplicateOfId IS NULL")
-    suspend fun transactionsOf(amountMinor: Long, currency: String): List<Transaction>
+    /** Payments of [amountMinor], or of [totalMinor] with their fee. Fees are no payments of their own. */
+    @Query(
+        """
+        SELECT * FROM transactions WHERE currency = :currency AND state != 'DISMISSED' AND duplicateOfId IS NULL AND feeOfId IS NULL
+            AND (amountMinor IN (:amountMinor, :totalMinor) OR id IN (
+                SELECT f.feeOfId FROM transactions f JOIN transactions t ON t.id = f.feeOfId WHERE t.amountMinor + f.amountMinor = :totalMinor))
+        """,
+    )
+    suspend fun transactionsOf(amountMinor: Long, totalMinor: Long, currency: String): List<Transaction>
+
+    @Query("SELECT * FROM transactions WHERE feeOfId = :transactionId")
+    suspend fun feeOf(transactionId: Long): Transaction?
+
+    /** Brings every fee back in step with its transfer, after anything that may have changed one. */
+    @Query(
+        """
+        UPDATE transactions SET
+            accountId = (SELECT t.accountId FROM transactions t WHERE t.id = transactions.feeOfId),
+            time = (SELECT t.time FROM transactions t WHERE t.id = transactions.feeOfId),
+            state = (SELECT CASE WHEN t.state IN ('UNREVIEWED', 'CONFIRMED') THEN 'CONFIRMED' ELSE 'DISMISSED' END
+                FROM transactions t WHERE t.id = transactions.feeOfId)
+        WHERE feeOfId IS NOT NULL AND EXISTS (
+            SELECT 1 FROM transactions t WHERE t.id = transactions.feeOfId AND (t.accountId IS NOT transactions.accountId
+                OR t.time != transactions.time OR (t.state IN ('UNREVIEWED', 'CONFIRMED')) != (transactions.state = 'CONFIRMED')))
+        """,
+    )
+    suspend fun feesFollow()
 
     @Query(MONEY_IN)
     suspend fun moneyIn(): List<Transaction>

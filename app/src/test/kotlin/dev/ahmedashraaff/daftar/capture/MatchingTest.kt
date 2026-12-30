@@ -63,6 +63,16 @@ class MatchingTest {
     }
 
     @Test
+    fun `a report with the fee apart is the same payment as one with only the total`() {
+        val total = payment(out = Side(accountA), amount = 50_050)
+        val apart = payment(source = "APP", out = Side(accountA), amount = 50_000).copy(feeMinor = 50)
+        assertEquals(Match.Same(1), match(apart, total))
+        assertEquals(Match.Same(1), match(total, apart))
+        assertEquals(Match.OtherHalf(1), match(payment(source = "OTHER", into = Side(accountB), amount = 50_000), apart))
+        assertEquals(Match.None, match(payment(source = "OTHER", into = Side(accountB), amount = 50_000), total))
+    }
+
+    @Test
     fun `equal payments stay separate`() {
         val old = payment(out = Side(accountA))
         assertEquals(Match.None, match(payment(minute = 1, out = Side(accountA)), old), "two taxi fares")

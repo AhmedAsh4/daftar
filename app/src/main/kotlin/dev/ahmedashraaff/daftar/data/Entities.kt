@@ -53,9 +53,10 @@ enum class TransactionState { UNREVIEWED, CONFIRMED, NEEDS_CHECK, DISMISSED }
         ForeignKey(Account::class, ["id"], ["otherAccountId"]),
         ForeignKey(Category::class, ["id"], ["categoryId"], onDelete = ForeignKey.SET_NULL),
         ForeignKey(Transaction::class, ["id"], ["duplicateOfId"], onDelete = ForeignKey.SET_NULL),
+        ForeignKey(Transaction::class, ["id"], ["feeOfId"], onDelete = ForeignKey.CASCADE),
     ],
     indices = [
-        Index("accountId"), Index("otherAccountId"), Index("categoryId"), Index("duplicateOfId"),
+        Index("accountId"), Index("otherAccountId"), Index("categoryId"), Index("duplicateOfId"), Index("feeOfId"),
         Index("amountMinor", "currency"), Index("time"),
     ],
 )
@@ -78,6 +79,8 @@ data class Transaction(
     val isCardPurchase: Boolean = false,
     /** Set with NEEDS_CHECK when this may be the same payment as another one. Not counted until settled. */
     val duplicateOfId: Long? = null,
+    /** The transfer that this is InstaPay's fee for. It is paid from the same account at the same time, and counts when that one does. */
+    val feeOfId: Long? = null,
 )
 
 /** Money back [refundId] repays purchase [purchaseId]. How much of it goes to each purchase follows from [sharesOf]. */

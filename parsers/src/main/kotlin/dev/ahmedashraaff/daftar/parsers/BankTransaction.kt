@@ -38,6 +38,8 @@ data class BankTransaction(
     val balanceMinor: Long?,
     /** What a credit card may still spend, in [accountCurrency]. */
     val availableCreditMinor: Long?,
+    /** The part of [amountMinor] that InstaPay kept, where the amount shows it. */
+    val instaPayFeeMinor: Long?,
 )
 
 /** Whether any bank parser claims this sender. */
@@ -56,10 +58,14 @@ fun readBankMessage(body: String, sender: String, arrivedAt: Instant): BankTrans
         parsed.reportedAvailableCredit != null ||
         (parsed.isFromCard && CREDIT_CARD.containsMatchIn(body))
     val kind = kindOf(parsed, body, isCreditCard) ?: return null
+    val amountMinor = minorUnits(parsed.amount, parsed.currency) ?: return null
+    val occurredAt = transactionTime(body, arrivedAt)
+    val mayHaveFee = kind == Kind.EXPENSE && !parsed.isFromCard && parsed.currency == "EGP" &&
+        hasInstaPayFees(occurredAt) && isInstaPayTransfer(body)
     return BankTransaction(
         bank = parsed.bankName,
         kind = kind,
-        amountMinor = minorUnits(parsed.amount, parsed.currency) ?: return null,
+        amountMinor = amountMinor,
         currency = parsed.currency,
         accountCurrency = parsed.accountCurrency ?: parsed.currency,
         accountLast4 = parsed.accountLast4,
@@ -69,10 +75,11 @@ fun readBankMessage(body: String, sender: String, arrivedAt: Instant): BankTrans
         isCardPurchase = kind == Kind.EXPENSE && parsed.isFromCard,
         merchant = parsed.merchant?.takeIf(String::isNotBlank),
         reference = parsed.reference?.takeIf(String::isNotBlank),
-        occurredAt = transactionTime(body, arrivedAt),
+        occurredAt = occurredAt,
         balanceMinor = parsed.balance?.let { minorUnits(it, parsed.accountCurrency ?: parsed.currency) },
         // PennyWise's creditLimit is what is left of the limit.
         availableCreditMinor = parsed.creditLimit?.takeIf { isCreditCard }?.let { minorUnits(it, parsed.accountCurrency ?: parsed.currency) },
+        instaPayFeeMinor = if (mayHaveFee) instaPayFee(amountMinor) else null,
     )
 }
 
