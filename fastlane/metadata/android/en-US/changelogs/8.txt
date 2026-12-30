@@ -1,1 +1,1 @@
-An account's balance no longer misses money you were paid back in the same minute as a purchase. A balance that is wrong now is put right after the update.
+Balances no longer miss money you were paid back in the same minute as a purchase, and wrong ones are put right after the update. InstaPay's fee is now a record of its own under Bank fees, and transfers between your own accounts pair up even with a fee. Older versions can't open your data after this update, so make a backup in Settings first.
