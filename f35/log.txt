@@ -8,17 +8,21 @@ It's possible the app won't work properly without this restricted permission. Le
   OK  the help: ('Android blocked SMS access', 'Tap the three dots at the top', 'Tap Allow restricted settings', 'Open App info')
   [3-sheet-closed] Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow | Not now
   OK  the help comes back: ('Android blocked SMS access',)
-  [empty-handed] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
-  BAD still there after coming back empty-handed: wanted ('Android blocked SMS access',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
-  BAD sms_help stopped: no 'Open App info', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permissions, delete temporary files, stop notifications, and archive the app | version 0.6.0 | Navigate up | App info | Open | More options
-  (126 s)
+  [empty-handed] Close sheet | Android blocked SMS access | 1 | Tap the three dots at the top | 2 | Tap Allow restricted settings | Open App info
+  OK  still there after coming back empty-handed: ('Android blocked SMS access',)
+  [4-menu] Allow restricted settings
+  [5-asked-again] Allow Daftar to send and view SMS messages? | ALLOW | DON’T ALLOW
+  OK  Android asks now: ('SMS messages',)
+  [6-after] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  SMS can be read: ('Add transaction',)
+android.permission.READ_SMS
+        android.permission.READ_SMS: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+  (117 s)
 
 === sms_help_settings: The same from Settings, in Arabic and dark
   [ar-settings] الحسابات | التصنيفات | المدفوعات المتكررة والأقساط | أسعار العملات | قراءة رسائل البنك | السماح بالإشعارات | السماح لدفتر بالعمل في الخلفية | الرسائل المتجاهلة | نماذج تعمل دون إنترنت | بطاقات الرئيسية | سؤال المساء عن النقدي | 21:00 | نسخة احتياطية | استيراد | رجوع | الإعدادات
-  [ar-sheet] إغلاق الورقة | أندرويد منع قراءة الرسائل | 1 | اضغط على النقاط الثلاث بالأعلى | 2 | اضغط على السماح بالإعدادات المقيدة | فتح معلومات التطبيق
+  [ar-sheet] إغلاق الورقة | أندرويد منع قراءة الرسائل | 1 | اضغط على النقاط الثلاث بالأعلى | 2 | اضغط على السماح بالإعدادات المحظورة | فتح معلومات التطبيق
   OK  the help: ('أندرويد منع قراءة الرسائل',)
-  (44 s)
+  (43 s)
 
-2 BAD
- - still there after coming back empty-handed: wanted ('Android blocked SMS access',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navi
- - sms_help stopped: no 'Open App info', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permiss
+0 BAD
