@@ -1,14 +1,15 @@
 
 === money_from_people: Money in: paying me back, or income, from the notification and in Review
-   phone got: No result found.
-   phone got: No result found.
-  notes: []
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:27 | Wed, Dec 30 | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
-  [review-paid-back] Nothing to review | Review | Home | Transactions | Review | Budgets
-   phone got: No result found.
-  [review-income] Nothing to review | Review | Home | Transactions | Review | Budgets
-  BAD money_from_people stopped: no 'Income', on: Nothing to review | Review | Home | Transactions | Review | Budgets
-  (128 s)
+  notes: [('transactions', 'EGP 600.00, TEST GRILL', 'Eating out', ('Correct', 'Change', 'Not spending')), ('transactions', 'EGP 300.00, SARA TEST', 'National Bank of Egypt 8765', ('Paying me back', 'Income', 'Change'))]
+  [review-paid-back] What was paid back? | SARA TEST | Today | +300 | Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  [what-was-paid-back] Close sheet | What did SARA TEST pay back? | +300 | Search | TEST GRILL | Today | 600 | No purchase | Save
+  [matched] Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  BAD undo offered: wanted ('Undo',), on: Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  [review-income] Paying you back, or income? | TEST COMPANY | +5,000 | Paying me back | Income | Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  [answered-income] Already counted | TEST GRILL | Today | 600 | All correct | Review | Income | Undo | Home | Transactions | Review | Budgets
+  BAD money_from_people stopped: no 'Undo', on: Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  (168 s)
 
-1 BAD
- - money_from_people stopped: no 'Income', on: Nothing to review | Review | Home | Transactions | Review | Budgets
+2 BAD
+ - undo offered: wanted ('Undo',), on: Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+ - money_from_people stopped: no 'Undo', on: Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
