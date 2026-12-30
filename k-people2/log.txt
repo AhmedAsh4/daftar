@@ -1,0 +1,14 @@
+
+=== money_from_people: Money in: paying me back, or income, from the notification and in Review
+  notes: [('transactions', 'EGP 300.00, SARA TEST', 'National Bank of Egypt 8765', ('Paying me back', 'Income', 'Change')), ('transactions', 'EGP 600.00, TEST GRILL', 'Eating out', ('Correct', 'Change', 'Not spending'))]
+  [review-paid-back] What was paid back? | SARA TEST | Today | +300 | Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  [what-was-paid-back] Close sheet | What did SARA TEST pay back? | +300 | Search | TEST GRILL | Today | 600 | No purchase | Save
+  OK  undo offered: matching money back
+  [matched] Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  [review-income] Paying you back, or income? | TEST COMPANY | +5,000 | Paying me back | Income | Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  OK  undo offered: income
+  [undone-income] Paying you back, or income? | TEST COMPANY | +5,000 | Paying me back | Income | Already counted | TEST GRILL | Today | 600 | All correct | Review | Home | Transactions | Review | Budgets
+  notes, same person again: [('transactions', 'EGP 120.00, Money back from SARA TEST', 'National Bank of Egypt 8765', ('Correct', 'Change'))]
+  (125 s)
+
+0 BAD
