@@ -1,12 +1,11 @@
 
 === losing_access: SMS access switched off later
-   phone got: No result found.
-  [lost-sms] Daftar can no longer read bank messages | Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [lost-sms] Daftar can no longer read bank messages | Accounts | Crédit Agricole Egypt 2468 | 1,000 | Cash | 0 | Spent | December | 20 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
   notes: []
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:27 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
+   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:35 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
   [from-lost-note] 
   BAD losing_access stopped: no 'Daftar can no longer read bank messages', on: 
-  (121 s)
+  (122 s)
 
 1 BAD
  - losing_access stopped: no 'Daftar can no longer read bank messages', on: 
