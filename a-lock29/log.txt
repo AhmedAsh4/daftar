@@ -1,0 +1,28 @@
+
+=== lock: App lock: no phone lock, on, cancel, wait, notifications, lock taken off the phone
+  [lock-without-pin] Read bank messages | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Same as phone | App lock | Set a screen lock on the phone first | Version 0.6.0 · Free software, AGPL-3.0 | Back | Settings
+   Pin set to '1234'
+  [lock-prompt] Daftar | Enter your device PIN to continue
+    mResumedActivity: ActivityRecord{1a624aa u0 com.android.settings/.password.ConfirmLockPassword t9} 
+  [lock-on] Read bank messages | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Same as phone | App lock | Show amounts on widget | Back | Settings
+  [locked-start] Daftar | Enter your device PIN to continue
+  [lock-cancelled] Daftar | Enter your device PIN to continue
+  OK  nothing shows while locked
+  BAD unlocked: wanted ('Budgets',), on: Daftar | Enter your device PIN to continue
+  BAD back at once stays open: wanted ('Budgets',), on: Daftar | Unlock
+  [after-a-minute] Daftar | Unlock
+  OK  locks after a minute away
+  BAD open again: wanted ('Budgets',), on: Daftar | Enter your device PIN to continue
+  [notification-target-after-unlock] Daftar | Unlock
+   wrong pin:
+  [wrong-pin] Daftar | Enter your device PIN to continue
+  OK  a wrong PIN opens nothing
+   Lock credential cleared
+  [phone-lock-removed] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [lock-after-pin-removed] Read bank messages | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Same as phone | App lock | Set a screen lock on the phone first | Version 0.6.0 · Free software, AGPL-3.0 | Back | Settings
+  (244 s)
+
+3 BAD
+ - unlocked: wanted ('Budgets',), on: Daftar | Enter your device PIN to continue
+ - back at once stays open: wanted ('Budgets',), on: Daftar | Unlock
+ - open again: wanted ('Budgets',), on: Daftar | Enter your device PIN to continue
