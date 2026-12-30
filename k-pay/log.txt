@@ -1,33 +1,17 @@
 
 === one_payment: A bank message, its notification and each button on it
-   phone got: No result found.
-  notes: []
-  BAD told about the payment
-  [home-first-sms] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:27 | Wed, Dec 30 | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | 100%
+  notes: [('transactions', 'EGP 245.50, TEST MARKET', 'Groceries', ('Correct', 'Change', 'Not spending'))]
+  OK  told about the payment
+  [home-first-sms] Accounts | Crédit Agricole Egypt 2468 | 9,754.50 | Cash | 0 | Spent | December | 245.50 | Groceries | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
   OK  gone after Correct
   OK  nothing left: ('Nothing to review',)
-   phone got: No result found.
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 1 minute ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 1 minute ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:27 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-  [from-change] 
-  BAD Change opens the form
-   phone got: No result found.
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 2 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 2 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:28 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-  notes: []
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 2 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 3 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:28 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-  [after-withdrawal] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
-  BAD now a withdrawal: wanted ('Cash withdrawal',), on: No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
-   phone got: No result found.
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 3 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 3 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:29 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:30 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-   phone got: No result found.
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 4 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 4 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:30 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 5 minutes ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 5 minutes ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 11:30 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-  [after-three-answers] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
-  [home-balance] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
-  (307 s)
+  [from-change] Spending | Received | Transfer | Amount 80 EGP | 80 | Crédit Agricole Egypt 2468 | Eating out | Where | TEST CAFE | Where | Date | Today | Repeats | Never | Message | CA-Egypt | Close | More | Save
+  OK  Change opens the form
+  notes: [('transactions', 'EGP 70.00, TEST SHOP', 'What was it?', ('My own transfer', 'Cash withdrawal', 'Did not happen'))]
+  [after-withdrawal] Today | Cash withdrawal | Crédit Agricole Egypt 2468 | 70 | TEST CAFE | Eating out | 80 | TEST MARKET | Groceries | 245.50 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  now a withdrawal: ('Cash withdrawal',)
+  [after-three-answers] Today | Transfer between my accounts | Crédit Agricole Egypt 2468 | 60 | Cash withdrawal | Crédit Agricole Egypt 2468 | 70 | TEST CAFE | Eating out | 80 | TEST MARKET | Groceries | 245.50 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [home-balance] Accounts | Crédit Agricole Egypt 2468 | 9,494.50 | Cash | 70 | Spent | December | 325.50 | Groceries | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  (174 s)
 
-3 BAD
- - told about the payment
- - Change opens the form
- - now a withdrawal: wanted ('Cash withdrawal',), on: No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+0 BAD
