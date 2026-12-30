@@ -15,4 +15,10 @@ class ModelKindTest {
         // A zipped .tzf.gz is unzipped before this check, so its own start is not a model.
         assertFalse(ModelKind.VOICE.takes(byteArrayOf(0x1f, 0x8b.toByte(), 8, 0)))
     }
+
+    @Test
+    fun `questions take a model for llama cpp`() {
+        assertTrue(ModelKind.ASK.takes("GGUF".encodeToByteArray()))
+        assertFalse(ModelKind.ASK.takes("TZF7".encodeToByteArray()))
+    }
 }

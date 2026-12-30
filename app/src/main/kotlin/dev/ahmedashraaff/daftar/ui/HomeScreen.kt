@@ -137,7 +137,15 @@ fun HomeScreen(
             if (isArranging) TextButton({ onArranging(false) }) { Text(stringResource(R.string.done), style = MaterialTheme.typography.titleMedium) }
             else IconButton({ open(Screen.SETTINGS) }) { Icon(Icons.Filled.Settings, stringResource(R.string.settings)) }
         },
-        floatingButton = { if (!isArranging) AddButton { open(Screen.edit(0)) } },
+        floatingButton = {
+            if (!isArranging) {
+                // The page keeps this 16dp from the end of the screen, so the start needs both margins.
+                Row(Modifier.fillMaxWidth().padding(start = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AskBar({ open(Screen.ASK) }, Modifier.weight(1f))
+                    AddButton { open(Screen.edit(0)) }
+                }
+            }
+        },
     ) { padding ->
         if (rows == null || before == null || links == null || accounts == null || plans == null || categories == null || rates == null) {
             return@Page

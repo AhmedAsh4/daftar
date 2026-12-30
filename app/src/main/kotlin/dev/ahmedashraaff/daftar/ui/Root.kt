@@ -80,6 +80,7 @@ object Screen {
     const val MODELS = "models"
     const val BILLS = "bills"
     const val SEARCH = "search"
+    const val ASK = "ask"
     const val SPENDING = "spending"
 
     fun account(id: Long) = "account/$id"
@@ -179,6 +180,7 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
         NavHost(nav, Screen.HOME, bottom) {
             composable(Screen.HOME) { HomeScreen(isArranging, { isArranging = it }, { filter = it }, open, nav::openTab) }
             composable(Screen.TRANSACTIONS) { TransactionsScreen(filter, { filter = it }, open) }
+            composable(Screen.ASK) { AskScreen(open, nav::openTab, back) }
             composable(Screen.SEARCH) { SearchScreen(open, back) }
             composable(Screen.REVIEW) { ReviewScreen(open) }
             composable(Screen.BUDGETS) { BudgetsScreen(month, onMonth) }

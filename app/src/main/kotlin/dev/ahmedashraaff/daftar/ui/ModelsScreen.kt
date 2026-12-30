@@ -58,7 +58,7 @@ fun ModelsScreen(onBack: () -> Unit) = Page(stringResource(R.string.models), onB
                 Models()
                 Heading(stringResource(R.string.own_models), side = 4.dp)
                 Block {
-                    FileLine(ModelKind.VOICE)
+                    ModelKind.entries.forEach { FileLine(it) }
                 }
             }
             false -> Text(stringResource(R.string.models_not_possible), Modifier.padding(4.dp), color = soft)
@@ -67,7 +67,10 @@ fun ModelsScreen(onBack: () -> Unit) = Page(stringResource(R.string.models), onB
     }
 }
 
-private val ModelKind.title get() = when (this) { ModelKind.VOICE -> R.string.voice_model }
+private val ModelKind.title get() = when (this) {
+    ModelKind.VOICE -> R.string.voice_model
+    ModelKind.ASK -> R.string.ask_daftar
+}
 
 /** One line for each model: get it with a tap, watch it come, or take it off again. */
 @Composable
@@ -147,7 +150,10 @@ fun rememberDownloads(): Downloads {
 fun problemOf(kind: ModelKind): Int? {
     val states by LocalApp.current.models.state.collectAsState()
     return when (states.getValue(kind).problem) {
-        ImportProblem.WRONG_FILE -> when (kind) { ModelKind.VOICE -> R.string.wrong_voice_model }
+        ImportProblem.WRONG_FILE -> when (kind) {
+            ModelKind.VOICE -> R.string.wrong_voice_model
+            ModelKind.ASK -> R.string.wrong_ask_model
+        }
         ImportProblem.TOO_BIG -> R.string.model_too_big
         ImportProblem.NO_SPACE -> R.string.no_space
         ImportProblem.FAILED -> R.string.import_failed

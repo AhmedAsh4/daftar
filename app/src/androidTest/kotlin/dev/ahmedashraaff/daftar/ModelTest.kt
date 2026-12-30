@@ -32,14 +32,18 @@ class ModelTest {
             listOf("How much did I spend at TEST MARKET?", "صرفت كام في متجر تجريبي 🛒 الشهر ده؟").forEach { question ->
                 // One token per byte needs more of them than a real model does.
                 val answer = tiny.answer(question, rules, most = 400)
-                val lines = answer!!.lines()
-                assertTrue(answer, lines[0].removePrefix("kind: ") in listOf("spent", "كام"))
-                assertTrue(answer, lines[1].startsWith("name: "))
+                val lines = answer!!.text.lines()
+                assertTrue(answer.text, lines[0].removePrefix("kind: ") in listOf("spent", "كام"))
+                assertTrue(answer.text, lines[1].startsWith("name: "))
+                // The rules leave it no choice in "kind: ", but it is still asked how likely it would have been to say so.
+                assertTrue("${answer.sureness}", answer.sureness > 0 && answer.sureness < 0.5)
                 // Cut off in the name, which is then left out rather than shortened.
                 val cut = tiny.answer(question, rules, most = lines[0].encodeToByteArray().size + 12)!!
-                assertEquals(lines[0] + "\n", cut)
+                assertEquals(lines[0] + "\n", cut.text)
             }
         }
+        // A question can still be on its way when the page it was asked on closes.
+        LanguageModel.open(model)!!.let { it.close(); it.close(); assertNull(it.answer("?", rules)) }
     }
 
     @Test

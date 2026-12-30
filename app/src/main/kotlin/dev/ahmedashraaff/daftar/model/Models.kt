@@ -20,6 +20,9 @@ import java.util.zip.GZIPInputStream
 enum class ModelKind(val fileName: String, vararg val magics: String) {
     /** A speech model for TinyASR (.tzf) or whisper.cpp (.bin). */
     VOICE("voice.bin", TINYASR_MAGIC, "lmgg"),
+
+    /** Turns a question into a form (ask/Form.kt), for llama.cpp. */
+    ASK("ask.gguf", "GGUF"),
 }
 
 /** How a TinyASR model file starts, before its format's version. */

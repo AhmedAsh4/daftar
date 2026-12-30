@@ -99,6 +99,40 @@
     <string name="filter_all">All</string>
     <string name="nothing_found">Nothing found</string>
 
+    <!-- Ask Daftar -->
+    <string name="ask">Ask</string>
+    <string name="ask_daftar">Ask Daftar</string>
+    <string name="ask_ready_spent">How much did I spend this month?</string>
+    <string name="ask_ready_most">What did I spend the most on?</string>
+    <string name="ask_ready_compare">Am I spending more than last month?</string>
+    <string name="ask_ready_biggest">My biggest payments this month</string>
+    <string name="ask_ready_balances">How much do I have now?</string>
+    <string name="ask_compare">Compare</string>
+    <string name="ask_by_category">By category</string>
+    <string name="ask_biggest">Biggest</string>
+    <string name="ask_balances">Balances</string>
+    <string name="ask_against">vs %1$s</string>
+    <string name="ask_all_dates">All dates</string>
+    <string name="ask_this_week">This week</string>
+    <string name="ask_last_week">Last week</string>
+    <string name="ask_from_until">%1$s – %2$s</string>
+    <!-- "Spent on Groceries, November?" -->
+    <string name="ask_guess">%1$s?</string>
+    <string name="ask_spent_on">Spent on %1$s</string>
+    <string name="ask_received_from">Received from %1$s</string>
+    <string name="ask_biggest_on">Biggest on %1$s</string>
+    <string name="ask_more">more</string>
+    <string name="ask_less">less</string>
+    <string name="ask_not_counted">Not counted yet</string>
+    <string name="ask_show_all">Show all %1$s</string>
+    <string name="ask_look_in_all">Look in all dates</string>
+    <string name="ask_cannot">Daftar can’t answer that. Try one of these.</string>
+    <string name="ask_reading">Reading your question</string>
+    <string name="ask_offer">To type your own question, in Arabic or English, download the model that reads it.</string>
+    <string name="ask_model_terms">Uses Google’s Gemma: ai.google.dev/gemma/terms</string>
+    <string name="ask_not_possible">The processor of this phone is too old to read questions you type</string>
+    <string name="wrong_ask_model">This is not a model in .gguf format</string>
+
     <!-- One transaction -->
     <string name="add_transaction">Add transaction</string>
     <string name="amount">Amount</string>
