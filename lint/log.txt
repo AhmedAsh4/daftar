@@ -1,4 +1,4 @@
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Access.kt:89: Warning: Field requires API level 33 (current min is 29): android.Manifest.permission#POST_NOTIFICATIONS [InlinedApi]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/Access.kt:146: Warning: Field requires API level 33 (current min is 29): android.Manifest.permission#POST_NOTIFICATIONS [InlinedApi]
         val isBlocked = activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == false
                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -23,34 +23,6 @@
    the @TargetApi annotation specifying the local minimum SDK to apply, such
    as @TargetApi(11), such that this check considers 11 rather than your
    manifest file's minimum SDK as the required API level.
-
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ask/Dates.kt:38: Error: Field requires API level 34, or core library desugaring (current min is 29): java.time.LocalDate#EPOCH [NewApi]
-        val ALL_TIME = Dates(LocalDate.EPOCH, LocalDate.of(9999, 12, 31))
-                             ~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "NewApi":
-   This check scans through all the Android API calls in the application and
-   warns about any calls that are not available on all versions targeted by
-   this application (according to its minimum SDK attribute in the manifest).
-
-   If you really want to use this API and don't need to support older devices
-   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
-   files.
-
-   If your code is deliberately accessing newer APIs, and you have ensured
-   (e.g. with conditional execution) that this code will only ever be called
-   on a supported platform, then you can annotate your class or method with
-   the @TargetApi annotation specifying the local minimum SDK to apply, such
-   as @TargetApi(11), such that this check considers 11 rather than your
-   manifest file's minimum SDK as the required API level.
-
-   If you are deliberately setting android: attributes in style definitions,
-   make sure you place this in a values-vNN folder in order to avoid running
-   into runtime conflicts on certain devices where manufacturers have added
-   custom attributes whose ids conflict with the new ones on later platforms.
-
-   Similarly, you can use tools:targetApi="11" in an XML file to indicate that
-   the element will only be inflated in an adequate context.
 
 /home/runner/work/daftar/daftar/new/app/build.gradle.kts:15: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
         targetSdk = 36
@@ -242,13 +214,13 @@
 /home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/SpendingScreen.kt:306: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
     val resources = LocalContext.current.resources
                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:143: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:144: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
     val resources = LocalContext.current.resources
                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:178: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:179: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
         item(key = day.toString()) { Heading(formatDay(day, locale, LocalContext.current.resources)) }
                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:191: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/ui/TransactionsScreen.kt:192: Warning: Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes [LocalContextResourcesRead from androidx.compose.ui]
     val resources = LocalContext.current.resources
                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -365,88 +337,7 @@ fun Question(text: String, detail: String? = null, modifier: Modifier = Modifier
    with non-zero weights is nested inside another LinearLayout with non-zero
    weights, then the number of measurements increase exponentially.
 
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:4: Warning: The resource R.color.deep_ink appears to be unused [UnusedResources]
-    <color name="deep_ink">#0F172A</color>
-           ~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:5: Warning: The resource R.color.slate_900 appears to be unused [UnusedResources]
-    <color name="slate_900">#1E293B</color>
-           ~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:7: Warning: The resource R.color.marigold_amber_dark appears to be unused [UnusedResources]
-    <color name="marigold_amber_dark">#D97706</color>
-           ~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:8: Warning: The resource R.color.marigold_amber_light appears to be unused [UnusedResources]
-    <color name="marigold_amber_light">#FEF3C7</color>
-           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:9: Warning: The resource R.color.warm_ivory appears to be unused [UnusedResources]
-    <color name="warm_ivory">#F8FAFC</color>
-           ~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:10: Warning: The resource R.color.steel_blue appears to be unused [UnusedResources]
-    <color name="steel_blue">#3B82F6</color>
-           ~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:13: Warning: The resource R.color.finance_income appears to be unused [UnusedResources]
-    <color name="finance_income">#059669</color>
-           ~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:14: Warning: The resource R.color.finance_expense appears to be unused [UnusedResources]
-    <color name="finance_expense">#DC2626</color>
-           ~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:15: Warning: The resource R.color.finance_transfer appears to be unused [UnusedResources]
-    <color name="finance_transfer">#3B82F6</color>
-           ~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:16: Warning: The resource R.color.finance_pending appears to be unused [UnusedResources]
-    <color name="finance_pending">#B45309</color>
-           ~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:17: Warning: The resource R.color.finance_gold appears to be unused [UnusedResources]
-    <color name="finance_gold">#B4860B</color>
-           ~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:21: Warning: The resource R.color.bg_surface appears to be unused [UnusedResources]
-    <color name="bg_surface">#FFFFFF</color>
-           ~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:22: Warning: The resource R.color.bg_surface_variant appears to be unused [UnusedResources]
-    <color name="bg_surface_variant">#F1F5F9</color>
-           ~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:23: Warning: The resource R.color.text_primary appears to be unused [UnusedResources]
-    <color name="text_primary">#0F172A</color>
-           ~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:24: Warning: The resource R.color.text_secondary appears to be unused [UnusedResources]
-    <color name="text_secondary">#475569</color>
-           ~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/daftar/daftar/new/app/src/main/res/values/colors.xml:25: Warning: The resource R.color.outline_subtle appears to be unused [UnusedResources]
-    <color name="outline_subtle">#E2E8F0</color>
-           ~~~~~~~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "UnusedResources":
-   Unused resources make applications larger and slow down builds.
-
-
-   The unused resource check can ignore tests. If you want to include
-   resources that are only referenced from tests, consider packaging them in a
-   test source set instead.
-
-   You can include test sources in the unused resource check by setting the
-   system property lint.unused-resources.include-tests=true, and to exclude
-   them (usually for performance reasons), use
-   lint.unused-resources.exclude-tests=true.
-
-   Available options:
-
-   **skip-libraries** (default is true):
-   Whether the unused resource check should skip reporting unused resources in libraries.
-
-   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
-
-   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
-
-   To configure this option, use a `lint.xml` file with an <option> like this:
-
-   ```xml
-   <lint>
-       <issue id="UnusedResources">
-           <option name="skip-libraries" value="true" />
-       </issue>
-   </lint>
-   ```
-
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/model/Models.kt:127: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/model/Models.kt:102: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
     private val space get() = app.filesDir.usableSpace - SPACE_TO_LEAVE
                                            ~~~~~~~~~~~
 
@@ -477,7 +368,7 @@ fun Question(text: String, detail: String? = null, modifier: Modifier = Modifier
    children moved directly into the parent for a flatter and more efficient
    layout hierarchy.
 
-/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/model/Models.kt:180: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/home/runner/work/daftar/daftar/new/app/src/main/kotlin/dev/ahmedashraaff/daftar/model/Models.kt:131: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         app.settings.preferences.edit().putString(kind.fileName, name).apply()
         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -566,4 +457,4 @@ fun Question(text: String, detail: String? = null, modifier: Modifier = Modifier
 
    https://developer.android.com/guide/topics/ui/accessibility/apps#special-cases
 
-1 error, 79 warnings, 5 hints
+0 errors, 63 warnings, 5 hints
