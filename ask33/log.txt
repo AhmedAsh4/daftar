@@ -1,7 +1,8 @@
 
 === ask_open: Opening Ask Daftar and its ready questions on this Android
-  BAD ask_open stopped: no 'Ask Daftar', on: Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow
-  (50 s)
+  [ask-open] Search | Gallery | Home | Phone | Messaging | WebView Browser Tester | Camera
+  BAD CRASH FATAL EXCEPTION: main / Process: dev.ahmedashraaff.daftar, PID: 2553 / java.lang.NoSuchFieldError: No field EPOCH of type Ljava/time/LocalDate; in class Ljava/time/LocalDate; or its superclasses (declaration of 'java.time.LocalDate' appears in /apex/com.android.art/javalib/core-oj.jar) / 	at o7.m(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:1) / 	at z70.<clinit>(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:3) / 	at b80.c(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:1) / 	at uf.n(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:55) / 	at de.c(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:260) / 	at ox.e(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:42) / 	at ox.c(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:9) / 	at b8.o(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:304) / 	at ox.g(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:42) / 	at ox.o(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:9) / 	at je.f(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:125)
+  (35 s)
 
 1 BAD
- - ask_open stopped: no 'Ask Daftar', on: Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow
+ - CRASH FATAL EXCEPTION: main / Process: dev.ahmedashraaff.daftar, PID: 2553 / java.lang.NoSuchFieldError: No field EPOCH of type Ljava/time/LocalDate; in class Ljava/time/LocalDate; or its superclasses (declaration of 'java.time.LocalDate' appears in /apex/com.android.art/javalib/core-oj.jar) / 	at o7.m(r8-map-id-694e4a8e9d629f7fad2e9fbde0cc4eef6cd75768a75fe731958433498ad41e84:1) / 	at z70.<clinit>
