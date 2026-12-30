@@ -1,0 +1,26 @@
+
+=== bill_menu: Making bills; paid, skip and remove, each with undo; installments in net worth
+  [no-bills] No bills yet | Back | Bills | Add
+  [bill-Rent] Amount 3,000 EGP | 3,000 | Cash | Category | Name | Rent | Name | Next payment | Tomorrow | Repeats | Every month | Ends | Never | On the day | Write it down | Remind me the day before | Close | Save
+  [bill-Fridge] Amount 500 EGP | 500 | Cash | Category | Name | Fridge | Name | Next payment | Tomorrow | Repeats | Every month | Ends | 10 payments left | On the day | Ask me | Remind me the day before | Close | Save
+  [bills] Next 30 days | 3,500 | Rent | Tomorrow | 3,000 | Fridge | Tomorrow, 10 left | 500 | Back | Bills | Add
+  [accounts-owe] Net worth | −5,000 | Cash | 0 | Installments | −5,000 | Back | Accounts | Add
+  OK  installments owed: ('Installments', '5,000')
+  [bill-menu] Close sheet | Paid | Skip this time | Remove
+  OK  undo after Paid
+  [undone-Paid] Next 30 days | 3,500 | Rent | Tomorrow | 3,000 | Fridge | Tomorrow, 10 left | 500 | Back | Bills | Add
+  OK  as before after undoing Paid
+  [bill-menu] Close sheet | Paid | Skip this time | Remove
+  OK  undo after Skip this time
+  [undone-Skipped] Next 30 days | 3,500 | Rent | Tomorrow | 3,000 | Fridge | Tomorrow, 10 left | 500 | Back | Bills | Add
+  OK  as before after undoing Skip this time
+  [bill-menu] Close sheet | Paid | Skip this time | Remove
+  OK  undo after Remove
+  [undone-Removed] Next 30 days | 3,500 | Rent | Tomorrow | 3,000 | Fridge | Tomorrow, 10 left | 500 | Back | Bills | Add
+  OK  as before after undoing Remove
+  [bill-history] Amount 500 EGP | 500 | Cash | Category | Name | Fridge | Name | Next payment | Sun 31 Jan | Repeats | Every month | Ends | 9 payments left | On the day | Ask me | Remind me the day before | Past payments | Today | 500 | Close | More | Save
+  [home-coming] Accounts | Cash | −500 | Spent | December | 500 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [coming-in-list] Coming up | All | Rent | Tomorrow | 3,000 | Fridge | Sun 31 Jan, 9 left | 500 | Today | Fridge | Cash | 500 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  (293 s)
+
+0 BAD
