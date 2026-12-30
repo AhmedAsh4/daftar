@@ -1,0 +1,15 @@
+
+=== search_amount: Searching for an amount the way it is written on screen
+  OK  shown as: ('1,240',)
+  OK  without a comma: ('Fridge shop',)
+  [search-comma] Nothing found | Back | 1,240 | Clear
+  BAD with the comma it is shown with: wanted ('Fridge shop',), on: Nothing found | Back | 1,240 | Clear
+  (84 s)
+
+=== same_account_transfer: A transfer with nowhere to go
+  [transfer-to-nobody] Accounts | Cash | −100 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [transfer-to-nobody-list] Today | Transfer between my accounts | Cash | 100 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  (48 s)
+
+1 BAD
+ - with the comma it is shown with: wanted ('Fridge shop',), on: Nothing found | Back | 1,240 | Clear
