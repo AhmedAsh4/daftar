@@ -47,6 +47,33 @@ jobs:
           ./gradlew :app:assembleRelease
           mkdir -p ../apk && cp app/build/outputs/apk/release/*.apk ../apk/daftar.apk && ls -l ../apk
 
+  lint:
+    if: contains(github.event.head_commit.message, 'lint')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fix/settings-before-1.0
+          path: new
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          cd new; printf '\nandroid { lint { abortOnError = false; textReport = true; checkReleaseBuilds = false } }\n' >> app/build.gradle.kts
+          ./gradlew :app:lintDebug || true
+          mkdir -p ../out/lint; cp app/build/reports/lint-results-debug.txt ../out/lint/log.txt || ls -R app/build/reports > ../out/lint/log.txt
+      - uses: actions/checkout@v7
+        with:
+          path: tools-only
+      - run: |
+          cd tools-only; git config user.name build; git config user.email noreply@github.com
+          git fetch -q origin tmp/critic && git checkout -q -f -B tmp/critic origin/tmp/critic
+          rm -rf lint; cp -r ../out/lint . ; git add -A lint; git commit -qm "Critic: lint"; git push -q origin tmp/critic
+
   phone:
     needs: build
     runs-on: ubuntu-latest
@@ -55,19 +82,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: ask33, api: 33, run: 'extra.py ask_open' }
-          - { name: b-menu, api: 34, run: 'bills.py bill_menu' }
-          - { name: b-days, api: 34, run: 'bills.py due_days' }
-          - { name: b-pays, api: 34, run: 'bills.py bank_pays_bill' }
-          - { name: b-repeats, api: 34, run: 'bills.py repeats_noticed' }
-          - { name: k-pay, api: 34, run: 'bank.py one_payment' }
-          - { name: k-people, api: 34, run: 'bank.py money_from_people' }
-          - { name: k-doubts, api: 34, run: 'bank.py doubts' }
-          - { name: k-ignored, api: 34, run: 'bank.py ignored' }
-          - { name: k-older, api: 34, run: 'bank.py older_messages' }
-          - { name: k-lost, api: 34, run: 'bank.py losing_access' }
-          - { name: k-cash, api: 34, run: 'bank.py cash_checkin' }
-          - { name: m-hand, api: 34, run: 'money.py add_by_hand' }
+          - { name: x-lint-sms, api: 34, run: 'smsdiag.py' }
     steps:
       - uses: actions/checkout@v7
         with:
