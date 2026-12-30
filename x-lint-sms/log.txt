@@ -1,0 +1,73 @@
+== send -> OK
+   Row: 0 address=19123, body=hello plain
+== arabic send -> OK
+   Row: 0 address=19123, body=خصم جم
+Row: 1 address=19123, body=hello plain
+== known -> OK
+   Row: 0 address=19123, body=خصم جم
+Row: 1 address=19123, body=hello plain
+== no centre alpha -> OK
+   Row: 0 address=19123, body=خصم جم
+Row: 1 address=19123, body=hello plain
+== no centre number -> OK
+   Row: 0 address=19123, body=خصم جم
+Row: 1 address=19123, body=hello plain
+== centre alpha -> OK
+   Row: 0 address=19123, body=خصم جم
+Row: 1 address=19123, body=hello plain
+== centre number -> OK
+   Row: 0 address=19123, body=خصم جم
+Row: 1 address=19123, body=hello plain
+55
+2  1091  1091 D GsmInboundSmsHandler: DeliveringState.enter: entering DeliveringState
+12-30 11:30:35.442  1091  1091 D GsmInboundSmsHandler: DeliveringState.processMessage: processing EVENT_NEW_SMS
+12-30 11:30:35.447  1091  1091 D GsmInboundSmsHandler: addTrackerToRawTable: URI of new row: content://sms/raw/1, {x-message-id:933948967214311601}
+12-30 11:30:35.447  1091  1091 D GsmInboundSmsHandler: DeliveringState.processMessage: processing EVENT_BROADCAST_SMS
+12-30 11:30:35.456  1091  1091 V GsmInboundSmsHandler::CarrierServicesSmsFilter: getCarrierAppPackageForFiltering: Unable to find carrierPackages: [] or systemPackages: [], id: 933948967214311601
+12-30 11:30:35.460  1091  1091 D GsmInboundSmsHandler: Delivering SMS to: com.android.messaging com.android.messaging.receiver.SmsDeliverReceiver, {x-message-id:933948967214311601}
+12-30 11:30:35.461  1091  1091 D GsmInboundSmsHandler: WaitingState.enter: entering WaitingState
+12-30 11:30:35.461  1091  1091 D GsmInboundSmsHandler: WaitingState.processMessage: processing EVENT_RETURN_TO_IDLE
+12-30 11:30:35.461  1091  1091 D GsmInboundSmsHandler: WaitingState.processMessage: processing EVENT_UPDATE_TRACKER
+12-30 11:30:35.464  1091  1091 D GsmInboundSmsHandler: Ordered broadcast completed for android.provider.Telephony.SMS_DELIVER in: 4 ms
+12-30 11:30:35.465  1091  1091 D GsmInboundSmsHandler: Ordered broadcast completed for android.provider.Telephony.SMS_RECEIVED in: 1 ms
+12-30 11:30:35.465  1091  1091 D GsmInboundSmsHandler: successful broadcast, deleting from raw table.
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: Deleted 1 rows from raw table.
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: WaitingState.processMessage: processing EVENT_BROADCAST_COMPLETE
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: WaitingState.exit: leaving WaitingState
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: DeliveringState.exit: leaving DeliveringState
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: DeliveringState.enter: entering DeliveringState
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: DeliveringState.processMessage: processing EVENT_RETURN_TO_IDLE
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: DeliveringState.exit: leaving DeliveringState
+12-30 11:30:35.470  1091  1091 D GsmInboundSmsHandler: IdleState.enter: entering IdleState
+12-30 11:30:38.471  1091  1091 D GsmInboundSmsHandler: IdleState.processMessage: processing EVENT_RELEASE_WAKELOCK
+12-30 11:30:38.471  1091  1091 D GsmInboundSmsHandler: IdleState.processMessage: EVENT_RELEASE_WAKELOCK: mWakeLock released
+12-30 11:30:41.763   474   502 D AT      : AT< +CMT: 0
+12-30 11:30:41.764  1091  1458 D RILJ    : [UNSL]< UNSOL_RESPONSE_NEW_SMS [PHONE0]
+12-30 11:30:41.764  1091  1091 D GsmInboundSmsHandler: IdleState.processMessage: processing EVENT_NEW_SMS
+12-30 11:30:41.765  1091  1091 D GsmInboundSmsHandler: IdleState.exit: acquired wakelock, leaving IdleState
+12-30 11:30:41.765  1091  1091 D GsmInboundSmsHandler: DeliveringState.enter: entering DeliveringState
+12-30 11:30:41.765  1091  1091 D GsmInboundSmsHandler: DeliveringState.processMessage: processing EVENT_NEW_SMS
+12-30 11:30:41.786  1091  1091 D GsmInboundSmsHandler: addTrackerToRawTable: URI of new row: content://sms/raw/2, {x-message-id:1733139334803557938}
+12-30 11:30:41.787  1091  1091 D GsmInboundSmsHandler: DeliveringState.processMessage: processing EVENT_BROADCAST_SMS
+12-30 11:30:41.808  1091  1091 V GsmInboundSmsHandler::CarrierServicesSmsFilter: getCarrierAppPackageForFiltering: Unable to find carrierPackages: [] or systemPackages: [], id: 1733139334803557938
+12-30 11:30:41.823  1091  1091 D GsmInboundSmsHandler: Delivering SMS to: com.android.messaging com.android.messaging.receiver.SmsDeliverReceiver, {x-message-id:1733139334803557938}
+12-30 11:30:41.825  1091  1091 D GsmInboundSmsHandler: WaitingState.enter: entering WaitingState
+12-30 11:30:41.825  1091  1091 D GsmInboundSmsHandler: WaitingState.processMessage: processing EVENT_RETURN_TO_IDLE
+12-30 11:30:41.825  1091  1091 D GsmInboundSmsHandler: WaitingState.processMessage: processing EVENT_UPDATE_TRACKER
+12-30 11:30:41.849  1091  1091 D GsmInboundSmsHandler: Ordered broadcast completed for android.provider.Telephony.SMS_DELIVER in: 25 ms
+12-30 11:30:41.851  1091  1091 D GsmInboundSmsHandler: Ordered broadcast completed for android.provider.Telephony.SMS_RECEIVED in: 1 ms
+12-30 11:30:41.851  1091  1091 D GsmInboundSmsHandler: successful broadcast, deleting from raw table.
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: Deleted 1 rows from raw table.
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: WaitingState.processMessage: processing EVENT_BROADCAST_COMPLETE
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: WaitingState.exit: leaving WaitingState
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: DeliveringState.exit: leaving DeliveringState
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: DeliveringState.enter: entering DeliveringState
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: DeliveringState.processMessage: processing EVENT_RETURN_TO_IDLE
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: DeliveringState.exit: leaving DeliveringState
+12-30 11:30:41.898  1091  1091 D GsmInboundSmsHandler: IdleState.enter: entering IdleState
+12-30 11:30:44.900  1091  1091 D GsmInboundSmsHandler: IdleState.processMessage: processing EVENT_RELEASE_WAKELOCK
+12-30 11:30:44.901  1091  1091 D GsmInboundSmsHandler: IdleState.processMessage: EVENT_RELEASE_WAKELOCK: mWakeLock released
+12-30 11:30:45.285  1091  1458 E CellSignalStrengthLte: convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-30 11:30:55.285  1091  1458 E CellSignalStrengthLte: convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-30 11:31:05.285  1091  1458 E CellSignalStrengthLte: convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-30 11:31:15.285  1091  1458 E CellSignalStrengthLte: convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
