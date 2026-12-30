@@ -215,10 +215,18 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
 
 private fun NavBackStackEntry.id(): Long = arguments?.getString("id")?.toLongOrNull() ?: 0
 
-private fun NavHostController.openTab(route: String) = navigate(route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true
-    restoreState = true
+/** Shows [route], one of [TABS]. A tab comes back as it was left, but a page that was open over it is closed. */
+internal fun NavHostController.openTab(route: String) {
+    val here = currentDestination?.route
+    if (here == route) return
+    val isOnTab = TABS.any { it.route == here }
+    // The tab may be waiting under this page. Asking for its saved state would bring this page straight back.
+    if (popBackStack(route, inclusive = false, saveState = isOnTab)) return
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = isOnTab }
+        launchSingleTop = true
+        restoreState = true
+    }
 }
 
 @Composable
