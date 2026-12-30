@@ -1,0 +1,144 @@
+
+=== tiles: Arranging Home: add all, resize, take off, drag, leave
+  [arranging] Accounts | Cash | −120 | Take Accounts off Home | Spent | December | 120 | Eating out | Make Spent smaller | Take Spent off Home | Latest | Net worth | Received | Vs last month | Cash in hand | Top categories | Coming up | Daftar | Done | Home | Transactions | Review | Budgets
+  OK  arranging opened: ('Done',)
+  [all-tiles-top] Accounts | Cash | −120 | Take Accounts off Home | Spent | December | 120 | Eating out | Make Spent smaller | Take Spent off Home | Latest | Lunch | Today | 120 | Take Latest off Home | Net worth | −120 | Take Net worth off Home | Received | +0 | Take Received off Home | Vs November | – | Take Vs last month off Home | Cash in hand | −120 | Take Cash in hand off Home | Daftar | Done | Home | Transactions | Review | Budgets
+  [all-tiles-bottom] Latest | Lunch | Today | 120 | Take Latest off Home | Net worth | −120 | Take Net worth off Home | Received | +0 | Take Received off Home | Vs November | – | Take Vs last month off Home | Cash in hand | −120 | Take Cash in hand off Home | Top categories | Eating out | 120 | Take Top categories off Home | Coming up | No bills yet | Take Coming up off Home | Daftar | Done | Home | Transactions | Review | Budgets
+  [home-all-tiles] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Latest | Lunch | Today | 120 | Net worth | −120 | Received | +0 | Vs November | – | Cash in hand | −120 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [home-all-tiles-2] December | 120 | Eating out | Latest | Lunch | Today | 120 | Net worth | −120 | Received | +0 | Vs November | – | Cash in hand | −120 | Top categories | Eating out | 120 | Coming up | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   tile Net worth opens: Net worth | −120 | Cash | −120 | Back | Accounts | Add
+   tile Cash in hand opens: How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own questi
+   tile Received opens: Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+   tile Vs November opens: How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own questi
+  [received-filter] Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  BAD filter from the tile left on: should not show ('Nothing found',), shows ['Nothing found'] on Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [filter-still-on] Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [no-tiles] Accounts | Spent | Latest | Net worth | Received | Vs last month | Cash in hand | Top categories | Coming up | Daftar | Done | Home | Transactions | Review | Budgets
+  [home-without-tiles] Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [home-without-tiles-restarted] Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  (246 s)
+
+=== tile_drag: Dragging a tile with a finger
+  [dragged] Accounts | Cash | −50 | Take Accounts off Home | Spent | December | 50 | Groceries | Make Spent smaller | Take Spent off Home | Latest | Net worth | Received | Vs last month | Cash in hand | Top categories | Coming up | Daftar | Done | Home | Transactions | Review | Budgets
+   order now: Spent at 721 Accounts at 371
+  (69 s)
+
+=== arabic_dark: Language and theme from Settings, all pages again
+  [settings-dark] Read bank messages | Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Dark | Back | Settings
+  [settings-ar] قراءة رسائل البنك | السماح بالإشعارات | السماح لدفتر بالعمل في الخلفية | الرسائل المتجاهلة | نماذج تعمل دون إنترنت | بطاقات الرئيسية | سؤال المساء عن النقدي | 21:00 | نسخة احتياطية | استيراد | تصدير | اللغة | العربية | المظهر | داكن | قفل التطبيق | رجوع | الإعدادات
+  [ar-home] الحسابات | نقدي | −420 | المصروف | ديسمبر | 420 | بقالة | مطاعم وكافيهات | دفتر | الإعدادات | اسأل دفتر | إضافة معاملة | الرئيسية | المعاملات | المراجعة | الميزانية
+  [ar-ask] كم صرفت هذا الشهر؟ | على ماذا صرفت أكثر؟ | هل أصرف أكثر من الشهر الماضي؟ | أكبر دفعاتي هذا الشهر | كم معي الآن؟ | رجوع | اسأل | لكتابة سؤالك بالعربية أو الإنجليزية، نزّل النموذج الذي يقرؤه. | يستخدم Gemma من Google: ai.google.dev/gemma/terms | تنزيل ٢٥٣ م.ب
+  [ar-tab-0] اليوم | Market | بقالة | 300 | Lunch | مطاعم وكافيهات | 120 | المعاملات | بحث | تصفية | إضافة معاملة | الرئيسية | المعاملات | المراجعة | الميزانية
+   no 'مراجعة', on: اليوم | Market | بقالة | 300 | Lunch | مطاعم وكافيهات | 120 | المعاملات | بحث | تصفية | إضافة معاملة | الرئيسية | المعاملات | المراجعة | الميزانية
+  [ar-tab-1] اليوم | Market | بقالة | 300 | Lunch | مطاعم وكافيهات | 120 | المعاملات | بحث | تصفية | إضافة معاملة | الرئيسية | المعاملات | المراجعة | الميزانية
+   no 'الميزانيات', on: اليوم | Market | بقالة | 300 | Lunch | مطاعم وكافيهات | 120 | المعاملات | بحث | تصفية | إضافة معاملة | الرئيسية | المعاملات | المراجعة | الميزانية
+  [ar-tab-2] اليوم | Market | بقالة | 300 | Lunch | مطاعم وكافيهات | 120 | المعاملات | بحث | تصفية | إضافة معاملة | الرئيسية | المعاملات | المراجعة | الميزانية
+  [ar-add] مصروف | وارد | تحويل | المبلغ 0 EGP | 0 | نقدي | التصنيف | أين | أين | التاريخ | اليوم | التكرار | بدون | إغلاق | تحدث | EGP | العملة | إغلاق لوحة الأرقام | 7 | 8 | 9 | قسمة | ÷ | 4 | 5 | 6 | ضرب | × | 1 | 2 | 3 | ناقص | − | فاصلة عشرية | . | 0 | حذف، اضغط مطولًا لمسح الكل | زائد | +
+   rows: ['الحسابات', 'التصنيفات', 'المدفوعات المتكررة والأقساط', 'أسعار العملات', 'قراءة رسائل البنك', 'السماح بالإشعارات', 'السماح لدفتر بالعمل في الخلفية', 'الرسائل المتجاهلة', 'نماذج تعمل دون إنترنت', 'بطاقات الرئيسية', 'سؤال المساء عن النقدي', '21:00', 'نسخة احتياطية', 'استيراد', 'رجوع', 'الإعدادات']
+  [ar-0الحساب] صافي ما تملكه | −420 | نقدي | −420 | رجوع | الحسابات | إضافة
+   no 'الفئات', on: السماح بالإشعارات | السماح لدفتر بالعمل في الخلفية | الرسائل المتجاهلة | نماذج تعمل دون إنترنت | بطاقات الرئيسية | سؤال المساء عن النقدي | 21:00 | نسخة احتياطية | استيراد | تصدير | اللغة | العربية | المظهر | داكن | قفل التطبيق | اضبط قفل شاشة للهاتف أولًا | الإصدار 0.6.0 · برنامج حر
+   no 'الفواتير والأقساط', on: السماح بالإشعارات | السماح لدفتر بالعمل في الخلفية | الرسائل المتجاهلة | نماذج تعمل دون إنترنت | بطاقات الرئيسية | سؤال المساء عن النقدي | 21:00 | نسخة احتياطية | استيراد | تصدير | اللغة | العربية | المظهر | داكن | قفل التطبيق | اضبط قفل شاشة للهاتف أولًا | الإصدار 0.6.0 
+   no 'أسعار الصرف', on: السماح بالإشعارات | السماح لدفتر بالعمل في الخلفية | الرسائل المتجاهلة | نماذج تعمل دون إنترنت | بطاقات الرئيسية | سؤال المساء عن النقدي | 21:00 | نسخة احتياطية | استيراد | تصدير | اللغة | العربية | المظهر | داكن | قفل التطبيق | اضبط قفل شاشة للهاتف أولًا | الإصدار 0.6.0 · برنا
+  [ar-0الرسائ] لا توجد رسائل | رجوع | الرسائل المتجاهلة
+  [ar-0نسخة ا] عبارة المرور | عبارة المرور | عبارة المرور مرة أخرى | عبارة المرور مرة أخرى | بدون هذه العبارة لا يمكن لأحد فتح النسخة، ولا حتى أنت. | رجوع | نسخة احتياطية | نسخة احتياطية | استعادة نسخة
+  [ar-0استيرا] اختر الملف | في Wallet افتح القائمة ثم Others ثم Export ثم CSV. | رجوع | استيراد
+  [ar-1تصدير] الدفعات في الملف | 2 | التواريخ | الكل | الحسابات | الكل | أي شخص يصل إليه هذا الملف يستطيع قراءته. للانتقال إلى هاتف آخر، استخدم النسخة الاحتياطية. | رجوع | تصدير | حفظ الملف
+   Latin words in Arabic pages: {'في Wallet افتح القائمة ثم Others ثم Export ثم CSV.'}
+  [back-to-english] Read bank messages | Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Dark | App lock | Back | Settings
+  (443 s)
+
+=== export_import: CSV out, checked, in again, Wallet's file, undo, take back later
+  [export] Payments in the file | 2 | Dates | All | Accounts | All | Anyone who gets this file can read it. To move to another phone, use Back up. | Back | Export | Save the file
+  [export-dates] Close sheet | Dates | All | 2026 | December | November
+  [saver] Downloads | Files in Downloads | List view | Show roots | Downloads | New folder | More options | No items | daftar-2026-12-30.csv | SAVE
+  OK  saved: ('File saved',)
+   file: ['daftar-2026-12-30.csv']
+﻿Date,Time,Type,Amount,Currency,In pounds,Account,To account,Category,Where
+2026-12-30,11:20:49,Received,5000.00,EGP,5000.00,Cash,,,'=Salary
+2026-12-30,11:20:16,Spending,120.00,EGP,120.00,Cash,,Eating out,"Lunch, big"
+
+  [import] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [picker] Downloads | Images | Audio | Videos | Documents | Files in Downloads | List view | Show roots | Downloads | Search | More options | Preview the file daftar-2026-12-30.csv | daftar-2026-12-30.csv | 223 B | 11:21 AM
+  [own-file-again] Nothing new in this file | Everything in it is already in Daftar. | Back | Import | Choose another
+  OK  knows it has it: ('Nothing new',)
+  [wallet-file] To add | 5 | Accounts | Wallet Bank | 3 payments | New account | Wallet Cash | 3 payments | New account | Categories | My own thing | 1 payment | Other | Wallet’s categories | 2 matched | Back | Import | Add 5 payments
+  [wallet-added] Choose the file | Imported before | Wallet | 5 payments | Today | In Wallet, open the menu, then Others, Export, CSV. | Back | Import | Added: 5 | Undo
+  [imported-before] Choose the file | Imported before | Wallet | 5 payments | Today | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [accounts-after-import] Net worth | 13,670 | Cash | 4,880 | Wallet Bank | 8,500 | Wallet Cash | 290 | Back | Accounts | Add
+  [take-back] Close sheet | Remove 5 payments? | Cancel | Remove
+  [taken-back] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import | Import removed
+  [accounts-after-take-back] Net worth | 4,880 | Cash | 4,880 | Back | Accounts | Add
+  [wrong-file] Daftar can’t read this file | It reads the CSV from Wallet, and its own. | Back | Import | Choose another
+  (298 s)
+
+=== backup_restore: Backup, wrong words, restore, what is kept, and what a restore does to the settings
+  [backup] Passphrase | Passphrase | Passphrase again | Passphrase again | Without this passphrase nobody can open the backup, not even you. | Back | Back up | Back up | Restore a backup
+  [backup-short] Passphrase | ••••• | Passphrase | Passphrase again | Passphrase again | At least 8 characters | Without this passphrase nobody can open the backup, not even you. | Back | Back up | Back up | Restore a backup
+  [backup-ready] Passphrase | ••••••••••••• | Passphrase | Passphrase again | ••••••••••••• | Passphrase again | Without this passphrase nobody can open the backup, not even you. | Back | Back up | Back up | Restore a backup
+  [backup-saver] Downloads | Files in Downloads | List view | Show roots | Downloads | New folder | More options | wallet.csv(off) | 0.91 kB(off) | 11:22 AM(off) | daftar-2026-12-30.csv(off) | 223 B(off) | 11:21 AM(off) | other.csv(off) | 14 B(off) | Dec 15(off) | daftar-2026-12-30.db | SAVE
+  OK  saved: ('Backup saved',)
+   file: ['daftar-2026-12-30.db']
+  [restore] Choose the backup file | Back | Restore a backup | Restore a backup
+  [restore-ready] Choose the backup file | daftar-2026-12-30.db | Passphrase | •••••••••••• | Passphrase | Back | Restore a backup | Restore a backup
+  [restore-ask] Close sheet | Replace everything in Daftar with this backup? | Cancel | Replace
+  OK  says it is wrong: ('Wrong passphrase',)
+  [restore-wrong] Choose the backup file | daftar-2026-12-30.db | Passphrase | •••••••••••• | Passphrase | Wrong passphrase, or not a Daftar backup | Back | Restore a backup | Restore a backup
+  [restore] Choose the backup file | Back | Restore a backup | Restore a backup
+  [restore-ready] Choose the backup file | daftar-2026-12-30.db | Passphrase | ••••••••••••• | Passphrase | Back | Restore a backup | Restore a backup
+  [restore-ask] Close sheet | Replace everything in Daftar with this backup? | Cancel | Replace
+  [after-restore] Accounts | Cash | −120 | Spent | December | 120 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+    topResumedActivity=ActivityRecord{80e2d67 u0 dev.ahmedashraaff.daftar/.ui.MainActivity t45} Failed to write while dumping service activity: Broken pipe 
+  [restored-list] Today | Before backup | Cash | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  old is back: ('Before backup',)
+  OK  newer is gone: should not show ('After backup',)
+   left on the phone: total 632
+drwxrwx--x 2 u0_a141 u0_a141   4096 2026-12-30 11:28 .
+drwx------ 7 u0_a141 u0_a141   4096 2026-12-30 11:24 ..
+-rw------- 1 u0_a141 u0_a141 184320 2026-12-30 11:28 daftar.db
+-rw------- 1 u0_a141 u0_a141  32768 2026-12-30 11:28 daftar.db-shm
+-rw------- 1 u0_a141 u0_a141      0 2026-12-30 11:28 daftar.db-wal
+-rw------- 1 u0_a141 u0_a141   4096 2026-12-30 11:24 daftar.db.before-restore
+-rw------- 1 u0_a141 u0_a141  32768 2026-12-30 11:27 daftar.db.before-restore-shm
+-rw------- 1 u0_a141 u0_a141 346112 2026-12-30 11:26 daftar.db.before-restore-wal
+
+  (261 s)
+
+=== backup_kill: The system ends the app while the file is being chosen
+  [killed-while-choosing] Downloads | Files in Downloads | List view | Show roots | Downloads | New folder | More options | daftar-2026-12-30.db | 184 kB | 11:26 AM | wallet.csv(off) | 0.91 kB(off) | 11:22 AM(off) | daftar-2026-12-30.csv(off) | 223 B(off) | 11:21 AM(off) | other.csv(off) | 14 B(off) | Dec 15(off) | daftar-2026-12-30.db | SAVE
+  (42 s)
+
+=== lock: App lock: no phone lock, on, cancel, wait, recents, widget line, notifications, lock taken off the phone
+  [lock-without-pin] Read bank messages | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Same as phone | App lock | Set a screen lock on the phone first | Version 0.6.0 · Free software, AGPL-3.0 | Back | Settings
+  [lock-tapped-without-pin] Read bank messages | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Same as phone | App lock | Set a screen lock on the phone first | Version 0.6.0 · Free software, AGPL-3.0 | Back | Settings
+   Pin set to '1234'
+
+  [lock-prompt] 
+  BAD lock stopped: no 'Settings', on: 
+  (85 s)
+
+=== rotate_pages: Every main page sideways and with large text
+  [big-text-home] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [big-text-budgets] 120 | spent | Eating out | 120 | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [big-text-add] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  [land-home] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [land-add] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  (102 s)
+
+=== models: Offline models without internet, a wrong file, and the microphone refused
+  [models] Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  [model-offline] Voice entry | Waiting for Wi-Fi | Cancel | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  [model-cancelled] Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  [own-model-picker] Downloads | Images | Audio | Videos | Documents | Files in Downloads | List view | Show roots | Downloads | Search | More options | Preview the file daftar-2026-12-30.db | daftar-2026-12-30.db | 184 kB | 11:26 AM | Preview the file wallet.csv | wallet.csv | 0.91 kB | 11:22 AM | Preview the file daftar-2026-12-30.csv | daftar-2026-12-30.csv | 223 B | 11:21 AM | Preview the file other.csv | other.csv | 14 B | Dec 15
+  [own-model-wrong] Voice entry | This is not a voice model: TinyASR in .tzf format, or Whisper in .bin format | Download 31 MB | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  [voice-offer] Close sheet | Voice entry | Say what you paid in Arabic, and Daftar writes it down. Your voice never leaves the phone. | Cancel | Download 31 MB
+  [voice-ready] Close sheet | Voice entry | Say what you paid in Arabic, and Daftar writes it down. Your voice never leaves the phone. | Cancel | Speak
+  [mic-permission] Allow Daftar to record audio? | WHILE USING THE APP | ONLY THIS TIME | DON’T ALLOW
+  [mic-refused] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  [mic-asked-again] Allow Daftar to record audio? | WHILE USING THE APP | ONLY THIS TIME | DON’T ALLOW
+    topResumedActivity=ActivityRecord{256d00c u0 com.android.settings/.spa.SpaActivity t57} Failed to write while dumping service activity: Broken pipe 
+  [mic-refused-twice] Daftar | Open | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 71.78 MB used in internal storage | Mobile data & Wi‑Fi | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | App info
+  (137 s)
+
+2 BAD
+ - filter from the tile left on: should not show ('Nothing found',), shows ['Nothing found'] on Nothing found | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+ - lock stopped: no 'Settings', on: 

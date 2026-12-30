@@ -1,0 +1,7 @@
+account;category;currency;amount;ref_currency_amount;type;payment_type;payment_type_local;note;date;gps_latitude;gps_longitude;gps_accuracy_in_meters;warranty_in_month;transfer;payee;labels;envelope_id;custom_category
+Wallet Cash;Groceries;EGP;-150.00;-150.00;Expenses;CASH;Cash;milk and bread;2026-10-02T10:00:00.000Z;;;;0;false;;;1000;false
+Wallet Cash;Taxi;EGP;-60.00;-60.00;Expenses;CASH;Cash;;2026-10-03T10:00:00.000Z;;;;0;false;;;4001;false
+Wallet Bank;Wage, invoices;EGP;9000.00;9000.00;Income;CASH;Cash;;2026-10-01T08:00:00.000Z;;;;0;false;;;10000;false
+Wallet Bank;Transfer, withdraw;EGP;-500.00;-500.00;Expenses;CASH;Cash;;2026-10-04T08:00:00.000Z;;;;0;true;;;20001;false
+Wallet Cash;Transfer, withdraw;EGP;500.00;500.00;Income;CASH;Cash;;2026-10-04T08:00:00.000Z;;;;0;true;;;20001;false
+Wallet Bank;My own thing;USD;-10.00;-500.00;Expenses;CASH;Cash;game;2026-10-05T08:00:00.000Z;;;;0;false;;;0;true
