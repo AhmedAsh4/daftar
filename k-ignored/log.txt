@@ -1,14 +1,14 @@
 
 === ignored: Messages that are not payments: looking, bringing one back, muting, sharing
-   phone got: No result found.
-   phone got: No result found.
-   phone got: No result found.
-   phone got: No result found.
-  notes: []
-  [review-after-ads] Nothing to review | Review | Home | Transactions | Review | Budgets
-  [ignored] No messages | Back | Ignored messages
-  BAD ignored stopped: no 'TestShop', on: No messages | Back | Ignored messages
-  (107 s)
+  notes: [('transactions', 'EGP 260.00, TestNet', 'Looks like a payment. Tap to check.', ())]
+  [review-after-ads] Was this a payment? | TestNet | 260 | Your bundle renews soon. Price EGP 260. Reply STOP to cancel | Yes | No | Review | Home | Transactions | Review | Budgets
+  [ignored] Other messages | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | Ignored | CA-Egypt | عميلنا العزيز، نتمنى لك يوما سعيدا | Back | Ignored messages | Share an unreadable message
+  [ignored-sheet] Close sheet | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | This was a payment | Never payments | Share
+  [after-never] Ignored | CA-Egypt | عميلنا العزيز، نتمنى لك يوما سعيدا | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | Back | Ignored messages | Share an unreadable message
+  [muted-sheet] Close sheet | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | This was a payment | Share
+   a way to unmute: ['Close sheet', 'TestShop', 'Big sale! Everything from EGP 199 this weekend only, visit us now', 'This was a payment', 'Share']
+  BAD ignored stopped: no 'TestNet', on: Ignored | CA-Egypt | عميلنا العزيز، نتمنى لك يوما سعيدا | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | Back | Ignored messages | Share an unreadable message
+  (134 s)
 
 1 BAD
- - ignored stopped: no 'TestShop', on: No messages | Back | Ignored messages
+ - ignored stopped: no 'TestNet', on: Ignored | CA-Egypt | عميلنا العزيز، نتمنى لك يوما سعيدا | TestShop | Big sale! Everything from EGP 199 this weekend only, visit us now | Back | Ignored messages | Share an unreadable message
