@@ -1,0 +1,157 @@
+
+=== empty_tour: Every page of an empty app
+  [empty-home] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [empty-ask] How much did I spend this month? | What did I spend the most on? | Am I spending more than last month? | My biggest payments this month | How much do I have now? | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-How-much-did-I-spend] How much did I spend this month? | Spent | Category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-What-did-I-spend-the] What did I spend the most on? | By category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-Am-I-spending-more-t] Am I spending more than last month? | Compare | Category | December | vs November | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-My-biggest-payments-] My biggest payments this month | Biggest | Category | December | Nothing found | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  [empty-How-much-do-I-have-n] How much do I have now? | Balances | 0 | Cash | 0 | Back | Ask | To type your own question, in Arabic or English, download the model that reads it. | Uses Google’s Gemma: ai.google.dev/gemma/terms | Download 253 MB
+  OK  back on Home: ('Ask Daftar', 'Budgets')
+  [empty-Transactions] No transactions yet | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [empty-Review] Nothing to review | Review | Home | Transactions | Review | Budgets
+  [empty-Budgets] 0 | spent | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [empty-set-limit] Close sheet | Category | Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | People | Bank fees | Other
+  [empty-spending] No transactions yet | Back | Spending
+  [empty-Accounts] Net worth | 0 | Cash | 0 | Back | Accounts | Add
+  [empty-Categories] Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | Back | Categories | Add
+  [empty-Bills-and-installments] No bills yet | Back | Bills | Add
+  [empty-Exchange-rates] AED | 14.67 | EUR | 57.47 | 18 karat gold | 4,699.82 | 21 karat gold | 5,483.13 | 24 karat gold | 6,266.43 | GBP | 68.83 | KWD | 172.91 | QAR | 14.80 | SAR | 14.37 | TRY | 1.04 | USD | 53.88 | Back | Exchange rates
+  [empty-Ignored-messages] No messages | Back | Ignored messages
+  [empty-Offline-models] Voice entry | Download 31 MB | Ask Daftar | Download 253 MB | From a file | Voice entry | Ask Daftar | Back | Offline models
+  [empty-Evening-cash-check-in] Close sheet | Evening cash check-in | Select hour | 21 | Select minutes | 00 | 0 hours | 1 hours | 2 hours | 3 hours | 4 hours | 5 hours | 6 hours | 7 hours | 8 hours | 9 hours | 10 hours | 11 hours | 12 hours | 13 hours | 14 hours | 15 hours | 16 hours | 17 hours | 18 hours | 19 hours | 20 hours | 21 hours | 22 hours | 23 hours | Off | Save
+  [empty-Back-up] Passphrase | Passphrase | Passphrase again | Passphrase again | Without this passphrase nobody can open the backup, not even you. | Back | Back up | Back up | Restore a backup
+  [empty-Import] Choose the file | In Wallet, open the menu, then Others, Export, CSV. | Back | Import
+  [empty-Export] Payments in the file | 0 | Dates | All | Accounts | All | Anyone who gets this file can read it. To move to another phone, use Back up. | Back | Export | Save the file
+  [empty-Language] Close sheet | Language | Same as phone | العربية | English
+  [empty-Theme] Close sheet | Theme | Same as phone | Light | Dark
+  [settings-top] Accounts | Categories | Bills and installments | Exchange rates | Read bank messages | Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Back | Settings
+  [settings-bottom] Allow notifications | Let Daftar run in the background | Ignored messages | Offline models | Home tiles | Evening cash check-in | 21:00 | Back up | Import | Export | Language | English | Theme | Same as phone | App lock | Set a screen lock on the phone first | Version 0.6.0 · Free software, AGPL-3.0 | Back | Settings
+  (305 s)
+
+=== add_by_hand: Spending, money in, sums, Where, category, the cash balance
+  [after-120-lunch] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+   cash after one lunch and nothing else: ['−120', '120']
+  OK  sum worked out: ('195',)
+  [after-salary] Accounts | Cash | 4,805 | Spent | December | 195 | Eating out | Transport | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  cash is 5000-195: ('4,805',)
+  [transactions-by-hand] Today | Salary | Cash | +5,000 | Taxi | Transport | 75 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  three payments: ('Lunch', 'Taxi', 'Salary')
+  [edit-taxi] Spending | Received | Transfer | Amount 75 EGP | 75 | Cash | Transport | Where | Taxi | Where | Date | Today | Repeats | Never | Close | More | Save
+  [edit-menu] Close sheet | Did not happen | Same as another transaction
+  [after-did-not-happen] Today | Salary | Cash | +5,000 | Lunch | Eating out | 120 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  OK  gone from the list: should not show ('Taxi',)
+   offers undo after 'Did not happen': False
+  [search-dismissed] Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+  OK  search finds it: ('Taxi', 'Did not happen')
+  BAD add_by_hand stopped: no 'More', on: Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+  (198 s)
+
+=== add_edge: Leaving with a change, zero, too much, wrong sums, repeats, turning the phone
+  BAD add_edge stopped: no 'Save', on: Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  (43 s)
+
+=== currencies: A payment in dollars, with and without a rate
+  [currency-sheet] Close sheet | Currency | EGP | USD | EUR | GBP | SAR | AED | KWD | QAR | TRY
+  [usd-amount] Spending | Received | Transfer | Amount 10 USD | 10 | USD | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | USD | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  [home-usd-no-rate] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [spending-usd-no-rate] No transactions yet | Back | Spending
+  [budgets-usd-no-rate] 0 | spent | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [review-usd-no-rate] No rate for USD | Exchange rates | Review | Home | Transactions | Review | Budgets
+  [rates-offline] USD | Add | Back | Exchange rates
+  OK  question gone: ('Nothing to review',)
+  OK  priced: ('500',)
+  ran background jobs: 0
+  [rates-online] AED | 14.67 | EUR | 57.47 | 18 karat gold | 4,699.82 | 21 karat gold | 5,483.13 | 24 karat gold | 6,266.43 | GBP | 68.83 | KWD | 172.91 | QAR | 14.80 | SAR | 14.37 | TRY | 1.04 | USD | 53.88 | Back | Exchange rates
+  (141 s)
+
+=== accounts: Bank, card with a limit, wallet, gold; transfers; joining two; net worth
+  [new-account] Name | Name | Type | Bank account | Currency | EGP | Balance now | Back | New account | Save
+  OK  bank: ('Test Bank', '10,000')
+  [types] Close sheet | Type | Bank account | Credit card | Wallet | Gold
+  [card-form] Name | Test Card | Name | Type | Credit card | Currency | EGP | Balance now | Credit limit | 20,000 | The bank only says what is left to spend. With the limit, Daftar knows what you owe and takes it off your total. | Back | New account | Save
+  [gold-form] Name | Ring | Name | Type | Gold | Purity | 21 karat gold | Weight now | Back | New account | Save
+  [accounts] Net worth | 37,715.64 | Without Test Card | Cash | 0 | Test Bank | 10,000 | Test Card | Test Wallet | 300 | Ring | 5 g | Back | Accounts | Add
+  [card-account] Test Card | Back | Change
+  [card-change] Name | Test Card | Name | Type | Credit card | Balance now | Credit limit | 20,000 | The bank only says what is left to spend. With the limit, Daftar knows what you owe and takes it off your total. | This is the same account as | Back | Test Card | Save
+  [bank-change] Name | Test Bank | Name | Type | Bank account | Balance now | 10,000 | This is the same account as | Back | Test Bank | Save
+   a way to delete an account: []
+  [merge-list] Close sheet | This is the same account as | Test Card | Test Wallet
+  [merge-question] Close sheet | Move everything from Test Bank to Test Wallet? This cannot be undone. | Cancel | Move
+  [home-accounts] Accounts | Test Bank | 10,000 | Test Wallet | 300 | Cash | 0 | Ring | 5 g | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [transfer-form] Spending | Received | Transfer | Amount 1,000 EGP | 1,000 | Cash | To | Date | Today | Close | Speak | Save
+  [home-after-transfer] Accounts | Test Bank | 9,000 | Test Wallet | 300 | Cash | 1,000 | Ring | 5 g | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  moved: ('9,000', '1,000')
+  [home-card-spend] Accounts | Test Bank | 9,000 | Test Wallet | 300 | Cash | 1,000 | Ring | 5 g | Spent | December | 250 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [transfers-list] Today | Card payment | From Test Bank to Test Card | 250 | Shoes | Test Card | 250 | Cash withdrawal | Test Bank | 1,000 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [accounts-end] Net worth | 37,465.64 | Without Test Card | Cash | 1,000 | Test Bank | 8,750 | Test Card | Test Wallet | 300 | Ring | 5 g | Back | Accounts | Add
+  (359 s)
+
+=== count_cash: Counting cash up and down
+  [cash-account] Cash | 0 | Count cash | Back | Change
+  [count-cash] How much cash do you have? | Amount 0 EGP | 0 | Back | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | + | Save
+  OK  counted: ('500',)
+  [counted] Cash | 500 | Count cash | Today | Balance correction | +500 | Back | Change
+  [count-less] How much cash do you have? | Amount 380 EGP | 380 | Count 120 as spending | Back | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | + | Save
+  [counted-less] Cash | 380 | Count cash | Today | Spending | Cash | 120 | Balance correction | +500 | Back | Change
+  OK  spent: ('120',)
+  (69 s)
+
+=== categories: A new one, one inside it, removing it
+  [new-category] Name in English | Name in English | Name in Arabic | Name in Arabic | Part of | Nothing | Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | People | Bank fees | coffee | sport | child | clothes | Other | Groceries | Eating out | Transport | Bills | Home | Shopping | Health | Education | Entertainment | People | Back | New category | Save
+  [category-inside] Bills | Phone and internet | Home | Pets | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | People | Bank fees | Other | Back | Categories | Add
+  [category-grid] Close sheet | Category | Groceries | Eating out | Transport | Fuel | Bills | Phone and internet | Home | Shopping | Health | Education | Entertainment | Subscriptions | Travel | Gifts and charity | People | Bank fees | Other | Pets
+  OK  recategorised: ('Pets',)
+  [remove-category] Close sheet | Remove Pets? Its transactions become uncategorised. | Cancel | Remove
+  [after-category-gone] Today | Vet | Cash | 60 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  (170 s)
+
+=== budgets: Limits, warnings, taking them off, older months
+  [limit-sheet] Close sheet | Whole month | Amount 0 EGP | 0 | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | + | Save
+  OK  limit set: ('left this month',)
+  notes: [('alerts', '80% of the limit for the month is spent', 'EGP 850.00 of EGP 1,000.00', ())]
+  OK  warned at 80%
+  notes: [('alerts', 'The limit for the month is used up', 'EGP 1,050.00 of EGP 1,000.00', ())]
+  OK  warned at 100%
+  [budget-over] 50 | over | Shopping | 1,050 | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [budget-category] 50 | over | Shopping | 550 | over | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  notes: [('alerts', '', '', ()), ('alerts', 'The limit for Shopping is used up', 'EGP 1,050.00 of EGP 500.00', ()), ('alerts', 'The limit for the month is used up', 'EGP 1,050.00 of EGP 1,000.00', ())]
+  [from-budget-note] 50 | over | Shopping | 550 | over | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [limit-edit] Close sheet | Whole month | Amount 1,000 EGP | 1,000 | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | + | Remove | Save
+  [limit-gone] 1,050 | spent | Shopping | 550 | over | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [month-list] Close sheet | December | November | October | September | August | July | June | May | April | March | February | January
+  [budgets-november] 0 | spent | Shopping | 500 | left | Set a limit | Budgets | November | Home | Transactions | Review | Budgets
+  (171 s)
+
+=== merge_two: Same as another transaction
+  [merge-sheet] Close sheet | Same as another transaction | Alpha | Today | 99
+  [merged] Spending | Received | Transfer | Amount 99 EGP | 99 | Cash | Category | Where | Beta | Where | Date | Today | Repeats | Never | Close | More | Save
+  [after-merge] Today | Beta | Cash | 99 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  (103 s)
+
+=== payback: Money back for a purchase
+  [income-kind] Close sheet | Income | Paying me back
+  [payback-sheet] Close sheet | What was paid back? | +400 | Search | Dinner | Today | 600 | No purchase | Save
+  [payback-picked] Close sheet | What was paid back? | +400 | Search | Dinner | Today | 600 | Yours 200 | No purchase | Save
+  [payback-form] Spending | Received | Transfer | Amount 400 EGP | 400 | Cash | Money back | From | From | Pays back | Dinner | Date | Today | Close | Speak | Save
+  [home-after-payback] Accounts | Cash | −200 | Spent | December | 200 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  only my part counts: ('200',)
+  [dinner-yours] Spending | Received | Transfer | Amount 600 EGP | 600 | Yours 200 | Cash | Eating out | Where | Dinner | Where | Date | Today | Repeats | Never | Close | More | Save
+  OK  my part: ('Yours 200',)
+  (112 s)
+
+=== spending_page: Charts with two months of payments
+  [date-picker] Select date | Dec 30, 2026 | Switch to text input mode | December 2026 | Switch to selecting a year | Change to previous month | Change to next month | Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Tuesday, December 1, 2026 | Wednesday, December 2, 2026 | Thursday, December 3, 2026 | Friday, December 4, 2026 | Saturday, December 5, 2026 | Sunday, December 6, 2026 | Monday, December 7, 2026 | Tuesday, December 8, 2026 | Wednesday, December 9, 2026 | Thursday, December 10, 2026 | Friday, December 11, 2026 | Saturday, December 12, 2026 | Sunday, December 13, 2026 | Monday, December 14, 2026 | Tuesday, December 15, 2026 | Wednesday, December 16, 2026 | Thursday, December 17, 2026 | Friday, December 18, 2026 | Saturday, December 19, 2026 | Sunday, December 20, 2026 | Monday, December 21, 2026 | Tuesday, December 22, 2026 | Wednesday, December 23, 2026 | Thursday, December 24, 2026 | Friday, December 25, 2026 | Saturday, December 26, 2026 | Sunday, December 27, 2026 | Monday, December 28, 2026 | Tuesday, December 29, 2026 | Today, Wednesday, December 30, 2026* | Thursday, December 31, 2026 | Cancel | Save
+  [dated-back] Spending | Received | Transfer | Amount 900 EGP | 900 | Cash | Shopping | Where | Old shop | Where | Date | Tue 10 Nov | Repeats | Never | Close | Speak | Save
+  [pace] 300 | Pace | Months | Days | December | Pace | Where it went | Groceries | 300 | Back | Spending | December
+  [pace-tapped] 300 | 16 Dec: 0 | Pace | Months | Days | December | Pace | Where it went | Groceries | 300 | Back | Spending | December
+  [months] 300 | Pace | Months | Days | 900 | Nov | 300 | Dec | so far | Where it went | Groceries | 300 | Back | Spending | December
+  [days] 300 | Most on Today, 300 | Pace | Months | Days | Tue 1 Dec: nothing | Wed 2 Dec: nothing | Thu 3 Dec: nothing | Fri 4 Dec: nothing | Sat 5 Dec: nothing | Sun 6 Dec: nothing | Mon 7 Dec: nothing | Tue 8 Dec: nothing | Wed 9 Dec: nothing | Thu 10 Dec: nothing | Fri 11 Dec: nothing | Sat 12 Dec: nothing | Sun 13 Dec: nothing | Mon 14 Dec: nothing | Tue 15 Dec: nothing | Wed 16 Dec: nothing | Thu 17 Dec: nothing | Fri 18 Dec: nothing | Sat 19 Dec: nothing | Sun 20 Dec: nothing | Mon 21 Dec: nothing | Tue 22 Dec: nothing | Wed 23 Dec: nothing | Thu 24 Dec: nothing | Fri 25 Dec: nothing | Sat 26 Dec: nothing | Sun 27 Dec: nothing | Mon 28 Dec: nothing | Yesterday: nothing | Today: 300 | Tomorrow: nothing | Where it went | Groceries | 300 | Back | Spending | December
+  [day-picked] 300 | 0 | Nov | 300 | Dec | so far | Groceries shop | Today | 300 | Back | Groceries | December
+  BAD spending_page stopped: no 'Pace', on: 300 | 0 | Nov | 300 | Dec | so far | Groceries shop | Today | 300 | Back | Groceries | December
+  (157 s)
+
+3 BAD
+ - add_by_hand stopped: no 'More', on: Today | Taxi | Did not happen | 75 | Back | Taxi | Clear
+ - add_edge stopped: no 'Save', on: Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+ - spending_page stopped: no 'Pace', on: 300 | 0 | Nov | 300 | Dec | so far | Groceries shop | Today | 300 | Back | Groceries | December
