@@ -1,0 +1,12 @@
+
+=== rotate_pages: Every main page sideways and with large text
+  [big-text-home] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [big-text-budgets] 120 | spent | Eating out | 120 | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [big-text-add] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  [land-home] Accounts | Cash | −120 | Spent | December | 120 | Eating out | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [land-budgets] 120 | spent | Eating out | 120 | Set a limit | Budgets | December | Home | Transactions | Review | Budgets
+  [land-spending] 120 | Since 30 December | Pace | Days | December | Pace | Where it went | Eating out | 120 | Back | Spending | December
+  [land-add] Spending | Received | Transfer | Amount 0 EGP | 0 | Cash | Category | Where | Where | Date | Today | Repeats | Never | Close | Speak | EGP | Currency | Close the keypad | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | +
+  (120 s)
+
+0 BAD
