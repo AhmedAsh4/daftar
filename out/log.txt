@@ -1,0 +1,49 @@
+
+=== update_and_split: Records of 1.0.0, the update over them, then a transfer with its fee
+Performing Streamed Install
+Success
+
+  [old-version] Today | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  OK  whole in 1.0.0: ('50.50',)
+Performing Streamed Install
+Success
+
+  [after-update] Today | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  OK  still whole after the update: ('50.50',)
+  OK  nothing old is split: should not show ('InstaPay fee',)
+  [home-after-update] Accounts | Crédit Agricole Egypt 2468 | 949.50 | Cash | 0 | Spent | December | 130.50 | Eating out | Daftar | Settings | Ask Daftar | Add transaction
+  OK  balance as before: ('949.50',)
+  notes: [('transactions', 'EGP 50.00, ALI TEST', 'Uncategorised', ('Correct', 'Change', 'Not spending'))]
+  OK  told about 50.00
+  [home-split] Accounts | Crédit Agricole Egypt 2468 | 899 | Cash | 0 | Spent | December | 181 | Eating out | Bank fees | Daftar | Settings | Ask Daftar | Add transaction
+  OK  balance fell by 50.50: ('899',)
+  [list-split] Today | ALI TEST | Crédit Agricole Egypt 2468 | 50 | InstaPay fee | Bank fees | 0.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  BAD both records: wanted ('InstaPay fee', 'ALI TEST', '0.50', '50.00'), on: Today | ALI TEST | Crédit Agricole Egypt 2468 | 50 | InstaPay fee | Bank fees | 0.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  [list-whole-500] Today | MONA TEST | Crédit Agricole Egypt 2468 | 500 | ALI TEST | Crédit Agricole Egypt 2468 | 50 | InstaPay fee | Bank fees | 0.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  OK  500.00 stays whole
+  [review] Already counted | MONA TEST | Today | 500 | ALI TEST | Today | 50 | OMAR TEST | Today | 50.50 | 1 more | All correct | Review
+  OK  no question about the fee: should not show ('InstaPay fee',)
+  (159 s)
+
+=== not_a_fee: The fee opened, and put back into the payment
+  [fee-open] Spending | Received | Transfer | Amount 0.50 EGP | 0.50 | Crédit Agricole Egypt 2468 | Bank fees | Where | InstaPay fee | Where | Date | Today | Repeats | Never | Close | More | Save
+  [fee-menu] Close sheet | Did not happen | Same as another transaction
+  [fee-put-back] Today | MONA TEST | Crédit Agricole Egypt 2468 | 500 | ALI TEST | Crédit Agricole Egypt 2468 | 50.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  OK  one record again: should not show ('InstaPay fee',)
+  OK  balance the same: ('399',)
+  (42 s)
+
+=== own_accounts: From one bank of the user to the other
+  [own-accounts] Today | Transfer between my accounts | From National Bank of Egypt 8765 to Crédit Agricole Egypt 2468 | 300 | InstaPay fee | Bank fees | 0.50 | MONA TEST | Crédit Agricole Egypt 2468 | 500 | ALI TEST | Crédit Agricole Egypt 2468 | 50.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  BAD one transfer and its fee: wanted ('Transfer between my accounts', '300.00', 'InstaPay fee'), on: Today | Transfer between my accounts | From National Bank of Egypt 8765 to Crédit Agricole Egypt 2468 | 300 | InstaPay fee | Bank fees | 0.50 | MONA TEST | Crédit Agricole Egypt 2468 | 500 | ALI TEST | Crédit Agricole Egypt 2468 | 50.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+  OK  not twice: should not show ('300.50',)
+  (41 s)
+
+=== arabic: 
+  [arabic-list] اليوم | علي ت*** | أشخاص | 1,000 | رسوم إنستاباي | رسوم بنكية | 1 | أمس | TEST CAFE | مطاعم وكافيهات | 80 | المعاملات | بحث | تصفية | إضافة معاملة
+  OK  fee in Arabic: ('رسوم إنستاباي',)
+  (60 s)
+
+2 BAD
+ - both records: wanted ('InstaPay fee', 'ALI TEST', '0.50', '50.00'), on: Today | ALI TEST | Crédit Agricole Egypt 2468 | 50 | InstaPay fee | Bank fees | 0.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TEST CAFE | Eating out | 80 | Transactions | Search | Filter | Add transaction
+ - one transfer and its fee: wanted ('Transfer between my accounts', '300.00', 'InstaPay fee'), on: Today | Transfer between my accounts | From National Bank of Egypt 8765 to Crédit Agricole Egypt 2468 | 300 | InstaPay fee | Bank fees | 0.50 | MONA TEST | Crédit Agricole Egypt 2468 | 500 | ALI TEST | Crédit Agricole Egypt 2468 | 50.50 | OMAR TEST | Crédit Agricole Egypt 2468 | 50.50 | Yesterday | TES
