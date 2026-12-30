@@ -1,0 +1,11 @@
+
+=== filters: The filter sheet, coming up, and Review's remaining buttons
+  [filter-sheet] Close sheet | Filter | Spending | Received | Transfer | Cash | Category | All
+  [filter-Received] Close sheet | Filter | Spending | Received | Transfer | Cash | Category | All | Clear
+  [filtered] Today | Salary | Cash | +900 | Transactions | Search | Filter | Add transaction | Home | Transactions | Review | Budgets
+  [filter-again] Close sheet | Filter | Spending | Received | Transfer | Cash | Category | All | Clear
+   ways to clear: ['All', 'Clear']
+  [filter-cleared] Close sheet | Filter | Spending | Received | Transfer | Cash | Category | All
+  (151 s)
+
+0 BAD
