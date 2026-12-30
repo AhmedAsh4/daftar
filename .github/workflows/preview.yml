@@ -82,8 +82,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a-turn2, api: 34, run: 'app.py rotate_pages' }
-          - { name: m-turn2, api: 34, run: 'money.py turning' }
+          - { name: z-filters, api: 34, run: 'last.py filters' }
+          - { name: z-review, api: 34, run: 'last.py review_rest' }
+          - { name: z-top, api: 34, run: 'last.py received_dot' }
     steps:
       - uses: actions/checkout@v7
         with:
