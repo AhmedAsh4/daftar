@@ -1,0 +1,150 @@
+from lib import *
+import sys
+
+@case
+def tiles():
+    "Arranging Home: add all, resize, take off, drag, leave"
+    fresh(); add("120", where="Lunch", category="Eating out")
+    tap("Settings"); tap("Home tiles"); time.sleep(1); look("arranging"); has("arranging opened", "Done")
+    for t in ("Latest", "Net worth", "Received", "Vs last month", "Cash in hand", "Top categories", "Coming up"):
+        tap(t, last=True, scroll=6)
+    up(); up(); up(); look("all-tiles-top"); down(); down(); look("all-tiles-bottom"); up(); up(); up(); up()
+    tap("Done"); look("home-all-tiles"); down(); look("home-all-tiles-2"); up(); up()
+    for t in ("Net worth", "Cash in hand", "Received", "Vs November"):
+        restart()
+        try: tap(t, scroll=4); log(f"   tile {t} opens:", " | ".join(texts())[:200])
+        except Miss as e: check(False, f"tile {t}: {e}")
+    restart(); tap("Received", scroll=4); look("received-filter"); tab("Transactions"); lacks("filter from the tile left on", "Nothing found")
+    tab("Home"); tab("Transactions"); look("filter-still-on", pic=False)
+    restart(); tap("Settings"); tap("Home tiles"); time.sleep(1); 
+    for _ in range(12):
+        b = [n for n in nodes() if n.name.startswith("Take ")]
+        if not b: break
+        at(b[0].x, b[0].y)
+    look("no-tiles"); tap("Done"); look("home-without-tiles"); restart(); look("home-without-tiles-restarted", pic=False)
+
+@case
+def tile_drag():
+    "Dragging a tile with a finger"
+    fresh(); add("50", where="A", category="Groceries"); 
+    n = find("Spent", minY=400); sh(f"input draganddrop {n.x} {n.y + 60} 540 450 2500"); time.sleep(2); look("dragged"); 
+    if is_there("Done"): tap("Done")
+    ns = {x.name: x.y for x in named()}; log("   order now: Spent at", ns.get("Spent"), "Accounts at", ns.get("Accounts"))
+
+@case
+def arabic_dark():
+    "Language and theme from Settings, all pages again"
+    fresh(); add("120", where="Lunch", category="Eating out"); add("300", where="Market", category="Groceries")
+    tab("Budgets"); tap("spent"); digits("1000"); tap("Save"); time.sleep(1)
+    settings("Theme"); tap("Dark"); time.sleep(2); look("settings-dark"); settings("Language"); tap("العربية"); time.sleep(4); look("settings-ar")
+    restart(); look("ar-home"); ts = texts()
+    tap("اسأل دفتر", part=True); look("ar-ask"); back()
+    for i, t in enumerate(("المعاملات", "مراجعة", "الميزانيات")):
+        try: tab(t)
+        except Miss as e: log("  ", e)
+        look(f"ar-tab-{i}")
+    restart(); tap("إضافة معاملة"); look("ar-add"); back(); back()
+    leftovers = set()
+    restart(); tap("الإعدادات"); rows = [t for t in texts()]; log("   rows:", rows)
+    for r in ("الحسابات", "الفئات", "الفواتير والأقساط", "أسعار الصرف", "الرسائل المتجاهلة", "نسخة احتياطية", "استيراد", "تصدير"):
+        restart(); tap("الإعدادات")
+        try: tap(r, part=True); now = look("ar-" + str(len(leftovers)) + r[:6], pic=False); leftovers |= {t for t in now if re.search("[A-Za-z]{4,}", t)}
+        except Miss as e: log("  ", str(e)[:300])
+    log("   Latin words in Arabic pages:", leftovers)
+    restart(); tap("الإعدادات"); down(); down(); tap("اللغة"); tap("English"); time.sleep(3); look("back-to-english", pic=False)
+
+@case
+def export_import():
+    "CSV out, checked, in again, Wallet's file, undo, take back later"
+    fresh(); add("120", where="Lunch, big", category="Eating out"); add("5000", kind="Received", where="=Salary")
+    settings("Export"); look("export"); tap("Dates"); look("export-dates", pic=False); tap("All", last=True); tap("Save the file"); time.sleep(3); look("saver", pic=False); tap("Save", last=True); time.sleep(3); has("saved", "File saved")
+    f = sh("ls /sdcard/Download /sdcard/Documents 2>/dev/null | grep csv").split(); log("   file:", f)
+    log(sh(f"cat /sdcard/Download/{f[0]}") if f else "no file")
+    settings("Import"); look("import"); tap("Choose the file"); time.sleep(3); look("picker", pic=False)
+    if f:
+        if not is_there(f[0]): 
+            tap("Show roots"); tap("Downloads"); time.sleep(2)
+        tap(f[0]); time.sleep(3); look("own-file-again"); has("knows it has it", "Nothing new")
+    w = "account;category;currency;amount;ref_currency_amount;type;payment_type;payment_type_local;note;date;gps_latitude;gps_longitude;gps_accuracy_in_meters;warranty_in_month;transfer;payee;labels;envelope_id;custom_category\n"
+    rows = [("Wallet Cash", "Groceries", "EGP", "-150.00", "-150.00", "Expenses", "milk and bread", "2026-10-02T10:00:00.000Z", "false", "1000", "false"),
+            ("Wallet Cash", "Taxi", "EGP", "-60.00", "-60.00", "Expenses", "", "2026-10-03T10:00:00.000Z", "false", "4001", "false"),
+            ("Wallet Bank", "Wage, invoices", "EGP", "9000.00", "9000.00", "Income", "", "2026-10-01T08:00:00.000Z", "false", "10000", "false"),
+            ("Wallet Bank", "Transfer, withdraw", "EGP", "-500.00", "-500.00", "Expenses", "", "2026-10-04T08:00:00.000Z", "true", "20001", "false"),
+            ("Wallet Cash", "Transfer, withdraw", "EGP", "500.00", "500.00", "Income", "", "2026-10-04T08:00:00.000Z", "true", "20001", "false"),
+            ("Wallet Bank", "My own thing", "USD", "-10.00", "-500.00", "Expenses", "game", "2026-10-05T08:00:00.000Z", "false", "0", "true")]
+    for a, c, cur, am, ref, ty, note, date, tr, env, own in rows: w += f"{a};{c};{cur};{am};{ref};{ty};CASH;Cash;{note};{date};;;;0;{tr};;;{env};{own}\n"
+    p = OUT / "wallet.csv"; p.write_text(w); adb("push", str(p), "/sdcard/Download/wallet.csv"); sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/wallet.csv"); time.sleep(3)
+    settings("Import"); tap("Choose the file"); time.sleep(3)
+    if not is_there("wallet.csv"): tap("Show roots"); tap("Downloads"); time.sleep(2)
+    tap("wallet.csv"); time.sleep(3); look("wallet-file"); b = [n for n in named() if n.name.startswith("Add ")]
+    tap(b[-1].name); time.sleep(2); look("wallet-added"); 
+    settings("Import"); look("imported-before"); settings("Accounts"); look("accounts-after-import", pic=False)
+    settings("Import"); tap("Wallet"); look("take-back", pic=False); tap("Remove", last=True); time.sleep(2); look("taken-back", pic=False); settings("Accounts"); look("accounts-after-take-back", pic=False)
+    adb("push", "/etc/hostname", "/sdcard/Download/other.csv"); settings("Import"); tap("Choose the file"); time.sleep(3)
+    if is_there("other.csv"): tap("other.csv"); time.sleep(3); look("wrong-file", pic=False)
+
+@case
+def backup_restore():
+    "Backup, wrong words, restore, what is kept, and what a restore does to the settings"
+    fresh(); add("120", where="Before backup"); settings("Back up"); look("backup", pic=False); field("Passphrase", "short"); look("backup-short", pic=False)
+    for _ in range(5): sh("input keyevent DEL")
+    typ("correct horse"); n = find("Passphrase again"); at(n.x, n.y); typ("correct horse"); back(); look("backup-ready"); tap("Back up", last=True); time.sleep(3); look("backup-saver", pic=False); tap("Save", last=True); time.sleep(4); has("saved", "Backup saved")
+    f = [x for x in sh("ls /sdcard/Download").split() if x.endswith(".db")]; log("   file:", f)
+    restart(); add("77", where="After backup"); 
+    def restore(words):
+        settings("Back up"); tap("Restore a backup"); time.sleep(1); look("restore", pic=False); tap("Choose the backup file"); time.sleep(3)
+        if not is_there(f[0]): tap("Show roots"); tap("Downloads"); time.sleep(2)
+        tap(f[0]); time.sleep(2); field("Passphrase", words); back(); look("restore-ready", pic=False); tap("Restore a backup", last=True); look("restore-ask", pic=False); tap("Replace"); time.sleep(6)
+    restore("wrong horse!"); has("says it is wrong", "Wrong passphrase"); look("restore-wrong", pic=False)
+    restore("correct horse"); time.sleep(4); look("after-restore"); log("  ", front()); crashes(); restart(); tab("Transactions"); look("restored-list"); has("old is back", "Before backup"); lacks("newer is gone", "After backup")
+    log("   left on the phone:", sh(f"ls -la /data/data/{APP}/databases"))
+
+@case
+def backup_kill():
+    "The system ends the app while the file is being chosen"
+    settings("Back up"); field("Passphrase", "correct horse"); n = find("Passphrase again"); at(n.x, n.y); typ("correct horse"); back(); tap("Back up", last=True); time.sleep(3)
+    sh("settings put global always_finish_activities 1"); home_key(); sh(f"am kill {APP}"); time.sleep(1); sh("input keyevent APP_SWITCH"); time.sleep(2); at(540, 1200); time.sleep(3); look("killed-while-choosing"); sh("settings put global always_finish_activities 0")
+
+@case
+def lock():
+    "App lock: no phone lock, on, cancel, wait, recents, widget line, notifications, lock taken off the phone"
+    fresh(perms=("POST_NOTIFICATIONS",)); settings(); down(); down(); look("lock-without-pin"); n = find("App lock", part=True); at(n.x, n.y); look("lock-tapped-without-pin", pic=False)
+    log("  ", sh("locksettings set-pin 1234")); settings(); n = find("App lock", part=True); at(n.x, n.y, 3); look("lock-prompt")
+    typ("1234"); sh("input keyevent ENTER"); time.sleep(3); settings(); down(); down(); look("lock-on"); 
+    kill(); start(wait=4); look("locked-start"); back(2); look("lock-cancelled"); check(not is_there("Budgets"), "nothing shows while locked")
+    if is_there("Unlock"): tap("Unlock"); time.sleep(2)
+    typ("1234"); sh("input keyevent ENTER"); time.sleep(3); has("unlocked", "Budgets")
+    home_key(); time.sleep(5); start(); has("back within a minute stays open", "Budgets"); home_key(); time.sleep(65); start(); time.sleep(2); look("after-a-minute"); check(not is_there("Budgets"), "locks after a minute away")
+    route("review"); typ("1234"); sh("input keyevent ENTER"); time.sleep(3); look("notification-target-after-unlock", pic=False)
+    log("  ", sh("locksettings clear --old 1234")); kill(); start(wait=4); look("phone-lock-removed"); settings(); down(); down(); look("lock-after-pin-removed", pic=False)
+
+@case
+def rotate_pages():
+    "Every main page sideways and with large text"
+    fresh(); add("120", where="Lunch", category="Eating out"); sh("settings put system font_scale 1.5"); restart(); look("big-text-home"); tab("Budgets"); look("big-text-budgets"); tap("Home"); tap("Add transaction"); look("big-text-add"); back(); back(); sh("settings put system font_scale 1.0")
+    sh("settings put system user_rotation 1"); restart(); look("land-home"); tap("Add transaction"); look("land-add"); 
+    try: digits("5"); tap("Close the keypad"); tap("Save"); 
+    except Miss as e: check(False, f"cannot save sideways: {e}")
+    sh("settings put system user_rotation 0")
+
+@case
+def models():
+    "Offline models without internet, a wrong file, and the microphone refused"
+    fresh(); settings("Offline models"); look("models"); sh("svc wifi disable; svc data disable"); time.sleep(3); tap("Voice entry"); time.sleep(5); look("model-offline"); 
+    if is_there("Cancel"): tap("Cancel"); time.sleep(1)
+    look("model-cancelled", pic=False); sh("svc wifi enable; svc data enable"); time.sleep(6)
+    n = [x for x in nodes() if x.name == "Voice entry"]; at(n[-1].x, n[-1].y, 3); look("own-model-picker", pic=False)
+    if is_there("wallet.csv"): tap("wallet.csv"); time.sleep(3); look("own-model-wrong")
+    restart(); tap("Add transaction"); tap("Speak"); time.sleep(1); look("voice-offer"); b = [t for t in texts() if t.startswith("Download ")]; 
+    if b:
+        tap(b[0]); 
+        for _ in range(60):
+            if not is_there("Download", part=True) and is_there("Speak"): break
+            time.sleep(2)
+        look("voice-ready", pic=False); tap("Speak", last=True); time.sleep(2); look("mic-permission"); 
+        n = [x for x in nodes() if re.search("don.t allow", x.name, re.I)]
+        if n: at(n[0].x, n[0].y, 2)
+        look("mic-refused"); tap("Speak"); time.sleep(2); look("mic-asked-again", pic=False); n = [x for x in nodes() if re.search("don.t allow", x.name, re.I)]
+        if n: at(n[0].x, n[0].y, 3); log("  ", front()); look("mic-refused-twice", pic=False)
+
+if __name__ == "__main__": main(sys.argv[1:])

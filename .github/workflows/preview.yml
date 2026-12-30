@@ -1,34 +1,96 @@
-name: Preview APK
+name: Critic
 
-# Builds an APK that installs beside Daftar. Start it by hand, or push to a build/ branch.
+# Tries every part of Daftar on emulators, with invented data. Never merged.
 on:
-  workflow_dispatch:
   push:
-    branches: ['build/**']
+    branches: ['build/critic']
 
 permissions:
-  contents: read
+  contents: write
+
+env:
+  SHA: 560cd0b
 
 jobs:
-  preview:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v7
+      - id: apk
+        uses: actions/cache@v5
         with:
+          path: apk
+          key: critic-apk-${{ env.SHA }}-1
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: fix/settings-before-1.0
+          path: new
           submodules: true
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-      # TinyASR (native/tinyasr) is Rust.
-      - run: rustup target add aarch64-linux-android
-      - run: ./gradlew :app:assemblePreview --stacktrace
-      - uses: actions/upload-artifact@v7
+      # The release build for the emulator's processor, signed with this machine's key.
+      - if: steps.apk.outputs.cache-hit != 'true'
+        run: |
+          rustup target add x86_64-linux-android
+          cd new && git rev-parse HEAD && git rev-parse HEAD | grep -q "^$SHA"
+          python3 - app/build.gradle.kts <<'P'
+          import sys
+          p = sys.argv[1]; s = open(p).read()
+          a = s.index('        release {'); t = s[a:].replace('abiFilters("arm64-v8a")', 'abiFilters("x86_64")', 1).replace('isMinifyEnabled = true', 'signingConfig = signingConfigs.getByName("debug")\n            isMinifyEnabled = true', 1)
+          open(p, 'w').write(s[:a] + t)
+          P
+          ./gradlew :app:assembleRelease
+          mkdir -p ../apk && cp app/build/outputs/apk/release/*.apk ../apk/daftar.apk && ls -l ../apk
+
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: money, api: 34, run: money.py }
+          - { name: app, api: 34, run: app.py }
+          - { name: bank, api: 34, run: bank.py }
+          - { name: bills, api: 34, run: bills.py }
+          - { name: first35, api: 35, run: first.py apk/daftar.apk }
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: daftar-preview
-          path: app/build/outputs/apk/preview/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - run: ./gradlew test
+          path: tools-only
+      - uses: actions/cache/restore@v5
+        with:
+          path: apk
+          key: critic-apk-${{ env.SHA }}-1
+          fail-on-cache-miss: true
+      - name: Start an emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          bin=$ANDROID_HOME/cmdline-tools/latest/bin
+          export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          img="system-images;android-${{ matrix.api }};default;x86_64"
+          $bin/sdkmanager --install emulator platform-tools "$img" < /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "$img" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -cores 4 -memory 4096 -partition-size 6000 -timezone Africa/Cairo -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb
+          for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+          sleep 10; $adb install apk/daftar.apk
+      - name: Try it
+        run: PATH=$ANDROID_HOME/platform-tools:$PATH OUT=out/${{ matrix.name }} timeout 60m python3 tools-only/tools/critic/${{ matrix.run }}
+      - name: Leave what it saw on tmp/critic
+        if: always()
+        run: |
+          sudo apt-get install -y -qq webp > /dev/null 2>&1 || true
+          for f in out/*/*.png; do cwebp -quiet -q 60 -resize 540 0 "$f" -o "${f%.png}.webp" && rm "$f"; done
+          cd tools-only; git config user.name build; git config user.email noreply@github.com
+          for i in 1 2 3 4 5 6 7 8; do
+            git fetch -q origin tmp/critic && git checkout -q -f -B tmp/critic origin/tmp/critic || { git checkout -q --orphan tmp/critic; git rm -rfq . ; }
+            rm -rf "${{ matrix.name }}"; cp -r ../out/${{ matrix.name }} . ; git add -A "${{ matrix.name }}"; git commit -qm "Critic, invented data: ${{ matrix.name }}, run ${{ github.run_id }}"
+            git push -q origin tmp/critic && break; sleep $((RANDOM % 8 + 2))
+          done
