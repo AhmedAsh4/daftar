@@ -4,21 +4,21 @@ Success
   [1-android-refuses] App was denied access to SMS | The app requested access to a sensitive permission which can put your personal and financial info at risk.
 
 It's possible the app won't work properly without this restricted permission. Learn how to allow access | OK
-  [2-sheet] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.69 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
-  BAD the help: wanted ('Android blocked SMS access', 'Tap the three dots at the top', 'Tap Allow restricted settings', 'Open App info'), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.69 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  [2-sheet] Close sheet | Android blocked SMS access | 1 | Tap the three dots at the top | 2 | Tap Allow restricted settings | Open App info
+  OK  the help: ('Android blocked SMS access', 'Tap the three dots at the top', 'Tap Allow restricted settings', 'Open App info')
   [3-sheet-closed] Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow | Not now
-  BAD the help comes back without Android's question: wanted ('Android blocked SMS access',), on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
-  BAD sms_help stopped: no 'Open App info', on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
-  (112 s)
+  OK  the help comes back: ('Android blocked SMS access',)
+  [empty-handed] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  BAD still there after coming back empty-handed: wanted ('Android blocked SMS access',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
+  BAD sms_help stopped: no 'Open App info', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permissions, delete temporary files, stop notifications, and archive the app | version 0.6.0 | Navigate up | App info | Open | More options
+  (126 s)
 
 === sms_help_settings: The same from Settings, in Arabic and dark
   [ar-settings] الحسابات | التصنيفات | المدفوعات المتكررة والأقساط | أسعار العملات | قراءة رسائل البنك | السماح بالإشعارات | السماح لدفتر بالعمل في الخلفية | الرسائل المتجاهلة | نماذج تعمل دون إنترنت | بطاقات الرئيسية | سؤال المساء عن النقدي | 21:00 | نسخة احتياطية | استيراد | رجوع | الإعدادات
-  [ar-sheet] Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
-  BAD the help: wanted ('أندرويد منع قراءة الرسائل',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App info
-  (60 s)
+  [ar-sheet] إغلاق الورقة | أندرويد منع قراءة الرسائل | 1 | اضغط على النقاط الثلاث بالأعلى | 2 | اضغط على السماح بالإعدادات المقيدة | فتح معلومات التطبيق
+  OK  the help: ('أندرويد منع قراءة الرسائل',)
+  (44 s)
 
-4 BAD
- - the help: wanted ('Android blocked SMS access', 'Tap the three dots at the top', 'Tap Allow restricted settings', 'Open App info'), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.69 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by de
- - the help comes back without Android's question: wanted ('Android blocked SMS access',), on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
- - sms_help stopped: no 'Open App info', on: Allow Daftar to send you notifications? | ALLOW | DON’T ALLOW
- - the help: wanted ('أندرويد منع قراءة الرسائل',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navigate up | Open | More options | App
+2 BAD
+ - still there after coming back empty-handed: wanted ('Android blocked SMS access',), on: Daftar | Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Navi
+ - sms_help stopped: no 'Open App info', on: Archive | Uninstall | Force stop | Notifications | Off | Permissions | No permissions granted | Storage & cache | 22.70 MB used in internal storage | Mobile data usage | No data used | App battery usage | No battery use since last full charge | Open by default | Allow app to open supported links | Unused app settings | Manage app if unused | Remove permiss
