@@ -112,6 +112,11 @@ class SpokenTest {
         assertEquals(TransactionType.TRANSFER, arabicTransfer.type)
         assertEquals(nbe.id, arabicTransfer.accountId)
         assertEquals(cash.id, arabicTransfer.otherAccountId)
+
+        val toAhly = read("حولت 500 جنيه للأهلي")
+        assertEquals(TransactionType.TRANSFER, toAhly.type)
+        assertEquals(nbe.id, toAhly.otherAccountId)
+        assertNull(toAhly.merchant)
     }
 
     @Test

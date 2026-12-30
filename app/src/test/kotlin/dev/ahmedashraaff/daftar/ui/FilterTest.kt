@@ -48,4 +48,14 @@ class FilterTest {
         assertTrue(Filter(accountId = 2).lets(transfer, categories))
         assertFalse(Filter(accountId = 3).lets(transfer, categories))
     }
+
+    @Test
+    fun findsAnAmountTheWayItIsShown() {
+        val rent = row(TransactionType.EXPENSE).transaction.copy(amountMinor = 124_050)
+        assertTrue(rent.isAmount("1,240"))
+        assertTrue(rent.isAmount("1,240.50"))
+        assertFalse(rent.isAmount("1,250"))
+        // A comma in a sentence is no amount.
+        assertFalse(rent.isAmount(","))
+    }
 }

@@ -162,8 +162,12 @@ class Booking(private val dao: LedgerDao) {
     /** Fills in the category and exchange rate known at this moment. */
     suspend fun completed(transaction: Transaction): Transaction = transaction.copy(
         categoryId = transaction.categoryId ?: categoryFor(transaction),
-        egpRateMicros = if (transaction.currency == "EGP") null else transaction.egpRateMicros ?: dao.rate(transaction.currency),
+        egpRateMicros = transaction.egpRateMicros ?: rateFor(transaction),
     )
+
+    /** What [Transaction.egpRateMicros] is now. */
+    private suspend fun rateFor(transaction: Transaction): Long? =
+        if (transaction.currency == "EGP") dao.rateOfAccount(transaction.accountId, transaction.otherAccountId) else dao.rate(transaction.currency)
 
     /** [new] as the user has said to count money from this person. */
     suspend fun paidBack(new: Transaction): Transaction {
@@ -200,6 +204,7 @@ class Booking(private val dao: LedgerDao) {
         old.type != new.type -> old
         else -> old.copy(
             accountId = old.accountId ?: new.accountId,
+            egpRateMicros = old.egpRateMicros ?: new.egpRateMicros,
             merchant = old.merchant ?: new.merchant,
             categoryId = old.categoryId ?: new.categoryId,
         )
@@ -211,6 +216,7 @@ class Booking(private val dao: LedgerDao) {
             type = TransactionType.TRANSFER,
             accountId = from.accountId,
             otherAccountId = to.receivingAccountId(),
+            egpRateMicros = from.egpRateMicros ?: to.egpRateMicros,
             merchant = null,
             categoryId = null,
             time = minOf(old.time, new.time),

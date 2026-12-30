@@ -157,6 +157,8 @@ private fun formsOf(key: String): Set<String> {
     PROCLITICS.forEach { prefix ->
         if (word.startsWith(prefix) && word.length - prefix.length >= 2) forms += word.drop(prefix.length)
     }
+    // "للأهلي" is "ل" and "الأهلي", which is written without its first letter then.
+    if (word.startsWith("لل") && word.length > 3) forms += "ال" + word.drop(2)
     return forms
 }
 

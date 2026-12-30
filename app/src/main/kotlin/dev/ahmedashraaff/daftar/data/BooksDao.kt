@@ -34,8 +34,6 @@ data class AccountRow(@Embedded val account: Account, val movedMinor: Long, val 
             ?: (account.openingBalanceMinor + movedMinor).takeIf { account.type == AccountType.CASH || account.openingAt > 0 }
 }
 
-data class UnsureSender(val sender: String, val source: Source, val count: Int, val latest: Long)
-
 /** What screens read, and the simple settings they change. */
 @Dao
 interface BooksDao {
@@ -77,26 +75,27 @@ interface BooksDao {
     @Query("SELECT * FROM messages WHERE transactionId = :transactionId ORDER BY arrivedAt")
     fun messages(transactionId: Long): Flow<List<Message>>
 
-    @Query("SELECT sender, source, COUNT(*) AS count, MAX(arrivedAt) AS latest FROM messages WHERE outcome = 'UNSURE' GROUP BY sender, source ORDER BY latest DESC")
-    fun unsureSenders(): Flow<List<UnsureSender>>
-
     @Query("SELECT * FROM messages WHERE outcome = :outcome ORDER BY arrivedAt DESC")
     fun messages(outcome: Outcome): Flow<List<Message>>
 
     /**
      * A balance the bank reported has everything up to its own payment in it. Whether a payment came later goes by the
-     * time its own bank gave, because the user may have typed it in, or moved it to another day.
+     * time its own bank gave, because the user may have typed it in, or moved it to another day. A payment in another
+     * currency than the account's counts at its stored rate, and not at all while there is none.
      */
+    fun accounts(): Flow<List<AccountRow>> = accounts(inThousandths = currenciesWith(3), whole = currenciesWith(0))
+
+    /** The currencies are the ones whose smallest unit is not a hundredth. */
     @Query(
         """
         SELECT a.*, COALESCE((
             SELECT SUM(CASE
                 WHEN t.accountId = t.otherAccountId THEN 0
-                WHEN t.otherAccountId = a.id THEN t.amountMinor
-                WHEN t.type IN ('INCOME', 'REFUND') THEN t.amountMinor
-                ELSE -t.amountMinor END)
+                WHEN t.otherAccountId = a.id THEN 1
+                WHEN t.type IN ('INCOME', 'REFUND') THEN 1
+                ELSE -1 END * $IN_THE_ACCOUNTS_CURRENCY)
             FROM transactions t
-            WHERE (t.accountId = a.id OR t.otherAccountId = a.id) AND t.currency = a.currency
+            WHERE (t.accountId = a.id OR t.otherAccountId = a.id)
               AND t.state IN ('UNREVIEWED', 'CONFIRMED')
               AND CASE WHEN a.reportedBalanceAt IS NULL THEN t.time >= a.openingAt
                   ELSE COALESCE(
@@ -109,7 +108,7 @@ interface BooksDao {
         FROM accounts a ORDER BY a.type = 'CASH' DESC, transactionCount DESC, a.id
         """,
     )
-    fun accounts(): Flow<List<AccountRow>>
+    fun accounts(inThousandths: List<String>, whole: List<String>): Flow<List<AccountRow>>
 
     @Query("SELECT * FROM account_links WHERE accountId = :accountId ORDER BY name, last4")
     fun links(accountId: Long): Flow<List<AccountLink>>
@@ -161,8 +160,18 @@ interface BooksDao {
     @Query("DELETE FROM budgets WHERE categoryId = :categoryId")
     suspend fun deleteBudget(categoryId: Long)
 
-    /** A first rate also covers what was bought before it was known. Later rates never change the past. */
-    @Query("UPDATE transactions SET egpRateMicros = :egpRateMicros WHERE currency = :currency AND egpRateMicros IS NULL")
+    /**
+     * A first rate also covers what was bought before it was known. Later rates never change the past. Pounds that moved
+     * in or out of an account in [currency] keep its rate, see [Transaction.egpRateMicros].
+     */
+    @Query(
+        """
+        UPDATE transactions SET egpRateMicros = :egpRateMicros
+        WHERE egpRateMicros IS NULL AND (currency = :currency OR currency = 'EGP' AND :currency = (
+            SELECT a.currency FROM accounts a WHERE a.id IN (transactions.accountId, transactions.otherAccountId) AND a.currency != 'EGP'
+            ORDER BY a.id = transactions.accountId DESC LIMIT 1))
+        """,
+    )
     suspend fun fillMissingRates(currency: String, egpRateMicros: Long)
 
     @Query("SELECT * FROM transactions WHERE categoryId IS NULL AND merchant IS NOT NULL AND type IN ('EXPENSE', 'REFUND')")
@@ -188,3 +197,16 @@ private const val ROWS = """
     LEFT JOIN accounts a ON a.id = t.accountId
     LEFT JOIN accounts o ON o.id = t.otherAccountId
     LEFT JOIN categories c ON c.id = t.categoryId"""
+
+/** What transaction t is in the currency of account a: over pounds, at the rate of that day where one was stored. */
+private const val IN_THE_ACCOUNTS_CURRENCY = """
+    CASE WHEN t.currency = a.currency THEN t.amountMinor ELSE CAST(ROUND(
+        1.0 * t.amountMinor
+        * CASE t.currency WHEN 'EGP' THEN 1000000 ELSE COALESCE(t.egpRateMicros, (SELECT r.egpRateMicros FROM currency_rates r WHERE r.currency = t.currency)) END
+        * CASE WHEN a.currency IN (:inThousandths) THEN 1000 WHEN a.currency IN (:whole) THEN 1 ELSE 100 END
+        / CASE WHEN t.currency IN (:inThousandths) THEN 1000 WHEN t.currency IN (:whole) THEN 1 ELSE 100 END
+        / CASE a.currency WHEN 'EGP' THEN 1000000 ELSE COALESCE(
+            CASE WHEN t.currency = 'EGP' AND (t.accountId IS NULL OR t.accountId = a.id
+                OR (SELECT f.currency FROM accounts f WHERE f.id = t.accountId) IN ('EGP', a.currency)) THEN t.egpRateMicros END,
+            (SELECT r.egpRateMicros FROM currency_rates r WHERE r.currency = a.currency)) END
+    ) AS INTEGER) END"""

@@ -90,7 +90,7 @@ class DaftarApp : Application() {
         val budgets = books.budgets().first().ifEmpty { return }
         val month = YearMonth.now()
         val rows = books.rows(month.startMillis(), month.plusMonths(1).startMillis()).first()
-        val totals = totalsOf(rows.map { it.transaction }, cash = null, shares = sharesOf(books.repayments().first()))
+        val totals = totalsOf(rows.map { it.transaction }, shares = sharesOf(books.repayments().first()))
         val categories = books.categories().first()
         val resources = inChosenLanguage().resources
         budgets.forEach { budget ->

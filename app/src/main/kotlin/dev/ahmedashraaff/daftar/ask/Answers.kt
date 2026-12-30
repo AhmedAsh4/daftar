@@ -82,7 +82,7 @@ fun answer(
     val about = rowsAbout(asked, rows, categories)
     fun dayOf(row: TransactionRow) = Instant.ofEpochMilli(row.transaction.time).atZone(zone).toLocalDate()
     fun on(dates: Dates) = about.filter { dayOf(it) in dates }
-    fun totals(of: List<TransactionRow>) = totalsOf(of.map { it.transaction }, cash = null, shares = shares)
+    fun totals(of: List<TransactionRow>) = totalsOf(of.map { it.transaction }, shares = shares)
     val here = on(asked.dates)
     val nothing = Answer.Nothing(isElsewhere = about.size > here.size)
 

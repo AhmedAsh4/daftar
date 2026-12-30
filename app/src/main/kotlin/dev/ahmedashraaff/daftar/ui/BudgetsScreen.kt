@@ -65,7 +65,7 @@ fun BudgetsScreen(month: YearMonth, onMonth: (YearMonth) -> Unit) {
         },
     ) { padding ->
         if (rows == null || links == null || categories == null || budgets == null) return@Page
-        val totals = totalsOf(rows.map { it.transaction }, cash = null, shares = sharesOf(links))
+        val totals = totalsOf(rows.map { it.transaction }, shares = sharesOf(links))
         fun limit(id: Long) = budgets.firstOrNull { it.categoryId == id }
         fun spent(id: Long) = totals.spentOn(limit(id) ?: Budget(id, 0), categories)
         val limited = categories.filter { (limit(it.id)?.limitMinor ?: 0) > 0 }.sortedByDescending { spent(it.id).toDouble() / limit(it.id)!!.limitMinor }

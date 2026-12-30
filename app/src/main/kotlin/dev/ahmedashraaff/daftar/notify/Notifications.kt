@@ -139,14 +139,14 @@ class Notifications(private val app: Context) {
 
     fun cancelReview(transactionId: Long) = manager.cancel(TRANSACTIONS, transactionId.toInt())
 
-    fun askAboutCash(cashMinor: Long) {
+    fun askAboutCash(cashMinor: Long?) {
         val context = context
         val reply = NotificationCompat.Action.Builder(0, context.getString(R.string.answer), replyIntent())
             .addRemoteInput(RemoteInput.Builder(REPLY).setLabel(context.getString(R.string.cash_reply_example)).build())
             .build()
         val builder = builder(CASH)
             .setContentTitle(context.getString(R.string.what_did_you_spend))
-            .setContentText(context.getString(R.string.cash_should_be, formatAmount(cashMinor, "EGP")))
+            .setContentText(cashMinor?.takeIf { it > 0 }?.let { context.getString(R.string.cash_should_be, formatAmount(it, "EGP")) })
             .setContentIntent(open(Screen.cash()))
             .addAction(reply)
             .addAction(0, context.getString(R.string.nothing_today), act(ActionReceiver.CASH_NOTHING))

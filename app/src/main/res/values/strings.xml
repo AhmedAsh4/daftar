@@ -130,7 +130,6 @@
     <string name="ask_offer">To type your own question, in Arabic or English, download the model that reads it.</string>
     <string name="ask_model_terms">Uses Google’s Gemma: ai.google.dev/gemma/terms</string>
     <string name="ask_not_possible">The processor of this phone is too old to read questions you type</string>
-    <string name="wrong_ask_model">This is not a model in .gguf format</string>
 
     <!-- One transaction -->
     <string name="add_transaction">Add transaction</string>
@@ -389,20 +388,21 @@
     <!-- Onboarding -->
     <string name="welcome_sms">Daftar reads your bank messages and writes down what you spend</string>
     <string name="welcome_sms_detail">Everything stays on this phone.</string>
+    <string name="sms_restricted">Android blocked SMS access</string>
+    <string name="restricted_step_1">Tap the three dots at the top</string>
+    <string name="restricted_step_2">Tap &lt;b>Allow restricted settings&lt;/b></string>
+    <string name="open_app_info">Open App info</string>
 
     <!-- Cannot open the data -->
     <string name="backup_type_again">Type the passphrase again. The chosen file is still empty.</string>
     <string name="messages_from">Messages from</string>
     <string name="models">Offline models</string>
-    <string name="own_models">From a file</string>
     <string name="download">Download</string>
     <string name="waiting_for_wifi">Waiting for Wi-Fi</string>
     <string name="download_failed">The download did not work. Try again.</string>
     <string name="voice_model">Voice entry</string>
-    <string name="wrong_voice_model">This is not a voice model: TinyASR in .tzf format, or Whisper in .bin format</string>
     <string name="model_too_big">This model needs more memory than the phone has</string>
     <string name="no_space">Not enough free space</string>
-    <string name="import_failed">The file could not be read</string>
     <string name="models_not_possible">The processor of this phone cannot run models.</string>
     <string name="copying">Copying</string>
     <string name="speak">Speak</string>

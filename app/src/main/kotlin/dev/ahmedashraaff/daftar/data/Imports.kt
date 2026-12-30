@@ -53,11 +53,13 @@ class Imports(private val database: DaftarDatabase, private val settings: Settin
                 Target.None, Target.LeaveOut -> null
             }
             val ids = payments.map { payment ->
+                val account = idOf(payment.account)
+                val other = idOf(payment.otherAccount).takeIf { payment.isMove }
                 dao.insert(
                     Transaction(
-                        accountId = idOf(payment.account), otherAccountId = idOf(payment.otherAccount).takeIf { payment.isMove },
+                        accountId = account, otherAccountId = other,
                         amountMinor = payment.amountMinor, currency = payment.currency,
-                        egpRateMicros = if (payment.currency == "EGP") null else payment.egpRateMicros ?: dao.rate(payment.currency),
+                        egpRateMicros = if (payment.currency == "EGP") dao.rateOfAccount(account, other) else payment.egpRateMicros ?: dao.rate(payment.currency),
                         type = payment.type, merchant = payment.merchant,
                         categoryId = payment.category?.let { choices.categories[it] }.takeIf { payment.type == TransactionType.EXPENSE || payment.type == TransactionType.REFUND },
                         time = payment.time, state = TransactionState.CONFIRMED,
@@ -81,12 +83,14 @@ class Imports(private val database: DaftarDatabase, private val settings: Settin
     }
 
     /** Holds what its payments add up to, from now on. */
-    private fun newAccount(name: String, payments: List<FilePayment>, now: Long): Account {
+    private suspend fun newAccount(name: String, payments: List<FilePayment>, now: Long): Account {
         val its = payments.filter { it.account == name || it.otherAccount == name }
         val currency = its.groupingBy { it.currency }.eachCount().maxBy { it.value }.key
-        val balance = its.filter { it.currency == currency }.sumOf {
+        val rate = dao.rate(currency)
+        val balance = its.sumOf {
             val isIn = it.otherAccount == name || it.type == TransactionType.INCOME || it.type == TransactionType.REFUND
-            if (isIn) it.amountMinor else -it.amountMinor
+            val amountMinor = convert(it.amountMinor, it.currency, it.egpRateMicros ?: dao.rate(it.currency), currency, rate) ?: 0
+            if (isIn) amountMinor else -amountMinor
         }
         return Account(name = name, type = AccountType.BANK, currency = currency, openingBalanceMinor = balance, openingAt = now)
     }

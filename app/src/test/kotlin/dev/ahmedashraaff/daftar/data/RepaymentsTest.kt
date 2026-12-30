@@ -18,7 +18,7 @@ class RepaymentsTest {
 
     private fun List<Share>.amounts() = associate { (it.refund.id to it.purchase.id) to it.egpMinor }
 
-    private fun totals(transactions: List<Transaction>, links: List<Repaid>) = totalsOf(transactions, cash = null, shares = sharesOf(links))
+    private fun totals(transactions: List<Transaction>, links: List<Repaid>) = totalsOf(transactions, shares = sharesOf(links))
 
     @Test
     fun `a payback lowers the category of its purchase and the month stays the same`() {

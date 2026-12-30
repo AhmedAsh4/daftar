@@ -73,7 +73,7 @@ fun VoiceButton(onText: (String) -> Unit) {
         scope.launch {
             val samples = withContext(Dispatchers.IO) { recordSpeech(isDone::get) }
             state = Listening.WRITING
-            val text = samples?.let { withContext(Dispatchers.Default) { transcribe(model, it, language, app.models.speechFinder()) } }
+            val text = samples?.let { withContext(Dispatchers.Default) { app.models.speechFinder()?.let { finder -> transcribe(model, it, language, finder) } } }
             state = Listening.NO
             if (text.isNullOrBlank()) Toast.makeText(context, R.string.not_heard, Toast.LENGTH_LONG).show()
             else give(text.trim())

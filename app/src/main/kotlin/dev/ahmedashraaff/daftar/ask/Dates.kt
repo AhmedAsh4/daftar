@@ -35,7 +35,7 @@ data class Dates(val from: LocalDate, val to: LocalDate) {
     }
 
     companion object {
-        val ALL_TIME = Dates(LocalDate.EPOCH, LocalDate.of(9999, 12, 31))
+        val ALL_TIME = Dates(LocalDate.ofEpochDay(0), LocalDate.of(9999, 12, 31))
     }
 }
 

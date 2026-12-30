@@ -96,7 +96,11 @@ class MainActivity : ComponentActivity() {
     }
 
     fun unlock() {
-        if (getSystemService(KeyguardManager::class.java).isDeviceSecure) return authenticate { isHidden = false }
+        if (getSystemService(KeyguardManager::class.java).isDeviceSecure) return authenticate {
+            // Android 10 asks for the PIN on a page of its own, so this page starts again after it and would lock once more.
+            leftAt = SystemClock.elapsedRealtime()
+            isHidden = false
+        }
         // The phone's own lock was removed, which took its PIN. Nothing is left to ask for, and the data must stay reachable.
         setLocked(false)
         isHidden = false

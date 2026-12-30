@@ -45,7 +45,7 @@ Daftar needs Android 10 or later and a 64-bit ARM phone.
 
 1. Download the `.apk` file from the [latest release](https://github.com/AhmedAsh4/daftar/releases/latest) and open it on the phone.
 2. Open Daftar and allow SMS access. It starts at zero. To add what is already in your messages, open Settings, then Import.
-3. If Android refuses SMS access, which it does on version 13 and later for apps installed from a file, open App info for Daftar, tap the three dots, then "Allow restricted settings". Then try again in Daftar.
+3. If Android refuses SMS access, which it does on version 15 and later for apps installed from a file, Daftar shows the two taps that allow it: in App info, the three dots, then "Allow restricted settings".
 
 A newer version installs over the old one and keeps your data.
 
@@ -96,9 +96,9 @@ The model is not part of the app and not under its licence. It is fetched over W
 
 ## The voice model
 
-Voice entry is optional, and Daftar works without it. It comes with the programs that run speech models, [TinyASR](https://github.com/dkaraush/tinyasr) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp), but not with a model. The microphone offers the recommended one, and so does Settings, Offline models. It is fetched over Wi-Fi, checked and set up.
+Voice entry is optional, and Daftar works without it. It comes with the program that runs the speech model, [TinyASR](https://github.com/dkaraush/tinyasr), but not with the model. The microphone offers it, and so does Settings, Offline models. It is fetched over Wi-Fi, checked and set up.
 
-That is TinyASR's Arabic model (31 MB). On ten recordings of Egyptian Arabic it got 42% of words wrong where the best Whisper model got 58%, in a thirtieth of the time. It hears Arabic only: a sentence in English comes out empty or in Arabic letters. In Settings you can also pick a file of your own: a TinyASR model, `.tzf` or `.tzf.gz`, or a whisper.cpp model, `ggml-*.bin`.
+That is TinyASR's Arabic model (31 MB). On ten recordings of Egyptian Arabic it got 42% of words wrong where the best Whisper model got 58%, in a thirtieth of the time. It hears Arabic only: a sentence in English comes out empty or in Arabic letters.
 
 Both models need a 64-bit ARM phone with the ARMv8.2 dot product and half precision instructions, which most phones since about 2019 have, and enough memory: a file larger than half of it is refused.
 
@@ -106,7 +106,7 @@ Up to 0.5.0 llama.cpp ran an optional model that suggested an amount and a place
 
 ## Build
 
-Needs JDK 21, the Android SDK with NDK 28.2.13676358 and CMake 3.22.1, and Rust 1.85 or newer with the Android targets (`rustup target add aarch64-linux-android x86_64-linux-android`). llama.cpp and whisper.cpp are git submodules; TinyASR's source is in `native/tinyasr`.
+Needs JDK 21, the Android SDK with NDK 28.2.13676358 and CMake 3.22.1, and Rust 1.85 or newer with the Android targets (`rustup target add aarch64-linux-android x86_64-linux-android`). llama.cpp is a git submodule; TinyASR's source is in `native/tinyasr`.
 
 ```
 git clone --recurse-submodules https://github.com/AhmedAsh4/daftar.git
@@ -120,4 +120,4 @@ cd daftar
 
 ## License
 
-AGPL-3.0-only. The bank parsers are partly copied from [PennyWise AI](https://github.com/sarim2000/pennywiseai-tracker); see [NOTICE](NOTICE). llama.cpp and whisper.cpp are under the MIT license.
+AGPL-3.0-only. The bank parsers are partly copied from [PennyWise AI](https://github.com/sarim2000/pennywiseai-tracker); see [NOTICE](NOTICE). llama.cpp is under the MIT license.

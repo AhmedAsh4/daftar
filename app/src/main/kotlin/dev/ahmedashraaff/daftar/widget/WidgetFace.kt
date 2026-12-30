@@ -49,14 +49,14 @@ fun widgetFace(
     val monthStart = YearMonth.from(today).startMillis(zone)
     val dayStart = today.atStartOfDay(zone).toInstant().toEpochMilli()
     val (now, before) = transactions.partition { it.time >= monthStart }
-    val month = totalsOf(now, cash = null, shares = shares)
+    val month = totalsOf(now, shares = shares)
     val spent = month.byParent(categories)
-    val ids = topSpending(spent).map { it.first } + topSpending(totalsOf(before, cash = null, shares = shares).byParent(categories)).map { it.first } +
+    val ids = topSpending(spent).map { it.first } + topSpending(totalsOf(before, shares = shares).byParent(categories)).map { it.first } +
         STARTER_CATEGORIES.map { it.id } + categories.filter { it.parentId == null }.map { it.id }
     return WidgetFace(
         spentMinor = month.spentMinor,
         limitMinor = budgets.firstOrNull { it.categoryId == OVERALL }?.limitMinor ?: 0,
-        todayMinor = totalsOf(now.filter { it.time >= dayStart }, cash = null, shares = shares).spentMinor,
+        todayMinor = totalsOf(now.filter { it.time >= dayStart }, shares = shares).spentMinor,
         top = ids.distinct().mapNotNull { id -> categories.firstOrNull { it.id == id } }.take(WidgetFace.ROWS).map { it to (spent[it.id] ?: 0) },
     )
 }

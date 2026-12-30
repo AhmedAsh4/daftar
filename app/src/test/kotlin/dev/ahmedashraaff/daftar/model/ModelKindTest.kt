@@ -7,10 +7,11 @@ import org.junit.jupiter.api.Test
 class ModelKindTest {
 
     @Test
-    fun `voice entry takes TinyASR and Whisper models`() {
+    fun `voice entry takes TinyASR models`() {
         assertTrue(ModelKind.VOICE.takes("TZF7".encodeToByteArray()))
         assertTrue(ModelKind.VOICE.takes("TZF6".encodeToByteArray()))
-        assertTrue(ModelKind.VOICE.takes("lmgg".encodeToByteArray()))
+        // A Whisper model, which could be picked as a file up to 0.6.0.
+        assertFalse(ModelKind.VOICE.takes("lmgg".encodeToByteArray()))
         assertFalse(ModelKind.VOICE.takes("GGUF".encodeToByteArray()))
         // A zipped .tzf.gz is unzipped before this check, so its own start is not a model.
         assertFalse(ModelKind.VOICE.takes(byteArrayOf(0x1f, 0x8b.toByte(), 8, 0)))

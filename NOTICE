@@ -24,15 +24,13 @@ comment are unmodified.
 separate project and is not affiliated with or endorsed by PennyWise AI.
 
 --------------------------------------------------------------------------------
-llama.cpp, whisper.cpp and ggml
+llama.cpp and ggml
 
-The app contains llama.cpp (which includes ggml) and whisper.cpp, built from the
-unmodified git submodules in native/.
+The app contains llama.cpp (which includes ggml), built from the unmodified git
+submodule in native/.
 
   Source:  https://github.com/ggml-org/llama.cpp
   Commit:  1579b02545274244eb159d204218d8dfab37baf0
-  Source:  https://github.com/ggml-org/whisper.cpp
-  Commit:  96ec4d9823e9d0211944172da35f9f29134af990
 
 MIT License
 

@@ -23,9 +23,7 @@ else()
     endforeach()
 endif()
 
-# llama.cpp comes first: both bring ggml, and the first one in is used for both.
 add_subdirectory(../../../../native/llama.cpp llama)
-add_subdirectory(../../../../native/whisper.cpp whisper)
 
 # TinyASR is Rust: cargo builds native/voice for this ABI as a static library, and it goes into the same .so.
 # Needs Rust with the Android targets: rustup target add aarch64-linux-android x86_64-linux-android
@@ -50,5 +48,5 @@ set_target_properties(daftar_voice PROPERTIES IMPORTED_LOCATION ${VOICE_LIBRARY}
 add_dependencies(daftar_voice daftar_voice_cargo)
 
 add_library(daftar_models SHARED engine.cpp)
-target_link_libraries(daftar_models llama whisper daftar_voice log dl m)
+target_link_libraries(daftar_models llama daftar_voice log dl m)
 target_link_options(daftar_models PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384)

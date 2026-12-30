@@ -193,7 +193,7 @@ private const val UNCATEGORISED = 0L
 
 // The one place the charts get their sums from.
 private fun spendingDays(rows: List<TransactionRow>, shares: List<Share>) =
-    SpendingDays(rows.map { it.transaction }) { totalsOf(it, cash = null, shares = shares) }
+    SpendingDays(rows.map { it.transaction }) { totalsOf(it, shares = shares) }
 
 /** A category with its children, or only null for what has none. */
 private fun familyOf(id: Long, categories: List<Category>): Set<Long?> =

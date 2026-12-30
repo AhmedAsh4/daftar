@@ -142,9 +142,6 @@ interface LedgerDao {
     @Query("DELETE FROM bill_payments WHERE transactionId = :transactionId")
     suspend fun unlinkBill(transactionId: Long)
 
-    @Query("DELETE FROM bill_payments WHERE billId = :billId AND day = :day")
-    suspend fun reopenBill(billId: Long, day: Long)
-
     // One that pays a bill already keeps that. Then the other day is open again once its transaction is gone.
     @Query("UPDATE OR IGNORE bill_payments SET transactionId = :to WHERE transactionId = :from")
     suspend fun moveBillPayment(from: Long, to: Long)
@@ -220,4 +217,13 @@ interface LedgerDao {
 
     @Query("SELECT egpRateMicros FROM currency_rates WHERE currency = :currency")
     suspend fun rate(currency: String): Long?
+
+    /** The rate of the first of these accounts that is not in pounds. */
+    @Query(
+        """
+        SELECT (SELECT r.egpRateMicros FROM currency_rates r WHERE r.currency = a.currency) FROM accounts a
+        WHERE a.id IN (:accountId, :otherAccountId) AND a.currency != 'EGP' ORDER BY a.id = :accountId DESC LIMIT 1
+        """,
+    )
+    suspend fun rateOfAccount(accountId: Long?, otherAccountId: Long?): Long?
 }

@@ -38,6 +38,14 @@ class CashReplyTest {
         assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 94, ignoredInARow = 3, cashMinor = 90000))
         assertEquals(true, isCheckInDue(today = 100, lastCheckIn = 93, ignoredInARow = 3, cashMinor = 90000))
         assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 0, ignoredInARow = 0, cashMinor = 5000))
+        assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 0, ignoredInARow = 0, cashMinor = 0))
+    }
+
+    @Test
+    fun `check-in also asks when no cash was ever written down, or more was spent than there was`() {
+        assertEquals(true, isCheckInDue(today = 100, lastCheckIn = 0, ignoredInARow = 0, cashMinor = null))
+        assertEquals(true, isCheckInDue(today = 100, lastCheckIn = 0, ignoredInARow = 0, cashMinor = -12000))
+        assertEquals(false, isCheckInDue(today = 100, lastCheckIn = 94, ignoredInARow = 3, cashMinor = null))
     }
 
     @Test

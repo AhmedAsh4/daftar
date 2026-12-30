@@ -65,7 +65,10 @@ data class Transaction(
     val otherAccountId: Long? = null,
     val amountMinor: Long,
     val currency: String,
-    /** Pounds for one unit of [currency] when this was recorded, in millionths. Null until a rate is known. */
+    /**
+     * Pounds for one unit of [currency] when this was recorded, in millionths. Null until a rate is known. For pounds
+     * that moved in or out of an account in another currency, it is the rate of that account's, for its balance.
+     */
     val egpRateMicros: Long? = null,
     val type: TransactionType,
     val merchant: String?,

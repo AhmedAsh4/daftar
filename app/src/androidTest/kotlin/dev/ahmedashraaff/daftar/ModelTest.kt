@@ -6,14 +6,12 @@ import dev.ahmedashraaff.daftar.model.LanguageModel
 import dev.ahmedashraaff.daftar.model.canRunModels
 import dev.ahmedashraaff.daftar.model.transcribe
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 
-/** Runs both engines for real. The models know nothing, so only the form of what they say is checked. */
+/** Runs the engines for real. The model knows nothing, so only the form of what it says is checked. */
 class ModelTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -51,10 +49,11 @@ class ModelTest {
         writeTinyModel(model)
         val whole = model.readBytes()
         val broken = File(context.cacheDir, "broken.gguf")
+        val finder = (context.applicationContext as DaftarApp).models.speechFinder()!!
         listOf(whole.copyOf(whole.size / 2), whole.copyOf(100), "GGUF".encodeToByteArray() + ByteArray(64) { 0x7f }, ByteArray(0)).forEach {
             broken.writeBytes(it)
             assertNull(LanguageModel.open(broken))
-            assertNull(transcribe(broken, FloatArray(17_600), "ar"))
+            assertNull(transcribe(broken, FloatArray(17_600), "ar", finder))
         }
         assertNull(LanguageModel.open(File(context.cacheDir, "missing.gguf")))
     }
@@ -76,14 +75,5 @@ class ModelTest {
             assertTrue(files.none { it.exists() })
             assertTrue(app.settings.preferences.all.keys.none { "read" in it.lowercase() && it != "hasReadSms" })
         }
-    }
-
-    /** whisper.cpp brings an untrained model for tests. Copy it into the app's cache folder to run this. */
-    @Test
-    fun theSpeechEngineRuns() {
-        val speech = File(context.cacheDir, "for-tests-ggml-tiny.bin")
-        assumeTrue(speech.exists())
-        assertNotNull(transcribe(speech, FloatArray(17_600), "ar"))
-        assertEquals(null, LanguageModel.open(speech))
     }
 }
