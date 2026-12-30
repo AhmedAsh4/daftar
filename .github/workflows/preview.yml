@@ -82,11 +82,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: x-askmodel, api: 34, run: 'extra.py ask_model' }
-          - { name: x-big, api: 34, run: 'extra.py big_text' }
-          - { name: b-days2, api: 34, run: 'bills.py due_days' }
-          - { name: a-tiles, api: 34, run: 'app.py tiles tile_drag' }
-          - { name: a-arabic, api: 34, run: 'app.py arabic_dark' }
+          - { name: b-days3, api: 34, run: 'bills.py due_days' }
+          - { name: a-files, api: 34, run: 'app.py export_import' }
     steps:
       - uses: actions/checkout@v7
         with:
