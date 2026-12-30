@@ -13,12 +13,22 @@ def sms_help():
     apk = sys.argv[1]; adb("uninstall", APP); adb("push", apk, "/data/local/tmp/d.apk"); log(sh("pm install --package-source 4 /data/local/tmp/d.apk").strip())
     start(wait=5); tap("English"); time.sleep(2); tap("Allow"); time.sleep(3); look("1-android-refuses"); close_dialog(); deny(); time.sleep(1)
     look("2-sheet"); has("the help", "Android blocked SMS access", "Tap the three dots at the top", "Tap Allow restricted settings", "Open App info")
-    back(2); look("3-sheet-closed", pic=False); tap("Allow"); time.sleep(2); has("the help comes back without Android's question", "Android blocked SMS access")
-    tap("Open App info"); time.sleep(3); start(wait=3); has("still there after coming back empty-handed", "Android blocked SMS access"); lacks("asks nothing yet", "Allow Daftar to")
+    back(2); look("3-sheet-closed", pic=False); tap("Allow"); time.sleep(3); close_dialog(); deny(); has("the help comes back", "Android blocked SMS access")
+    tap("Open App info"); time.sleep(3); start(wait=3); look("empty-handed", pic=False); close_dialog(); deny(); has("still there after coming back empty-handed", "Android blocked SMS access")
     tap("Open App info"); time.sleep(3); tap("More options"); time.sleep(1); look("4-menu"); tap("Allow restricted settings"); time.sleep(2); back(3)
     look("5-asked-again"); has("Android asks now", "SMS messages"); tap("Allow", last=True); time.sleep(3); look("6-after")
-    if is_there("Allow", part=True): tap("Allow", last=True); time.sleep(2); look("7-after", pic=False)
+    if is_there("Allow", part=True): deny(); time.sleep(2); look("7-after", pic=False)
     has("SMS can be read", "Add transaction"); log(sh(f"dumpsys package {APP} | grep READ_SMS").strip()[:300]); crashes()
+
+@case
+def sms_user_says_no():
+    "After the block is lifted, a user who says no twice is sent to App info, not to the help"
+    apk = sys.argv[1]; adb("uninstall", APP); adb("push", apk, "/data/local/tmp/d.apk"); sh("pm install --package-source 4 /data/local/tmp/d.apk"); sh(f"cmd appops set {APP} ACCESS_RESTRICTED_SETTINGS allow")
+    start(wait=5); tap("English"); time.sleep(2); tap("Allow"); time.sleep(3); look("no-1"); deny(); time.sleep(1); deny(); time.sleep(2); look("no-1-after", pic=False); lacks("no help", "Android blocked")
+    if not is_there("Settings"): tap("Not now")
+    tap("Settings", scroll=0); tap("Read bank messages"); time.sleep(2); deny(); look("no-2", pic=False); time.sleep(1)
+    if not is_there("App info"): tap("Read bank messages"); time.sleep(3); look("no-3", pic=False)
+    has("App info", "App info"); lacks("no help", "Android blocked"); crashes()
 
 @case
 def sms_help_settings():
@@ -29,13 +39,13 @@ def sms_help_settings():
 @case
 def arabic_menu():
     "What Android itself calls it in Arabic"
-    adb("root"); time.sleep(4); sh("setprop persist.sys.locale ar-EG; setprop ctl.restart zygote"); time.sleep(50)
-    for _ in range(30):
-        if sh("getprop sys.boot_completed").strip() == "1" and "pm" in sh("which pm"): break
-        time.sleep(3)
-    log(sh("getprop persist.sys.locale; getprop sys.locale; settings get system system_locales").split())
-    sh(f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{APP}"); time.sleep(6); look("info-ar"); m = [n for n in nodes() if n.y < 330]; log([str(x) for x in m])
-    if m: b = min((x for x in m if x.x < 500), key=lambda x: x.x, default=m[-1]); at(b.x, b.y, 2); look("menu-ar")
+    adb("root"); time.sleep(4); sh("setprop persist.sys.locale ar-EG; setprop ctl.restart zygote"); time.sleep(60)
+    apk = sys.argv[1]; adb("uninstall", APP); adb("push", apk, "/data/local/tmp/d.apk"); log(sh("pm install --package-source 4 /data/local/tmp/d.apk").strip())
+    start(wait=6); tap("العربية"); time.sleep(3); tap("سماح"); time.sleep(3); look("ar-refused"); b = [n for n in nodes() if n.on("clickable") and n.y > 1000]; at(b[-1].x, b[-1].y, 2); look("ar-next"); deny()
+    b = [n for n in nodes() if n.name.startswith("عدم") or "عدم السماح" in n.name]
+    if b: at(b[0].x, b[0].y, 2)
+    look("ar-help"); sh(f"am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{APP}"); time.sleep(5); m = [n for n in nodes() if n.y < 330 and n.on("clickable")]; log([(str(x), x.x) for x in m])
+    b = min(m, key=lambda x: x.x); at(b.x, b.y, 2); look("ar-menu")
 
 @case
 def fixed_currency():

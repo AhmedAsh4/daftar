@@ -4,7 +4,7 @@ import sys
 @case
 def search_amount():
     "Searching for an amount the way it is written on screen"
-    fresh(); add("1240", where="Fridge shop"); tab("Transactions"); has("shown as", "1,240"); tap("Search"); typ("1240"); has("without a comma", "Fridge shop"); 
+    fresh(); add("1240", where="Fridge shop"); restart(); tab("Transactions"); has("shown as", "1,240"); tap("Search"); typ("1240"); has("without a comma", "Fridge shop"); 
     tap("Clear"); typ("1,240"); look("search-comma"); has("with the comma it is shown with", "Fridge shop")
 
 @case

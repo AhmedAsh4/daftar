@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  SHA: 7bc20d1
+  SHA: c75082e
 
 jobs:
   build:
@@ -119,14 +119,9 @@ jobs:
       matrix:
         include:
           - { name: f35, api: 35, run: 'fixed.py apk/daftar.apk sms_help sms_help_settings' }
-          - { name: f36, api: 36, run: 'fixed.py apk/daftar.apk sms_help' }
+          - { name: f36, api: 36, run: 'fixed.py apk/daftar.apk sms_help sms_user_says_no' }
           - { name: f36ar, api: 36, run: 'fixed.py apk/daftar.apk arabic_menu' }
-          - { name: f33, api: 33, run: 'fixed.py apk/daftar.apk fixed_currency cash_question' }
-          - { name: g33, api: 33, run: 'extra.py ask_open search_amount' }
-          - { name: g30, api: 30, run: 'extra.py ask_open' }
-          - { name: g29, api: 29, run: 'extra.py ask_open' }
-          - { name: l29, api: 29, run: 'app.py lock_steps' }
-          - { name: u34, api: 34, run: 'fixed.py apk/daftar.apk update models_page' }
+          - { name: g33, api: 33, run: 'extra.py search_amount' }
     steps:
       - uses: actions/checkout@v7
         with:
