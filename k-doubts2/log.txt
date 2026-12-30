@@ -1,0 +1,16 @@
+
+=== doubts: The same payment twice, an unknown bank, and saying no
+  notes: [('transactions', 'EGP 333.00, TestPay', 'Not counted. Same as another payment?', ()), ('transactions', 'EGP 333.00, TEST MARKET', 'Groceries', ('Correct', 'Change', 'Not spending'))]
+  [review-double] Are these the same payment? | TestPay | 333 | Today | CA-Egypt | Today | TestPay | Same payment | Different | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  [after-same] Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  notes: [('transactions', 'EGP 88.00, TestPay', 'Looks like a payment. Tap to check.', ())]
+  [review-guess] Was this a payment? | TestPay | 88 | You paid EGP 88.00 at CORNER CAFE successfully. Thank you | Yes | No | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  [guess-yes] Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  [guess-no] What was it? | TestPay | 99 | Not a payment | My own transfer | Cash withdrawal | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  OK  undo offered: not a payment
+  OK  asked again: ('99',)
+  BAD doubts stopped: no 'No', on: What was it? | TestPay | 99 | Not a payment | My own transfer | Cash withdrawal | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
+  (150 s)
+
+1 BAD
+ - doubts stopped: no 'No', on: What was it? | TestPay | 99 | Not a payment | My own transfer | Cash withdrawal | Already counted | TEST MARKET | Today | 333 | All correct | Review | Home | Transactions | Review | Budgets
