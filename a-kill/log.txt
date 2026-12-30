@@ -1,0 +1,12 @@
+
+=== backup_kill: The system ends the app while the file is being chosen
+   ended: 2992 now: 
+  [killed-while-choosing] Downloads | Files in Downloads | List view | Show roots | Downloads | New folder | More options | No items | daftar-2026-12-30.db | SAVE
+  [after-killed-save] Passphrase | Passphrase | Passphrase again | Passphrase again | Without this passphrase nobody can open the backup, not even you. | Type the passphrase again. The chosen file is still empty. | Back | Back up | Back up | Restore a backup
+total 4
+-rw-rw---- 1 u0_a139 media_rw 0 2026-12-30 11:39 daftar-2026-12-30.db
+
+  [after-killed-save-2] Passphrase | Passphrase | Passphrase again | Passphrase again | Without this passphrase nobody can open the backup, not even you. | Type the passphrase again. The chosen file is still empty. | Back | Back up | Back up | Restore a backup
+  (94 s)
+
+0 BAD
