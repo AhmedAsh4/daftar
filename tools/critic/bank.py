@@ -16,8 +16,8 @@ def one_payment():
 def money_from_people():
     "Money in: paying me back, or income, from the notification and in Review"
     start_sms(); bank("600.00", "TEST GRILL", "9,000.00"); instapay_in("300.00", "SARA TEST"); log("  notes:", notes()); shade(); shot("shade-money-in"); shade_tap("Paying me back"); close_shade(); time.sleep(1); restart(); tab("Review"); look("review-paid-back"); 
-    if is_there("Money back from SARA TEST", part=True) or is_there("SARA TEST"): tap("SARA TEST", part=True); time.sleep(1); look("what-was-paid-back"); tap("TEST GRILL"); tap("Save", last=True); time.sleep(2); look("matched", pic=False); has("undo offered", "Undo")
-    instapay_in("5000.00", "TEST COMPANY", "100000000009"); restart(); tab("Review"); look("review-income"); tap("Income"); time.sleep(1); look("answered-income", pic=False); tap("Undo"); time.sleep(1); look("undone-income", pic=False)
+    if is_there("Money back from SARA TEST", part=True) or is_there("SARA TEST"): tap("SARA TEST", part=True); time.sleep(1); look("what-was-paid-back"); tap("TEST GRILL"); undo_now("Save", "matching money back", press=False, last=True); time.sleep(4); look("matched", pic=False)
+    instapay_in("5000.00", "TEST COMPANY", "100000000009"); restart(); tab("Review"); look("review-income"); undo_now("Income", "income"); look("undone-income", pic=False)
     instapay_in("120.00", "SARA TEST", "100000000010"); time.sleep(1); log("  notes, same person again:", notes())
 
 @case
@@ -26,7 +26,7 @@ def doubts():
     start_sms(); bank("333.00", "TEST MARKET", "9,000.00"); sms("TestPay", "You paid EGP 333.00 at TEST MARKET successfully. Thank you"); log("  notes:", notes()); restart(); tab("Review"); look("review-double"); 
     if is_there("Same payment"): tap("Same payment"); time.sleep(1); look("after-same", pic=False)
     sms("TestPay", "You paid EGP 88.00 at CORNER CAFE successfully. Thank you"); log("  notes:", notes()); restart(); tab("Review"); look("review-guess"); tap("Yes"); time.sleep(1); look("guess-yes", pic=False)
-    sms("TestPay", "You paid EGP 99.00 at CORNER CAFE successfully. Thank you"); restart(); tab("Review"); tap("No"); look("guess-no"); tap("Not a payment"); time.sleep(1); look("guess-dismissed", pic=False); has("undo", "Undo"); tap("Undo"); time.sleep(1); has("asked again", "99")
+    sms("TestPay", "You paid EGP 99.00 at CORNER CAFE successfully. Thank you"); restart(); tab("Review"); tap("No"); look("guess-no"); undo_now("Not a payment", "not a payment"); has("asked again", "99")
     tap("No"); tap("My own transfer"); time.sleep(1); tab("Transactions"); look("list-after-doubts", pic=False)
 
 @case
@@ -35,8 +35,8 @@ def ignored():
     start_sms(); sms("TestShop", "Big sale! Everything from EGP 199 this weekend only, visit us now"); sms("TestNet", "Your bundle renews soon. Price EGP 260. Reply STOP to cancel"); sms("CA-Egypt", "عميلنا العزيز، نتمنى لك يوما سعيدا"); sms("FriendApp", "See you at 5")
     log("  notes:", notes()); restart(); tab("Review"); look("review-after-ads", pic=False); settings("Ignored messages"); look("ignored"); 
     tap("TestShop"); look("ignored-sheet"); tap("Never payments"); time.sleep(1); look("after-never"); tap("TestShop"); look("muted-sheet", pic=False); log("   a way to unmute:", [t for t in texts()]); back()
-    tap("TestNet"); tap("Share", last=True); time.sleep(1); look("share-page"); tap("Share", last=True); time.sleep(2); look("share-chooser", pic=False); back(); back(); 
-    settings("Ignored messages"); tap("Share an unreadable message"); look("choose-message", pic=False); back(); tap("TestNet"); tap("This was a payment"); time.sleep(2); look("was-a-payment"); 
+    tap("CA-Egypt"); tap("Share", last=True); time.sleep(1); look("share-page"); tap("Share", last=True); time.sleep(2); look("share-chooser", pic=False); back(); back(); 
+    settings("Ignored messages"); tap("Share an unreadable message"); look("choose-message", pic=False); back(); tap("TestShop"); tap("This was a payment"); time.sleep(2); look("was-a-payment"); 
 
 @case
 def older_messages():
@@ -50,7 +50,7 @@ def older_messages():
 @case
 def losing_access():
     "SMS access switched off later"
-    start_sms(); bank("20.00", "TEST CAFE", "1,000.00"); sh(f"pm revoke {APP} android.permission.READ_SMS; pm revoke {APP} android.permission.RECEIVE_SMS"); time.sleep(1); restart(); look("lost-sms"); run_jobs(); log("  notes:", notes()); shade(); shot("shade-lost"); shade_tap("Daftar can no longer read bank messages"); time.sleep(2); look("from-lost-note", pic=False)
+    start_sms(); bank("20.00", "TEST CAFE", "1,000.00"); sh(f"pm revoke {APP} android.permission.READ_SMS; pm revoke {APP} android.permission.RECEIVE_SMS"); time.sleep(1); restart(); look("lost-sms"); home_key(); clock(today("%Y-%m-%d", 1) + " 12:00"); run_jobs(); log("  notes:", notes()); shade(); shot("shade-lost"); shade_tap("Daftar can no longer read bank messages"); time.sleep(2); look("from-lost-note", pic=False)
     restart(); tap("Daftar can no longer read bank messages"); time.sleep(2); look("lost-tapped")
 
 @case

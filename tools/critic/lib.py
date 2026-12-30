@@ -212,6 +212,10 @@ def run_jobs():
     "Work is planned by time since start, which a moved clock doesn't touch, so the app is started again as after a restart of the phone"
     restart(); time.sleep(5)
 
+def undo_now(name, what, press=True, **k):
+    "Taps, and at once looks for Undo, which only stays a few seconds"
+    tap(name, wait=0.3, **k); u = [n for n in nodes() if n.name == "Undo"]; check(u, f"undo offered: {what}")
+    if u and press: at(u[0].x, u[0].y, 2)
 CASES = []
 def case(f): CASES.append(f); return f
 def main(only=None):

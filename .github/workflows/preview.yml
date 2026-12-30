@@ -82,11 +82,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a-lock, api: 34, run: 'app.py lock' }
-          - { name: a-lock29, api: 29, run: 'app.py lock' }
-          - { name: a-kill, api: 34, run: 'app.py backup_kill' }
-          - { name: a-drag, api: 34, run: 'app.py tile_drag' }
-          - { name: a-arabic2, api: 34, run: 'app.py arabic_dark' }
+          - { name: k-people2, api: 34, run: 'bank.py money_from_people' }
+          - { name: k-doubts2, api: 34, run: 'bank.py doubts' }
+          - { name: k-ignored2, api: 34, run: 'bank.py ignored' }
+          - { name: k-lost2, api: 34, run: 'bank.py losing_access' }
     steps:
       - uses: actions/checkout@v7
         with:
