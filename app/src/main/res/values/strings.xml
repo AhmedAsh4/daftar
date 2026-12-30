@@ -72,7 +72,6 @@
     <string name="budget_used_up">The limit for %1$s is used up</string>
     <string name="month_limit">the month</string>
     <string name="lost_sms">Daftar can no longer read bank messages</string>
-    <string name="lost_notifications">Daftar can no longer read app notifications</string>
 
     <!-- Home -->
     <string name="cash_in_hand">Cash in hand</string>
@@ -233,9 +232,6 @@
     <string name="count_as_spending">Count %1$s as spending</string>
 
     <!-- Settings -->
-    <string name="notification_apps">Notification apps</string>
-    <string name="banks_and_apps">Banks and apps</string>
-    <string name="other_apps">Other apps</string>
     <string name="exchange_rates">Exchange rates</string>
     <string name="language">Language</string>
     <string name="like_phone">Same as phone</string>
@@ -248,8 +244,6 @@
     <string name="backup">Back up</string>
     <string name="restore">Restore a backup</string>
     <string name="share_unreadable">Share an unreadable message</string>
-    <string name="bank_checked">Checked on a real phone</string>
-    <string name="bank_not_checked">Not yet checked on a real phone</string>
     <string name="battery">Let Daftar run in the background</string>
     <string name="version">Version %1$s</string>
     <string name="source_and_licence">Free software, AGPL-3.0</string>
@@ -334,7 +328,6 @@
         <item quantity="one">%1$s left</item>
         <item quantity="other">%1$s left</item>
     </plurals>
-    <string name="no_apps">No apps found</string>
 
     <!-- Backup -->
     <string name="passphrase">Passphrase</string>
@@ -396,12 +389,6 @@
     <!-- Onboarding -->
     <string name="welcome_sms">Daftar reads your bank messages and writes down what you spend</string>
     <string name="welcome_sms_detail">Everything stays on this phone.</string>
-    <string name="open_access_settings">Open notification access</string>
-    <string name="restricted_title">If the switch is grey</string>
-    <string name="restricted_step_1">Open App info for Daftar</string>
-    <string name="restricted_step_2">Tap the three dots at the top</string>
-    <string name="restricted_step_3">Tap Allow restricted settings</string>
-    <string name="open_app_info">Open App info</string>
 
     <!-- Cannot open the data -->
     <string name="backup_type_again">Type the passphrase again. The chosen file is still empty.</string>

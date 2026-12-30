@@ -10,6 +10,7 @@ import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Edit
+import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.TransactionRow
@@ -256,15 +257,23 @@ class LedgerTest {
     }
 
     @Test
-    fun repeatedNotificationIsStoredOnceWithinTenMinutes() = runBlocking {
-        fun posted(minute: Long) = Captured(
-            Source.NOTIFICATION, "com.egyptianbanks.instapay", "Title\nText", null, start.plusSeconds(minute * 60), notificationKey = "k",
+    fun whatOlderVersionsReadFromNotificationsStays() = runBlocking {
+        val app = "com.egyptianbanks.instapay"
+        val old = Message(
+            source = Source.NOTIFICATION, sender = app, text = "Title\nYou paid EGP 70.00", sentAt = null, arrivedAt = start.toEpochMilli(),
+            inboxId = null, seenLive = true, isHistory = false, notificationKey = "k", outcome = Outcome.UNSURE,
         )
-        ledger.record(posted(0))
-        ledger.record(posted(9))
-        assertEquals(1, notRead().size)
-        ledger.record(posted(11))
-        assertEquals(2, notRead().size)
+        database.ledger().insert(old)
+        database.close()
+        database = DaftarDatabase.open(context, "test.db")
+        val kept = notRead().single()
+        assertEquals(old, kept.copy(id = 0))
+        // An update may still learn to read it.
+        Ledger(database) { "paid" in it }.readAgain()
+        val payment = rows().single()
+        assertEquals(7000L, payment.transaction.amountMinor)
+        assertEquals(app, payment.sender)
+        assertEquals("k", database.ledger().message(kept.id)!!.notificationKey)
     }
 
     @Test

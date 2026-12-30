@@ -175,9 +175,6 @@ fun HomeScreen(
         ) {
             // Only what was switched off again is worth a warning. What was never allowed is a choice.
             if (!isArranging && !access.sms && app.settings.hasReadSms) Lost(R.string.lost_sms, askForSms)
-            if (!isArranging && !access.notifications && app.settings.notificationApps.isNotEmpty()) {
-                Lost(R.string.lost_notifications) { context.opening { context.startActivity(notificationAccess(context)) } }
-            }
             Tiles(tiles, isArranging, { tiles = it }, ::save, { onArranging(true) }) { board.Show(it) }
             if (isArranging) MoreTiles(HomeCard.entries.filter { card -> tiles.none { it.card == card } }) { save(tiles.added(it)) }
         }

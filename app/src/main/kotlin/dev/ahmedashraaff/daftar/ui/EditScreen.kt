@@ -241,7 +241,7 @@ private fun Form(
                 }
             }
             if (messages.isNotEmpty() && !isGuess) {
-                val from = messages.map { senderName(it.sender) }.distinct().joinToString(stringResource(R.string.list_comma)) { isolate(it) }
+                val from = messages.map { it.sender }.distinct().joinToString(stringResource(R.string.list_comma)) { isolate(it) }
                 ValueLine(stringResource(R.string.message), from) { picking = Picking.MESSAGES }
             }
         }
@@ -360,7 +360,7 @@ fun DateLine(label: String, time: Long, onTime: (Long) -> Unit) {
 @Composable
 private fun MessageText(message: Message) = Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
     val day = formatDay(localDate(message.sentAt ?: message.arrivedAt), locale, LocalContext.current.resources)
-    Detail("${isolate(senderName(message.sender))}  $day")
+    Detail("${isolate(message.sender)}  $day")
     SelectionContainer { Text(message.text, Modifier.fillMaxWidth(), style = messageStyle, color = soft) }
 }
 

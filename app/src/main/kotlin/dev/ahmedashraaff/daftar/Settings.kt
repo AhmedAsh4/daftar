@@ -33,9 +33,6 @@ class Settings(context: Context) {
     /** Whether the home screen widget still shows amounts while the app is locked. */
     var showsWidgetAmounts by flag("widgetAmounts", false)
 
-    /** Apps whose notifications are read. Empty until the user picks some. */
-    var notificationApps by names("notificationApps")
-
     var isCheckInOn by flag("checkIn", true)
 
     /** Minutes after midnight. */
