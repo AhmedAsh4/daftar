@@ -1,0 +1,31 @@
+
+=== fixed_currency: Pounds into a dollar account and dollars from pounds move both
+  [worth-before] Net worth | 15,388.47 | Cash | 0 | Dollars | 100 USD | Test Bank | 10,000 | Back | Accounts | Add
+  [worth-after-transfer] Net worth | 15,388.43 | Cash | 0 | Dollars | 192.79 USD | Test Bank | 5,000 | Back | Accounts | Add
+  [home] Accounts | Test Bank | 4,461.15 | Dollars | 192.79 USD | Cash | 0 | Spent | December | 538.85 | Daftar | Settings | Ask Daftar | Add transaction
+  [worth-after-spend] Net worth | 14,849.58 | Cash | 0 | Test Bank | 4,461.15 | Dollars | 192.79 USD | Back | Accounts | Add
+  (231 s)
+
+=== cash_question: The evening question: new, below zero, pocket change, plenty
+  clock: Wed Dec 30 20:50:00 EET 2026
+  clock: Wed Dec 30 21:05:00 EET 2026
+   nothing written down [('cash', 'What did you spend in cash today?', '', ('Answer', 'Nothing today', "Don't remember"))]
+  OK  nothing written down: asks
+  OK  nothing written down: does not say what there should be
+  clock: Wed Dec 30 20:50:00 EET 2026
+  clock: Wed Dec 30 21:05:00 EET 2026
+   spent more than known [('cash', 'What did you spend in cash today?', '', ('Answer', 'Nothing today', "Don't remember"))]
+  OK  spent more than known: asks
+  OK  spent more than known: does not say what there should be
+  clock: Wed Dec 30 20:50:00 EET 2026
+  clock: Wed Dec 30 21:05:00 EET 2026
+   30 in hand []
+  OK  30 in hand: stays silent
+  clock: Wed Dec 30 20:50:00 EET 2026
+  clock: Wed Dec 30 21:05:00 EET 2026
+   500 in hand [('cash', 'What did you spend in cash today?', 'You should have about EGP 500.00 in cash', ('Answer', 'Nothing today', "Don't remember"))]
+  OK  500 in hand: asks
+  OK  500 in hand: says what there should be
+  (210 s)
+
+0 BAD
