@@ -1,0 +1,7 @@
+
+=== ask_open: Opening Ask Daftar and its ready questions on this Android
+  BAD ask_open stopped: no 'Ask Daftar', on: Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow
+  (50 s)
+
+1 BAD
+ - ask_open stopped: no 'Ask Daftar', on: Daftar reads your bank messages and writes down what you spend | Everything stays on this phone. | Allow
