@@ -82,8 +82,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: m-edge, api: 34, run: 'money.py add_edge' }
-          - { name: m-spend, api: 34, run: 'money.py spending_page' }
+          - { name: a-turn, api: 34, run: 'app.py rotate_pages' }
     steps:
       - uses: actions/checkout@v7
         with:
