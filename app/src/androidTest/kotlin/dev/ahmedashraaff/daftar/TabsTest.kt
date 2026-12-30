@@ -1,0 +1,76 @@
+package dev.ahmedashraaff.daftar
+
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.composable
+import androidx.navigation.createGraph
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.ahmedashraaff.daftar.ui.Screen
+import dev.ahmedashraaff.daftar.ui.openTab
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Where a tab leads from each place it can be opened from: the bar, a page over a tab, and a notification. */
+class TabsTest {
+
+    @Test
+    fun aPageOverATabGivesWayToIt() = screens {
+        navigate(Screen.SETTINGS)
+        openTab(Screen.HOME)
+        shows(Screen.HOME)
+
+        openTab(Screen.REVIEW)
+        navigate(Screen.edit(5))
+        openTab(Screen.REVIEW)
+        shows(Screen.HOME, Screen.REVIEW)
+    }
+
+    @Test
+    fun aPageLeftForAnotherTabDoesNotComeBack() = screens {
+        navigate(Screen.ASK)
+        openTab(Screen.REVIEW)
+        shows(Screen.HOME, Screen.REVIEW)
+        openTab(Screen.HOME)
+        shows(Screen.HOME)
+
+        openTab(Screen.REVIEW)
+        navigate(Screen.edit(5))
+        openTab(Screen.BUDGETS)
+        openTab(Screen.REVIEW)
+        shows(Screen.HOME, Screen.REVIEW)
+    }
+
+    @Test
+    fun aTabComesBackAsItWasLeft() = screens {
+        openTab(Screen.TRANSACTIONS)
+        currentBackStackEntry!!.savedStateHandle["place"] = 7
+        openTab(Screen.HOME)
+        openTab(Screen.TRANSACTIONS)
+        shows(Screen.HOME, Screen.TRANSACTIONS)
+        assertEquals(7, currentBackStackEntry!!.savedStateHandle.get<Int>("place"))
+        openTab(Screen.BUDGETS)
+        openTab(Screen.TRANSACTIONS)
+        assertEquals(7, currentBackStackEntry!!.savedStateHandle.get<Int>("place"))
+    }
+
+    /** The app's addresses with nothing on them. */
+    private fun screens(test: NavHostController.() -> Unit) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            NavHostController(instrumentation.targetContext).apply {
+                navigatorProvider.addNavigator(ComposeNavigator())
+                graph = createGraph(Screen.HOME) {
+                    listOf(Screen.HOME, Screen.TRANSACTIONS, Screen.REVIEW, Screen.BUDGETS, Screen.SETTINGS, Screen.ASK, "edit/{id}")
+                        .forEach { composable(it) {} }
+                }
+                test()
+            }
+        }
+    }
+
+    /** The page that is open, last, and the one Back would lead to. */
+    private fun NavHostController.shows(vararg routes: String) {
+        assertEquals(routes.last(), currentDestination?.route)
+        assertEquals(routes.dropLast(1).lastOrNull(), previousBackStackEntry?.destination?.route)
+    }
+}
