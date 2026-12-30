@@ -1,7 +1,5 @@
 package dev.ahmedashraaff.daftar.ui
 
-import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,7 +44,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountRow
@@ -61,11 +57,9 @@ import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 
-// Lists the user keeps in order: accounts, categories, rates, banks and apps.
+// Lists the user keeps in order: accounts, categories, rates.
 
 @Composable
 fun AccountsScreen(open: (String) -> Unit, onBack: () -> Unit) {
@@ -217,7 +211,7 @@ private fun AccountForm(row: AccountRow?, all: List<Account>, onBack: () -> Unit
                 Heading(stringResource(R.string.messages_from), side = 4.dp)
                 Block {
                     links.forEach { link ->
-                        Line(isolate("${senderName(link.name)} ${link.last4}".trim())) {
+                        Line(isolate("${link.name} ${link.last4}".trim())) {
                             IconButton({ app.change { database.books().delete(link) } }) {
                                 Icon(Icons.Filled.Close, stringResource(R.string.remove), Modifier.size(20.dp), tint = soft)
                             }
@@ -410,65 +404,3 @@ private const val MICROS_IN_PIASTER = 10_000L
 
 /** Nothing costs 100,000 pounds for one, so that is a slip. */
 private const val MOST_FOR_ONE = 100_000_00L
-
-/** Where payments are read from: the apps the user picked, and the banks whose messages Daftar knows. */
-@Composable
-fun SourcesScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val access = rememberAccess()
-    var isShowingAll by rememberSaveable { mutableStateOf(false) }
-    Page(stringResource(R.string.banks_and_apps), onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-            Heading(stringResource(R.string.notification_apps), side = 4.dp)
-            if (!access.notifications) {
-                Block(Modifier.padding(bottom = 16.dp)) {
-                    Line(stringResource(R.string.open_access_settings), onClick = { context.opening { context.startActivity(notificationAccess(context)) } })
-                    RestrictedLine()
-                }
-            }
-            Block {
-                AppChoices(onlyLikely = !isShowingAll)
-                if (!isShowingAll) Line(stringResource(R.string.other_apps), color = soft, onClick = { isShowingAll = true })
-            }
-            Heading(stringResource(R.string.bank_checked), side = 4.dp)
-            Block { CHECKED_BANKS.forEach { Line(it) } }
-            Heading(stringResource(R.string.bank_not_checked), side = 4.dp)
-            Block { UNCHECKED_BANKS.forEach { Line(it) } }
-        }
-    }
-}
-
-private data class InstalledApp(val packageName: String, val name: String)
-
-/** A switch for each installed app. Apps that could report a payment come first, and are the only ones with [onlyLikely]. */
-@Composable
-fun AppChoices(onlyLikely: Boolean = false) {
-    val app = LocalApp.current
-    var picked by remember { mutableStateOf(app.settings.notificationApps) }
-    val apps by produceState<List<InstalledApp>?>(null) { value = withContext(Dispatchers.IO) { app.installedApps() } }
-    val shown = apps?.filter { !onlyLikely || it.isLikely || it.packageName in picked } ?: return
-    if (shown.isEmpty() && !onlyLikely) Line(stringResource(R.string.no_apps), color = soft)
-    shown.forEach { (packageName, name) ->
-        Toggle(name, packageName in picked) { isOn ->
-            picked = if (isOn) picked + packageName else picked - packageName
-            app.settings.notificationApps = picked
-        }
-    }
-}
-
-private fun DaftarApp.installedApps(): List<InstalledApp> {
-    val launchers = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-    return packageManager.queryIntentActivities(launchers, PackageManager.MATCH_ALL)
-        .map { InstalledApp(it.activityInfo.packageName, it.loadLabel(packageManager).toString()) }
-        .filter { it.packageName != packageName }
-        .distinctBy { it.packageName }
-        .sortedWith(compareBy({ !it.isLikely }, { it.name.lowercase() }))
-}
-
-private val InstalledApp.isLikely get() = LIKELY.containsMatchIn("$name $packageName")
-
-private val LIKELY = Regex("""instapay|telda|klivvr|bank|wallet|cash|\bcib\b|\bnbe\b|\bqnb\b|fawry|valu|بنك|محفظة|كاش""", RegexOption.IGNORE_CASE)
-
-/** Banks whose parser has read real messages, not only made-up or copied ones. */
-private val CHECKED_BANKS = listOf("Crédit Agricole Egypt", "National Bank of Egypt", "Housing and Development Bank", "Egypt Post")
-private val UNCHECKED_BANKS = listOf("CIB", "Banque Misr", "Mashreq Egypt", "Arab Bank")

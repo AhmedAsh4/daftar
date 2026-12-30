@@ -3,7 +3,7 @@ Daftar reads bank messages on your phone and writes down what you spent. It is m
 What it knows stays on your phone, in an encrypted ledger. It goes online only to fetch exchange rates and gold prices, and offline models if you ask for them.
 
 <ul>
-<li>Reads bank SMS, and the notifications of apps you choose</li>
+<li>Reads the SMS your bank sends</li>
 <li>Books one transaction when two messages describe the same payment, and one transfer when money moves between your own accounts</li>
 <li>Asks about messages it does not know, and counts nothing it guessed until you say so</li>
 <li>Tracks cash with one question in the evening, answered right in the notification</li>

@@ -72,7 +72,6 @@
     <string name="budget_used_up">انتهى حد %1$s</string>
     <string name="month_limit">الشهر</string>
     <string name="lost_sms">لم يعد دفتر يستطيع قراءة رسائل البنك</string>
-    <string name="lost_notifications">لم يعد دفتر يستطيع قراءة إشعارات التطبيقات</string>
 
     <!-- Home -->
     <string name="cash_in_hand">النقدي معك</string>
@@ -236,9 +235,6 @@
     <string name="count_as_spending">احتساب %1$s كمصروف</string>
 
     <!-- Settings -->
-    <string name="notification_apps">تطبيقات الإشعارات</string>
-    <string name="banks_and_apps">البنوك والتطبيقات</string>
-    <string name="other_apps">تطبيقات أخرى</string>
     <string name="exchange_rates">أسعار العملات</string>
     <string name="language">اللغة</string>
     <string name="like_phone">مثل الهاتف</string>
@@ -251,8 +247,6 @@
     <string name="backup">نسخة احتياطية</string>
     <string name="restore">استعادة نسخة</string>
     <string name="share_unreadable">مشاركة رسالة لم تُقرأ</string>
-    <string name="bank_checked">تم التحقق على هاتف حقيقي</string>
-    <string name="bank_not_checked">لم يتم التحقق على هاتف حقيقي بعد</string>
     <string name="battery">السماح لدفتر بالعمل في الخلفية</string>
     <string name="version">الإصدار %1$s</string>
     <string name="source_and_licence">برنامج حر، AGPL-3.0</string>
@@ -345,7 +339,6 @@
         <item quantity="many">باقي %1$s دفعة</item>
         <item quantity="other">باقي %1$s دفعة</item>
     </plurals>
-    <string name="no_apps">لم يتم العثور على تطبيقات</string>
 
     <!-- Backup -->
     <string name="passphrase">عبارة المرور</string>
@@ -407,12 +400,6 @@
     <!-- Onboarding -->
     <string name="welcome_sms">يقرأ دفتر رسائل البنك ويسجل ما تصرفه</string>
     <string name="welcome_sms_detail">كل شيء يبقى على هذا الهاتف.</string>
-    <string name="open_access_settings">فتح إذن الإشعارات</string>
-    <string name="restricted_title">إذا كان المفتاح رماديًا</string>
-    <string name="restricted_step_1">افتح معلومات تطبيق دفتر</string>
-    <string name="restricted_step_2">اضغط على النقاط الثلاث بالأعلى</string>
-    <string name="restricted_step_3">اضغط على السماح بالإعدادات المقيدة</string>
-    <string name="open_app_info">فتح معلومات التطبيق</string>
 
     <!-- Cannot open the data -->
     <string name="backup_type_again">اكتب عبارة المرور مرة أخرى. الملف الذي اخترته ما زال فارغًا.</string>

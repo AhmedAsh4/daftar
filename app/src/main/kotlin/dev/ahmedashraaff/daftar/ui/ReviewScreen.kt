@@ -128,7 +128,7 @@ fun ReviewScreen(open: (String) -> Unit) {
             }
             items(new, key = { it.transaction.id }) { row -> Guess(row, open, { dismiss(listOf(row)) }) { name, work -> answer(name, listOf(row), work) } }
             items(old.groupBy { it.sender.orEmpty() }.toList(), key = { "sender ${it.first}" }) { (sender, found) ->
-                Group(stringResource(R.string.found_in_history), isolate(senderName(sender)), found, open) {
+                Group(stringResource(R.string.found_in_history), isolate(sender), found, open) {
                     Answers(R.string.add_all, {
                         app.change { corrections.accept(found.map { it.transaction.id }); found.forEach { notifications.cancelReview(it.transaction.id) } }
                     }, R.string.none_are_payments) { dismiss(found) }
@@ -213,7 +213,7 @@ private fun Double(row: TransactionRow, open: (String) -> Unit) {
         Subject(row.title(resources), formatMoney(row.transaction.amountMinor, row.transaction.currency)) { open(Screen.edit(id)) }
         Column(Modifier.padding(horizontal = 18.dp)) {
             listOfNotNull(original, row).forEach { one ->
-                val from = one.sender?.let { senderName(it) } ?: one.accountsText(resources).orEmpty()
+                val from = one.sender ?: one.accountsText(resources).orEmpty()
                 Fact(formatDay(localDate(one.transaction.time), locale, resources), isolate(from)) { open(Screen.edit(one.transaction.id)) }
             }
         }
@@ -396,14 +396,4 @@ private fun Original(row: TransactionRow) {
         style = messageStyle.copy(fontSize = 14.sp, lineHeight = 20.sp), color = soft,
         maxLines = if (isWhole) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
     )
-}
-
-/** An app's own name instead of its package. SMS senders are already readable. */
-@Composable
-fun senderName(sender: String): String {
-    val packages = LocalContext.current.packageManager
-    return remember(sender) {
-        if ('.' !in sender) return@remember sender
-        runCatching { packages.getApplicationLabel(packages.getApplicationInfo(sender, 0)).toString() }.getOrDefault(sender)
-    }
 }

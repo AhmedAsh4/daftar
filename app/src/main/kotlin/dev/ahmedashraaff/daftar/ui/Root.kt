@@ -71,7 +71,6 @@ object Screen {
     const val ACCOUNTS = "accounts"
     const val CATEGORIES = "categories"
     const val RATES = "rates"
-    const val SOURCES = "sources"
     const val BACKUP = "backup"
     const val RESTORE = "restore"
     const val IMPORT = "import"
@@ -201,7 +200,6 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             composable(Screen.CATEGORIES) { CategoriesScreen(open, back) }
             composable("category/{id}") { CategoryScreen(it.id(), back) }
             composable(Screen.RATES) { RatesScreen(back) }
-            composable(Screen.SOURCES) { SourcesScreen(back) }
             composable(Screen.BACKUP) { BackupScreen(open, back) }
             composable(Screen.RESTORE) { RestoreScreen(back) }
             composable(Screen.IMPORT) { ImportScreen(back) }

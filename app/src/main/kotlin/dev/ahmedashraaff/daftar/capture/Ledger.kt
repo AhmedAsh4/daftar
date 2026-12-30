@@ -21,7 +21,6 @@ data class Captured(
     val arrivedAt: Instant,
     /** Set when read from the phone's inbox; null when it arrived live. */
     val inboxId: Long? = null,
-    val notificationKey: String? = null,
     /** Part of the first import. */
     val isHistory: Boolean = false,
 )
@@ -66,9 +65,6 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
 
     private suspend fun isAlreadyStored(new: Captured): Boolean {
         val sameText = dao.sameText(new.source, new.sender, new.text)
-        if (new.source == Source.NOTIFICATION) {
-            return sameText.any { it.notificationKey == new.notificationKey && it.arrivedWithin(NOTIFICATION_REPEAT, new) }
-        }
         val known = sameText.firstOrNull { it.sentAt != null && it.sentAt == new.sentAt?.toEpochMilli() }
             ?: sameText.firstOrNull { new.inboxId != null && it.inboxId == new.inboxId }
             // Some phones lose or change the sent time in the inbox. Then one live copy pairs with one inbox copy.
@@ -97,7 +93,6 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
         inboxId = inboxId,
         seenLive = inboxId == null,
         isHistory = isHistory,
-        notificationKey = notificationKey,
         outcome = Outcome.IGNORED,
     )
 
@@ -134,7 +129,6 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
     }
 
     private companion object {
-        val NOTIFICATION_REPEAT: Duration = Duration.ofMinutes(10)
         val LOST_SENT_TIME: Duration = Duration.ofHours(24)
 
         /** Both copies arrived at the same moment. Further apart, the same words are a second payment. */

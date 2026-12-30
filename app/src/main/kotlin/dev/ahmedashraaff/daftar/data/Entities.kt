@@ -89,6 +89,7 @@ data class Transaction(
 )
 data class Repayment(val refundId: Long, val purchaseId: Long)
 
+/** Up to 0.6.0 Daftar also read notifications of apps the user picked. What came from them is still in the records. */
 enum class Source { SMS, NOTIFICATION }
 
 /** [UNSURE] has an amount but does not look like a payment. [IGNORED] is kept for 30 days. */
@@ -113,7 +114,8 @@ data class Message(
     val seenLive: Boolean,
     /** Imported on the first run, before the user had the app. */
     val isHistory: Boolean,
-    val notificationKey: String?,
+    /** Only on messages from a [Source.NOTIFICATION]. */
+    val notificationKey: String? = null,
     val transactionTime: Long? = null,
     val reference: String? = null,
     /** Which side of the transaction this message reported. */

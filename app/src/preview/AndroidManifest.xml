@@ -4,11 +4,5 @@
 
     <application
         android:label="@string/preview_name"
-        tools:replace="android:label">
-
-        <service
-            android:name=".capture.NotificationRecorder"
-            android:label="@string/preview_name"
-            tools:replace="android:label" />
-    </application>
+        tools:replace="android:label" />
 </manifest>

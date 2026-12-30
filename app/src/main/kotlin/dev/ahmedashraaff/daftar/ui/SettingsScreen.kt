@@ -72,7 +72,6 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
                 if (!access.background) {
                     Line(stringResource(R.string.battery), onClick = { context.opening { context.startActivity(backgroundRequest(context)) } })
                 }
-                Line(stringResource(R.string.banks_and_apps), onClick = { open(Screen.SOURCES) })
                 Line(stringResource(R.string.ignored_messages), onClick = { open(Screen.MESSAGES) })
                 Line(stringResource(R.string.models), onClick = { open(Screen.MODELS) })
             }
