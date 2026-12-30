@@ -108,7 +108,7 @@ def front(): return re.sub(r"\s+", " ", sh("dumpsys activity activities | grep -
 def crashes():
     c = adb("logcat", "-b", "crash", "-d")
     if APP in c:
-        check(False, "CRASH " + c[-1800:].replace("\n", " / ")); adb("logcat", "-b", "crash", "-c"); return True
+        ls = [re.sub(r"^.*AndroidRuntime: ", "", l) for l in c.splitlines()]; i = max((k for k, l in enumerate(ls) if "FATAL" in l), default=0); check(False, "CRASH " + " / ".join([l for l in ls[i:] if "Caused" in l or "daftar" in l or ls[i:].index(l) < 14][:40])); adb("logcat", "-b", "crash", "-c"); return True
     return False
 def grant(*p):
     for x in p: sh(f"pm grant {APP} android.permission.{x}")

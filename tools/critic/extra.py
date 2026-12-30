@@ -40,4 +40,22 @@ def many():
     restart(); look("many-home"); tab("Transactions"); look("many-list", pic=False); sh("dumpsys gfxinfo " + APP + " reset"); [down() for _ in range(6)]; log(re.findall(r"(Total frames.*|Janky frames:.*|90th.*|99th.*)", sh("dumpsys gfxinfo " + APP))[:4]); tab("Home"); tap("Spent"); look("many-pace"); tap("Months"); look("many-months"); tap("Days"); look("many-days"); restart(); tab("Budgets"); look("many-budgets"); settings("Spent") if False else None
     settings("Import"); tap("Daftar"); tap("Remove", last=True); time.sleep(5); look("many-taken-back", pic=False)
 
+@case
+def ask_open():
+    "Opening Ask Daftar and its ready questions on this Android"
+    fresh(); tap("Ask Daftar"); time.sleep(3); look("ask-open")
+    if crashes(): return
+    for q in ("How much did I spend this month?", "What did I spend the most on?", "Am I spending more than last month?", "My biggest payments this month", "How much do I have now?"):
+        tap(q); look("ask-" + re.sub(r"\W+", "-", q)[:20], pic=False); back()
+
+@case
+def old_tour():
+    "Every page but Ask, on this Android"
+    fresh(perms=("READ_SMS", "RECEIVE_SMS")); 
+    for t in ("Transactions", "Review", "Budgets"): tab(t); look("tour-" + t)
+    tap("Set a limit"); look("tour-set-limit", pic=False); back(); tab("Home"); tap("Spent"); look("tour-spending", pic=False); back(); crashes()
+    for row in ("Accounts", "Categories", "Bills and installments", "Exchange rates", "Ignored messages", "Offline models", "Evening cash check-in", "Back up", "Import", "Export", "Language", "Theme"):
+        settings(row); look("tour-" + row.replace(" ", "-"), pic=row in ("Export", "Offline models")); crashes()
+    bank("used", 250) if False else None
+
 if __name__ == "__main__": main(sys.argv[1:])
