@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
-          ref: 578d11e
+          ref: 578d11ec2389d97adfc8a3767d38b54ffc628365
           path: old
           submodules: true
           persist-credentials: false
