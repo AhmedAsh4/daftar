@@ -1,0 +1,15 @@
+
+=== lock_steps: Unlocking step by step, first plainly, then after Back
+   Pin set to '1234'
+  [s1-start] 
+  [s2-after-pin] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [b1-after-back] 
+  [b2-after-second-back] Daftar | Unlock
+  [b3-unlock-pressed] 
+  [b4-after-pin] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [h1-back-at-once] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  [h2-after-a-minute] 
+  [h3-after-pin] Accounts | Cash | 0 | Spent | December | 0 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  (196 s)
+
+0 BAD
