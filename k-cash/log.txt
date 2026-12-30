@@ -11,10 +11,9 @@
   notes: [('cash', 'Saved EGP 160.00', 'lunch EGP 120.00\ntaxi EGP 40.00', ('Undo',))]
   OK  cash went down: ('340',)
   [after-reply] Accounts | Cash | 340 | Spent | December | 160 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
-   shade: Internet, AndroidWifi | Internet | Bluetooth, On | Bluetooth | Flashlight, Off | Flashlight | Do Not Disturb, Off | Do Not Disturb | Silent | Android System | Collapse | 9 hours ago | Collapse | Serial console enabled | Performance is impacted. To disable, check bootloader. | 9 hours ago | Collapse | AT Translated Set 2 keyboard configured | Keyboard layout set to English (US). Tap to change. | Manage | 9:05 | Wed, Dec 30 | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | 100%
-  BAD undone: wanted ('500',), on: Accounts | Cash | 340 | Spent | December | 160 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
+  OK  undone: ('500',)
   clock: Thu Dec 31 21:06:00 EET 2026
-  notes next day: [('cash', 'What did you spend in cash today?', 'You should have about EGP 340.00 in cash', ('Answer', 'Nothing today', "Don't remember"))]
+  notes next day: [('cash', 'What did you spend in cash today?', 'You should have about EGP 500.00 in cash', ('Answer', 'Nothing today', "Don't remember"))]
   [dont-remember] How much cash do you have? | Amount 0 EGP | 0 | Back | 7 | 8 | 9 | Divided by | ÷ | 4 | 5 | 6 | Times | × | 1 | 2 | 3 | Minus | − | Point | . | 0 | Delete, hold to clear | Plus | + | Save
   notes: []
   clock: Fri Jan  1 21:06:00 EET 2027
@@ -22,8 +21,7 @@
   [fix-the-answer] What did you spend in cash today? | some food | Speak | Write one amount for each item, such as: lunch 120, taxi 40 | Back | Save | Don't remember
   clock: Sat Jan  2 21:06:00 EET 2027
   notes after nothing: []
-  (277 s)
+  (238 s)
 
-2 BAD
+1 BAD
  - asks in the evening after a day of spending cash
- - undone: wanted ('500',), on: Accounts | Cash | 340 | Spent | December | 160 | Daftar | Settings | Ask Daftar | Add transaction | Home | Transactions | Review | Budgets
