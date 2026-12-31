@@ -369,11 +369,19 @@ class Booking(private val dao: LedgerDao) {
     suspend fun settle(accountId: Long) {
         val account = dao.account(accountId) ?: return
         if (account.reportedBalanceAt == null) return
-        val told = dao.smsAbout(accountId).take(MESSAGES_LOOKED_AT).mapNotNull { reportedBy(it, account) }.take(REPORTS_LOOKED_AT).reversed()
+        val told = mutableListOf<Reported>()
+        for ((index, message) in dao.smsAbout(accountId).withIndex()) {
+            val last = told.firstOrNull()
+            // So long after the last report nothing new is at about its time.
+            if (last == null && index >= MESSAGES_LOOKED_AT) return
+            // Another one is always needed to compare with, and so is one from surely before the last.
+            if (last != null && told.size > 1 && told.last().at < last.at - ABOUT_THE_SAME_TIME.toMillis() && (index >= MESSAGES_LOOKED_AT || told.size >= REPORTS_LOOKED_AT)) break
+            reportedBy(message, account)?.let { told += it }
+        }
         // Otherwise the balance is not from these messages.
-        if (told.lastOrNull()?.at != account.reportedBalanceAt) return
-        val movements = dao.movements(accountId, after = told.first().at)
-        val settled = told.reduce { before, now -> now.copy(balanceMinor = now.balanceMinor + missingFrom(now, before, movements)) }
+        if (told.firstOrNull()?.at != account.reportedBalanceAt) return
+        val movements = dao.movements(accountId, after = told.last().at)
+        val settled = told.reversed().reduce { before, now -> now.copy(balanceMinor = now.balanceMinor + missingFrom(now, before, movements)) }
         if (settled.balanceMinor != account.reportedBalanceMinor) dao.update(account.copy(reportedBalanceMinor = settled.balanceMinor))
     }
 

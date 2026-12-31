@@ -31,4 +31,4 @@ fun missingFrom(now: Reported, before: Reported, movements: List<Movement>): Lon
 }
 
 /** How much later than the payment its message can come. */
-private val ABOUT_THE_SAME_TIME: Duration = Duration.ofHours(1)
+internal val ABOUT_THE_SAME_TIME: Duration = Duration.ofHours(1)
