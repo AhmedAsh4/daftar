@@ -127,6 +127,8 @@ def set_up(apk: str | None):
     print(call("seed")["totals"])
     call("settle")
     stop()
+    # The scan of the empty inbox at the first start can note that Daftar starts today, and it then reads nothing older.
+    shell(f"sed -i /startsAt/d {DATA}/shared_prefs/capture.xml")
     shell(f"rm -rf {SAVED}; mkdir -p {SAVED}; cp -a {DATA}/databases {DATA}/shared_prefs {DATA}/no_backup {SAVED}/")
 
 
@@ -410,7 +412,7 @@ def models(runs) -> dict:
         questions = Path(folder) / "questions.txt"
         questions.write_text(QUESTIONS, "utf-8", newline="\n")
         adb("push", str(questions), f"{DATA}/files/bench/questions.txt")
-    shell(f"chown -R $(stat -c %u:%g {SAVED}/databases) {DATA}/files; chcon -R $(stat -c %C {SAVED}/databases) {DATA}/files")
+    shell(f"chown -R $(stat -c %u:%g {SAVED}/databases) {DATA}/files; restorecon -RFD {DATA} 2>/dev/null")
     found = {"ask": [], "voice": []}
     for method, file, n in (("ask", "questions.txt", len(QUESTIONS.splitlines())), ("voice", "speech.wav", 0)):
         for _ in range(max(runs // 3, 3)):

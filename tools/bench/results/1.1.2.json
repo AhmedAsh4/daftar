@@ -1,202 +1,6 @@
 {
- "first frame ms": {
-  "median": 146.0,
-  "min": 121.0,
-  "max": 164.0,
-  "runs": 10
- },
- "home filled ms": {
-  "median": 303.3,
-  "min": 290.68,
-  "max": 316.4,
-  "runs": 10
- },
- "open transactions ms": {
-  "median": 219.22,
-  "min": 196.16,
-  "max": 226.2,
-  "runs": 10
- },
- "open spending ms": {
-  "median": 249.43,
-  "min": 221.13,
-  "max": 283.76,
-  "runs": 10
- },
- "open search and find ms": {
-  "median": 244.02,
-  "min": 194.99,
-  "max": 253.27,
-  "runs": 10
- },
- "search as typed ms": {
-  "median": 54.87,
-  "min": 52.58,
-  "max": 61.72,
-  "runs": 10
- },
- "open ask ms": {
-  "median": 182.22,
-  "min": 173.0,
-  "max": 201.11,
-  "runs": 10
- },
- "ask ready question ms": {
-  "median": 22.39,
-  "min": 15.86,
-  "max": 30.44,
-  "runs": 10
- },
- "scroll frames": {
-  "median": 125.0,
-  "min": 124,
-  "max": 126,
-  "runs": 10
- },
- "scroll slow frames %": {
-  "median": 0.0,
-  "min": 0.0,
-  "max": 0.0,
-  "runs": 10
- },
- "scroll main thread p50 ms": {
-  "median": 1.47,
-  "min": 1.29,
-  "max": 1.73,
-  "runs": 10
- },
- "scroll main thread p95 ms": {
-  "median": 3.79,
-  "min": 2.91,
-  "max": 5.79,
-  "runs": 10
- },
- "memory home MB": {
-  "median": 56.81,
-  "min": 56.33,
-  "max": 57.28,
-  "runs": 3
- },
- "memory transactions MB": {
-  "median": 55.83,
-  "min": 49.92,
-  "max": 55.91,
-  "runs": 3
- },
- "memory ask open MB": {
-  "median": 60.16,
-  "min": 60.16,
-  "max": 61.71,
-  "runs": 3
- },
- "memory background MB": {
-  "median": 50.04,
-  "min": 49.99,
-  "max": 51.75,
-  "runs": 3
- },
- "sms bank cpu ms": {
-  "median": 97.0,
-  "min": 69,
-  "max": 157,
-  "runs": 10
- },
- "sms bank done ms": {
-  "median": 81.28,
-  "min": 55.99,
-  "max": 131.74,
-  "runs": 10
- },
- "sms bank written KB": {
-  "median": 60.0,
-  "min": 56,
-  "max": 80,
-  "runs": 10
- },
- "sms unknown cpu ms": {
-  "median": 29.5,
-  "min": 27,
-  "max": 37,
-  "runs": 10
- },
- "sms unknown done ms": {
-  "median": 27.33,
-  "min": 26.19,
-  "max": 29.83,
-  "runs": 10
- },
- "sms unknown written KB": {
-  "median": 58.0,
-  "min": 52,
-  "max": 88,
-  "runs": 10
- },
- "sms advert cpu ms": {
-  "median": 6.0,
-  "min": 5,
-  "max": 11,
-  "runs": 10
- },
- "sms advert done ms": {
-  "median": 3.46,
-  "min": 2.92,
-  "max": 3.7,
-  "runs": 10
- },
- "sms advert written KB": {
-  "median": 24.0,
-  "min": 20,
-  "max": 44,
-  "runs": 10
- },
- "sms bank, app not running, cpu ms": {
-  "median": 297.0,
-  "min": 289,
-  "max": 325,
-  "runs": 10
- },
- "sms bank, app not running, written KB": {
-  "median": 140.0,
-  "min": 140,
-  "max": 140,
-  "runs": 10
- },
- "sms unknown, app not running, cpu ms": {
-  "median": 617.5,
-  "min": 611,
-  "max": 751,
-  "runs": 10
- },
- "sms unknown, app not running, written KB": {
-  "median": 136.0,
-  "min": 136,
-  "max": 136,
-  "runs": 10
- },
- "sms bank statements": 176,
- "sms bank rows written": 3,
- "sms unknown statements": 134,
- "sms unknown rows written": 2,
- "sms advert statements": 26,
- "sms advert rows written": 1,
- "sms bank with widget cpu ms": {
-  "median": 152.5,
-  "min": 135,
-  "max": 164,
-  "runs": 10
- },
- "planned jobs": [
-  "Minimum latency: +12h0m59s785ms",
-  "Minimum latency: +173ms",
-  "Minimum latency: +1d0h0m8s536ms",
-  "Minimum latency: +20h59m59s905ms",
-  "Minimum latency: +8h59m59s901ms"
- ],
- "jobs": 5,
- "installed code KB (emulator, all bench ABIs)": 26636,
- "data KB": 12060,
  "results": {
-  "calculations": "06e4b7d33c670d19b53b3d7eec214be411658685372f6e2a290c0a16701fccef",
+  "calculations": "fc836eb9a56db814eca8f53a7ab45f06cfebc2a69b693e53e9218be74e099ecb",
   "recording": "961871d03da9e0d98400a2fcfc546e9ad7dc9286ad2e71827117381c7723ea33",
   "home": "645daec786940c1094c2354cc41b01709fbf7166452e3c5f5e9f34525a014828",
   "transactions 0": "ad20e673214e611c67d5f274f36a2fc96b2e8bf85cbe709039eeb3c3240fe5ab",
@@ -220,34 +24,291 @@
   "search uber": "40182e1bab69a6d46eb7fcf1196a9192aac04319ccf20844c2fec115e42548f5",
   "search no such thing": "47040bb400b67826610661376127360f8d40962042c4b0f15d40b918bd784b0e"
  },
+ "first frame ms": {
+  "median": 158.0,
+  "min": 131.0,
+  "max": 187.0,
+  "runs": 10
+ },
+ "home filled ms": {
+  "median": 267.91,
+  "min": 262.24,
+  "max": 326.99,
+  "runs": 10
+ },
+ "open transactions ms": {
+  "median": 232.68,
+  "min": 213.3,
+  "max": 285.77,
+  "runs": 10
+ },
+ "open spending ms": {
+  "median": 262.8,
+  "min": 245.98,
+  "max": 308.58,
+  "runs": 10
+ },
+ "open search and find ms": {
+  "median": 247.52,
+  "min": 217.78,
+  "max": 273.89,
+  "runs": 10
+ },
+ "search as typed ms": {
+  "median": 56.64,
+  "min": 45.81,
+  "max": 66.17,
+  "runs": 10
+ },
+ "open ask ms": {
+  "median": 185.59,
+  "min": 163.63,
+  "max": 246.23,
+  "runs": 10
+ },
+ "ask ready question ms": {
+  "median": 23.22,
+  "min": 15.61,
+  "max": 28.34,
+  "runs": 10
+ },
+ "open transactions after a pause ms": {
+  "median": 232.29,
+  "min": 222.38,
+  "max": 254.55,
+  "runs": 10
+ },
+ "open spending after a pause ms": {
+  "median": 261.88,
+  "min": 238.64,
+  "max": 300.43,
+  "runs": 10
+ },
+ "open search after a pause ms": {
+  "median": 240.94,
+  "min": 231.43,
+  "max": 280.18,
+  "runs": 10
+ },
+ "open ask after a pause ms": {
+  "median": 197.35,
+  "min": 167.55,
+  "max": 234.8,
+  "runs": 10
+ },
+ "scroll frames": {
+  "median": 126.0,
+  "min": 123,
+  "max": 127,
+  "runs": 10
+ },
+ "scroll slow frames %": {
+  "median": 0.0,
+  "min": 0.0,
+  "max": 0.0,
+  "runs": 10
+ },
+ "scroll main thread p50 ms": {
+  "median": 1.38,
+  "min": 1.25,
+  "max": 1.52,
+  "runs": 10
+ },
+ "scroll main thread p95 ms": {
+  "median": 4.13,
+  "min": 3.37,
+  "max": 6.58,
+  "runs": 10
+ },
+ "memory home MB": {
+  "median": 62.89,
+  "min": 62.08,
+  "max": 63.55,
+  "runs": 3
+ },
+ "memory transactions MB": {
+  "median": 60.22,
+  "min": 59.96,
+  "max": 61.35,
+  "runs": 3
+ },
+ "memory ask open MB": {
+  "median": 66.31,
+  "min": 65.91,
+  "max": 66.48,
+  "runs": 3
+ },
+ "memory background MB": {
+  "median": 56.36,
+  "min": 55.94,
+  "max": 56.37,
+  "runs": 3
+ },
+ "sms bank cpu ms": {
+  "median": 108.5,
+  "min": 76,
+  "max": 200,
+  "runs": 10
+ },
+ "sms bank done ms": {
+  "median": 90.53,
+  "min": 62.15,
+  "max": 171.82,
+  "runs": 10
+ },
+ "sms bank written KB": {
+  "median": 60.0,
+  "min": 56,
+  "max": 80,
+  "runs": 10
+ },
+ "sms unknown cpu ms": {
+  "median": 31.5,
+  "min": 28,
+  "max": 37,
+  "runs": 10
+ },
+ "sms unknown done ms": {
+  "median": 30.2,
+  "min": 28.0,
+  "max": 34.58,
+  "runs": 10
+ },
+ "sms unknown written KB": {
+  "median": 52.0,
+  "min": 52,
+  "max": 76,
+  "runs": 10
+ },
+ "sms advert cpu ms": {
+  "median": 6.0,
+  "min": 5,
+  "max": 9,
+  "runs": 10
+ },
+ "sms advert done ms": {
+  "median": 3.36,
+  "min": 3.08,
+  "max": 3.98,
+  "runs": 10
+ },
+ "sms advert written KB": {
+  "median": 20.0,
+  "min": 20,
+  "max": 56,
+  "runs": 10
+ },
+ "sms bank, app not running, cpu ms": {
+  "median": 345.5,
+  "min": 337,
+  "max": 387,
+  "runs": 10
+ },
+ "sms bank, app not running, written KB": {
+  "median": 140.0,
+  "min": 140,
+  "max": 140,
+  "runs": 10
+ },
+ "sms unknown, app not running, cpu ms": {
+  "median": 703.0,
+  "min": 684,
+  "max": 953,
+  "runs": 10
+ },
+ "sms unknown, app not running, written KB": {
+  "median": 136.0,
+  "min": 136,
+  "max": 136,
+  "runs": 10
+ },
+ "sms bank statements": 176,
+ "sms bank rows written": 3,
+ "sms unknown statements": 134,
+ "sms unknown rows written": 2,
+ "sms advert statements": 26,
+ "sms advert rows written": 1,
+ "sms bank with widget cpu ms": {
+  "median": 171.5,
+  "min": 151,
+  "max": 190,
+  "runs": 10
+ },
+ "planned jobs": [
+  "Minimum latency: +1d0h6m12s624ms",
+  "Minimum latency: +20h59m59s854ms",
+  "Minimum latency: +6m12s537ms",
+  "Minimum latency: +8h59m59s853ms"
+ ],
+ "jobs": 4,
+ "installed code KB (emulator, all bench ABIs)": 32456,
+ "data KB": 12060,
+ "ask load ms": {
+  "median": 332.64,
+  "min": 309.75,
+  "max": 333.74,
+  "runs": 3
+ },
+ "ask first answer ms": {
+  "median": 2135.73,
+  "min": 2002.47,
+  "max": 2185.95,
+  "runs": 3
+ },
+ "ask answer ms": {
+  "median": 2053.41,
+  "min": 1973.71,
+  "max": 2112.51,
+  "runs": 3
+ },
+ "ask peak memory MB": {
+  "median": 516.98,
+  "min": 514.82,
+  "max": 517.2,
+  "runs": 3
+ },
+ "voice speech end to text ms": {
+  "median": 682.26,
+  "min": 605.5,
+  "max": 685.69,
+  "runs": 3
+ },
+ "voice peak memory MB": {
+  "median": 292.66,
+  "min": 292.18,
+  "max": 293.71,
+  "runs": 3
+ },
+ "ask answers": "How much did I spend on Uber last month?\tkind: spent; name: Uber; when: last month\t0.99998486\nصرفت كام على المطاعم الشهر اللي فات؟\tkind: spent; category: Eating out; when: last month\t0.9999731\nدخلي كام السنة دي\tkind: received; when: this year\t0.9999945\nsaraft kam 3ala el gym embare7\tkind: spent; name: el gym; when: yesterday\t0.9998627\nCompare groceries this month with last month\tkind: compare; category: Groceries; when: this month; than: last month\t0.99999046\nأكبر transaction في كارفور آخر ٣ شهور\tkind: biggest; name: كارفور; when: last 3 months\t0.9999965\nرصيدي كام؟\tkind: balances\t0.99999994\nWhere does my money go?\tkind: by_category\t0.9999774\nدفعت كام لكريم في مارس\tkind: spent; name: كريم; when: march\t0.9999994\nCan I afford a new laptop?\tkind: none\t0.99999994",
+ "voice text": "سلام.",
  "scan of 1000 new ms": {
-  "median": 109943.64,
-  "min": 109917.32,
-  "max": 110953.14,
+  "median": 174185.99,
+  "min": 169147.99,
+  "max": 180781.7,
   "runs": 3
  },
  "scan of 1000 new cpu ms": {
-  "median": 203430,
-  "min": 202468,
-  "max": 204876,
+  "median": 259129,
+  "min": 252365,
+  "max": 269144,
   "runs": 3
  },
  "scan of 1000 new written KB": {
-  "median": 42528,
-  "min": 42500,
-  "max": 42564,
+  "median": 42456,
+  "min": 42456,
+  "max": 42488,
   "runs": 3
  },
  "scan of 1000 known ms": {
-  "median": 842.5,
-  "min": 822.28,
-  "max": 894.89,
+  "median": 2075.22,
+  "min": 1974.82,
+  "max": 2293.31,
   "runs": 3
  },
  "scan of 1000 known cpu ms": {
-  "median": 980,
-  "min": 974,
-  "max": 1034,
+  "median": 2351,
+  "min": 2282,
+  "max": 2589,
   "runs": 3
  },
  "scan totals": "accounts=8 transactions=10534 transfers=515 recorded=10333 unsure=2963 ignored=2601",
@@ -262,43 +323,5 @@
   "assets/silero_vad.onnx": 1937140,
   "resources.arsc": 455316,
   "everything else": 228652
- },
- "ask load ms": {
-  "median": 145.94,
-  "min": 144.72,
-  "max": 153.66,
-  "runs": 3
- },
- "ask first answer ms": {
-  "median": 1091.09,
-  "min": 1090.03,
-  "max": 1099.47,
-  "runs": 3
- },
- "ask answer ms": {
-  "median": 1091.09,
-  "min": 1090.03,
-  "max": 1099.47,
-  "runs": 3
- },
- "ask peak memory MB": {
-  "median": 520.59,
-  "min": 520.38,
-  "max": 520.75,
-  "runs": 3
- },
- "voice speech end to text ms": {
-  "median": 329.65,
-  "min": 321.95,
-  "max": 332.18,
-  "runs": 3
- },
- "voice peak memory MB": {
-  "median": 296.01,
-  "min": 295.13,
-  "max": 296.41,
-  "runs": 3
- },
- "ask answers": "How much did I spend on Uber last month?\tkind: spent; name: Uber; when: last month\t0.99998486\nصرفت كام على المطاعم الشهر اللي فات؟\tkind: spent; category: Eating out; when: last month\t0.9999731\nدخلي كام السنة دي\tkind: received; when: this year\t0.9999945\nsaraft kam 3ala el gym embare7\tkind: spent; name: el gym; when: yesterday\t0.9998627\nCompare groceries this month with last month\tkind: compare; category: Groceries; when: this month; than: last month\t0.99999046\nأكبر transaction في كارفور آخر ٣ شهور\tkind: biggest; name: كارفور; when: last 3 months\t0.9999965\nرصيدي كام؟\tkind: balances\t0.99999994\nWhere does my money go?\tkind: by_category\t0.9999774\nدفعت كام لكريم في مارس\tkind: spent; name: كريم; when: march\t0.9999994\nCan I afford a new laptop?\tkind: none\t0.99999994",
- "voice text": "سلام."
+ }
 }
