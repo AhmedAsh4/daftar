@@ -3,6 +3,7 @@ package dev.ahmedashraaff.daftar.data
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -147,8 +148,22 @@ class PaymentFileTest {
     }
 
     @Test
+    fun `Daftar's file means the same moments on a phone in another time zone`() {
+        // Also in the hour that the clock shows twice when summer time ends in Cairo.
+        val times = listOf("2026-02-03T12:05:09Z", "2026-07-03T12:05:09Z", "2026-10-29T20:30:00Z", "2026-10-29T21:30:00Z").map { Instant.parse(it).toEpochMilli() }
+        val text = exportedFile(times.map { row(transaction(100).copy(time = it)) }, "Cash", { it.nameEn }, cairo)
+        for (zone in listOf("Africa/Cairo", "Asia/Dubai", "America/New_York", "UTC")) assertEquals(times, readPaymentFile(text, ZoneId.of(zone))!!.payments.map { it.time }, zone)
+    }
+
+    @Test
+    fun `a file from before the offset was written has the clock of the phone`() {
+        val text = "Date,Time,Type,Amount,Currency,In pounds,Account,To account,Category,Where\r\n2026-02-03,14:05:09,Spending,1.00,EGP,1.00,Cash,,,\r\n"
+        assertEquals(at("2026-02-03T14:05:09"), readPaymentFile(text, cairo)!!.payments.single().time)
+    }
+
+    @Test
     fun `a shop's name can not become a formula`() {
         val text = exportedFile(listOf(row(transaction(100, merchant = "=HYPERLINK(1)"))), "Cash", { it.nameEn }, cairo)
-        assertEquals("'=HYPERLINK(1)", readCsv(text)[1].last())
+        assertEquals("'=HYPERLINK(1)", readCsv(text).let { (names, fields) -> fields[names.indexOf("Where")] })
     }
 }

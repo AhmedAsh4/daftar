@@ -7,6 +7,7 @@ import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Locale
 
 // Payments from a file: what Wallet by BudgetBakers exports, or what Daftar itself wrote.
@@ -29,8 +30,11 @@ data class FilePayment(
     val time: Long,
 )
 
-/** [unreadable] counts the lines that are left out because they made no sense. */
-data class PaymentFile(val source: FileSource, val payments: List<FilePayment>, val unreadable: Int = 0) {
+/**
+ * [unreadable] counts the lines that are left out because they made no sense. [zone] is what a file of Daftar's own was
+ * read in that does not say what its clock times mean.
+ */
+data class PaymentFile(val source: FileSource, val payments: List<FilePayment>, val unreadable: Int = 0, val zone: ZoneId? = null) {
     val accounts: List<String> = payments.flatMap { listOfNotNull(it.account, it.otherAccount) }.distinct()
     /** With how many payments each has, most first. */
     val categories: List<Pair<FileCategory, Int>> = payments.mapNotNull { it.category }.groupingBy { it }.eachCount().toList().sortedByDescending { it.second }
@@ -178,6 +182,9 @@ private val INCOME_WORDS = listOf("income", "دخل", "الدخل", "إيراد"
 
 val OUR_COLUMNS = listOf("Date", "Time", "Type", "Amount", "Currency", "In pounds", "Account", "To account", "Category", "Where")
 
+/** What makes the clock times mean the same on any phone. Files from before version 1.1.0 do not have it. */
+private const val OFFSET = "UTC offset"
+
 /** The same words in every language, so that a file can be read back on any phone. */
 private val TYPE_WORDS = mapOf(
     TransactionType.EXPENSE to "Spending", TransactionType.INCOME to "Received", TransactionType.REFUND to "Money back",
@@ -186,7 +193,7 @@ private val TYPE_WORDS = mapOf(
 
 /** [rows] as a file anyone can open. [cash] is what the cash account is called. */
 fun exportedFile(rows: List<TransactionRow>, cash: String, categoryName: (Category) -> String, zone: ZoneId = ZoneId.systemDefault()): String =
-    writeCsv(listOf(OUR_COLUMNS) + rows.map { it.fields(cash, categoryName, zone) })
+    writeCsv(listOf(OUR_COLUMNS + OFFSET) + rows.map { it.fields(cash, categoryName, zone) })
 
 private fun TransactionRow.fields(cash: String, categoryName: (Category) -> String, zone: ZoneId): List<String> {
     val time = Instant.ofEpochMilli(transaction.time).atZone(zone)
@@ -194,7 +201,7 @@ private fun TransactionRow.fields(cash: String, categoryName: (Category) -> Stri
         time.toLocalDate().toString(), "%02d:%02d:%02d".format(Locale.US, time.hour, time.minute, time.second), TYPE_WORDS.getValue(transaction.type),
         plain(transaction.amountMinor, transaction.currency), transaction.currency, transaction.egpMinor()?.let { plain(it, "EGP") }.orEmpty(),
         fileName(accountName, accountLast4, accountType, cash).orEmpty(), fileName(otherName, otherLast4, otherType, cash).orEmpty(),
-        category?.let(categoryName).orEmpty(), transaction.merchant.orEmpty(),
+        category?.let(categoryName).orEmpty(), transaction.merchant.orEmpty(), time.offset.id,
     )
 }
 
@@ -211,7 +218,14 @@ private fun plain(amountMinor: Long, currency: String) = BigDecimal.valueOf(amou
 
 private fun readOurs(rows: List<Map<String, String>?>, zone: ZoneId): PaymentFile {
     val read = rows.map { row -> row?.let { readOurRow(it, zone) } }
-    return PaymentFile(FileSource.DAFTAR, read.filterNotNull().filter { it.amountMinor != 0L }.sortedBy { it.time }, read.count { it == null })
+    val isExact = rows.all { it == null || it.offset() != null }
+    return PaymentFile(
+        FileSource.DAFTAR, read.filterNotNull().filter { it.amountMinor != 0L }.sortedBy { it.time }, read.count { it == null }, zone.takeUnless { isExact },
+    )
+}
+
+private fun Map<String, String>.offset(): ZoneId? = this[OFFSET.lowercase(Locale.ROOT)]?.let {
+    try { ZoneOffset.of(unguarded(it)) } catch (_: DateTimeException) { null }
 }
 
 private fun readOurRow(row: Map<String, String>, zone: ZoneId): FilePayment? {
@@ -219,7 +233,7 @@ private fun readOurRow(row: Map<String, String>, zone: ZoneId): FilePayment? {
     val type = TYPE_WORDS.entries.firstOrNull { it.value.equals(field("type"), ignoreCase = true) }?.key ?: return null
     val amount = readNumber(row.getValue("amount"))?.takeIf { it.signum() >= 0 } ?: return null
     val currency = field("currency")?.takeIf { CURRENCY.matches(it) } ?: return null
-    val time = readTime("${row["date"]} ${row["time"]}", zone) ?: return null
+    val time = readTime("${row["date"]} ${row["time"]}", row.offset() ?: zone) ?: return null
     val pounds = field("in pounds")?.let(::readNumber)
     val isRated = currency != "EGP" && pounds != null && amount.signum() > 0
     return FilePayment(
