@@ -26,6 +26,8 @@ import dev.ahmedashraaff.daftar.model.ModelKind
 import dev.ahmedashraaff.daftar.model.transcribe
 import dev.ahmedashraaff.daftar.ui.MainActivity
 import dev.ahmedashraaff.daftar.widget.HomeWidget
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -208,9 +210,20 @@ class BenchProvider : ContentProvider() {
         val samples = FloatArray(sound.remaining()) { sound[it] / 32768f }
         val model = checkNotNull(app.models.file(ModelKind.VOICE)) { "No model" }
         val finder = checkNotNull(app.models.speechFinder())
-        val start = SystemClock.elapsedRealtimeNanos()
-        val text = checkNotNull(transcribe(model, samples, "ar", finder))
-        return save("voice.txt", text) + mapOf("ms" to (SystemClock.elapsedRealtimeNanos() - start) / 1e6, "soundMs" to samples.size / 16)
+        // As fast as someone says it.
+        var end = 0L
+        val text = runBlocking {
+            val sound = Channel<FloatArray>(Channel.UNLIMITED)
+            val writing = async { transcribe(model, sound, "ar", finder) }
+            samples.asList().chunked(1_600).forEach {
+                delay(100)
+                sound.send(it.toFloatArray())
+            }
+            sound.close()
+            end = SystemClock.elapsedRealtimeNanos()
+            checkNotNull(writing.await())
+        }
+        return save("voice.txt", text) + mapOf("ms" to (SystemClock.elapsedRealtimeNanos() - end) / 1e6, "soundMs" to samples.size / 16)
     }
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, sort: String?) = null

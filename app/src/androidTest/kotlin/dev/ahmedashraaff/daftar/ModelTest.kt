@@ -7,6 +7,8 @@ import dev.ahmedashraaff.daftar.model.ModelKind
 import dev.ahmedashraaff.daftar.model.Models
 import dev.ahmedashraaff.daftar.model.canRunModels
 import dev.ahmedashraaff.daftar.model.transcribe
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -56,7 +58,7 @@ class ModelTest {
         listOf(whole.copyOf(whole.size / 2), whole.copyOf(100), "GGUF".encodeToByteArray() + ByteArray(64) { 0x7f }, ByteArray(0)).forEach {
             broken.writeBytes(it)
             assertNull(LanguageModel.open(broken))
-            assertNull(transcribe(broken, FloatArray(17_600), "ar", finder))
+            assertNull(runBlocking { transcribe(broken, Channel(), "ar", finder) })
         }
         assertNull(LanguageModel.open(File(context.cacheDir, "missing.gguf")))
     }
