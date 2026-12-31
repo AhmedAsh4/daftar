@@ -138,7 +138,27 @@ class ImportPlanTest {
     fun `Daftar's own file adds nothing from the hour that comes twice`() {
         val second = Instant.parse("2026-10-29T21:30:00Z") // 23:30 in Cairo, for the second time.
         val record = ownRecord(listOf(own(1, "2026-10-29T12:00:00").copy(time = second.toEpochMilli())), emptySet()) { false }
-        val file = PaymentFile(FileSource.DAFTAR, listOf(payment("2026-10-29T23:30:00", amount = 999)))
+        val file = PaymentFile(FileSource.DAFTAR, listOf(payment("2026-10-29T23:30:00", amount = 999)), zone = cairo)
         assertEquals(emptyList<FilePayment>(), file.added(choices("Cash" to Target.None, isAll = true), record))
+    }
+
+    @Test
+    fun `a file without a zone takes the one in which its payments are here already`() {
+        // Two of these are in the weeks when only one of Cairo and Athens has summer time.
+        val times = listOf("2026-02-03T14:05:09", "2026-04-10T09:11:12", "2026-07-03T20:21:22", "2026-10-30T10:31:32")
+        val record = ownRecord(times.mapIndexed { index, time -> own(index + 1L, time) }, emptySet()) { false }
+        val new = payment("2026-07-04T08:00:00", amount = 5)
+        for (id in listOf("Asia/Dubai", "Europe/Athens", "America/New_York", "Africa/Cairo")) {
+            val phone = ZoneId.of(id)
+            // What the phone makes of the clock times in the file.
+            fun FilePayment.misread() = copy(time = Instant.ofEpochMilli(time).atZone(cairo).toLocalDateTime().atZone(phone).toInstant().toEpochMilli())
+            val file = PaymentFile(FileSource.DAFTAR, (times.map { payment(it, 999) } + new).map { it.misread() }, zone = phone)
+            assertEquals(listOf(new), file.inItsZone(record).toAdd(choices("Cash" to Target.New), record, phone), id)
+            // One payment that happens to fit says nothing about a file of others.
+            val strange = file.copy(payments = times.mapIndexed { index, time -> payment(time, if (index == 0) 999 else 7).misread() })
+            assertEquals(strange, strange.inItsZone(record), id)
+            val empty = ownRecord(emptyList(), emptySet()) { false }
+            assertEquals(file, file.inItsZone(empty), id)
+        }
     }
 }
