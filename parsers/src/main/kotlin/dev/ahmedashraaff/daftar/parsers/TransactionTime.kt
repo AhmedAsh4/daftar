@@ -15,7 +15,7 @@ import java.time.ZoneId
  */
 fun transactionTime(body: String, arrivedAt: Instant): Instant {
     val date = DATE.find(body) ?: return arrivedAt
-    val clock = (CLOCK.find(body) ?: GLUED_CLOCK.find(body))?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+    val clock = clockIn(body)?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
     val (first, _, second, writtenYear) = date.destructured
     val arrivalYear = arrivedAt.atZone(CAIRO).year
     val years = when (writtenYear.length) {
@@ -31,6 +31,12 @@ fun transactionTime(body: String, arrivedAt: Instant): Instant {
     // The end of today, or a day still to come, says less than the arrival time does.
     return if (clock == null) minOf(time, arrivedAt) else time
 }
+
+internal fun tellsOnlyTheDay(body: String): Boolean = DATE.containsMatchIn(body) && clockIn(body) == null
+
+internal fun startOfDay(time: Instant): Instant = time.atZone(CAIRO).toLocalDate().atStartOfDay(CAIRO).toInstant()
+
+private fun clockIn(body: String): MatchResult? = CLOCK.find(body) ?: GLUED_CLOCK.find(body)
 
 private fun at(year: Int, month: String, day: String, clock: Pair<Int, Int>): Instant? = try {
     LocalDateTime.of(year, month.toInt(), day.toInt(), clock.first, clock.second)

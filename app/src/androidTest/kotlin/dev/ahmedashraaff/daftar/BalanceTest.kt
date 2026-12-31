@@ -43,6 +43,7 @@ class BalanceTest {
         runBlocking { ledger.record(Captured(Source.SMS, sender, text, sent, arrived, inboxId)) }
     private fun spent(amount: String, left: String, day: Int = 15) = "خصم $amount جم  من حساب ***2468 فى $day/03 TEST MARKET الرصيد المتاح جم $left يمكنك"
     private fun ipn(change: String, clock: String, ref: String, day: Int = 15) = "Your card/account 2468 was $change on $day/03 $clock - IPN transfer ${if ("deb" in change) "to" else "from"} TEST ref $ref. For details"
+    private fun nbe(amount: String, left: String, clock: String) = "تم خصم ${amount}EGP من بطاقة الخصم المباشر رقم 4321 عند TEST SHOP يوم 15/03 الساعه $clock المتاح $left للمزيد إتصل ب 00000"
     private fun balances() = runBlocking { database.books().accounts().first() }
     private fun balance(last4: String = "2468") = balances().single { it.account.last4 == last4 }.balanceMinor
     private fun id(last4: String = "2468") = balances().single { it.account.last4 == last4 }.account.id
@@ -60,5 +61,57 @@ class BalanceTest {
         payback()
         repeat(50) { sms(ipn("credited by EGP1.00", "13:%02d".format(it), "ff%06d".format(it)), on(15, "13:%02d".format(it))) }
         assertEquals(91000L + 5000, balance())
+    }
+
+    @Test
+    fun moneyBackStillCountsAfterSixPurchasesInItsMinute() {
+        payback()
+        (1..6).forEach { sms(spent("10.00", "${720 - 10 * it}.00"), on(15, "12:20").plusSeconds(20L + it)) }
+        assertEquals(91000L - 6000, balance())
+    }
+
+    @Test
+    fun aPurchaseWithOnlyItsDayDoesNotHideWhatCameAfterIt() {
+        sms(spent("80.00", "920.00", 14), on(14, "12:00"))
+        sms(spent("100.00", "820.00"), on(15, "17:00"))
+        sms(ipn("credited by EGP500.00", "15:00", "0a1b2c3d"), on(15, "17:00").plusSeconds(5))
+        assertEquals(132000L, balance())
+    }
+
+    @Test
+    fun norWhenItIsHeardOfTheNextDay() {
+        sms(spent("80.00", "920.00", 14), on(14, "12:00"))
+        sms(ipn("credited by EGP500.00", "15:00", "0a1b2c3d"), on(15, "15:00"))
+        sms(spent("100.00", "820.00"), on(16, "08:00"))
+        assertEquals(132000L, balance())
+    }
+
+    @Test
+    fun ofTwoPurchasesInOneMinuteTheLowerBalanceIsTheLater() {
+        sms(nbe("100.00", "900.00", "11:45"), on(15, "11:45"), sender = "BanK-AlAhly")
+        sms(nbe("50.00", "750.00", "12:00"), on(15, "12:00").plusSeconds(20), sender = "BanK-AlAhly")
+        sms(nbe("100.00", "800.00", "12:00"), on(15, "12:00").plusSeconds(25), sender = "BanK-AlAhly")
+        assertEquals(75000L, balance("4321"))
+    }
+
+    @Test
+    fun ofTwoPurchasesHeardOfInTheWrongOrderTheBalancesTellTheLater() {
+        sms(spent("80.00", "920.00", 14), on(14, "12:00"))
+        sms(spent("50.00", "770.00"), on(16, "08:00"))
+        sms(spent("100.00", "820.00"), on(16, "08:00").plusSeconds(2))
+        assertEquals(77000L, balance())
+    }
+
+    @Test
+    fun messagesOfOneDayEndInTheSameBalanceInEveryOrder() {
+        val texts = listOf(spent("100.00", "820.00"), ipn("credited by EGP500.00", "15:00", "0a1b2c3d"), spent("30.00", "1,290.00"), ipn("debited by EGP40.00", "18:00", "1a1b2c3d"), spent("7.00", "1,243.00"))
+        fun orders(rest: List<String>): List<List<String>> = if (rest.isEmpty()) listOf(emptyList()) else rest.flatMap { one -> orders(rest - one).map { listOf(one) + it } }
+        val wrong = orders(texts).mapNotNull { order ->
+            database.clearAllTables()
+            sms(spent("80.00", "920.00", 14), on(14, "12:00"))
+            order.forEachIndexed { index, text -> sms(text, on(15, "20:00").plusSeconds(3L * index)) }
+            order.takeIf { balance() != 124300L }?.map { texts.indexOf(it) }?.let { it to balance() }
+        }
+        assertEquals(emptyList<Any>(), wrong)
     }
 }

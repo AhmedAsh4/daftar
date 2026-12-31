@@ -206,7 +206,7 @@ interface LedgerDao {
      */
     @Query(
         """
-        SELECT transactionId, SUM(changeMinor) AS changeMinor, at FROM (
+        SELECT transactionId, SUM(changeMinor) AS changeMinor, at, at AS earliest FROM (
             SELECT COALESCE(t.feeOfId, t.id) AS transactionId, $TIME_AT_THE_ACCOUNT AS at,
                 CASE WHEN t.otherAccountId = a.id OR t.type IN ('INCOME', 'REFUND') THEN t.amountMinor ELSE -t.amountMinor END AS changeMinor
             FROM transactions t JOIN accounts a ON a.id = :accountId
