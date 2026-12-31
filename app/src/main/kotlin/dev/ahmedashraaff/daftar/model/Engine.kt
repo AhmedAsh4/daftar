@@ -1,14 +1,21 @@
 package dev.ahmedashraaff.daftar.model
 
 import android.os.Build
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /** See app/src/main/cpp/engine.cpp. Everything returns null or 0 when it fails. */
 internal object Native {
     external fun openReader(path: ByteArray): Long
-    external fun answer(model: Long, question: ByteArray, grammar: ByteArray, most: Int, sureness: FloatArray): ByteArray?
-    external fun closeReader(model: Long)
-    external fun transcribe(path: ByteArray, vad: ByteArray, samples: FloatArray, language: ByteArray): ByteArray?
+    external fun answer(reader: Long, question: ByteArray, grammar: ByteArray, most: Int, sureness: FloatArray): ByteArray?
+    external fun closeReader(reader: Long)
+    external fun openListener(path: ByteArray, vad: ByteArray, language: ByteArray): Long
+    external fun hear(listener: Long, samples: FloatArray): Boolean
+    external fun writeDown(listener: Long): ByteArray?
+    external fun closeListener(listener: Long)
 }
 
 /** False on processors from before about 2018. Running the library there would end the app. */
@@ -57,14 +64,22 @@ class LanguageModel private constructor(private var handle: Long) : AutoCloseabl
 }
 
 /**
- * What is said in [samples], or null when [model] cannot be used. [language] is a code such as "ar", or "auto".
- * A TinyASR model knows the languages it was made for and no "auto": it then takes its first, Arabic for the Arabic
- * one. It needs [speechFinder], Silero VAD.
+ * What is said in [sound], which comes in piece by piece while someone talks, or null when [model] cannot be used. The
+ * model is read in meanwhile and let go at the end. [language] is a code such as "ar", or "auto". A TinyASR model knows
+ * the languages it was made for and no "auto": it then takes its first, Arabic for the Arabic one. It needs
+ * [speechFinder], Silero VAD.
  */
-fun transcribe(model: File, samples: FloatArray, language: String, speechFinder: File): String? {
-    if (!canRunModels) return null
-    val text = synchronized(engine) {
-        Native.transcribe(model.path.encodeToByteArray(), speechFinder.path.encodeToByteArray(), samples, language.encodeToByteArray())
+suspend fun transcribe(model: File, sound: ReceiveChannel<FloatArray>, language: String, speechFinder: File): String? = withContext(Dispatchers.Default) {
+    if (!canRunModels) return@withContext null
+    val listener = synchronized(engine) {
+        Native.openListener(model.path.encodeToByteArray(), speechFinder.path.encodeToByteArray(), language.encodeToByteArray())
     }
-    return text?.decodeToString()?.trim()
+    if (listener == 0L) return@withContext null
+    try {
+        for (samples in sound) if (!synchronized(engine) { Native.hear(listener, samples) }) return@withContext null
+        ensureActive()
+        synchronized(engine) { Native.writeDown(listener) }?.decodeToString()?.trim()
+    } finally {
+        synchronized(engine) { Native.closeListener(listener) }
+    }
 }

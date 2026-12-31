@@ -47,6 +47,8 @@ import dev.ahmedashraaff.daftar.online.RECOMMENDED
 import dev.ahmedashraaff.daftar.ui.theme.DeepInk
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
@@ -72,9 +74,13 @@ fun VoiceButton(onBusy: (Boolean) -> Unit = {}, onText: (String) -> Unit) {
         isDone.set(false)
         state = Listening.YES
         scope.launch {
-            val samples = withContext(Dispatchers.IO) { recordSpeech(isDone::get) }
+            val sound = Channel<FloatArray>(Channel.UNLIMITED)
+            val writing = async { withContext(Dispatchers.IO) { app.models.speechFinder() }?.let { transcribe(model, sound, language, it) } }
+            val isHeard = withContext(Dispatchers.IO) { recordSpeech(isDone::get) { sound.trySend(it) } }
+            sound.close()
             state = Listening.WRITING
-            val text = samples?.let { withContext(Dispatchers.Default) { app.models.speechFinder()?.let { finder -> transcribe(model, it, language, finder) } } }
+            val text = if (isHeard) writing.await() else null
+            writing.cancel()
             state = Listening.NO
             if (text.isNullOrBlank()) Toast.makeText(context, R.string.not_heard, Toast.LENGTH_LONG).show()
             else give(text.trim())

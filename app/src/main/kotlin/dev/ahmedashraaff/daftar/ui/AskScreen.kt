@@ -1,5 +1,7 @@
 package dev.ahmedashraaff.daftar.ui
 
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.content.res.Resources
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
@@ -44,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +76,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.ask.Answer
 import dev.ahmedashraaff.daftar.ask.Asked
@@ -144,7 +148,31 @@ fun AskScreen(open: (String) -> Unit, openTab: (String) -> Unit, onBack: () -> U
     var isAll by rememberSaveable { mutableStateOf(false) }
     var reading by remember { mutableStateOf<Job?>(null) }
     val reader = remember { Reader(app.models) }
-    DisposableEffect(reader) { onDispose { app.scope.launch { reader.close() } } }
+    // It takes hundreds of megabytes, which others need more while nobody looks at this page.
+    DisposableEffect(reader) {
+        val release = { app.scope.launch { reader.release() } }
+        val pressure = object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) { release() }
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() { release() }
+            override fun onConfigurationChanged(configuration: Configuration) = Unit
+        }
+        app.registerComponentCallbacks(pressure)
+        onDispose {
+            app.unregisterComponentCallbacks(pressure)
+            app.scope.launch { reader.close() }
+        }
+    }
+    LifecycleStartEffect(reader) {
+        reader.isAway = false
+        onStopOrDispose {
+            reader.isAway = true
+            app.scope.launch { reader.release() }
+        }
+    }
+    // Reading the model in takes about as long as typing a question does.
+    val isTyping = typed.isNotBlank()
+    LaunchedEffect(isTyping) { if (isTyping) withContext(Dispatchers.Default) { reader.prepare() } }
 
     fun show(new: String, about: Asked?, isUnsure: Boolean = false) {
         question = new
@@ -229,23 +257,39 @@ fun AskScreen(open: (String) -> Unit, openTab: (String) -> Unit, onBack: () -> U
     }
 }
 
-/** Keeps the model in memory while the page is open, because reading it in takes longer than an answer does. */
+/** Keeps the model in memory from one question to the next, because reading it in takes long. */
 private class Reader(private val models: Models) {
     private var model: LanguageModel? = null
     private var isClosed = false
 
+    /** While nobody looks at the page the model goes as soon as it has answered. */
+    @Volatile var isAway = false
+
     @Synchronized
-    fun read(question: String): Said? {
+    fun prepare() {
+        open()
+        if (isAway) release()
+    }
+
+    @Synchronized
+    fun read(question: String): Said? = open()?.answer(question, grammar(question)).also { if (isAway) release() }
+
+    private fun open(): LanguageModel? {
         if (isClosed) return null
-        val file = models.file(ModelKind.ASK) ?: return null
-        return (model ?: LanguageModel.open(file).also { model = it })?.answer(question, grammar(question))
+        return model ?: models.file(ModelKind.ASK)?.let(LanguageModel::open).also { model = it }
+    }
+
+    /** Waits for an answer that is on its way. The next question reads the model in again. */
+    @Synchronized
+    fun release() {
+        model?.close()
+        model = null
     }
 
     @Synchronized
     fun close() {
         isClosed = true
-        model?.close()
-        model = null
+        release()
     }
 }
 
