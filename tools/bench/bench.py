@@ -202,6 +202,28 @@ def screens(runs) -> dict:
     return {name: summary(all) for name, all in times.items()}
 
 
+def pages(runs) -> dict:
+    """As in screens, but from a Home that has been left alone for so long that nothing of another page is kept."""
+    restore()
+    start()
+    times = {}
+    opened = [("transactions", "Coming up"), ("spending", "Where it went"), ("search", "TEST CAFE"), ("ask", "How much did I spend this month?")]
+    for turn in range(runs + 1):
+        for page, marker in opened:
+            time.sleep(6)
+            if page == "transactions":
+                result = call("go", "click:Transactions", marker=marker)
+            elif page == "search":
+                result = call("route", page, marker="Back", then="test cafe", thenMarker=marker)
+            else:
+                result = call("route", page, marker=marker)
+            if turn > 0:
+                times.setdefault(f"open {page} after a pause ms", []).append(result["ms"])
+            call("settle")
+            call("go", "click:Home" if page == "transactions" else "back:", marker=HOME)
+    return {name: summary(all) for name, all in times.items()}
+
+
 def scroll(runs) -> dict:
     restore()
     draw(True)
@@ -407,7 +429,7 @@ def apk(_) -> dict:
     return {"release APK bytes": RELEASE.stat().st_size, "release APK parts": named | {"everything else": RELEASE.stat().st_size - sum(named.values())}}
 
 
-PARTS = {part.__name__: part for part in (results, startup, screens, scroll, memory, sms, statements, scan, widget, wakeups, size, models, apk)}
+PARTS = {part.__name__: part for part in (results, startup, screens, pages, scroll, memory, sms, statements, scan, widget, wakeups, size, models, apk)}
 
 
 def compare(before: dict, after: dict):
