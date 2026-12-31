@@ -91,6 +91,15 @@ def start(marker: str = HOME) -> tuple[float, float]:
     return float(re.search(r"TotalTime: (\d+)", said)[1]), call("filled")["ms"]
 
 
+def compile_app():
+    """Compiles the app as a phone does in the first night after installing it, by the profile inside the APK."""
+    stop()
+    shell(f"am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE {APP}/androidx.profileinstaller.ProfileInstallReceiver")
+    time.sleep(2)
+    stop()
+    shell(f"cmd package compile -m speed-profile -f {APP}")
+
+
 def set_up(apk: str | None):
     if not adb("get-serialno").startswith("emulator-"):
         raise SystemExit("This is not an emulator")
@@ -113,8 +122,7 @@ def set_up(apk: str | None):
         shell(f"pm grant {APP} android.permission.{name}")
     shell(f"appops set {APP} WRITE_SMS allow; appwidget grantbind --package {APP} --user 0")
     shell("content delete --uri content://sms")
-    # Compiled as a phone does with a new app. Every build is measured in the same state.
-    shell(f"cmd package compile -m speed-profile -f {APP}")
+    compile_app()
     set_clock()
     print(call("seed")["totals"])
     call("settle")
