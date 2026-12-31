@@ -171,6 +171,9 @@ interface BooksDao {
 
     @Query("SELECT * FROM transactions WHERE categoryId IS NULL AND merchant IS NOT NULL AND type IN ('EXPENSE', 'REFUND')")
     suspend fun uncategorised(): List<Transaction>
+
+    @Query("SELECT * FROM transactions WHERE categoryId = :categoryId AND merchant IS NOT NULL AND type IN ('EXPENSE', 'REFUND') AND state != 'DISMISSED'")
+    suspend fun namedIn(categoryId: Long): List<Transaction>
 }
 
 /** Every payment of a bill, with what is known about its transaction. */

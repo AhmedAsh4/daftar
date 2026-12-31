@@ -81,14 +81,17 @@ import kotlinx.coroutines.withContext
 
 val CURRENCIES = listOf("EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR", "TRY")
 
+/** Payments [ids] at a shop that are still in [fromId], after one of them was moved to [toId], called [name]. */
+class LeftBehind(val ids: List<Long>, val fromId: Long, val toId: Long, val name: String)
+
 /** One form for a new transaction, one to check and one to change. */
 @Composable
-fun EditScreen(id: Long, openBill: (Long) -> Unit, onBack: () -> Unit, openOther: (Long) -> Unit) {
+fun EditScreen(id: Long, openBill: (Long) -> Unit, onLeftBehind: (LeftBehind) -> Unit, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val accounts = observe { accounts() }?.map { it.account } ?: return
     val categories = observe { categories() } ?: return
     val links = observe { repayments() } ?: return
     val plans = observe { plans() } ?: return
-    if (id == 0L) return Form(null, emptyList(), accounts, categories, links, null, openBill, onBack) { _, _ -> }
+    if (id == 0L) return Form(null, emptyList(), accounts, categories, links, null, openBill, onLeftBehind, onBack) { _, _ -> }
     val app = LocalApp.current
     // Outlives the form, which goes away as soon as its transaction has become part of the other one.
     val scope = rememberCoroutineScope()
@@ -104,7 +107,7 @@ fun EditScreen(id: Long, openBill: (Long) -> Unit, onBack: () -> Unit, openOther
     val messages = observe(id) { messages(id) } ?: return
     val row = found.firstOrNull() ?: return Missing(onBack)
     val bill = plans.firstOrNull { plan -> plan.paid.any { it.payment.transactionId == id && it.isSettled } }?.bill
-    Form(row, messages, accounts, categories, links, bill, openBill, onBack, merge)
+    Form(row, messages, accounts, categories, links, bill, openBill, onLeftBehind, onBack, merge)
 }
 
 @Composable
@@ -117,6 +120,7 @@ private fun Form(
     /** The bill it pays. */
     bill: Bill?,
     openBill: (Long) -> Unit,
+    onLeftBehind: (LeftBehind) -> Unit,
     onBack: () -> Unit,
     merge: (keep: Long, other: Long) -> Unit,
 ) {
@@ -199,6 +203,12 @@ private fun Form(
             if (edit != null) change {
                 val saved = if (old == null) app.corrections.add(edit) else app.corrections.edit(old.id, edit)
                 every?.takeIf { type == TransactionType.EXPENSE }?.let { app.corrections.repeat(listOf(saved), it) }
+                val fromId = old?.categoryId
+                val to = categories.firstOrNull { it.id == categoryId }
+                if (fromId != null && to != null) {
+                    val left = app.corrections.leftIn(fromId, saved)
+                    if (left.isNotEmpty()) onLeftBehind(LeftBehind(left, fromId, to.id, to.name(resources)))
+                }
             }
         },
     ) {

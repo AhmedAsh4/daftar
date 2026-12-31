@@ -38,6 +38,16 @@
     <string name="cancel">إلغاء</string>
     <string name="back">رجوع</string>
     <string name="undo">تراجع</string>
+    <string name="changed">تم التغيير</string>
+    <string name="moved_to">نُقلت إلى %1$s</string>
+    <plurals name="change_more">
+        <item quantity="zero">تغيير %1$s أخرى</item>
+        <item quantity="one">تغيير واحدة أخرى</item>
+        <item quantity="two">تغيير اثنتين أخريين</item>
+        <item quantity="few">تغيير %1$s أخرى</item>
+        <item quantity="many">تغيير %1$s أخرى</item>
+        <item quantity="other">تغيير %1$s أخرى</item>
+    </plurals>
     <string name="add">إضافة</string>
     <string name="remove">إزالة</string>
     <string name="next">التالي</string>
