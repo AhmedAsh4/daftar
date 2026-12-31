@@ -1,6 +1,5 @@
 package dev.ahmedashraaff.daftar.data
 
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -12,7 +11,7 @@ import java.time.ZoneId
 class SpendingDays(transactions: List<Transaction>, zone: ZoneId = ZoneId.systemDefault(), totals: (List<Transaction>) -> Totals) {
 
     private val days: Map<LocalDate, Map<Long?, Long>> =
-        transactions.groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
+        DayFinder(zone).let { finder -> transactions.groupBy { finder.dayOf(it.time) } }
             .mapValues { (_, all) -> totals(all).byCategory.filterValues { it != 0L } }
             .filterValues { it.isNotEmpty() }
 

@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar.ask
 
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.DayFinder
 import dev.ahmedashraaff.daftar.data.STARTER_CATEGORIES
 import dev.ahmedashraaff.daftar.data.Share
 import dev.ahmedashraaff.daftar.data.Transaction
@@ -10,7 +11,6 @@ import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.egpMinor
 import dev.ahmedashraaff.daftar.data.isCounted
 import dev.ahmedashraaff.daftar.data.totalsOf
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -80,7 +80,8 @@ fun answer(
     asked: Asked, rows: List<TransactionRow>, shares: List<Share>, categories: List<Category>, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(),
 ): Answer {
     val about = rowsAbout(asked, rows, categories)
-    fun dayOf(row: TransactionRow) = Instant.ofEpochMilli(row.transaction.time).atZone(zone).toLocalDate()
+    val finder = DayFinder(zone)
+    fun dayOf(row: TransactionRow) = finder.dayOf(row.transaction.time)
     fun on(dates: Dates) = about.filter { dayOf(it) in dates }
     fun totals(of: List<TransactionRow>) = totalsOf(of.map { it.transaction }, shares = shares)
     val here = on(asked.dates)

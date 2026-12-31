@@ -107,10 +107,10 @@ fun ReviewScreen(open: (String) -> Unit) {
 
     Page(stringResource(R.string.review), snackbar = snackbar) { padding ->
         if (rows == null || received == null || currencies == null || rates == null || unmatched == null || aboutBills == null) return@Page
-        val byId = rows.associateBy { it.transaction.id }
+        val byId = rows.associate { it.row.transaction.id to it.row }
         val asked = remember(received) { received.toAskAbout() }.map { all -> all.mapNotNull { byId[it.id] } }.filter { it.isNotEmpty() }
-        val unchecked = rows.filter { it.transaction.state == TransactionState.NEEDS_CHECK }
-        val (doubles, guesses) = unchecked.partition { it.transaction.duplicateOfId != null }
+        val unchecked = rows.filter { it.row.transaction.state == TransactionState.NEEDS_CHECK }
+        val (doubles, guesses) = unchecked.partition { it.row.transaction.duplicateOfId != null }
         val (old, new) = guesses.partition { it.isHistory }
         val unpriced = currencies - rates.map { it.currency }.toSet()
         if (unchecked.isEmpty() && asked.isEmpty() && unpriced.isEmpty() && unmatched.isEmpty() && aboutBills.isEmpty()) return@Page Nothing()
@@ -118,7 +118,7 @@ fun ReviewScreen(open: (String) -> Unit) {
             Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            items(doubles, key = { it.transaction.id }) { Double(it, open) }
+            items(doubles, key = { it.row.transaction.id }) { Double(it.row, open) }
             items(aboutBills, key = { it.key }) { AboutBill(it, categories, accounts, open, ::answerBill) }
             items(asked, key = { "received ${it.last().transaction.id}" }) { some ->
                 Received(some, open) { isPaidBack ->
@@ -126,8 +126,8 @@ fun ReviewScreen(open: (String) -> Unit) {
                     else answer(R.string.income, some) { corrections.settleReceived(some.first().transaction.id, isPaidBack = false) }
                 }
             }
-            items(new, key = { it.transaction.id }) { row -> Guess(row, open, { dismiss(listOf(row)) }) { name, work -> answer(name, listOf(row), work) } }
-            items(old.groupBy { it.sender.orEmpty() }.toList(), key = { "sender ${it.first}" }) { (sender, found) ->
+            items(new, key = { it.row.transaction.id }) { (row, text) -> Guess(row, text, open, { dismiss(listOf(row)) }) { name, work -> answer(name, listOf(row), work) } }
+            items(old.map { it.row }.groupBy { it.sender.orEmpty() }.toList(), key = { "sender ${it.first}" }) { (sender, found) ->
                 Group(stringResource(R.string.found_in_history), isolate(sender), found, open) {
                     Answers(R.string.add_all, {
                         app.change { corrections.accept(found.map { it.transaction.id }); found.forEach { notifications.cancelReview(it.transaction.id) } }
@@ -320,6 +320,7 @@ private fun Received(rows: List<TransactionRow>, open: (String) -> Unit, onAnswe
 @Composable
 private fun Guess(
     row: TransactionRow,
+    text: String?,
     open: (String) -> Unit,
     onDismiss: () -> Unit,
     onAnswer: (name: Int, work: suspend DaftarApp.() -> Unit) -> Unit,
@@ -343,7 +344,7 @@ private fun Guess(
                 Answer(stringResource(R.string.cash_withdrawal), { onAnswer(R.string.cash_withdrawal) { corrections.makeWithdrawal(id) } }, Modifier.fillMaxWidth())
             }
         } else {
-            Original(row)
+            if (text != null) Original(text)
             Answers(R.string.yes, {
                 // Without an amount there is nothing to count yet.
                 if (transaction.amountMinor <= 0) open(Screen.edit(id))
@@ -376,8 +377,7 @@ private fun Rows(rows: List<TransactionRow>, atFirst: Int = 10, onClick: (Transa
 
 /** What the message said, because a guess cannot be judged without it. */
 @Composable
-private fun Original(row: TransactionRow) {
-    val text = row.text ?: return
+private fun Original(text: String) {
     var isWhole by rememberSaveable { mutableStateOf(false) }
     Text(
         text, Modifier.fillMaxWidth().clickable { isWhole = !isWhole }.padding(horizontal = 18.dp),

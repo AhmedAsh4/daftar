@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.DayFinder
 import dev.ahmedashraaff.daftar.data.OVERALL
 import dev.ahmedashraaff.daftar.data.Share
 import dev.ahmedashraaff.daftar.data.SpendingDays
@@ -57,6 +58,7 @@ import dev.ahmedashraaff.daftar.data.sharesOf
 import dev.ahmedashraaff.daftar.data.totalsOf
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 import kotlin.math.abs
 
 /** The charts of the Spending page. Each answers its own question, and only one is shown at a time. */
@@ -74,7 +76,7 @@ private enum class Chart(val title: Int) {
 /** Where the money goes: one chart of the month, then its categories, each against the month before. */
 @Composable
 fun SpendingScreen(open: (String) -> Unit, onBack: () -> Unit) {
-    val rows = observe { allRows() }
+    val rows = observeHistory()
     val links = observe { repayments() }
     val categories = observe { categories() }
     val budgets = observe { budgets() }
@@ -86,7 +88,7 @@ fun SpendingScreen(open: (String) -> Unit, onBack: () -> Unit) {
     // The day picked in the open chart. Another chart or month starts without one.
     var picked by rememberSaveable { mutableStateOf<Int?>(null) }
     val onMonth: (YearMonth) -> Unit = { monthText = it.toString(); picked = null }
-    val days = remember(rows, links) { if (rows == null || links == null) null else spendingDays(rows, sharesOf(links)) }
+    val days = workedOut(rows, links) { if (rows == null || links == null) null else spendingDays(rows, sharesOf(links)) }
 
     Page(stringResource(R.string.spending_page), onBack, { if (days?.first != null) MonthButton(days, month, now, onMonth) }) { padding ->
         if (rows == null || days == null || categories == null || budgets == null) return@Page
@@ -141,7 +143,7 @@ fun SpendingScreen(open: (String) -> Unit, onBack: () -> Unit) {
                 }
             }
             if (day != null) {
-                Payments(rows.filter { it.isSpending && localDate(it.transaction.time) == day }, isSameDay = true, open)
+                Payments(remember(rows, day) { rows.spendingOn { it == day } }, isSameDay = true, open)
             } else {
                 Categories(view, categories) { open(Screen.spending(it, month)) }
             }
@@ -152,7 +154,7 @@ fun SpendingScreen(open: (String) -> Unit, onBack: () -> Unit) {
 /** One category over the months, with the payments of the picked one. Id 0 is what has no category. */
 @Composable
 fun CategorySpendingScreen(id: Long, start: YearMonth?, open: (String) -> Unit, onBack: () -> Unit) {
-    val rows = observe { allRows() } ?: return
+    val rows = observeHistory() ?: return
     val links = observe { repayments() } ?: return
     val categories = observe { categories() } ?: return
     val category = categories.firstOrNull { it.id == id }
@@ -162,7 +164,7 @@ fun CategorySpendingScreen(id: Long, start: YearMonth?, open: (String) -> Unit, 
     var monthText by rememberSaveable { mutableStateOf((start ?: now).toString()) }
     val month = YearMonth.parse(monthText)
     val onMonth: (YearMonth) -> Unit = { monthText = it.toString() }
-    val days = remember(rows, links) { spendingDays(rows, sharesOf(links)) }
+    val days = workedOut(rows, links) { spendingDays(rows, sharesOf(links)) } ?: return
     val family = remember(categories, id) { familyOf(id, categories) }
     val view = View(days, month, today, family)
 
@@ -174,10 +176,10 @@ fun CategorySpendingScreen(id: Long, start: YearMonth?, open: (String) -> Unit, 
             Total(days.inMonth(month, family), view.pace(null))
             val shown = columnsFor(days, month, now)
             if (shown.size > 1) ChartCard { Columns(days, shown, month, now, family, onMonth) }
-            Payments(
-                rows.filter { it.isSpending && it.transaction.categoryId in family && YearMonth.from(localDate(it.transaction.time)) == month },
-                isSameDay = false, open,
-            )
+            val payments = remember(rows, family, month) {
+                rows.filter { it.transaction.categoryId in family }.spendingOn { it.year == month.year && it.month == month.month }
+            }
+            Payments(payments, isSameDay = false, open)
         }
     }
 }
@@ -192,8 +194,11 @@ private fun columnsFor(days: SpendingDays, month: YearMonth, now: YearMonth) =
 private const val UNCATEGORISED = 0L
 
 // The one place the charts get their sums from.
-private fun spendingDays(rows: List<TransactionRow>, shares: List<Share>) =
-    SpendingDays(rows.map { it.transaction }) { totalsOf(it, shares = shares) }
+fun spendingDays(rows: List<TransactionRow>, shares: List<Share>, zone: ZoneId = ZoneId.systemDefault()): SpendingDays {
+    val shared = shares.flatMapTo(mutableSetOf()) { listOf(it.refund.id, it.purchase.id) }
+    // Most days have no part in any share, and there are as many days to add up as there are shares to go through for each.
+    return SpendingDays(rows.map { it.transaction }, zone) { ofDay -> totalsOf(ofDay, if (ofDay.any { it.id in shared }) shares else emptyList()) }
+}
 
 /** A category with its children, or only null for what has none. */
 private fun familyOf(id: Long, categories: List<Category>): Set<Long?> =
@@ -202,6 +207,9 @@ private fun familyOf(id: Long, categories: List<Category>): Set<Long?> =
 private val TransactionRow.isSpending
     get() = (transaction.type == TransactionType.EXPENSE || transaction.type == TransactionType.REFUND) &&
         (transaction.state == TransactionState.UNREVIEWED || transaction.state == TransactionState.CONFIRMED)
+
+private fun List<TransactionRow>.spendingOn(isWanted: (LocalDate) -> Boolean): List<TransactionRow> =
+    DayFinder().let { finder -> filter { it.isSpending && isWanted(finder.dayOf(it.transaction.time)) } }
 
 /** A month as it stands today, against the same days of the one before. */
 private class View(val days: SpendingDays, val month: YearMonth, val today: LocalDate, val family: Set<Long?>? = null) {

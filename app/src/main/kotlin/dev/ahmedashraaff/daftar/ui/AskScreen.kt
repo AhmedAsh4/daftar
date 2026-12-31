@@ -132,7 +132,7 @@ fun AskScreen(open: (String) -> Unit, openTab: (String) -> Unit, onBack: () -> U
     val app = LocalApp.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val rows = observe { allRows() }
+    val rows = observeHistory()
     val links = observe { repayments() }
     val categories = observe { categories() }
     val today = LocalDate.now()
@@ -188,9 +188,12 @@ fun AskScreen(open: (String) -> Unit, openTab: (String) -> Unit, onBack: () -> U
             }
         },
     ) { padding ->
-        if (rows == null || links == null || categories == null) return@Page
+        if (links == null || categories == null) return@Page
         val about = asked
         val change: (Asked) -> Unit = { show(question, it) }
+        val found = remember(about, isGuess, rows, links, categories, today) {
+            if (rows == null || about == null || isGuess || about.kind == Kind.BALANCES) null else answer(about, rows, sharesOf(links), categories, today)
+        }
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)) {
             when {
                 reading != null -> item {
@@ -207,6 +210,7 @@ fun AskScreen(open: (String) -> Unit, openTab: (String) -> Unit, onBack: () -> U
                     Text(stringResource(R.string.ask_cannot), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp), color = soft)
                     ReadyQuestions(today) { text, ready -> show(text, ready) }
                 }
+                rows == null -> item { QuestionAsked(question) }
                 else -> {
                     item {
                         QuestionAsked(question)
@@ -216,8 +220,7 @@ fun AskScreen(open: (String) -> Unit, openTab: (String) -> Unit, onBack: () -> U
                         item { Guess(about, categories, today) { isGuess = false } }
                     } else if (about.kind == Kind.BALANCES) {
                         item { Balances(open) }
-                    } else {
-                        val found = answer(about, rows, sharesOf(links), categories, today)
+                    } else if (found != null) {
                         answered(about, found, categories, isAll, { isAll = true }, today, change, open, openTab)
                     }
                 }

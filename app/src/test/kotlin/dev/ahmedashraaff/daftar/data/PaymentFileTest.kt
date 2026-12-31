@@ -116,7 +116,7 @@ class PaymentFileTest {
     private fun row(transaction: Transaction, account: String? = "TEST BANK", last4: String? = "4321", type: AccountType? = AccountType.BANK, category: Category? = null) =
         TransactionRow(
             transaction, accountName = account, accountLast4 = last4, accountType = type, otherName = null, otherLast4 = null, otherType = null,
-            category = category, messageCount = 0, sender = null, text = null, isHistory = false,
+            category = category, sender = null,
         )
 
     private fun transaction(amount: Long, type: TransactionType = TransactionType.EXPENSE, merchant: String? = null, currency: String = "EGP", rate: Long? = null) =

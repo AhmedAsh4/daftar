@@ -58,9 +58,9 @@ fun ExportScreen(onBack: () -> Unit) {
     var picking by remember { mutableStateOf<Int?>(null) }
     var message by remember { mutableStateOf<Int?>(null) }
     var isBusy by remember { mutableStateOf(false) }
-    val rows = observe { allRows() }
+    val rows = observeHistory()
     val accounts = observe { accounts() }.orEmpty().map { it.account }
-    val chosen = remember(rows, period, accountId) { rows.orEmpty().toExport(period, accountId) }
+    val chosen = workedOut(rows, period, accountId) { rows?.toExport(period, accountId) }.orEmpty()
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { target ->
         if (target == null) return@rememberLauncherForActivityResult
         isBusy = true

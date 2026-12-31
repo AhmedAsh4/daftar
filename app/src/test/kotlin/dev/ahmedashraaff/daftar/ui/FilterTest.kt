@@ -18,7 +18,7 @@ class FilterTest {
 
     private fun row(type: TransactionType, categoryId: Long? = null, accountId: Long? = 1, otherAccountId: Long? = null) = TransactionRow(
         Transaction(type = type, amountMinor = 100, currency = "EGP", merchant = null, time = 0, state = TransactionState.CONFIRMED, categoryId = categoryId, accountId = accountId, otherAccountId = otherAccountId),
-        null, null, null, null, null, null, categories.firstOrNull { it.id == categoryId }, 0, null, null, false,
+        null, null, null, null, null, null, categories.firstOrNull { it.id == categoryId }, null,
     )
 
     @Test

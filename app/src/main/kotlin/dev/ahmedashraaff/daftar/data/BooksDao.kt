@@ -17,13 +17,15 @@ data class TransactionRow(
     val otherLast4: String?,
     val otherType: AccountType?,
     @Embedded(prefix = "c_") val category: Category?,
-    val messageCount: Int,
     /** Sender of the first message, or null when entered by hand. */
     val sender: String?,
-    /** What that message said. */
-    val text: String?,
-    val isHistory: Boolean,
 )
+
+/** A transaction to ask about. [text] is what its first message said, and [isHistory] whether any came with old messages. */
+data class ReviewRow(@Embedded val row: TransactionRow, val text: String?, val isHistory: Boolean)
+
+/** Who sent the first message about a transaction. */
+data class FirstSender(val transactionId: Long, val sender: String, val arrivedAt: Long)
 
 /** [movedMinor] is what transactions since the last known balance add up to, in the account's own currency. */
 data class AccountRow(@Embedded val account: Account, val movedMinor: Long, val transactionCount: Int) {
@@ -41,13 +43,48 @@ interface BooksDao {
     @Query("$ROWS WHERE t.state != 'DISMISSED' AND t.time >= :from AND t.time < :until $NEWEST_FIRST")
     fun rows(from: Long, until: Long): Flow<List<TransactionRow>>
 
-    // ponytail: searched and filtered in memory, which is fine for years of one person's spending.
-    @Query("$ROWS $NEWEST_FIRST")
-    fun allRows(): Flow<List<TransactionRow>>
+    /**
+     * Every transaction, newest first. The names are looked up here and not joined to each row, so rows share them.
+     * ponytail: searched and filtered in memory, which is fine for years of one person's spending.
+     */
+    @androidx.room.Transaction
+    suspend fun allRows(): List<TransactionRow> {
+        val accounts = allAccounts().associateBy { it.id }
+        val categories = allCategories().associateBy { it.id }
+        val senders = firstSenders().associate { it.transactionId to it.sender }
+        return newestFirst().map {
+            val account = accounts[it.accountId]
+            val other = accounts[it.otherAccountId]
+            TransactionRow(
+                it, account?.name, account?.last4, account?.type, other?.name, other?.last4, other?.type, categories[it.categoryId], senders[it.id],
+            )
+        }
+    }
+
+    /** The first of [allRows], to show while the rest is read: at least [count] of them, up to the end of a moment. */
+    @Query("$ROWS WHERE t.time >= COALESCE((SELECT time FROM transactions ORDER BY time DESC LIMIT 1 OFFSET :count), -9223372036854775808) $NEWEST_FIRST")
+    suspend fun newestRows(count: Int): List<TransactionRow>
+
+    @Query("SELECT * FROM transactions t $NEWEST_FIRST")
+    suspend fun newestFirst(): List<Transaction>
+
+    @Query("SELECT * FROM accounts")
+    suspend fun allAccounts(): List<Account>
+
+    @Query("SELECT * FROM categories")
+    suspend fun allCategories(): List<Category>
+
+    /** SQLite takes the sender from the row that has the minimum. */
+    @Query("SELECT transactionId, sender, MIN(arrivedAt) AS arrivedAt FROM messages WHERE transactionId IS NOT NULL GROUP BY transactionId")
+    suspend fun firstSenders(): List<FirstSender>
 
     /** What was guessed, and received money that may pay the user back. Whatever else is counted needs no answer. */
-    @Query("$ROWS WHERE t.state = 'NEEDS_CHECK' OR (t.state = 'UNREVIEWED' AND t.type = 'INCOME') ORDER BY t.time DESC")
-    fun toReview(): Flow<List<TransactionRow>>
+    @Query("SELECT r.*, $FIRST_TEXT, $IS_HISTORY AS isHistory FROM ($ROWS WHERE t.state = 'NEEDS_CHECK' OR (t.state = 'UNREVIEWED' AND t.type = 'INCOME')) r ORDER BY r.time DESC")
+    fun toReview(): Flow<List<ReviewRow>>
+
+    /** How many of [toReview] were guessed from a new message. */
+    @Query("SELECT COUNT(*) FROM transactions r WHERE r.state = 'NEEDS_CHECK' AND NOT $IS_HISTORY")
+    fun newGuesses(): Flow<Int>
 
     @Query(MONEY_IN)
     fun moneyIn(): Flow<List<Transaction>>
@@ -188,14 +225,14 @@ private const val ROWS = """
         a.name AS accountName, a.last4 AS accountLast4, a.type AS accountType,
         o.name AS otherName, o.last4 AS otherLast4, o.type AS otherType,
         c.id AS c_id, c.nameEn AS c_nameEn, c.nameAr AS c_nameAr, c.icon AS c_icon, c.color AS c_color, c.parentId AS c_parentId,
-        (SELECT COUNT(*) FROM messages m WHERE m.transactionId = t.id) AS messageCount,
-        (SELECT m.sender FROM messages m WHERE m.transactionId = t.id ORDER BY m.arrivedAt LIMIT 1) AS sender,
-        (SELECT m.text FROM messages m WHERE m.transactionId = t.id ORDER BY m.arrivedAt LIMIT 1) AS text,
-        EXISTS (SELECT 1 FROM messages m WHERE m.transactionId = t.id AND m.isHistory) AS isHistory
+        (SELECT m.sender FROM messages m WHERE m.transactionId = t.id ORDER BY m.arrivedAt LIMIT 1) AS sender
     FROM transactions t
     LEFT JOIN accounts a ON a.id = t.accountId
     LEFT JOIN accounts o ON o.id = t.otherAccountId
     LEFT JOIN categories c ON c.id = t.categoryId"""
+
+private const val FIRST_TEXT = "(SELECT m.text FROM messages m WHERE m.transactionId = r.id ORDER BY m.arrivedAt LIMIT 1) AS text"
+private const val IS_HISTORY = "EXISTS (SELECT 1 FROM messages m WHERE m.transactionId = r.id AND m.isHistory)"
 
 /** A fee comes right after its transfer. */
 private const val NEWEST_FIRST = "ORDER BY t.time DESC, COALESCE(t.feeOfId, t.id) DESC, t.feeOfId IS NOT NULL"

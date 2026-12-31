@@ -18,7 +18,7 @@ class ExportTest {
             id = id, accountId = account, otherAccountId = other, amountMinor = 100, currency = "EGP", type = TransactionType.EXPENSE, merchant = null,
             time = day.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), state = state,
         ),
-        accountName = null, accountLast4 = null, accountType = null, otherName = null, otherLast4 = null, otherType = null, category = null, messageCount = 0, sender = null, text = null, isHistory = false,
+        accountName = null, accountLast4 = null, accountType = null, otherName = null, otherLast4 = null, otherType = null, category = null, sender = null,
     )
 
     private fun List<TransactionRow>.ids(period: Period, account: Long? = null) = toExport(period, account, today).map { it.transaction.id }

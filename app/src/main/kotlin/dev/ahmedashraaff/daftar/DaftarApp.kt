@@ -31,14 +31,16 @@ import dev.ahmedashraaff.daftar.online.RateWorker
 import dev.ahmedashraaff.daftar.online.SpeechFinderWorker
 import dev.ahmedashraaff.daftar.ui.name
 import dev.ahmedashraaff.daftar.widget.HomeWidget
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
 import java.time.YearMonth
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 
 class DaftarApp : Application() {
 
@@ -49,6 +51,9 @@ class DaftarApp : Application() {
 
     /** Opened on first use, off the main thread. Throws if the stored key cannot open it. */
     val database by lazy { DaftarDatabase.open(this) }
+
+    /** Everything there is. Pages share it, so going from one to the next does not read it again. */
+    val history by lazy { database.history().shareIn(scope, SharingStarted.WhileSubscribed(KEPT_MS, replayExpirationMillis = 0), replay = 1) }
     val models by lazy { Models(this) }
     val downloads by lazy { ModelDownloads(this) }
     val corrections by lazy { Corrections(database) }
@@ -110,6 +115,9 @@ class DaftarApp : Application() {
     }
 
     private companion object {
+        /** How long [history] stays in memory after the last page that shows it. */
+        const val KEPT_MS = 5_000L
+
         val STILL_NEWS: Duration = Duration.ofDays(1)
     }
 }

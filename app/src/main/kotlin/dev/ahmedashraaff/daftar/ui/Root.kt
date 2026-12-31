@@ -258,8 +258,7 @@ internal fun NavHostController.openTab(route: String) {
 
 @Composable
 private fun TabBar(current: String?, onOpen: (String) -> Unit) {
-    val toCheck = billQuestions().orEmpty().size + observe { toReview() }.orEmpty()
-        .count { it.transaction.state == TransactionState.NEEDS_CHECK && !it.isHistory }
+    val toCheck = billQuestions().orEmpty().size + (observe { newGuesses() } ?: 0)
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         TABS.forEach { tab ->
             NavigationBarItem(

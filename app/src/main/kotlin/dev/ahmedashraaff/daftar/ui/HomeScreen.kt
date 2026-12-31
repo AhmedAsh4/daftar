@@ -154,19 +154,18 @@ fun HomeScreen(
             return@Page
         }
         val cash = accounts.cash()
-        val shares = sharesOf(links)
-        val totals = totalsOf(rows.map { it.transaction }, shares)
-        val prices = rates.associate { it.currency to it.egpRateMicros }
+        val prices = remember(rates) { rates.associate { it.currency to it.egpRateMicros } }
+        val shares = remember(links) { sharesOf(links) }
         val board = Board(
             month = month,
-            totals = totals,
+            totals = remember(rows, shares) { totalsOf(rows.map { it.transaction }, shares) },
             rows = rows,
-            spentBeforeMinor = totalsOf(before.map { it.transaction }, shares = shares).spentMinor,
+            spentBeforeMinor = remember(before, shares) { totalsOf(before.map { it.transaction }, shares = shares).spentMinor },
             accounts = accounts,
             worthMinor = worthOf(accounts, prices, plans.owedMinor(prices)).totalMinor,
             categories = categories,
-            coming = plans.coming().take(RECENT),
-            free = freeOf(moneyOf(accounts, prices), received, plans, prices, today),
+            coming = remember(plans) { plans.coming().take(RECENT) },
+            free = remember(accounts, received, plans, prices, today) { freeOf(moneyOf(accounts, prices), received, plans, prices, today) },
             isStill = !isArranging,
             onFilter = onFilter,
             open = open,
