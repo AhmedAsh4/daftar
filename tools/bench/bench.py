@@ -5,7 +5,8 @@
     py -3 tools/bench/bench.py --compare before.json after.json
 
 Only for an emulator: it needs `adb root`, sets the clock and clears the data of the bench app. Emulator times say how two
-builds compare, not how long anything takes on a phone. Name parts, such as `start sms`, to run only those.
+builds compare, not how long anything takes on a phone. Name parts, such as `startup sms`, to run only those. Without
+--apk it goes on with the app and the data of the last run.
 """
 
 import argparse
@@ -14,6 +15,7 @@ import re
 import statistics
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 import zipfile
@@ -75,7 +77,7 @@ def stop():
 def restore():
     """Puts back the data as it was seeded."""
     stop()
-    shell(f"rm -rf {DATA}/databases {DATA}/shared_prefs {DATA}/no_backup; cp -a {SAVED}/. {DATA}/")
+    shell(f"rm -rf {DATA}/databases {DATA}/shared_prefs {DATA}/no_backup; cp -a {SAVED}/* {DATA}/")
     set_clock()
 
 
@@ -100,6 +102,8 @@ def set_up(apk: str | None):
     for name in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         shell(f"settings put global {name} 0")
     draw(False)
+    if not apk and shell(f"ls {SAVED} 2>/dev/null").strip():
+        return  # What the last run installed and seeded.
     if apk:
         adb("install", "-r", "-g", apk)
     stop()
@@ -373,7 +377,7 @@ def models(runs) -> dict:
         questions = Path(folder) / "questions.txt"
         questions.write_text(QUESTIONS, "utf-8", newline="\n")
         adb("push", str(questions), f"{DATA}/files/bench/questions.txt")
-    shell(f"chown -R $(stat -c %u:%g {DATA}) {DATA}/files; restorecon -R {DATA}/files")
+    shell(f"chown -R $(stat -c %u:%g {SAVED}/databases) {DATA}/files; chcon -R $(stat -c %C {SAVED}/databases) {DATA}/files")
     found = {"ask": [], "voice": []}
     for method, file, n in (("ask", "questions.txt", len(QUESTIONS.splitlines())), ("voice", "speech.wav", 0)):
         for _ in range(max(runs // 3, 3)):
@@ -423,6 +427,7 @@ def compare(before: dict, after: dict):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("file")
     parser.add_argument("parts", nargs="*")
