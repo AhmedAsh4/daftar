@@ -58,6 +58,9 @@ interface LedgerDao {
     @Query("SELECT * FROM accounts WHERE type = 'CASH' LIMIT 1")
     suspend fun cashAccount(): Account?
 
+    @Query("SELECT EXISTS (SELECT 1 FROM transactions WHERE otherAccountId = :accountId AND time = :time)")
+    suspend fun isMovedInto(accountId: Long, time: Long): Boolean
+
     /** Money received by an account that turns out to be a credit card was a card payment all along. */
     @Query(
         """

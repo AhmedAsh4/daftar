@@ -205,10 +205,13 @@ class Booking(private val dao: LedgerDao) {
     }
 
     /** Cash is tracked from now on, or from the [first] withdrawal if that just happened. Older ones were spent long ago. */
-    suspend fun cashAccount(first: Long? = null): Account = dao.cashAccount() ?: run {
+    suspend fun cashAccount(first: Long? = null): Account {
         val now = System.currentTimeMillis()
-        val start = first?.takeIf { it in now - JUST_HAPPENED.toMillis()..now } ?: now
-        create(Account(name = "", type = AccountType.CASH, currency = "EGP", openingAt = start))
+        val justNow = first?.takeIf { it in now - JUST_HAPPENED.toMillis()..now }
+        val known = dao.cashAccount() ?: return create(Account(name = "", type = AccountType.CASH, currency = "EGP", openingAt = justNow ?: now))
+        // The message of the withdrawal it started with can come before that of an earlier one.
+        if (justNow == null || justNow >= known.openingAt || !dao.isMovedInto(known.id, known.openingAt)) return known
+        return known.copy(openingAt = justNow).also { dao.update(it) }
     }
 
     /** Fills in the category and exchange rate known at this moment. */

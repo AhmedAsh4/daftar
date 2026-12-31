@@ -13,6 +13,8 @@ import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.TransactionType
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -165,5 +167,17 @@ class BalanceTest {
         runBlocking { corrections.merge(one, two); corrections.split(one) }
         assertEquals(before, rows().map { it.transaction.type to it.transaction.amountMinor }.sortedBy { it.second })
         assertEquals(76950L, balance())
+    }
+
+    private fun atm(amount: String, left: String, clock: String) = "تم خصم ${amount}EGP من بطاقة الخصم المباشر رقم 4321 عند NBE ATM000 يوم 15/03 الساعه $clock المتاح $left للمزيد إتصل ب 00000"
+
+    @Test
+    fun cashStartsWithTheEarliestOfTwoWithdrawalsHeardOfTheOtherWayRound() {
+        val now = Instant.now()
+        fun told(amount: String, left: String, minutesAgo: Long) = DateTimeFormatter.ofPattern("dd/MM HH:mm", Locale.ROOT)
+            .format(now.minusSeconds(60 * minutesAgo).atZone(cairo)).split(" ").let { (day, clock) -> atm(amount, left, clock).replace("15/03", day) }
+        sms(told("300.00", "300.00", 5), now, sender = "BanK-AlAhly")
+        sms(told("500.00", "600.00", 30), now.plusSeconds(4), sender = "BanK-AlAhly")
+        assertEquals(80000L, balances().single { it.account.type == AccountType.CASH }.balanceMinor)
     }
 }
