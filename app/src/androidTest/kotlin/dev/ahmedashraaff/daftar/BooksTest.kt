@@ -1004,4 +1004,23 @@ class BooksTest {
         undo()
         assertEquals(listOf(Repayment(back, written)), repaid())
     }
+
+    @Test
+    fun aMoveBetweenOwnAccountsPaysNoBill() {
+        for (isChecked in listOf(false, true)) {
+            runBlocking { corrections.save(Bill(name = "TEST", amountMinor = 50000, firstDay = LocalDate.of(2026, 3, 15).toEpochDay())) }
+            message("تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.50 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00", "BanK-AlAhly")
+            assertEquals(1, runBlocking { database.books().plans().first().single().paid.size })
+            if (isChecked) runBlocking {
+                val mine = corrections.save(Account(name = "Mine", type = AccountType.BANK, currency = "EGP"))
+                val guess = checkNotNull(message("You received EGP 500.00, paid by TEST", minute = 1))
+                corrections.edit(guess, Edit(50000, type = TransactionType.INCOME, accountId = mine, time = row(guess).transaction.time))
+            } else {
+                message("Your card/account 2468 was credited by EGP500.00 on 15/03 12:01 - IPN transfer from TEST ref 0a1b2c3d. For details", "CA-Egypt", minute = 1)
+            }
+            assertEquals("checked: $isChecked", 1, rows().count { it.transaction.type == TransactionType.TRANSFER })
+            assertEquals("checked: $isChecked", 0, runBlocking { database.books().plans().first().single().paid.size })
+            database.clearAllTables()
+        }
+    }
 }

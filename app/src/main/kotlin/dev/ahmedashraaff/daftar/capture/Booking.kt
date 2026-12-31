@@ -131,7 +131,9 @@ class Booking(private val dao: LedgerDao) {
                 val old = known.transaction(match.id)
                 // A wrong guess would hide real spending here. The pairing is tried again once the user has checked it.
                 if (old.isGuess || new.isGuess) return dao.insert(new)
-                dao.update(paired(old, new, newIsMoneyOut = draft.isMoneyOut))
+                val moved = paired(old, new, newIsMoneyOut = draft.isMoneyOut)
+                dao.update(moved)
+                bills.follow(moved)
                 if (new.amountMinor != old.amountMinor) joinFee(old.id)
                 return match.id
             }
@@ -168,7 +170,9 @@ class Booking(private val dao: LedgerDao) {
             is Match.OtherHalf -> {
                 val old = known.transaction(match.id)
                 merge(keep = match.id, other = id)
-                dao.update(paired(old, checked, newIsMoneyOut = payment.moneyOut?.reported == true))
+                val moved = paired(old, checked, newIsMoneyOut = payment.moneyOut?.reported == true)
+                dao.update(moved)
+                bills.follow(moved)
                 if (checked.amountMinor != old.amountMinor) joinFee(old.id)
                 return match.id
             }
