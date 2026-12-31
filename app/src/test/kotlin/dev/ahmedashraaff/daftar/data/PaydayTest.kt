@@ -45,6 +45,28 @@ class PaydayTest {
     }
 
     @Test
+    fun `the end of a month is followed by the end of the next`() {
+        assertEquals(day("2027-03-31"), nextPayday(listOf(received("Salary", "2027-02-28")), day("2027-03-02")))
+        assertEquals(day("2027-05-31"), nextPayday(listOf(received("Salary", "2027-04-30")), day("2027-05-02")))
+    }
+
+    @Test
+    fun `a bonus in between does not move payday`() {
+        val salary = received("تحويل مرتبات", "2026-11-25")
+        assertEquals(day("2026-12-25"), nextPayday(listOf(received("تحويل مرتبات", "2026-12-10", 400_000), salary), day("2026-12-15")))
+        val income = listOf(received("TEST CO", "2026-12-20", isChecked = true), received("TEST CO", "2026-12-05", 100_000, isChecked = true), received("TEST CO", "2026-11-20", isChecked = true))
+        assertEquals(day("2027-01-20"), nextPayday(income, today))
+    }
+
+    @Test
+    fun `a salary that is long overdue gives way to a smaller one that still comes`() {
+        val now = received("Payroll", "2026-12-26", 2_000_000)
+        assertEquals(day("2027-01-26"), nextPayday(listOf(now, received("Salary", "2026-11-21")), today))
+        // Two days late is only a weekend.
+        assertEquals(day("2027-01-01"), nextPayday(listOf(now, received("Salary", "2026-11-29")), today))
+    }
+
+    @Test
     fun `the biggest salary counts`() = assertEquals(
         day("2027-01-25"),
         nextPayday(listOf(received("Salary", "2026-12-28", 200_000), received("Payroll", "2026-12-25", 3_000_000)), today),
