@@ -30,6 +30,7 @@ import dev.ahmedashraaff.daftar.data.noon
 import dev.ahmedashraaff.daftar.data.owedMinor
 import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.sharesOf
+import dev.ahmedashraaff.daftar.data.toAskAbout
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
@@ -116,6 +117,18 @@ class BooksTest {
         "تم إضافة تحويل لحظي لحسابكم رقم 8765 بمبلغ $amount جم من $from رقم مرجعي 1000000000$minute يوم 03-15 الساعة 12:${minute + 10}",
         "BanK-AlAhly", minute,
     )!!
+
+    @Test
+    fun aPurchaseAndASalaryNeedNoAnswer() = runBlocking {
+        message(purchase, "CA-Egypt")
+        val salary = message("تم اضافة 12000.00 جم إلى حساب ***8765 يوم 15/03 09:00  - تحويل مرتبات", "CA-Egypt", 5)!!
+        val guess = message("You paid EGP 120.00 at TEST CAFE", minute = 10)!!
+        val person = received("100.00", 20)
+        assertEquals(setOf(salary, guess, person), database.books().toReview().first().map { it.transaction.id }.toSet())
+        assertEquals(listOf(listOf(person)), database.books().moneyIn().first().toAskAbout().map { all -> all.map { it.id } })
+        assertEquals(TransactionType.INCOME, row(salary).transaction.type)
+        assertEquals(24550L, spent())
+    }
 
     @Test
     fun onePersonIsAskedAboutOnceAndPayingBackLowersSpending() = runBlocking {
@@ -551,8 +564,7 @@ class BooksTest {
     @Test
     fun aFeeIsNoPaymentToAskAbout() = runBlocking {
         val id = sent("500.50")
-        val counted = database.books().toReview().first()
-        assertEquals(listOf(id), counted.map { it.transaction.id })
+        assertEquals(emptyList<TransactionRow>(), database.books().toReview().first())
         assertEquals(listOf(id), database.books().spentSince(0).first().map { it.transaction.id })
         // A bill of the round amount is paid by it, and stays round.
         val rent = corrections.save(Bill(name = "Rent", amountMinor = 50000, accountId = row(id).transaction.accountId, firstDay = day.toEpochDay()))

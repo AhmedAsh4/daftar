@@ -109,11 +109,11 @@ fun ReviewScreen(open: (String) -> Unit) {
         if (rows == null || received == null || currencies == null || rates == null || unmatched == null || aboutBills == null) return@Page
         val byId = rows.associateBy { it.transaction.id }
         val asked = remember(received) { received.toAskAbout() }.map { all -> all.mapNotNull { byId[it.id] } }.filter { it.isNotEmpty() }
-        val (unchecked, counted) = (rows - asked.flatten().toSet() - unmatched.toSet()).partition { it.transaction.state == TransactionState.NEEDS_CHECK }
+        val unchecked = rows.filter { it.transaction.state == TransactionState.NEEDS_CHECK }
         val (doubles, guesses) = unchecked.partition { it.transaction.duplicateOfId != null }
         val (old, new) = guesses.partition { it.isHistory }
         val unpriced = currencies - rates.map { it.currency }.toSet()
-        if (rows.isEmpty() && unpriced.isEmpty() && unmatched.isEmpty() && aboutBills.isEmpty()) return@Page Nothing()
+        if (unchecked.isEmpty() && asked.isEmpty() && unpriced.isEmpty() && unmatched.isEmpty() && aboutBills.isEmpty()) return@Page Nothing()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -140,11 +140,6 @@ fun ReviewScreen(open: (String) -> Unit) {
             if (unmatched.isNotEmpty()) {
                 item(key = "unmatched") {
                     Card(stringResource(R.string.what_was_paid_back)) { Rows(unmatched, atFirst = 3) { matching = listOf(it) } }
-                }
-            }
-            if (counted.isNotEmpty()) {
-                item(key = "counted") {
-                    Counted(counted, open) { answer(R.string.confirm_all, counted) { corrections.confirm(counted.map { it.transaction.id }) } }
                 }
             }
         }
@@ -367,13 +362,6 @@ private fun Group(question: String, title: String, rows: List<TransactionRow>, o
         if (isOpen) Rows(rows) { open(Screen.edit(it.transaction.id)) }
         answers()
     }
-}
-
-/** What is counted already, to look over. */
-@Composable
-private fun Counted(rows: List<TransactionRow>, open: (String) -> Unit, onConfirm: () -> Unit) = Card(stringResource(R.string.already_counted)) {
-    Rows(rows, atFirst = 3) { open(Screen.edit(it.transaction.id)) }
-    Answers(R.string.confirm_all, onConfirm)
 }
 
 /** The rows of a card, more of them with each tap, because a card is made whole however long it is. */

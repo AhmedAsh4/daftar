@@ -80,9 +80,11 @@ class BillsTest {
         assertEquals(true, fit(spent("FITNESS HUB EGY", 60_000, "2026-12-27")))
         assertEquals(false, fit(spent("FITNESS HUB EGY", 60_000, "2026-12-27", account = 2)))
         assertEquals(false, fit(spent("Seoudi", 60_000, "2026-12-27", category = 1)))
-        assertEquals(false, fit(spent("Seoudi", 60_000, "2026-12-27"), gym.copy(shop = "fitness hub egy")))
-        // The user knows what they typed, so another name is another thing.
-        assertEquals(false, fit(spent("Mahmoud", 60_000, "2026-12-27"), isHeard = false))
+        // Once the bank's name for it is known, another name is another thing. So is one that the user typed.
+        assertNull(fit(spent("Seoudi", 60_000, "2026-12-27"), gym.copy(shop = "fitness hub egy")))
+        assertNull(fit(spent("Tea", 60_000, "2026-12-27"), isHeard = false))
+        assertNull(fit(spent("Tea", 62_000, "2026-12-27"), isHeard = false))
+        assertEquals(false, fit(spent(null, 60_000, "2026-12-27", account = 2), isHeard = false))
         assertEquals(false, fit(spent(null, 62_000, "2026-12-27")))
         assertEquals(false, fit(spent("FITNESS HUB EGY", 75_000, "2026-12-27")))
         assertNull(fit(spent("FITNESS HUB EGY", 76_000, "2026-12-27")))

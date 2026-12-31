@@ -45,7 +45,8 @@ interface BooksDao {
     @Query("$ROWS $NEWEST_FIRST")
     fun allRows(): Flow<List<TransactionRow>>
 
-    @Query("$ROWS WHERE t.state IN ('UNREVIEWED', 'NEEDS_CHECK') ORDER BY t.state = 'UNREVIEWED', t.time DESC")
+    /** What was guessed, and received money that may pay the user back. Whatever else is counted needs no answer. */
+    @Query("$ROWS WHERE t.state = 'NEEDS_CHECK' OR (t.state = 'UNREVIEWED' AND t.type = 'INCOME') ORDER BY t.time DESC")
     fun toReview(): Flow<List<TransactionRow>>
 
     @Query(MONEY_IN)
