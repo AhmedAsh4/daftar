@@ -161,17 +161,18 @@ class BenchProvider : ContentProvider() {
 
     /** One catch-up scan of the last 90 days. The first finds everything new, the next one finds nothing. */
     private suspend fun scan(isAgain: Boolean): Map<String, Any> {
+        // The app scans by itself as it starts. That one has to be over, or it would do the work before the clock runs.
+        settle()
         val before = app.database.ledger().totals()
         val capture = app.getSharedPreferences("capture", Context.MODE_PRIVATE)
         capture.edit(commit = true) { putLong("scannedTo", NOW.minusDays(88).toInstant().toEpochMilli()) }
-        settle()
         val result = measured {
             CatchUpWorker.runNow(app)
             WorkManager.getInstance(app).getWorkInfosForUniqueWorkFlow("catch-up-now").first { all -> all.isNotEmpty() && all.all { it.state.isFinished } }
                 .also { all -> check(all.last().state == WorkInfo.State.SUCCEEDED) { all.toString() } }
         }
         val after = app.database.ledger().totals()
-        check(!isAgain || before == after) { "A second scan changed something" }
+        check(isAgain == (before == after)) { "From $before to $after" }
         return result + mapOf("totals" to after)
     }
 

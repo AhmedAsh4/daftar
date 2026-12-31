@@ -350,7 +350,59 @@ def size(_) -> dict:
     return {"installed code KB (emulator, all bench ABIs)": int(code), "data KB": int(shell(f"du -sk {SAVED} | cut -f1"))}
 
 
-PARTS = {part.__name__: part for part in (results, startup, screens, scroll, memory, sms, statements, scan, widget, wakeups, size)}
+QUESTIONS = """How much did I spend on Uber last month?
+صرفت كام على المطاعم الشهر اللي فات؟
+دخلي كام السنة دي
+saraft kam 3ala el gym embare7
+Compare groceries this month with last month
+أكبر transaction في كارفور آخر ٣ شهور
+رصيدي كام؟
+Where does my money go?
+دفعت كام لكريم في مارس
+Can I afford a new laptop?"""
+
+
+def models(runs) -> dict:
+    """Ask and voice, with the files of --models: ask.gguf, voice.bin (a .tzf), silero_vad.onnx and speech.wav (16 kHz, mono, 16 bits)."""
+    restore()
+    shell(f"mkdir -p {DATA}/files/models {DATA}/files/bench")
+    for name in ("ask.gguf", "voice.bin", "silero_vad.onnx"):
+        adb("push", str(MODELS / name), f"{DATA}/files/models/{name}")
+    adb("push", str(MODELS / "speech.wav"), f"{DATA}/files/bench/speech.wav")
+    with tempfile.TemporaryDirectory() as folder:
+        questions = Path(folder) / "questions.txt"
+        questions.write_text(QUESTIONS, "utf-8", newline="\n")
+        adb("push", str(questions), f"{DATA}/files/bench/questions.txt")
+    shell(f"chown -R $(stat -c %u:%g {DATA}) {DATA}/files; restorecon -R {DATA}/files")
+    found = {"ask": [], "voice": []}
+    for method, file, n in (("ask", "questions.txt", len(QUESTIONS.splitlines())), ("voice", "speech.wav", 0)):
+        for _ in range(max(runs // 3, 3)):
+            start()
+            call("settle")
+            process = shell(f"pidof {APP}").strip()
+            shell(f"echo 5 > /proc/{process}/clear_refs")
+            one = call(method, file, n=n)
+            one["peakMb"] = int(re.search(r"VmHWM:\s+(\d+)", shell(f"cat /proc/{process}/status"))[1]) / 1024
+            found[method].append(one)
+    said = {"ask answers": saved("answers.txt"), "voice text": saved("voice.txt")}
+    shell(f"rm -rf {DATA}/files/models")
+    return {
+        "ask load ms": summary([one["loadMs"] for one in found["ask"]]), "ask first answer ms": summary([one["firstMs"] for one in found["ask"]]),
+        "ask answer ms": summary([one["medianMs"] for one in found["ask"]]), "ask peak memory MB": summary([one["peakMb"] for one in found["ask"]]),
+        "voice speech end to text ms": summary([one["ms"] for one in found["voice"]]), "voice peak memory MB": summary([one["peakMb"] for one in found["voice"]]),
+        **said,
+    }
+
+
+def apk(_) -> dict:
+    """The release APK by part. The bench build says nothing about it, for it also holds what the emulator needs."""
+    with zipfile.ZipFile(RELEASE) as file:
+        parts = {one.filename: one.compress_size for one in file.infolist()}
+    named = {name: size for name, size in parts.items() if size > 50_000}
+    return {"release APK bytes": RELEASE.stat().st_size, "release APK parts": named | {"everything else": RELEASE.stat().st_size - sum(named.values())}}
+
+
+PARTS = {part.__name__: part for part in (results, startup, screens, scroll, memory, sms, statements, scan, widget, wakeups, size, models, apk)}
 
 
 def compare(before: dict, after: dict):
@@ -375,15 +427,21 @@ def main():
     parser.add_argument("file")
     parser.add_argument("parts", nargs="*")
     parser.add_argument("--apk")
+    parser.add_argument("--models", type=Path, help="a folder, for the part models")
+    parser.add_argument("--release", type=Path, help="the release APK, for the part apk")
     parser.add_argument("--compare", action="store_true")
     parser.add_argument("--runs", type=int, default=RUNS)
     options = parser.parse_args()
     if options.compare:
         return compare(*(json.loads(Path(name).read_text("utf-8")) for name in (options.file, options.parts[0])))
+    global MODELS, RELEASE
+    MODELS, RELEASE = options.models, options.release
+    wanted = options.parts or [name for name in PARTS if (name != "models" or MODELS) and (name != "apk" or RELEASE)]
     file = Path(options.file)
     found = json.loads(file.read_text("utf-8")) if file.exists() else {}
-    set_up(options.apk)
-    for name in options.parts or PARTS:
+    if wanted != ["apk"]:
+        set_up(options.apk)
+    for name in wanted:
         began = time.time()
         part = PARTS[name](options.runs)
         if name == "results":
