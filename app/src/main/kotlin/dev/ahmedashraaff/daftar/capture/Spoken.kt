@@ -35,8 +35,34 @@ data class Spoken(
  * "دفعت 50 جنيه كاش للتاكسي". Plain rules, in Egyptian Arabic, English and a mix of the two.
  * The user sees every field before saving, so a field is filled when the words point to it and left alone otherwise.
  */
-fun readSpoken(said: String, accounts: List<Account>, categories: List<Category>, today: LocalDate): Spoken {
-    val tokens = joinNumberWords(corrected(tokenize(said)))
+fun readSpoken(said: String, accounts: List<Account>, categories: List<Category>, today: LocalDate): Spoken =
+    readSpoken(wordsOf(said), accounts, categories, today)
+
+/**
+ * Reads several payments said in one go, such as "lunch 120, taxi 40 and coffee 35". Each has one amount, and what has
+ * none is left out. A day or an account said before the first amount is about every one that names no other.
+ */
+fun readAllSpoken(said: String, accounts: List<Account>, categories: List<Category>, today: LocalDate): List<Spoken> {
+    val tokens = withSmallAmounts(wordsOf(said))
+    val (amounts, parts) = splitAtPayments(tokens, accounts, today)
+    val first = readSpoken(tokens.take(amounts.firstOrNull() ?: 0), accounts, categories, today)
+    return parts.map { readSpoken(it, accounts, categories, today) }.mapIndexed { index, one ->
+        val isMove = one.type == TransactionType.TRANSFER || first.type == TransactionType.TRANSFER
+        when {
+            index == 0 -> one
+            else -> one.copy(
+                date = one.date ?: first.date,
+                accountId = one.accountId ?: first.accountId.takeUnless { isMove },
+                // "received 500 from one and 300 from another", but not "received my salary and lunch 120".
+                type = one.type ?: first.type.takeIf { it == TransactionType.INCOME && one.accountId == null && parts[index].any { word -> word.key in SOURCE } },
+            )
+        }
+    }.filter { it.amountMinor != null }
+}
+
+private fun wordsOf(said: String) = joinNumberWords(corrected(tokenize(said)))
+
+private fun readSpoken(tokens: List<Token>, accounts: List<Account>, categories: List<Category>, today: LocalDate): Spoken {
     val used = BooleanArray(tokens.size)
     val date = readDate(tokens, used, today)
     val isTransfer = tokens.any { it.isAny(TRANSFER) }
@@ -97,6 +123,94 @@ private enum class Role { NONE, FROM, TO }
 /** [accountId] is null when a kind of account was said that there are several of, or none. */
 private class Mention(val accountId: Long?, val role: Role)
 
+// Several payments in one go.
+
+/** "bread five and milk thirty": a small number is an amount where nothing that there could be five of comes after it. */
+private fun withSmallAmounts(tokens: List<Token>): List<Token> = tokens.mapIndexed { index, token ->
+    val value = NUMBER_WORDS[token.key]?.takeIf { it in 1..9 && token.number == null && token.key !in AMBIGUOUS }
+    val isLast = token.endsClause || tokens.getOrNull(index + 1)?.isJoiner() != false
+    if (value != null && isLast && isNamed(tokens, index)) Token(token.text, value.toString(), token.endsClause, BigDecimal(value)) else token
+}
+
+/** Whether what a number is about was said right before it. */
+private fun isNamed(tokens: List<Token>, index: Int): Boolean {
+    val before = tokens.getOrNull(index - 1) ?: return false
+    return !before.endsClause && before.number == null && !isStop(before) && !before.isAny(JOINERS)
+}
+
+/** Where the amounts are in [tokens], and the words about each. */
+private fun splitAtPayments(tokens: List<Token>, accounts: List<Account>, today: LocalDate): Pair<List<Int>, List<List<Token>>> {
+    val used = BooleanArray(tokens.size)
+    // One day at a time, until there is none left.
+    while (readDate(tokens, used, today) != null) Unit
+    val isDay = used.copyOf()
+    readAccounts(tokens, used, accounts.filter { it.type != AccountType.GOLD })
+    val amounts = tokens.indices.filter { isPrice(tokens, used, it) }
+    var start = 0
+    val cuts = amounts.zipWithNext { amount, next -> endOf(tokens, used, isDay, start, amount, next).also { start = it } }
+    val parts = (listOf(0) + cuts + tokens.size).zipWithNext { from, until ->
+        tokens.subList(from, until).let { if (from == 0) it else it.withoutJoiner() }
+    }
+    return amounts to parts
+}
+
+/** Not a day, an account's digits, piasters after the pounds, or how many there were: "2 coffees 90", "lunch 80 for 2 people". */
+private fun isPrice(tokens: List<Token>, used: BooleanArray, index: Int): Boolean {
+    val token = tokens[index]
+    val value = token.number?.takeIf { !used[index] && it.signum() > 0 } ?: return false
+    val next = tokens.getOrNull(index + 1)
+    if (tokens.getOrNull(index - 1)?.key in NOT_AMOUNT || next?.isAny(NOT_MONEY) == true) return false
+    if (currencyNear(tokens, used, index) != null || value >= BigDecimal.TEN || isNamed(tokens, index)) return true
+    // "8 on the metro", or "120 lunch and 8 metro" with no other amount for it.
+    if (next?.key in MORE_WORDS || next?.key?.startsWith("لل") == true) return true
+    val isNext = index > 0 && (tokens[index - 1].endsClause || tokens[index - 1].isJoiner())
+    val clauseEnd = (index until tokens.size).firstOrNull { tokens[it].endsClause } ?: tokens.lastIndex
+    return isNext && (index + 1..clauseEnd).none { tokens[it].number != null && !used[it] }
+}
+
+/** Where the payment of [amount], which starts at [start], ends and the one of the [next] amount begins. */
+private fun endOf(tokens: List<Token>, used: BooleanArray, isDay: BooleanArray, start: Int, amount: Int, next: Int): Int {
+    val between = amount + 1 until next
+    val ends = (amount until next).filter { tokens[it].endsClause }
+    // "lunch 120" or "120 for lunch": where the name of this one is tells where the next one's is.
+    val isNameFirst = (start until amount).any { !used[it] && !isStop(tokens[it]) && !tokens[it].isAny(JOINERS) }
+    if (ends.isNotEmpty()) return (if (isNameFirst) ends.first() else ends.last()) + 1
+    between.lastOrNull { tokens[it].isAny(DOING) }?.let { return it }
+    val joiner = between.lastOrNull { tokens[it].isJoiner() }
+    if (!isNameFirst) {
+        if (joiner != null) return joiner
+        var end = next
+        while (end - 1 > amount && (tokens[end - 1].key in BEFORE_AMOUNT || tokens[end - 1].isAny(CURRENCY_WORDS.keys))) end--
+        return end
+    }
+    // After "lunch 120" the next name begins, unless more is said of this one: "from my card", "at TEST SHOP".
+    var end = amount + 1
+    val hasDay = (start until amount).any { isDay[it] }
+    while (end < next) {
+        if (isDay[end] && hasDay) break
+        else if (used[end]) end++
+        else if (tokens[end].key in MORE_WORDS) {
+            if (joiner != null) return joiner
+            end++
+            while (end < next && tokens[end].key in FILLER) end++
+            if (end < next) end++
+        } else break
+    }
+    return end
+}
+
+private fun Token.isJoiner() = isAny(JOINERS) || isJoined()
+
+/** "وتاكسي", but not "وقود". */
+private fun Token.isJoined() = key.length > 3 && key.startsWith("و") && number == null && key !in OWN_WAW
+
+/** Without the "and" it was joined to the one before with. */
+private fun List<Token>.withoutJoiner(): List<Token> {
+    val rest = dropWhile { it.isAny(JOINERS) }
+    val first = rest.firstOrNull()?.takeIf { it.isJoined() && it.text.startsWith("و") } ?: return rest
+    return listOf(Token(first.text.drop(1), first.key.drop(1), first.endsClause)) + rest.drop(1)
+}
+
 // Reading the sentence into words.
 
 private fun tokenize(said: String): List<Token> {
@@ -116,8 +230,9 @@ private fun tokenize(said: String): List<Token> {
     return tokens
 }
 
-/** "للtaxi", "$20", "50ج" and "egp250" are two words each. */
+/** "للtaxi", "$20", "50ج", "egp250" and "و40" are two words each. */
 private fun splitWord(word: String): List<String> {
+    if (word.length > 1 && word[0] == 'و' && (word[1].isDigit() || word[1] in "$€£")) return listOf("و") + splitWord(word.drop(1))
     JOINED_PREFIX.matchEntire(word)?.let { return listOf(it.groupValues[1]) + splitWord(it.groupValues[2]) }
     SYMBOL_FIRST.matchEntire(word)?.let { return listOf(it.groupValues[1], it.groupValues[2]) }
     SYMBOL_LAST.matchEntire(word)?.let { return listOf(it.groupValues[1], it.groupValues[2]) }
@@ -206,7 +321,8 @@ private fun numberRun(tokens: List<Token>, start: Int): Int? {
     val starts = when {
         first.number != null -> isScaleNext && first.number.scale() <= 0
         first.key == "a" -> isScaleNext
-        else -> isNumberWord(first.key)
+        // The "and" of a new amount: "مية غدا وخمسين تاكسي".
+        else -> isNumberWord(first.key) || first.key.startsWith("و") && isNumberWord(first.key.drop(1))
     }
     if (!starts) return null
     var end = start + 1
@@ -595,6 +711,13 @@ private val CURRENCY_WORDS: Map<String, String> = buildMap {
     listOf("lira", "liras", "ليره").forEach { put(it, "TRY") }
 }
 private val CURRENCY_FILLER = setOf("us", "egyptian", "مصري", "امريكي")
+
+/** After a number, these say it is not pounds. */
+private val NOT_MONEY = setOf(
+    "piaster", "piasters", "piastre", "piastres", "قرش", "قروش", "kilo", "kilos", "kg", "gram", "grams", "liter", "liters", "litre", "litres",
+    "people", "persons", "pieces", "times", "months", "hours", "كيلو", "جرام", "لتر", "افراد", "اشخاص", "قطع", "مرات", "شهور", "ساعات",
+)
+private val SOURCE = setOf("from", "من")
 private val NOT_AMOUNT = setOf("ending", "ends", "number", "رقم", "منتهي", "اخره")
 
 private val TIME_UNITS = setOf("day", "days", "يوم", "ايام", "week", "weeks", "اسبوع", "اسابيع")
@@ -646,6 +769,16 @@ private val EXPENSE = setOf(
     "spent", "spend", "paid", "pay", "bought", "buy", "sent", "gave", "دفعت", "صرفت", "اشتريت", "جبت", "ادفع", "بعت", "اديت",
 )
 
+/** What someone did, which begins another payment. "salary" and the like are what it was. */
+private val DOING = WITHDRAW + TRANSFER + REFUND + EXPENSE + INCOME - setOf("salary", "income", "مرتب", "مرتبي", "راتب", "عيديه", "refund", "تحويل")
+
+/** What comes between two payments. */
+private val JOINERS = setOf("and", "then", "also", "plus", "و", "ثم", "بعدين", "بعدها", "كمان")
+
+/** Words whose "و" is not an "and". */
+private val OWN_WAW = setOf("وقود", "وجبه", "وجبات", "ورق", "ورده", "ورود", "ورشه", "وليد", "وائل", "وسام", "وفاء", "والد", "والده", "والدي", "والدتي", "واحد", "واحده", "وصله")
+private val BEFORE_AMOUNT = setOf("ب", "about", "around", "another", "حوالي")
+
 private fun List<Token>.anyPhrase(phrases: List<List<String>>) =
     indices.any { i -> phrases.any { phrase -> phrase.withIndex().all { (o, w) -> getOrNull(i + o)?.key == w } } }
 
@@ -681,13 +814,14 @@ private val FROM_WORDS = setOf("from", "من", "out")
 private val TO_WORDS = setOf("to", "into", "الى", "علي", "لل", "ل")
 private val PLACE_WORDS = setOf("at", "in", "inside", "عند", "في", "ف", "من", "from")
 private val PURPOSE_WORDS = setOf("on", "for", "عشان", "علشان", "ع", "علي")
+private val MORE_WORDS = PLACE_WORDS + PURPOSE_WORDS + TO_WORDS + setOf("with", "using", "via", "by", "مع", "ب")
 private val STOP: Set<String> = buildSet {
     addAll(WITHDRAW + TRANSFER + REFUND + INCOME + EXPENSE + FILLER)
     addAll(
         listOf(
-            "i", "i've", "ive", "me", "we", "just", "some", "about", "around", "and", "also", "with", "using", "via", "by", "of",
+            "i", "i've", "ive", "me", "we", "just", "some", "about", "around", "another", "and", "then", "also", "with", "using", "via", "by", "of",
             "it", "this", "that", "was", "is", "got", "money", "back", "worth", "total", "today", "yesterday", "ago", "there",
-            "انا", "احنا", "ده", "دي", "دا", "حوالي", "بس", "كمان", "و", "يعني", "مثلا", "النهارده", "امبارح", "فلوس", "بتاع", "بتاعه",
+            "انا", "احنا", "ده", "دي", "دا", "حوالي", "بس", "كمان", "و", "ثم", "بعدين", "بعدها", "يعني", "مثلا", "النهارده", "امبارح", "فلوس", "بتاع", "بتاعه",
             "تقريبا", "مع", "ب", "عن", "فيه", "ليه", "لي", "ليا", "مني", "فات", "فاتت", "اللي",
         ),
     )

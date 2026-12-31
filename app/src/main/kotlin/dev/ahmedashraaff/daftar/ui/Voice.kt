@@ -22,6 +22,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,9 +53,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private enum class Listening { NO, YES, WRITING }
 
-/** Turns speech into text, for the user to look over. Without a speech model yet, it first offers to fetch one. */
+/** Turns speech into text, for the user to look over. Without a speech model yet, it first offers to fetch one. [onBusy] tells when it is at work. */
 @Composable
-fun VoiceButton(onText: (String) -> Unit) {
+fun VoiceButton(onBusy: (Boolean) -> Unit = {}, onText: (String) -> Unit) {
     val app = LocalApp.current
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -83,6 +84,11 @@ fun VoiceButton(onText: (String) -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isAllowed ->
         val isBlocked = activity?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
         if (isAllowed) listen() else if (isBlocked) context.opening { context.startActivity(appInfo(context)) }
+    }
+    val isBusy = state != Listening.NO
+    DisposableEffect(isBusy) {
+        onBusy(isBusy)
+        onDispose { onBusy(false) }
     }
     // Never listen while the screen is not in front.
     LifecycleResumeEffect(Unit) { onPauseOrDispose { isDone.set(true) } }
