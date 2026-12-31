@@ -104,6 +104,11 @@ class BillsTest {
         val rent = bill("Rent", 450_000, "2026-12-01")
         assertEquals(day("2026-12-01"), rent.with(paid(rent, "2026-12-01", isHeard = false)).fit(spent("Rent", 450_000, "2026-12-03"), isHeard = true)?.day)
         assertNull(rent.with(paid(rent, "2026-12-01")).fit(spent("Rent", 450_000, "2026-12-03"), isHeard = true))
+        // The bank can have a new name for it. Asking is better than counting it twice.
+        val known = bill("Club", 60_000, "2026-12-27").copy(shop = "test club")
+        val other = spent("TEST CO", 60_000, "2026-12-27")
+        assertEquals(false, known.with(paid(known, "2026-12-27", isHeard = false)).fit(other, isHeard = true)?.isSure)
+        assertNull(known.with(paid(known, "2026-12-27")).fit(other, isHeard = true))
     }
 
     private fun ask(plans: List<BillPlan>, vararg spent: Transaction, refusals: Set<BillRefusal> = emptySet(), oneOffs: Set<String> = emptySet()) =
