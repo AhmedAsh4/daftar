@@ -120,17 +120,14 @@ fun HomeScreen(
     val today = LocalDate.now()
     val month = YearMonth.from(today)
     val rows = observe(month) { rows(month.startMillis(), month.plusMonths(1).startMillis()) }
-    val before = if (tiles.any { it.card == HomeCard.COMPARE }) {
-        observe(month, today) { comparedRange(month, today).let { (from, until) -> rows(from, until) } }
-    } else {
-        emptyList()
-    }
+    // Read whether a tile shows it or not. Read only once a tile is added, the page would go while it waits, and come back at its top.
+    val before = observe(month, today) { comparedRange(month, today).let { (from, until) -> rows(from, until) } }
+    val received = observe { moneyIn() }
     val links = observe { repayments() }
     val accounts = observe { accounts() }
     val plans = observe { plans() }
     val categories = observe { categories() }
     val rates = observe { rates() }
-    val received = if (tiles.any { it.card == HomeCard.FREE }) observe { moneyIn() } else emptyList()
     fun save(new: List<Tile>) {
         tiles = new
         app.settings.homeTiles = writeTiles(new)
