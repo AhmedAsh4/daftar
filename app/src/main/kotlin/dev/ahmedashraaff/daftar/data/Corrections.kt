@@ -438,9 +438,10 @@ class Corrections(private val database: DaftarDatabase) {
     /** The other payments at the shop of [id] that are still in [wrongId], the category the user has just taken it out of. */
     suspend fun leftIn(wrongId: Long, id: Long): List<Long> {
         val corrected = dao.transaction(id) ?: return emptyList()
-        val key = merchantKey(corrected.merchant.orEmpty()).ifEmpty { return emptyList() }
+        // As for money received, two people whose names the bank has partly hidden stay two.
+        val key = personKey(corrected.merchant).ifEmpty { return emptyList() }
         if (corrected.categoryId == null || corrected.categoryId == wrongId) return emptyList()
-        return books.namedIn(wrongId).filter { it.id != id && merchantKey(it.merchant.orEmpty()) == key }.map { it.id }
+        return books.namedIn(wrongId).filter { it.id != id && personKey(it.merchant) == key }.map { it.id }
     }
 
     /** Moves [ids] from the category [fromId] to [toId]. One that has been moved elsewhere since stays there. */

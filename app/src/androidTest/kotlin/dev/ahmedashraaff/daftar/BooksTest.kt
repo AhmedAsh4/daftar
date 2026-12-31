@@ -144,6 +144,12 @@ class BooksTest {
         // A payment without a name says nothing about any other.
         put(nameless, 7)
         assertEquals(emptyList<Long>(), corrections.leftIn(5, nameless))
+        // Nor does the same initial make two people one.
+        val person = buy("TEST P***** N****", 5)
+        val samePerson = buy("Test P*****  N****", 5)
+        buy("TEST P*** N******", 5)
+        put(person, 7)
+        assertEquals(listOf(samePerson), corrections.leftIn(5, person))
     }
 
     private fun received(amount: String, minute: Long, from: String = "TEST P***** N****") = message(
