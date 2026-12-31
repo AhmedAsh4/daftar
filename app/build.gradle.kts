@@ -46,6 +46,16 @@ android {
             ndk { abiFilters += "arm64-v8a" }
             externalNativeBuild.cmake { abiFilters("arm64-v8a") }
         }
+        // The release build with a way in for tools/bench, as an app of its own. It also runs on the emulator, so its size says nothing.
+        create("bench") {
+            initWith(getByName("release"))
+            isProfileable = true
+            applicationIdSuffix = ".bench"
+            versionNameSuffix = "-bench"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            externalNativeBuild.cmake { abiFilters("arm64-v8a", "x86_64") }
+        }
     }
 
     buildFeatures {

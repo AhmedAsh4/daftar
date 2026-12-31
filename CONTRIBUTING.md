@@ -25,5 +25,6 @@ Files under `com/pennywiseai` come from PennyWise AI. Keep their headers, and ma
 ## Everything else
 
 - `./gradlew test` runs the tests that need no phone. Tests for the encrypted database are in `app/src/androidTest` and need a device or an emulator. So are the tests for the programs that run models, which make their own tiny model.
+- `tools/bench/bench.py` measures speed, memory and battery work on an emulator with 10,000 invented payments, and saves every total, chart and list the app shows for them. Run it before and after a change that should make Daftar faster: `--compare` prints both, and fails when any result differs.
 - Keep text in both `values/strings.xml` and `values-ar/strings.xml`.
 - Only `online/` may open a connection, and only to fetch fixed public files. A change that sends anything will not be merged. The build checks for connections elsewhere.
