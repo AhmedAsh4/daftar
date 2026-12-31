@@ -347,6 +347,11 @@
     <string name="passphrase_differs">العبارتان غير متطابقتين</string>
     <string name="no_recovery">بدون هذه العبارة لا يمكن لأحد فتح النسخة، ولا حتى أنت.</string>
     <string name="backup_saved">تم حفظ النسخة</string>
+    <string name="choose_folder">اختر مجلدًا</string>
+    <string name="folder">المجلد</string>
+    <string name="last_backup">آخر نسخة</string>
+    <string name="keeps_last">يحتفظ بآخر %1$s نسخ</string>
+    <string name="type_passphrase_again">اكتب عبارة المرور مرة أخرى.</string>
     <string name="backup_failed">لم يتم حفظ النسخة</string>
     <string name="restore_question">استبدال كل ما في دفتر بهذه النسخة؟</string>
     <string name="replace">استبدال</string>

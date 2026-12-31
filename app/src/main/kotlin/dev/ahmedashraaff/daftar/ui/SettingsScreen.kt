@@ -82,7 +82,9 @@ fun SettingsScreen(open: (String) -> Unit, onTheme: (Theme) -> Unit, onArrange: 
                 }
             }
             Block {
-                Line(stringResource(R.string.backup), onClick = { open(Screen.BACKUP) })
+                Line(stringResource(R.string.backup), onClick = { open(Screen.BACKUP) }) {
+                    if (settings.backedUpAt > 0) Value(formatDay(localDate(settings.backedUpAt), locale, context.resources), isSoft = true)
+                }
                 Line(stringResource(R.string.csv_import), onClick = { open(Screen.IMPORT) })
                 Line(stringResource(R.string.csv_export), onClick = { open(Screen.EXPORT) })
             }

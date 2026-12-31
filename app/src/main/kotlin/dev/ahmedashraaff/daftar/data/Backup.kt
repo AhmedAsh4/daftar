@@ -3,10 +3,17 @@ package dev.ahmedashraaff.daftar.data
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.edit
-import net.zetetic.database.sqlcipher.SQLiteDatabase
+import dev.ahmedashraaff.daftar.data.DatabaseKey.inRawForm
 import java.io.File
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import net.zetetic.database.sqlcipher.SQLiteDatabase
 
-/** Copies of the whole database, locked with a passphrase that is stored nowhere. */
+/**
+ * Copies of the whole database, locked with a passphrase that is stored nowhere. For copies made by itself
+ * Daftar keeps a key worked out from the passphrase, which opens those copies and says nothing about the passphrase.
+ */
 class Backup(private val context: Context) {
 
     class WrongPassphrase : Exception()
@@ -15,10 +22,31 @@ class Backup(private val context: Context) {
     private val live = context.getDatabasePath(DaftarDatabase.FILE_NAME)
 
     /** Writes a backup to [target], which the user picked. */
-    fun save(target: Uri, passphrase: String) = withTemporary { copy ->
+    fun save(target: Uri, passphrase: String) {
         // SQLCipher takes an empty key to mean no encryption at all.
         require(passphrase.isNotEmpty()) { "A backup needs a passphrase" }
-        create(copy, passphrase.toByteArray()) { it.copyFrom(live, DatabaseKey.loadOrCreate(context, databaseExists = true)) }
+        write(target, passphrase.toByteArray())
+    }
+
+    /** Writes a backup to [target] that opens with the passphrase given to [keepKey]. */
+    fun saveWithKey(target: Uri) = write(target, (DatabaseKey.kept(context, KEY) ?: error("No key for backups")).inRawForm())
+
+    /** Works out the key that SQLCipher would from [passphrase], and keeps it for [saveWithKey]. */
+    fun keepKey(passphrase: String) = withTemporary { proof ->
+        require(passphrase.isNotEmpty()) { "A backup needs a passphrase" }
+        val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
+        val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512")
+            .generateSecret(PBEKeySpec(passphrase.toCharArray(), salt, KEY_ROUNDS, KEY_BITS)).encoded + salt
+        // A backup that its passphrase does not open is worth nothing, so that is tried before the first one.
+        create(proof, key.inRawForm()) { it.execSQL("CREATE TABLE transactions (id INTEGER)") }
+        check(proof, passphrase)
+        DatabaseKey.keep(context, KEY, key)
+    }
+
+    fun forgetKey() = DatabaseKey.forget(context, KEY)
+
+    private fun write(target: Uri, key: ByteArray) = withTemporary { copy ->
+        create(copy, key) { it.copyFrom(live, DatabaseKey.loadOrCreate(context, databaseExists = true)) }
         val stream = context.contentResolver.openOutputStream(target, "wt") ?: error("Cannot write there")
         stream.use { output -> copy.inputStream().use { it.copyTo(output) } }
     }
@@ -88,6 +116,12 @@ class Backup(private val context: Context) {
 
     companion object {
         private const val READY = ".restored"
+        private const val KEY = "backup.key"
+
+        // What SQLCipher 4 does with a passphrase. The salt is the start of the file, so any phone finds the same key.
+        private const val KEY_ROUNDS = 256_000
+        private const val KEY_BITS = 256
+        private const val SALT_BYTES = 16
         private const val SAFETY_COPY = ".before-restore"
 
         fun isRestoreWaiting(context: Context) = File(context.getDatabasePath(DaftarDatabase.FILE_NAME).path + READY).exists()

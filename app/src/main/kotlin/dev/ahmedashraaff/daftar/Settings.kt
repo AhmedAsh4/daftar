@@ -66,6 +66,21 @@ class Settings(context: Context) {
         get() = preferences.getStringSet("imports", null).orEmpty()
         set(value) = preferences.edit(commit = true) { putStringSet("imports", value) }
 
+    /** The folder that gets a backup every week, or null while that is off. */
+    var backupFolder: String?
+        get() = preferences.getString("backupFolder", null)
+        set(value) = preferences.edit { putString("backupFolder", value) }
+
+    /** The backups in it that Daftar made by itself, oldest first. */
+    var backups: List<String>
+        get() = preferences.getString("backups", null)?.lines().orEmpty()
+        set(value) = preferences.edit { putString("backups", value.joinToString("\n").ifEmpty { null }) }
+
+    /** When the last backup was made, by hand or not. 0 when there was none. */
+    var backedUpAt: Long
+        get() = preferences.getLong("backedUpAt", 0)
+        set(value) = preferences.edit { putLong("backedUpAt", value) }
+
     /** Something now, and again whenever one of [keys] was written. */
     fun changes(keys: Set<String>): Flow<Unit> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key in keys) trySend(Unit) }

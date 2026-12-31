@@ -28,11 +28,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.R
+import dev.ahmedashraaff.daftar.data.AutomaticBackup
+import dev.ahmedashraaff.daftar.data.BACKUP_TYPE
 import dev.ahmedashraaff.daftar.data.Backup
 import dev.ahmedashraaff.daftar.data.Outcome
-import java.time.LocalDate
+import dev.ahmedashraaff.daftar.data.backupName
+import dev.ahmedashraaff.daftar.data.documentOf
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -42,28 +46,96 @@ private const val SHORTEST_PASSPHRASE = 8
 
 @Composable
 fun BackupScreen(open: (String) -> Unit, onBack: () -> Unit) {
+    val settings = LocalApp.current.settings
+    var folder by remember { mutableStateOf(settings.backupFolder) }
+    var message by remember { mutableStateOf<Int?>(null) }
+    val onDone: (Int?) -> Unit = { message = it; folder = settings.backupFolder }
+    folder?.let { WeeklyBackup(it.toUri(), message, onDone, open, onBack) } ?: NewBackup(message, onDone, open, onBack)
+}
+
+/** Backups go to a folder by themselves, with the passphrase from when that began. */
+@Composable
+private fun WeeklyBackup(folder: Uri, message: Int?, onDone: (Int?) -> Unit, open: (String) -> Unit, onBack: () -> Unit) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
-    var passphrase by remember { mutableStateOf("") }
-    var again by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf<Int?>(null) }
     var isBusy by remember { mutableStateOf(false) }
-    val isReady = passphrase.length >= SHORTEST_PASSPHRASE && passphrase == again
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { target ->
-        if (target == null) return@rememberLauncherForActivityResult
-        // Android may have restarted the screen while the file was being chosen, and the passphrase is never stored.
-        if (!isReady) { message = R.string.backup_type_again; return@rememberLauncherForActivityResult }
+    fun work(work: () -> Unit) {
         isBusy = true
         scope.launch {
-            message = attempt("Backup failed") { Backup(app).save(target, passphrase); R.string.backup_saved } ?: R.string.backup_failed
+            onDone(attempt("Backup failed") { work(); R.string.backup_saved } ?: R.string.backup_failed)
             isBusy = false
         }
+    }
+    val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { new ->
+        if (new != null) work { AutomaticBackup.turnOn(app, new, passphrase = null) }
     }
     FormPage(
         stringResource(R.string.backup), onBack,
         button = stringResource(R.string.backup),
+        isButtonOn = !isBusy,
+        onButton = { work { AutomaticBackup.run(app) } },
+        second = stringResource(R.string.restore),
+        onSecond = { open(Screen.RESTORE) },
+    ) {
+        Block {
+            Toggle(stringResource(R.string.every_week), true, stringResource(R.string.keeps_last, isolate(AutomaticBackup.KEPT.toString())), isOn = !isBusy) {
+                isBusy = true
+                scope.launch {
+                    // It waits for a backup that is being made.
+                    withContext(Dispatchers.IO) { AutomaticBackup.turnOff(app) }
+                    onDone(null)
+                }
+            }
+            ValueLine(stringResource(R.string.folder), nameOf(documentOf(folder), app) ?: stringResource(R.string.choose_folder)) { app.opening { choose.launch(folder) } }
+            val last = formatDay(localDate(app.settings.backedUpAt), locale, LocalContext.current.resources)
+            ValueLine(stringResource(R.string.last_backup), last, null)
+        }
+        About(message)
+    }
+}
+
+/** What to know about the passphrase, and how the last backup went. */
+@Composable
+private fun About(message: Int?) {
+    Text(stringResource(R.string.no_recovery), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = soft)
+    message?.let { Text(stringResource(it), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleMedium) }
+}
+
+@Composable
+private fun NewBackup(message: Int?, onDone: (Int?) -> Unit, open: (String) -> Unit, onBack: () -> Unit) {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    var isWeekly by rememberSaveable { mutableStateOf(false) }
+    var passphrase by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
+    var isBusy by remember { mutableStateOf(false) }
+    val isReady = passphrase.length >= SHORTEST_PASSPHRASE && passphrase == again
+    fun work(work: () -> Unit) {
+        isBusy = true
+        scope.launch {
+            onDone(attempt("Backup failed") { work(); R.string.backup_saved } ?: R.string.backup_failed)
+            isBusy = false
+        }
+    }
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_TYPE)) { target ->
+        if (target == null) return@rememberLauncherForActivityResult
+        // Android may have restarted the screen while the file was being chosen, and the passphrase is never stored.
+        if (!isReady) return@rememberLauncherForActivityResult onDone(R.string.backup_type_again)
+        work {
+            Backup(app).save(target, passphrase)
+            app.settings.backedUpAt = System.currentTimeMillis()
+        }
+    }
+    val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        if (folder == null) return@rememberLauncherForActivityResult
+        if (!isReady) return@rememberLauncherForActivityResult onDone(R.string.type_passphrase_again)
+        work { AutomaticBackup.turnOn(app, folder, passphrase) }
+    }
+    FormPage(
+        stringResource(R.string.backup), onBack,
+        button = stringResource(if (isWeekly) R.string.choose_folder else R.string.backup),
         isButtonOn = !isBusy && isReady,
-        onButton = { app.opening { create.launch("daftar-${LocalDate.now()}.db") } },
+        onButton = { app.opening { if (isWeekly) choose.launch(null) else create.launch(backupName()) } },
         second = stringResource(R.string.restore),
         onSecond = { open(Screen.RESTORE) },
     ) {
@@ -71,6 +143,7 @@ fun BackupScreen(open: (String) -> Unit, onBack: () -> Unit) {
             Block {
                 PassphraseLine(R.string.passphrase, passphrase) { passphrase = it }
                 PassphraseLine(R.string.passphrase_again, again) { again = it }
+                Toggle(stringResource(R.string.every_week), isWeekly) { isWeekly = it }
             }
             val problem = when {
                 passphrase.length in 1..<SHORTEST_PASSPHRASE -> R.string.passphrase_short
@@ -79,8 +152,7 @@ fun BackupScreen(open: (String) -> Unit, onBack: () -> Unit) {
             }
             if (problem != null) Problem(problem)
         }
-        Text(stringResource(R.string.no_recovery), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = soft)
-        message?.let { Text(stringResource(it), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleMedium) }
+        About(message)
     }
 }
 
@@ -111,7 +183,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     ) {
         Column {
             Block {
-                ValueLine(stringResource(R.string.choose_backup), source?.let { nameOf(it, app) }.orEmpty()) { app.opening { choose.launch(arrayOf("*/*")) } }
+                ValueLine(stringResource(R.string.choose_backup), source?.let { nameOf(it, app) ?: "✓" }.orEmpty()) { app.opening { choose.launch(arrayOf("*/*")) } }
                 if (source != null) PassphraseLine(R.string.passphrase, passphrase) { passphrase = it; problem = null }
             }
             problem?.let { Problem(it) }
@@ -133,12 +205,12 @@ fun RestoreScreen(onBack: () -> Unit) {
     }
 }
 
-/** What the file is called where it was picked. */
+/** What a file or folder is called where it was picked. Null when that cannot be read, or it is gone. */
 @Composable
-private fun nameOf(file: Uri, context: Context): String = remember(file) {
+private fun nameOf(file: Uri, context: Context): String? = remember(file) {
     runCatching {
         context.contentResolver.query(file, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
-    }.getOrNull()?.let(::isolate) ?: "✓"
+    }.getOrNull()?.let(::isolate)
 }
 
 /** Shown instead of everything else when the data cannot be opened. */

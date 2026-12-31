@@ -26,7 +26,7 @@
 - **Ask Daftar:** type "how much did I spend on Uber last month?", in Arabic, English or a mix, from the bar on Home. You see what it understood and can change any part with a tap, and when it is not sure it asks first. Typing needs a 253 MB model, which runs on the phone. Five ready questions work without it.
 - **Voice entry:** tap the microphone and say "spent 250 on groceries yesterday from my card" in Arabic. The amount, kind, account, place, category and day are filled in for you to check. The first tap offers the model it needs, 31 MB, which runs on the phone.
 - **Home screen widget:** what you have, your month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
-- **Backups and app lock:** backups open only with your passphrase, and the lock is the phone's own.
+- **Backups and app lock:** backups open only with your passphrase and can go to a folder you choose every week, and the lock is the phone's own.
 
 ## Banks
 
@@ -56,7 +56,7 @@ What Daftar knows stays on your phone, in one database encrypted with SQLCipher.
 
 It goes online for two things only: exchange rates and gold prices once a day, and a model when you tap Download. Both are fixed public files, and the requests say nothing about you. All of that is in [one folder](app/src/main/kotlin/dev/ahmedashraaff/daftar/online), and the build fails if other code in this repository opens a connection.
 
-Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings. Nobody can open a backup without its passphrase. A file you export is not encrypted, so anyone who gets it can read it.
+Android's own cloud backup is switched off, so a lost phone means lost data unless you made a backup in Settings and keep it somewhere else. Daftar can also save one every week, in a folder you choose, such as one on an SD card. Nobody can open a backup without its passphrase. The passphrase is stored nowhere. For weekly backups Daftar keeps a key made from it on the phone, locked by Android's Keystore. A file you export is not encrypted, so anyone who gets it can read it.
 
 ## Permissions
 

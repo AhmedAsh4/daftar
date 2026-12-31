@@ -188,6 +188,13 @@ class Notifications(private val app: Context) {
         show("budget", budgetId.toInt(), builder)
     }
 
+    fun backupFailed() {
+        val builder = builder(ALERTS)
+            .setContentTitle(context.getString(R.string.backup_failed))
+            .setContentIntent(open(Screen.BACKUP))
+        show("backup", 0, builder)
+    }
+
     fun accessLost(text: Int) {
         val builder = builder(ALERTS)
             .setContentTitle(context.getString(text))

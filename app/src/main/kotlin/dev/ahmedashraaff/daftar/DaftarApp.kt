@@ -7,6 +7,7 @@ import dev.ahmedashraaff.daftar.capture.CatchUpWorker
 import dev.ahmedashraaff.daftar.capture.Classifier
 import dev.ahmedashraaff.daftar.capture.Judge
 import dev.ahmedashraaff.daftar.capture.Ledger
+import dev.ahmedashraaff.daftar.data.BackupWorker
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Imports
@@ -64,6 +65,7 @@ class DaftarApp : Application() {
         RateWorker.runDaily(this)
         CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
         BillWorker.schedule(this)
+        BackupWorker.schedule(this)
         scope.launch { HomeWidget.follow(this@DaftarApp) }
         scope.launch { downloads.clearReader() }
     }
