@@ -28,13 +28,14 @@ object AutomaticBackup {
         val before = settings.backupFolder
         app.contentResolver.takePersistableUriPermission(folder, ACCESS)
         try {
-            if (passphrase != null) Backup(app).keepKey(passphrase)
-            val first = write(app, folder)
+            val key = passphrase?.let(Backup(app)::keyFrom) ?: Backup(app).keptKey()
+            val first = write(app, folder, key)
+            Backup(app).keepKey(key)
+            if (before != folder.toString()) settings.backups = emptyList()
             settings.backupFolder = folder.toString()
-            remember(app, if (before == folder.toString()) settings.backups + first else listOf(first))
+            remember(app, first)
         } catch (e: Exception) {
             if (before != folder.toString()) release(app, folder)
-            if (before == null) Backup(app).forgetKey()
             throw e
         }
         if (before != null && before != folder.toString()) release(app, before.toUri())
@@ -51,30 +52,39 @@ object AutomaticBackup {
         Backup(app).forgetKey()
     }
 
-    /** Makes one now. Does nothing when this is off. */
+    /** Makes one now. Does nothing when this is off. One made [byHand] is the user's, and pushes no older one out. */
     @Synchronized
-    fun run(app: DaftarApp) {
+    fun run(app: DaftarApp, byHand: Boolean) {
         val folder = app.settings.backupFolder ?: return
         // A restore that waits is put in place first.
         app.database.openHelper.writableDatabase
-        remember(app, app.settings.backups + write(app, folder.toUri()))
+        val file = write(app, folder.toUri(), Backup(app).keptKey())
+        if (!byHand) return remember(app, file)
+        // It can have the name, and so the address, of an automatic one that the user deleted.
+        app.settings.backups -= file
+        app.settings.backedUpAt = System.currentTimeMillis()
     }
 
-    private fun write(app: DaftarApp, folder: Uri): String {
+    private fun write(app: DaftarApp, folder: Uri, key: ByteArray): String {
+        app.settings.unfinishedBackup?.let { delete(app, it.toUri()) }
         val parent = documentOf(folder)
         val file = DocumentsContract.createDocument(app.contentResolver, parent, BACKUP_TYPE, backupName()) ?: error("Cannot write there")
+        // Half a backup would look like a whole one. When the app is stopped here, the next one clears it away.
+        app.settings.unfinishedBackup = file.toString()
         try {
-            Backup(app).saveWithKey(file)
+            Backup(app).saveWithKey(file, key)
         } catch (e: Exception) {
-            // Half a backup would look like a whole one.
             delete(app, file)
             throw e
+        } finally {
+            app.settings.unfinishedBackup = null
         }
         return file.toString()
     }
 
-    /** Keeps the last of [backups], and only then lets go of older ones. */
-    private fun remember(app: DaftarApp, backups: List<String>) {
+    /** Adds [file] to the last few, and only then lets go of older ones. */
+    private fun remember(app: DaftarApp, file: String) {
+        val backups = app.settings.backups - file + file
         app.settings.backups = backups.takeLast(KEPT)
         app.settings.backedUpAt = System.currentTimeMillis()
         backups.dropLast(KEPT).forEach { delete(app, it.toUri()) }
@@ -113,7 +123,7 @@ class BackupWorker(context: Context, parameters: WorkerParameters) : CoroutineWo
     override suspend fun doWork(): Result {
         val app = applicationContext as DaftarApp
         return try {
-            AutomaticBackup.run(app)
+            AutomaticBackup.run(app, byHand = false)
             Result.success()
         } catch (e: CancellationException) {
             throw e

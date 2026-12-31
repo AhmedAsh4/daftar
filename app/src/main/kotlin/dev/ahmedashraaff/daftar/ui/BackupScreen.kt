@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import dev.ahmedashraaff.daftar.data.backupName
 import dev.ahmedashraaff.daftar.data.documentOf
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -47,9 +49,10 @@ private const val SHORTEST_PASSPHRASE = 8
 @Composable
 fun BackupScreen(open: (String) -> Unit, onBack: () -> Unit) {
     val settings = LocalApp.current.settings
-    var folder by remember { mutableStateOf(settings.backupFolder) }
+    // Turning it on goes on while the phone is turned, so this follows what is saved.
+    val folder by remember { settings.changes(setOf("backupFolder")).map { settings.backupFolder } }.collectAsState(settings.backupFolder)
     var message by remember { mutableStateOf<Int?>(null) }
-    val onDone: (Int?) -> Unit = { message = it; folder = settings.backupFolder }
+    val onDone: (Int?) -> Unit = { message = it }
     folder?.let { WeeklyBackup(it.toUri(), message, onDone, open, onBack) } ?: NewBackup(message, onDone, open, onBack)
 }
 
@@ -73,7 +76,7 @@ private fun WeeklyBackup(folder: Uri, message: Int?, onDone: (Int?) -> Unit, ope
         stringResource(R.string.backup), onBack,
         button = stringResource(R.string.backup),
         isButtonOn = !isBusy,
-        onButton = { work { AutomaticBackup.run(app) } },
+        onButton = { work { AutomaticBackup.run(app, byHand = true) } },
         second = stringResource(R.string.restore),
         onSecond = { open(Screen.RESTORE) },
     ) {

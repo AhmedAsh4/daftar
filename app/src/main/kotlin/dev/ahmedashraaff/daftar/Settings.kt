@@ -76,6 +76,11 @@ class Settings(context: Context) {
         get() = preferences.getString("backups", null)?.lines().orEmpty()
         set(value) = preferences.edit { putString("backups", value.joinToString("\n").ifEmpty { null }) }
 
+    /** The backup being written. Saved at once, because it is for when the app is stopped in the middle. */
+    var unfinishedBackup: String?
+        get() = preferences.getString("unfinishedBackup", null)
+        set(value) = preferences.edit(commit = true) { putString("unfinishedBackup", value) }
+
     /** When the last backup was made, by hand or not. 0 when there was none. */
     var backedUpAt: Long
         get() = preferences.getLong("backedUpAt", 0)

@@ -28,11 +28,11 @@ class Backup(private val context: Context) {
         write(target, passphrase.toByteArray())
     }
 
-    /** Writes a backup to [target] that opens with the passphrase given to [keepKey]. */
-    fun saveWithKey(target: Uri) = write(target, (DatabaseKey.kept(context, KEY) ?: error("No key for backups")).inRawForm())
+    /** Writes a backup to [target] that opens with the passphrase [key] was worked out from. */
+    fun saveWithKey(target: Uri, key: ByteArray) = write(target, key.inRawForm())
 
-    /** Works out the key that SQLCipher would from [passphrase], and keeps it for [saveWithKey]. */
-    fun keepKey(passphrase: String) = withTemporary { proof ->
+    /** The key that SQLCipher would work out from [passphrase], for [saveWithKey]. */
+    fun keyFrom(passphrase: String): ByteArray = withTemporary { proof ->
         require(passphrase.isNotEmpty()) { "A backup needs a passphrase" }
         val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
         val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512")
@@ -40,8 +40,12 @@ class Backup(private val context: Context) {
         // A backup that its passphrase does not open is worth nothing, so that is tried before the first one.
         create(proof, key.inRawForm()) { it.execSQL("CREATE TABLE transactions (id INTEGER)") }
         check(proof, passphrase)
-        DatabaseKey.keep(context, KEY, key)
+        key
     }
+
+    fun keepKey(key: ByteArray) = DatabaseKey.keep(context, KEY, key)
+
+    fun keptKey(): ByteArray = DatabaseKey.kept(context, KEY) ?: error("No key for backups")
 
     fun forgetKey() = DatabaseKey.forget(context, KEY)
 
@@ -141,7 +145,8 @@ class Backup(private val context: Context) {
             // Messages that arrived after the backup was made have to be read again.
             context.getSharedPreferences("capture", Context.MODE_PRIVATE).edit(commit = true) { clear() }
             // The numbers in it belong to the data that was replaced. Without a version, what updates do to older data is done again.
-            context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit(commit = true) { remove("imports").remove("lastVersion") }
+            // Automatic backups of the replaced data may be all that is left of it, so they are no longer Daftar's to delete.
+            context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit(commit = true) { remove("imports").remove("lastVersion").remove("backups") }
             check(ready.renameTo(live)) { "Could not put the restored data in place" }
         }
     }
