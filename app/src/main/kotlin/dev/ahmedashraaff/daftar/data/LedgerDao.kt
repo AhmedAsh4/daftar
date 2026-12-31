@@ -8,6 +8,9 @@ import androidx.room.Update
 import androidx.room.Upsert
 import dev.ahmedashraaff.daftar.capture.Movement
 
+/** A message as the phone's inbox has it, without what became of it. */
+data class StoredSms(val inboxId: Long, val sender: String, val text: String, val sentAt: Long?)
+
 /** What recording and correcting transactions needs. Screens read through [BooksDao]. */
 @Dao
 interface LedgerDao {
@@ -198,6 +201,9 @@ interface LedgerDao {
     @Query("SELECT * FROM messages WHERE id = :id")
     suspend fun message(id: Long): Message?
 
+    @Query("SELECT inboxId, sender, text, sentAt FROM messages WHERE source = 'SMS' AND inboxId IS NOT NULL ORDER BY id DESC LIMIT :count")
+    suspend fun lastFromInbox(count: Int): List<StoredSms>
+
     @Query("SELECT * FROM messages WHERE transactionId IN (:transactionIds)")
     suspend fun messagesOf(transactionIds: List<Long>): List<Message>
 
@@ -206,10 +212,10 @@ interface LedgerDao {
         """
         SELECT m.* FROM messages m JOIN transactions t ON t.id = m.transactionId
         WHERE m.source = 'SMS' AND (t.accountId = :accountId OR t.otherAccountId = :accountId)
-        ORDER BY m.transactionTime DESC, m.id DESC
+        ORDER BY m.transactionTime DESC, m.id DESC LIMIT :limit
         """,
     )
-    suspend fun smsAbout(accountId: Long): List<Message>
+    suspend fun smsAbout(accountId: Long, limit: Int = -1): List<Message>
 
     /**
      * What counted in the account since [after], each payment together with its fee, as the bank's message has it.
@@ -244,15 +250,18 @@ interface LedgerDao {
     )
     suspend fun answers(): String
 
-    /** Messages whose transaction is settled, newest first: the dismissed ones, or those that count. */
+    /** Ids of the messages whose transaction is settled, newest first: the dismissed ones, or those that count. */
     @Query(
         """
-        SELECT m.* FROM messages m JOIN transactions t ON t.id = m.transactionId
+        SELECT m.id FROM messages m JOIN transactions t ON t.id = m.transactionId
         WHERE t.state != 'NEEDS_CHECK' AND (t.state = 'DISMISSED') = :isDismissed
         ORDER BY m.arrivedAt DESC, m.id DESC LIMIT :limit
         """,
     )
-    suspend fun answered(isDismissed: Boolean, limit: Int): List<Message>
+    suspend fun answered(isDismissed: Boolean, limit: Int): List<Long>
+
+    @Query("SELECT * FROM messages WHERE id IN (:ids)")
+    suspend fun messages(ids: List<Long>): List<Message>
 
     @Query("SELECT * FROM messages WHERE outcome != 'RECORDED'")
     suspend fun unrecorded(): List<Message>

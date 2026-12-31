@@ -33,6 +33,7 @@ import dev.ahmedashraaff.daftar.ui.name
 import dev.ahmedashraaff.daftar.widget.HomeWidget
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,18 +61,14 @@ class DaftarApp : Application() {
     val imports by lazy { Imports(database, settings) }
     val ledger by lazy {
         val judge = Judge(database.ledger(), Classifier.load(this))
-        Ledger(database, judge::looksLikePayment)
+        Ledger(database, judge::forget, judge::looksLikePayment)
     }
 
     override fun onCreate() {
         super.onCreate()
         notifications.createChannels()
         CatchUpWorker.runIfDue(this)
-        CatchUpWorker.runDaily(this)
-        RateWorker.runDaily(this)
-        CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
-        BillWorker.schedule(this)
-        BackupWorker.schedule(this)
+        planJobs()
         scope.launch { HomeWidget.follow(this@DaftarApp) }
         scope.launch {
             downloads.clearReader()
@@ -79,11 +76,27 @@ class DaftarApp : Application() {
         }
     }
 
+    /**
+     * Android keeps the jobs once they are planned, so most starts, like the one for a message, have nothing to plan. Once
+     * a day it is done again, in case one was lost, and after an update or a restored backup, which may want others.
+     */
+    private fun planJobs() {
+        val today = LocalDate.now().toEpochDay().toInt()
+        if (settings.plannedOn == today && settings.lastVersion == BuildConfig.VERSION_CODE) return
+        CatchUpWorker.runDaily(this)
+        RateWorker.runDaily(this)
+        CheckIn.schedule(this, ExistingWorkPolicy.KEEP)
+        BillWorker.schedule(this)
+        BackupWorker.schedule(this)
+        settings.plannedOn = today
+    }
+
+    fun isNews(captured: Captured) = !captured.isHistory && Duration.between(captured.arrivedAt, Instant.now()) < STILL_NEWS
+
     /** Records a message and tells the user about it, unless it is old news. */
     suspend fun capture(captured: Captured) {
         val id = ledger.record(captured) ?: return
-        val isNews = !captured.isHistory && Duration.between(captured.arrivedAt, Instant.now()) < STILL_NEWS
-        if (!isNews) return
+        if (!isNews(captured)) return
         // The same payment heard about twice needs no second answer.
         database.books().row(id).first()?.takeIf { it.transaction.state != TransactionState.CONFIRMED }?.let { row ->
             val isAsked = row.transaction.isUncheckedIncome &&
@@ -100,8 +113,8 @@ class DaftarApp : Application() {
         val books = database.books()
         val budgets = books.budgets().first().ifEmpty { return }
         val month = YearMonth.now()
-        val rows = books.rows(month.startMillis(), month.plusMonths(1).startMillis()).first()
-        val totals = totalsOf(rows.map { it.transaction }, shares = sharesOf(books.repayments().first()))
+        val transactions = books.between(month.startMillis(), month.plusMonths(1).startMillis()).first()
+        val totals = totalsOf(transactions, shares = sharesOf(books.repayments().first()))
         val categories = books.categories().first()
         val resources = inChosenLanguage().resources
         budgets.forEach { budget ->

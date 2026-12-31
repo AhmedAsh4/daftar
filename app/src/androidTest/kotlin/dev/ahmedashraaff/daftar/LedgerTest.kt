@@ -24,6 +24,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,6 +88,48 @@ class LedgerTest {
         assertEquals(1, messagesOf(rows().single()))
         assertEquals(24550L, rows().single().transaction.amountMinor)
         assertEquals(TransactionState.UNREVIEWED, rows().single().transaction.state)
+    }
+
+    @Test
+    fun messagesSavedTogetherAreWhatTheyAreOneByOne() = runBlocking {
+        // The second purchase already counts the money back, which is only heard of after it.
+        val all = listOf(
+            0 to "خصم 80.00 جم  من حساب ***2468 فى 15/03 TEST MARKET الرصيد المتاح جم 920.00 يمكنك",
+            0 to "خصم 80.00 جم  من حساب ***2468 فى 15/03 TEST MARKET الرصيد المتاح جم 920.00 يمكنك",
+            600 to "Nothing to see here",
+            1209 to "خصم 200.00 جم  من حساب ***2468 فى 15/03 TEST MARKET الرصيد المتاح جم 720.00 يمكنك",
+            1212 to "Your card/account 2468 was credited by EGP190.00 on 15/03 12:20 - IPN transfer from TEST ref 1a1b2c3d. For details",
+        ).map { (second, text) -> start.plusSeconds(second.toLong()).let { Captured(Source.SMS, "CA-Egypt", text, it, it, inboxId = second + 1L) } }
+        all.forEach { ledger.record(it) }
+        val expected = rows().map { it.transaction } to database.books().accounts().first()
+        assertEquals(3, expected.first.size)
+        assertEquals(91000L, expected.second.single().balanceMinor)
+        val other = DaftarDatabase.open(context, "together.db")
+        try {
+            Ledger(other) { false }.recordAll(all)
+            assertEquals(expected, other.books().allRows().map { it.transaction } to other.books().accounts().first())
+        } finally {
+            other.close()
+        }
+    }
+
+    @Test
+    fun oneMessageThatCannotBeSavedTakesTheOthersSavedWithItAlong() = runBlocking {
+        var undone = 0
+        val failing = Ledger(database, { undone++ }) { error("cannot be judged") }
+        val all = listOf(purchase to "CA-Egypt", "You paid EGP 10.00 somewhere" to "TESTER").mapIndexed { index, (text, sender) ->
+            Captured(Source.SMS, sender, text, start.plusSeconds(index * 60L), start.plusSeconds(index * 60L + 3), inboxId = index + 1L)
+        }
+        try {
+            failing.recordAll(all)
+            fail("It was saved")
+        } catch (e: IllegalStateException) {
+            assertEquals("cannot be judged", e.message)
+        }
+        assertEquals(1, undone)
+        assertEquals(emptyList<TransactionRow>(), rows())
+        failing.record(all.first())
+        assertEquals(1, rows().size)
     }
 
     @Test

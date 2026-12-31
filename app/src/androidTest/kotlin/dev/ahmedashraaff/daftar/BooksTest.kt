@@ -1075,7 +1075,7 @@ class BooksTest {
     @Test
     fun answersInTheLedgerTeachTheClassifier() = runBlocking {
         val judge = Judge(database.ledger(), Classifier.load(InstrumentationRegistry.getInstrumentation().targetContext))
-        val learning = Ledger(database, judge::looksLikePayment)
+        val learning = Ledger(database, judge::forget, judge::looksLikePayment)
         fun advert(day: Int) = Captured(Source.SMS, "TestShop", "You paid less! Buy for EGP ${day}50.00 at TEST SHOP and get a gift, offer $day", null, start.plusSeconds(day * 86_400L))
         assertTrue(judge.looksLikePayment(advert(9).text))
         val asked = (1..6).mapNotNull { learning.record(advert(it)) }

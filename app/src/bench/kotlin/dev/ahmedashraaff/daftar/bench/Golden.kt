@@ -100,8 +100,8 @@ internal suspend fun DaftarApp.replay(): String {
     val own = DaftarDatabase.open(this, REPLAY)
     try {
         val judge = Judge(own.ledger(), Classifier.load(this))
-        val ledger = Ledger(own, judge::looksLikePayment)
-        invented(400, Random(7), days = 40).forEach { ledger.record(it) }
+        val ledger = Ledger(own, judge::forget, judge::looksLikePayment)
+        invented(400, Random(7), days = 40).chunked(40).forEach { ledger.recordAll(it) }
         // Out of order, and with balances that no payment explains.
         invented(60, Random(8), days = 6, isMuddled = true).shuffled(Random(9)).forEach { ledger.record(it) }
         ledger.settleAgain()

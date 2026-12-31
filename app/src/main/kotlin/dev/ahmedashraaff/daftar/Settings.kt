@@ -61,6 +61,9 @@ class Settings(context: Context) {
 
     var lastVersion by number("lastVersion", 0)
 
+    /** Day the jobs that run by themselves were last seen to, as an epoch day. */
+    var plannedOn by number("plannedOn", 0)
+
     /** Which transactions came from which file, so an import can be taken back. Written at once, because the app may be about to die. */
     var imports: Set<String>
         get() = preferences.getStringSet("imports", null).orEmpty()

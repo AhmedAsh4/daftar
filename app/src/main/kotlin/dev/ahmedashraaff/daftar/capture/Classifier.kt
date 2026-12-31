@@ -32,31 +32,31 @@ class Classifier(weights: ByteArray) {
     fun looksLikePayment(text: String): Boolean = score(text) > 0
 
     /** Above zero means yes. The bar is set low, because a missed payment costs more than a wrong question. */
-    fun score(text: String): Double = bucketsOf(text).let { shippedScore(it) + sumOf(learned, it) }
+    fun score(text: String): Double = wordsOf(text).let { shippedScore(it) + sumOf(learned, it) }
 
     /**
      * Learns from what the user said about messages, true for a payment. Starts again from the shipped weights
      * every time, so an answer taken back is forgotten. Lessons that would hide a known payment are weakened
      * until they do not, or dropped.
      */
-    fun learnFrom(answers: List<Pair<String, Boolean>>) {
-        val lessons = answers.map { (text, isPayment) ->
-            val buckets = bucketsOf(text)
-            Lesson(buckets, shippedScore(buckets), isPayment)
-        }.shuffled(Random(1))
+    fun learnFrom(answers: List<Pair<String, Boolean>>) = learn(answers.map { (text, isPayment) -> Lesson(wordsOf(text), isPayment) })
+
+    /** The same with texts that [wordsOf] has been through, which takes longer than learning does. */
+    fun learn(answers: List<Lesson>) {
+        val lessons = answers.map { Weighed(it.buckets, shippedScore(it.buckets), norm(it.buckets), it.isPayment) }.shuffled(Random(1))
         var change = FloatArray(BUCKETS)
         repeat(ROUNDS) {
             lessons.forEach { lesson ->
-                val sureness = 1 / (1 + exp(-(lesson.shippedScore + sumOf(change, lesson.buckets))))
+                val sureness = 1 / (1 + exp(-(lesson.shippedScore + sumOf(change, lesson.buckets, lesson.norm))))
                 val step = if (lesson.isPayment) RATE * PAYMENT_WEIGHT * (1 - sureness) else -RATE * sureness
-                val share = (step / norm(lesson.buckets)).toFloat()
-                lesson.buckets.forEach { change[it] += share }
+                val share = (step / lesson.norm).toFloat()
+                for (bucket in lesson.buckets) change[bucket] += share
             }
         }
         // A payment the shipped weights already miss cannot be hidden by a lesson.
         val noticed = lessons.filter { it.isPayment && it.shippedScore > 0 }
         repeat(HALVINGS) {
-            if (noticed.all { it.shippedScore + sumOf(change, it.buckets) > 0 }) {
+            if (noticed.all { it.shippedScore + sumOf(change, it.buckets, it.norm) > 0 }) {
                 learned = change
                 return
             }
@@ -65,9 +65,13 @@ class Classifier(weights: ByteArray) {
         learned = FloatArray(0)
     }
 
-    private class Lesson(val buckets: IntArray, val shippedScore: Double, val isPayment: Boolean)
+    /** What a message was, by its [wordsOf]. */
+    class Lesson(val buckets: IntArray, val isPayment: Boolean)
 
-    private fun bucketsOf(text: String): IntArray {
+    private class Weighed(val buckets: IntArray, val shippedScore: Double, val norm: Double, val isPayment: Boolean)
+
+    /** All that counts about a text. */
+    fun wordsOf(text: String): IntArray {
         val prepared = normalise(text)
         return buildSet {
             for (size in SIZES) for (start in 0..prepared.length - size) add(bucket(prepared, start, start + size))
@@ -78,8 +82,8 @@ class Classifier(weights: ByteArray) {
 
     private fun shippedScore(buckets: IntArray) = buckets.sumOf { weight[it].toDouble() * scale } / norm(buckets) + bias
 
-    private fun sumOf(change: FloatArray, buckets: IntArray) =
-        if (change.isEmpty()) 0.0 else buckets.sumOf { change[it].toDouble() } / norm(buckets)
+    private fun sumOf(change: FloatArray, buckets: IntArray, norm: Double = norm(buckets)) =
+        if (change.isEmpty()) 0.0 else buckets.sumOf { change[it].toDouble() } / norm
 
     private fun normalise(text: String): String {
         val letters = text.lowercase().replace(MARKS, "").map { SAME[it] ?: it }.joinToString("")

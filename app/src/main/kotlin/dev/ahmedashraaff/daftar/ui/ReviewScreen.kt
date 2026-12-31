@@ -235,8 +235,10 @@ fun billQuestions(): List<BillQuestion>? {
     val spent = observe(today) { spentSince(today.minusDays(BILLS_LOOK_BACK).noon()) }
     val refusals = observe { billRefusals() }
     val oneOffs = observe { oneOffMerchants() }
-    if (plans == null || spent == null || refusals == null || oneOffs == null) return null
-    return remember(plans, spent, refusals, oneOffs, today) { billQuestions(plans, spent, refusals.toSet(), oneOffs.toSet(), today) }
+    return workedOut(plans, spent, refusals, oneOffs, today) {
+        if (plans == null || spent == null || refusals == null || oneOffs == null) null
+        else billQuestions(plans, spent, refusals.toSet(), oneOffs.toSet(), today)
+    }
 }
 
 /** Long enough to see the same payment three months running. */
