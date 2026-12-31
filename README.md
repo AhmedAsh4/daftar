@@ -19,6 +19,7 @@
 - **Tracks cash:** an evening notification asks what you spent, and you answer in it with "lunch 120, taxi 40".
 - **Shared bills:** say which purchase someone paid you back for, and only your part counts.
 - **Budgets:** for the month and for each category, with a warning at 80% and 100%.
+- **Free until payday:** what you have, less the bills due before your next salary, on Home.
 - **Spending charts:** this month against the last one, month by month, day by day, and by category. They open from the total on Home.
 - **Currencies and gold:** prices fetched daily, and what you are worth in total. Gold is the world price, so a shop in Egypt may ask for more or less.
 - **Bills and installments:** what is coming up, linked to the bank message that pays it. Cash bills are written down on their day, and payments that repeat are noticed.

@@ -264,9 +264,12 @@ fun Transaction.localDay(zone: ZoneId = ZoneId.systemDefault()): LocalDate = Ins
 fun List<BillPlan>.owedMinor(rates: Map<String, Long>): Long =
     sumOf { plan -> (plan.left ?: 0) * (toEgp(plan.bill.amountMinor, plan.bill.currency, rates[plan.bill.currency]) ?: 0) }
 
+/** How many payments are due up to [until], also what is late. */
+fun BillPlan.dueCount(until: LocalDate): Int = open().takeWhile { it <= until }.count()
+
 /** Everything to be paid up to [until], also what is late, in piasters. */
 fun List<BillPlan>.dueMinor(until: LocalDate, rates: Map<String, Long>): Long =
-    sumOf { plan -> plan.open().takeWhile { it <= until }.count() * (toEgp(plan.bill.amountMinor, plan.bill.currency, rates[plan.bill.currency]) ?: 0) }
+    sumOf { plan -> plan.dueCount(until) * (toEgp(plan.bill.amountMinor, plan.bill.currency, rates[plan.bill.currency]) ?: 0) }
 
 /** Bills with payments still to come, the next one first. */
 fun List<BillPlan>.coming(): List<BillPlan> = filter { it.next != null }.sortedBy { it.next }
