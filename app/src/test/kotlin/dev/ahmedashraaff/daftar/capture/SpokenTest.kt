@@ -330,6 +330,35 @@ class SpokenTest {
     }
 
     @Test
+    fun `how many there were is not a payment`() {
+        listOf("lunch 80 for 2 people", "paid 300 for 3 shirts", "دفعت 90 على 2 قهوة", "2 coffees, 90", "rice 10 kilos 300", "bought a pepsi 2 liters 35")
+            .forEach { assertEquals(listOf(read(it)), all(it), it) }
+        assertEquals(listOf("sandwiches 80", "juice 30"), heard("2 sandwiches, 80. juice, 30."))
+        assertEquals(listOf("metro 8", "lunch 40"), heard("spent 8 on metro and 40 on lunch"))
+        assertEquals(listOf("lunch 120", "metro 8"), heard("120 lunch and 8 metro"))
+    }
+
+    @Test
+    fun `small amounts said in words`() {
+        assertEquals(listOf("bread 5", "milk 30"), heard("bread five and milk thirty"))
+        assertEquals(listOf("عيش 5", "لبن 30"), heard("عيش خمسة ولبن تلاتين"))
+        assertEquals(listOf("غدا 120", "تاكسي 5"), heard("غدا 120 وتاكسي خمسة"))
+        assertEquals(listOf("lunch 90"), heard("lunch for two 90"))
+    }
+
+    @Test
+    fun `spending said after income is still spending`() {
+        assertEquals(listOf(TransactionType.INCOME, null), all("قبضت 9000 وحلاق 100").map { it.type })
+        assertEquals(listOf(TransactionType.INCOME, null), all("received 9000 and parking 20 from my credit card").map { it.type })
+    }
+
+    @Test
+    fun `each with its own day in front`() {
+        assertEquals(listOf(today, today.minusDays(1)), all("today lunch 120 yesterday taxi 40").map { it.date })
+        assertEquals(listOf(today, today.minusDays(1)), all("النهارده غدا 120 وامبارح تاكسي 40").map { it.date })
+    }
+
+    @Test
     fun `words that begin with an and of their own`() {
         assertEquals(listOf("Fuel 400", "قهوة 40"), heard("وقود 400 وقهوة 40").map { it.replace("وقود", "Fuel") })
         assertEquals(listOf("وليد 200", "تاكسي 40"), heard("وليد 200، تاكسي 40"))

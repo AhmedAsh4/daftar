@@ -43,7 +43,7 @@ fun readSpoken(said: String, accounts: List<Account>, categories: List<Category>
  * none is left out. A day or an account said before the first amount is about every one that names no other.
  */
 fun readAllSpoken(said: String, accounts: List<Account>, categories: List<Category>, today: LocalDate): List<Spoken> {
-    val tokens = wordsOf(said)
+    val tokens = withSmallAmounts(wordsOf(said))
     val (amounts, parts) = splitAtPayments(tokens, accounts, today)
     val first = readSpoken(tokens.take(amounts.firstOrNull() ?: 0), accounts, categories, today)
     return parts.map { readSpoken(it, accounts, categories, today) }.mapIndexed { index, one ->
@@ -54,7 +54,7 @@ fun readAllSpoken(said: String, accounts: List<Account>, categories: List<Catego
                 date = one.date ?: first.date,
                 accountId = one.accountId ?: first.accountId.takeUnless { isMove },
                 // "received 500 from one and 300 from another", but not "received my salary and lunch 120".
-                type = one.type ?: first.type.takeIf { it == TransactionType.INCOME && one.categoryId == null },
+                type = one.type ?: first.type.takeIf { it == TransactionType.INCOME && one.accountId == null && parts[index].any { word -> word.key in SOURCE } },
             )
         }
     }.filter { it.amountMinor != null }
@@ -125,35 +125,51 @@ private class Mention(val accountId: Long?, val role: Role)
 
 // Several payments in one go.
 
+/** "bread five and milk thirty": a small number is an amount where nothing that there could be five of comes after it. */
+private fun withSmallAmounts(tokens: List<Token>): List<Token> = tokens.mapIndexed { index, token ->
+    val value = NUMBER_WORDS[token.key]?.takeIf { it in 1..9 && token.number == null && token.key !in AMBIGUOUS }
+    val isLast = token.endsClause || tokens.getOrNull(index + 1)?.isJoiner() != false
+    if (value != null && isLast && isNamed(tokens, index)) Token(token.text, value.toString(), token.endsClause, BigDecimal(value)) else token
+}
+
+/** Whether what a number is about was said right before it. */
+private fun isNamed(tokens: List<Token>, index: Int): Boolean {
+    val before = tokens.getOrNull(index - 1) ?: return false
+    return !before.endsClause && before.number == null && !isStop(before) && !before.isAny(JOINERS)
+}
+
 /** Where the amounts are in [tokens], and the words about each. */
 private fun splitAtPayments(tokens: List<Token>, accounts: List<Account>, today: LocalDate): Pair<List<Int>, List<List<Token>>> {
     val used = BooleanArray(tokens.size)
     // One day at a time, until there is none left.
     while (readDate(tokens, used, today) != null) Unit
+    val isDay = used.copyOf()
     readAccounts(tokens, used, accounts.filter { it.type != AccountType.GOLD })
     val amounts = tokens.indices.filter { isPrice(tokens, used, it) }
     var start = 0
-    val cuts = amounts.zipWithNext { amount, next -> endOf(tokens, used, start, amount, next).also { start = it } }
+    val cuts = amounts.zipWithNext { amount, next -> endOf(tokens, used, isDay, start, amount, next).also { start = it } }
     val parts = (listOf(0) + cuts + tokens.size).zipWithNext { from, until ->
         tokens.subList(from, until).let { if (from == 0) it else it.withoutJoiner() }
     }
     return amounts to parts
 }
 
-/** Not a day, an account's digits, piasters after the pounds, or how many there were: "2 coffees 90". */
+/** Not a day, an account's digits, piasters after the pounds, or how many there were: "2 coffees 90", "lunch 80 for 2 people". */
 private fun isPrice(tokens: List<Token>, used: BooleanArray, index: Int): Boolean {
     val token = tokens[index]
     val value = token.number?.takeIf { !used[index] && it.signum() > 0 } ?: return false
     val next = tokens.getOrNull(index + 1)
-    if (tokens.getOrNull(index - 1)?.key in NOT_AMOUNT || next?.isAny(PIASTERS) == true) return false
-    if (currencyNear(tokens, used, index) != null || value >= BigDecimal.TEN || token.endsClause || next == null) return true
-    val isNamed = index > 0 && !tokens[index - 1].endsClause && tokens[index - 1].number == null && !isStop(tokens[index - 1])
+    if (tokens.getOrNull(index - 1)?.key in NOT_AMOUNT || next?.isAny(NOT_MONEY) == true) return false
+    if (currencyNear(tokens, used, index) != null || value >= BigDecimal.TEN || isNamed(tokens, index)) return true
+    // "8 on the metro", or "120 lunch and 8 metro" with no other amount for it.
+    if (next?.key in MORE_WORDS || next?.key?.startsWith("لل") == true) return true
+    val isNext = index > 0 && (tokens[index - 1].endsClause || tokens[index - 1].isJoiner())
     val clauseEnd = (index until tokens.size).firstOrNull { tokens[it].endsClause } ?: tokens.lastIndex
-    return isNamed || next.number != null || (index + 1..clauseEnd).none { tokens[it].number != null && !used[it] }
+    return isNext && (index + 1..clauseEnd).none { tokens[it].number != null && !used[it] }
 }
 
 /** Where the payment of [amount], which starts at [start], ends and the one of the [next] amount begins. */
-private fun endOf(tokens: List<Token>, used: BooleanArray, start: Int, amount: Int, next: Int): Int {
+private fun endOf(tokens: List<Token>, used: BooleanArray, isDay: BooleanArray, start: Int, amount: Int, next: Int): Int {
     val between = amount + 1 until next
     val ends = (amount until next).filter { tokens[it].endsClause }
     // "lunch 120" or "120 for lunch": where the name of this one is tells where the next one's is.
@@ -169,8 +185,10 @@ private fun endOf(tokens: List<Token>, used: BooleanArray, start: Int, amount: I
     }
     // After "lunch 120" the next name begins, unless more is said of this one: "from my card", "at TEST SHOP".
     var end = amount + 1
+    val hasDay = (start until amount).any { isDay[it] }
     while (end < next) {
-        if (used[end]) end++
+        if (isDay[end] && hasDay) break
+        else if (used[end]) end++
         else if (tokens[end].key in MORE_WORDS) {
             if (joiner != null) return joiner
             end++
@@ -693,7 +711,13 @@ private val CURRENCY_WORDS: Map<String, String> = buildMap {
     listOf("lira", "liras", "ليره").forEach { put(it, "TRY") }
 }
 private val CURRENCY_FILLER = setOf("us", "egyptian", "مصري", "امريكي")
-private val PIASTERS = setOf("piaster", "piasters", "piastre", "piastres", "قرش", "قروش")
+
+/** After a number, these say it is not pounds. */
+private val NOT_MONEY = setOf(
+    "piaster", "piasters", "piastre", "piastres", "قرش", "قروش", "kilo", "kilos", "kg", "gram", "grams", "liter", "liters", "litre", "litres",
+    "people", "persons", "pieces", "times", "months", "hours", "كيلو", "جرام", "لتر", "افراد", "اشخاص", "قطع", "مرات", "شهور", "ساعات",
+)
+private val SOURCE = setOf("from", "من")
 private val NOT_AMOUNT = setOf("ending", "ends", "number", "رقم", "منتهي", "اخره")
 
 private val TIME_UNITS = setOf("day", "days", "يوم", "ايام", "week", "weeks", "اسبوع", "اسابيع")

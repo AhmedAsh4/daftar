@@ -48,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -216,6 +217,8 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
     var saved by rememberSaveable { mutableStateOf(emptyList<Edit>()) }
     var savedIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var isSaving by rememberSaveable { mutableStateOf(false) }
+    // Until what is being said is on the list, nothing may take the microphone off the screen or save without it.
+    var isListening by remember { mutableStateOf(false) }
     val wrong = fixing?.let(heard::getOrNull)
     val currency = wrong?.currency ?: "EGP"
     val amountMinor = (readSum(text, currency) as? Typed.Value)?.minor?.takeIf { it > 0 }
@@ -235,12 +238,21 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
         }
     }
 
+    /** Back to an empty keypad. */
+    fun startOver() {
+        fixing = null
+        text = ""
+        accountId = cashId
+        categoryId = null
+    }
+
     fun hear(said: String) {
         val zone = ZoneId.systemDefault()
         val new = readAllSpoken(said, choices.accounts, choices.all, LocalDate.now(zone)).map { it.toEdit(cashId, zone) }
         if (new.isEmpty()) return Toast.makeText(context, R.string.not_heard, Toast.LENGTH_LONG).show()
         // What was typed before speaking is one of them.
         heard = heard + listOfNotNull(typed.takeIf { heard.isEmpty() }) + new
+        startOver()
     }
 
     fun fix(index: Int) {
@@ -251,12 +263,6 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
         fixing = index
     }
 
-    fun stopFixing() {
-        fixing = null
-        text = ""
-        accountId = cashId
-        categoryId = null
-    }
 
     Sheet(onClose) { close ->
         when {
@@ -273,35 +279,35 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
             isPicking -> {
                 BackHandler { isPicking = false }
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                    choices.accounts.forEach { Option(it.label(resources), { accountId = it.id; isPicking = false }, it.id == accountId) }
+                    choices.accounts.filter { it.id != wrong?.otherAccountId }.forEach { Option(it.label(resources), { accountId = it.id; isPicking = false }, it.id == accountId) }
                 }
             }
             heard.isNotEmpty() && wrong == null -> {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
                     heard.forEachIndexed { index, edit ->
-                        Heard(edit, choices, onFix = { fix(index) }) { heard = heard.filterIndexed { at, _ -> at != index } }
+                        Heard(edit, choices, isOn = !isListening, onFix = { fix(index) }) { heard = heard.filterIndexed { at, _ -> at != index } }
                     }
                 }
-                Buttons(R.string.save, isOn = true, onSave = { save(heard) }, onHeard = ::hear)
+                Buttons(R.string.save, isOn = !isListening, onSave = { save(heard) }, onBusy = { isListening = it }, onHeard = ::hear)
             }
             else -> {
-                BackHandler(wrong != null) { stopFixing() }
+                BackHandler(wrong != null) { startOver() }
                 if (wrong == null || wrong.type == TransactionType.EXPENSE) {
                     val more = { close { openApp(Screen.add(text, accountId, categoryId)) } }
                     Chips(choices.categories, categoryId, more.takeIf { wrong == null }) { categoryId = it }
                 }
                 TypedAmount(text, currency, isTyping = true)
-                TextButton({ isPicking = true }, Modifier.align(Alignment.CenterHorizontally)) {
+                TextButton({ isPicking = true }, Modifier.align(Alignment.CenterHorizontally), enabled = !isListening) {
                     Text(account?.label(resources) ?: stringResource(R.string.unknown_account), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = soft)
                     Icon(Icons.Filled.ExpandMore, stringResource(R.string.account), Modifier.size(20.dp), tint = soft)
                 }
                 Keypad(text, { text = it })
                 if (wrong == null) {
-                    Buttons(R.string.save, isOn = typed != null, onSave = { typed?.let { save(listOf(it)) } }, onHeard = ::hear)
+                    Buttons(R.string.save, isOn = typed != null && !isListening, onSave = { typed?.let { save(listOf(it)) } }, onBusy = { isListening = it }, onHeard = ::hear)
                 } else {
                     Buttons(R.string.done, isOn = typed != null, onSave = {
                         if (typed != null) heard = heard.mapIndexed { at, edit -> if (at == fixing) typed else edit }
-                        stopFixing()
+                        startOver()
                     })
                 }
             }
@@ -321,18 +327,18 @@ private fun Spoken.toEdit(cashId: Long, zone: ZoneId): Edit {
 
 /** Speaking, where it can go on, next to the button that ends it. */
 @Composable
-private fun Buttons(name: Int, isOn: Boolean, onSave: () -> Unit, onHeard: ((String) -> Unit)? = null) = Row(
+private fun Buttons(name: Int, isOn: Boolean, onSave: () -> Unit, onBusy: (Boolean) -> Unit = {}, onHeard: ((String) -> Unit)? = null) = Row(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     if (onHeard != null) {
-        Box(Modifier.size(54.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) { VoiceButton(onHeard) }
+        Box(Modifier.size(54.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) { VoiceButton(onBusy, onHeard) }
     }
     SheetButton(stringResource(name), onSave, MarigoldAmber, DeepInk, isOn)
 }
 
 /** One payment that was said, to be corrected with a tap or taken out. */
 @Composable
-private fun Heard(edit: Edit, choices: Choices, onFix: () -> Unit, onRemove: () -> Unit) {
+private fun Heard(edit: Edit, choices: Choices, isOn: Boolean, onFix: () -> Unit, onRemove: () -> Unit) {
     val resources = LocalContext.current.resources
     val category = choices.all.firstOrNull { it.id == edit.categoryId }
     val isMove = edit.type == TransactionType.TRANSFER
@@ -361,10 +367,10 @@ private fun Heard(edit: Edit, choices: Choices, onFix: () -> Unit, onRemove: () 
                 else -> RoundIcon(Icons.Filled.QuestionMark, soft)
             }
         },
-        onClick = onFix,
+        onClick = onFix.takeIf { isOn },
     ) {
         Money(edit.amountMinor, edit.currency, if (isIn) DaftarTheme.semantic.income else Color.Unspecified, if (isIn) "+" else "")
-        IconButton(onRemove) { Icon(Icons.Filled.Close, stringResource(R.string.remove) + " " + title, Modifier.size(20.dp), tint = soft) }
+        IconButton(onRemove, enabled = isOn) { Icon(Icons.Filled.Close, stringResource(R.string.remove) + " " + title, Modifier.size(20.dp), tint = soft) }
     }
 }
 
