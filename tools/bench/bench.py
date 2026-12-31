@@ -415,7 +415,7 @@ def compare(before: dict, after: dict):
         now = after.get(name)
         if now is None or name == "results":
             continue
-        if isinstance(then, dict):
+        if isinstance(then, dict) and "median" in then:
             times = then["median"] / now["median"] if now["median"] else float("inf")
             isClear = now["max"] < then["min"] or now["min"] > then["max"]
             print(f"{name:48} {then['median']:>10} {now['median']:>10} {times:>7.2f}x {'' if isClear else '(spreads overlap)'}")
