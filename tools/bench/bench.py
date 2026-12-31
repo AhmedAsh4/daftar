@@ -10,6 +10,7 @@ builds compare, not how long anything takes on a phone. Name parts, such as `sta
 """
 
 import argparse
+import hashlib
 import json
 import re
 import statistics
@@ -450,7 +451,12 @@ def main():
         began = time.time()
         part = PARTS[name](options.runs)
         if name == "results":
-            found["results"] = part
+            # Only the checksums are worth keeping. The texts are for looking up what differs.
+            found["results"] = {name: hashlib.sha256(text.encode()).hexdigest() for name, text in part.items()}
+            folder = file.with_suffix("")
+            folder.mkdir(exist_ok=True)
+            for name, text in part.items():
+                (folder / f"{name}.txt").write_text(text, "utf-8")
         else:
             found |= part
             print(json.dumps(part, indent=1, ensure_ascii=False))
