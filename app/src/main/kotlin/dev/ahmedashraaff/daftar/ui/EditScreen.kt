@@ -417,9 +417,9 @@ private fun Menu(row: TransactionRow, messages: List<Message>, change: (suspend 
 
 @Composable
 private fun MergeSheet(row: TransactionRow, onClose: () -> Unit, onPick: (TransactionRow) -> Unit) {
-    val near = observe { allRows() }.orEmpty().filter {
-        it.transaction.id != row.transaction.id && it.transaction.state != TransactionState.DISMISSED &&
-            abs(it.transaction.time - row.transaction.time) <= NEAR.toMillis()
+    val time = row.transaction.time
+    val near = observe(time) { rows(time - NEAR.toMillis(), time + NEAR.toMillis() + 1) }.orEmpty().filter {
+        it.transaction.id != row.transaction.id
     }.sortedBy { abs(it.transaction.time - row.transaction.time) }
     Sheet(onClose, stringResource(R.string.merge_with)) { close ->
         if (near.isEmpty()) Text(stringResource(R.string.nothing_found), Modifier.padding(horizontal = 24.dp, vertical = 12.dp), color = soft)

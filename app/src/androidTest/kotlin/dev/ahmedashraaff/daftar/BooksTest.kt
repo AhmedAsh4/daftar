@@ -21,6 +21,7 @@ import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.PEOPLE_ID
 import dev.ahmedashraaff.daftar.data.Repayment
 import dev.ahmedashraaff.daftar.data.Repeat
+import dev.ahmedashraaff.daftar.data.ReviewRow
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
@@ -76,7 +77,8 @@ class BooksTest {
             ledger.record(Captured(source, sender, text, time.takeIf { source == Source.SMS }, time, isHistory = isHistory))
         }
 
-    private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows().first() }
+    private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows() }
+    private fun messagesOf(row: TransactionRow) = runBlocking { database.books().messages(row.transaction.id).first().size }
     private fun row(id: Long) = rows().single { it.transaction.id == id }
     private fun totals() = runBlocking {
         totalsOf(rows().map { it.transaction }, sharesOf(database.books().repayments().first()))
@@ -164,7 +166,7 @@ class BooksTest {
         val salary = message("تم اضافة 12000.00 جم إلى حساب ***8765 يوم 15/03 09:00  - تحويل مرتبات", "CA-Egypt", 5)!!
         val guess = message("You paid EGP 120.00 at TEST CAFE", minute = 10)!!
         val person = received("100.00", 20)
-        assertEquals(setOf(salary, guess, person), database.books().toReview().first().map { it.transaction.id }.toSet())
+        assertEquals(setOf(salary, guess, person), database.books().toReview().first().map { it.row.transaction.id }.toSet())
         assertEquals(listOf(listOf(person)), database.books().moneyIn().first().toAskAbout().map { all -> all.map { it.id } })
         assertEquals(TransactionType.INCOME, row(salary).transaction.type)
         assertEquals(24550L, spent())
@@ -232,7 +234,7 @@ class BooksTest {
         assertEquals(first, row(second).transaction.duplicateOfId)
         assertEquals(24550, spent())
         corrections.settleDuplicate(second, isSame = true)
-        assertEquals(2, rows().single().messageCount)
+        assertEquals(2, messagesOf(rows().single()))
         corrections.split(first)
         assertEquals(2, rows().size)
         assertEquals(49100, spent())
@@ -626,7 +628,7 @@ class BooksTest {
     @Test
     fun aFeeIsNoPaymentToAskAbout() = runBlocking {
         val id = sent("500.50")
-        assertEquals(emptyList<TransactionRow>(), database.books().toReview().first())
+        assertEquals(emptyList<ReviewRow>(), database.books().toReview().first())
         assertEquals(listOf(id), database.books().spentSince(0).first().map { it.transaction.id })
         // A bill of the round amount is paid by it, and stays round.
         val rent = corrections.save(Bill(name = "Rent", amountMinor = 50000, accountId = row(id).transaction.accountId, firstDay = day.toEpochDay()))
@@ -651,7 +653,7 @@ class BooksTest {
         ledger = Ledger(database) { "paid" in it }
         corrections = Corrections(database)
         assertEquals("nothing old is split", before, rows())
-        assertEquals(1, row(id).messageCount)
+        assertEquals(1, messagesOf(row(id)))
         sent("60.50", minute = 10)
         assertEquals(50L, fee()!!.amountMinor)
         // The database itself keeps the two together.
@@ -875,7 +877,7 @@ class BooksTest {
         assertEquals(24550L, only.transaction.amountMinor)
         assertEquals("Test Shop", only.transaction.merchant)
         assertEquals("4321", only.accountLast4)
-        assertEquals(1, only.messageCount)
+        assertEquals(1, messagesOf(only))
         assertEquals(24550L, plan().bill.amountMinor)
         assertEquals(1, plan().history.size)
         // The next message is a purchase of its own.
@@ -920,14 +922,14 @@ class BooksTest {
         corrections.payBill(id, at = start.minusSeconds(86_400).toEpochMilli())
         message(purchase.replace("TEST MARKET", "FITNESS HUB"), "CA-Egypt")
         assertEquals(2, rows().size)
-        val heard = rows().single { it.messageCount == 1 }.transaction
+        val heard = rows().single { messagesOf(it) == 1 }.transaction
         val undo = corrections.settleBill(id, day, heard.id, isIt = true)
         assertEquals(heard.id, rows().single().transaction.id)
         assertEquals("fitness hub", plan().bill.shop)
         assertEquals(24550L, spent())
         undo()
         assertEquals(2, rows().size)
-        assertEquals(1, row(heard.id).messageCount)
+        assertEquals(1, messagesOf(row(heard.id)))
         assertNull(plan().bill.shop)
         assertEquals(1, plan().history.size)
 

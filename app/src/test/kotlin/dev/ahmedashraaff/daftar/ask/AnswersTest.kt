@@ -38,7 +38,7 @@ class AnswersTest {
             ++last, 1, null, pounds * 100, currency, null, type, merchant, category?.let(::id),
             LocalDate.parse(day).atTime(23, 30).atZone(zone).toInstant().toEpochMilli(), state, duplicateOfId = duplicateOf,
         ),
-        null, null, null, null, null, null, null, 0, sender, null, false,
+        null, null, null, null, null, null, null, sender,
     )
 
     private val uber = row("2026-12-27", "UBER *TRIP", 80, "Transport")

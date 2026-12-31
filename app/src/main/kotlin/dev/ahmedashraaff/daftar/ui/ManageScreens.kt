@@ -107,13 +107,13 @@ fun AccountsScreen(open: (String) -> Unit, onBack: () -> Unit) {
 @Composable
 fun AccountScreen(id: Long, open: (String) -> Unit, onBack: () -> Unit) {
     val accounts = observe { accounts() } ?: return
-    val rows = observe { allRows() } ?: return
+    val rows = observeHistory()
     val row = accounts.firstOrNull { it.account.id == id } ?: return Missing(onBack)
     val account = row.account
     val look = account.type.look()
-    val own = remember(rows, id) {
-        rows.filter { it.transaction.state != TransactionState.DISMISSED && (it.transaction.accountId == id || it.transaction.otherAccountId == id) }
-    }
+    val own = workedOut(rows, id) {
+        rows?.filter { it.transaction.state != TransactionState.DISMISSED && (it.transaction.accountId == id || it.transaction.otherAccountId == id) }?.byDay()
+    } ?: return
     Page("", onBack, { IconButton({ open(Screen.accountForm(id)) }) { Icon(Icons.Filled.Edit, stringResource(R.string.change)) } }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
             item {

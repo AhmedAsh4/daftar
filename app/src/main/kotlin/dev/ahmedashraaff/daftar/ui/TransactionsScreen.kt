@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,6 +59,7 @@ import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.capture.latinDigits
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.DayFinder
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
@@ -65,6 +68,7 @@ import dev.ahmedashraaff.daftar.data.coming
 import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 import dev.ahmedashraaff.daftar.widget.QuickAddActivity
+import java.time.LocalDate
 import kotlinx.coroutines.flow.map
 
 /** What the list of transactions is narrowed to. [type] INCOME stands for all money that came in. */
@@ -96,11 +100,21 @@ data class Filter(val type: TransactionType? = null, val categoryId: Long? = nul
 @Composable
 fun TransactionsScreen(filter: Filter, onFilter: (Filter) -> Unit, open: (String) -> Unit) {
     val context = LocalContext.current
-    val rows = observe { allRows() }
+    val app = LocalApp.current
+    val rows = observeHistory()
     val categories = observe { categories() }.orEmpty()
     val accounts = observe { accounts() }.orEmpty().map { it.account }
     val plans = observe { plans() }
     var isFiltering by rememberSaveable { mutableStateOf(false) }
+    val list = rememberLazyListState()
+    // The top of the list, while all of it is being read. Further down it would lose the place that it comes back to.
+    val top by produceState<List<TransactionRow>?>(null) {
+        if (rows == null && list.firstVisibleItemIndex == 0) value = app.database.books().newestRows(FIRST_SHOWN)
+    }
+    val found = workedOut(rows ?: top, filter, categories) {
+        val some = rows ?: top.takeIf { !filter.isOn }
+        some?.filter { it.transaction.state != TransactionState.DISMISSED && filter.lets(it, categories) }?.byDay()?.takeIf { rows != null || it.isNotEmpty() }
+    }
 
     Page(
         stringResource(R.string.transactions),
@@ -115,13 +129,10 @@ fun TransactionsScreen(filter: Filter, onFilter: (Filter) -> Unit, open: (String
         },
         floatingButton = { AddButton { QuickAddActivity.openOver(context) } },
     ) { padding ->
-        if (rows == null || plans == null) return@Page
+        if (found == null || plans == null) return@Page
         val coming = if (filter.isOn) emptyList() else plans.coming().take(COMING)
-        val found = remember(rows, filter, categories) {
-            rows.filter { it.transaction.state != TransactionState.DISMISSED && filter.lets(it, categories) }
-        }
         if (found.isEmpty() && coming.isEmpty()) return@Page Centered { Text(stringResource(if (filter.isOn) R.string.nothing_found else R.string.no_transactions), color = soft) }
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding), list, contentPadding = PaddingValues(bottom = 96.dp)) {
             if (coming.isNotEmpty()) {
                 item(key = "coming") { ComingHeading { open(Screen.BILLS) } }
                 cardItems(coming, key = { "bill ${it.bill.id}" }) { plan -> BillLine(plan, categories, color = soft) { open(Screen.bill(plan.bill.id)) } }
@@ -134,6 +145,9 @@ fun TransactionsScreen(filter: Filter, onFilter: (Filter) -> Unit, open: (String
 
 private const val COMING = 3
 
+/** More than fit on any screen. */
+private const val FIRST_SHOWN = 40
+
 @Composable
 private fun ComingHeading(onAll: () -> Unit) = Row(Modifier.fillMaxWidth().padding(end = 12.dp)) {
     Box(Modifier.weight(1f).alignByBaseline()) { Heading(stringResource(R.string.coming_up)) }
@@ -144,9 +158,11 @@ private fun ComingHeading(onAll: () -> Unit) = Row(Modifier.fillMaxWidth().paddi
 @Composable
 fun SearchScreen(open: (String) -> Unit, onBack: () -> Unit) {
     val resources = LocalContext.current.resources
-    val rows = observe { allRows() }
+    val rows = observeHistory()
     var words by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
+    val findable = workedOut(rows, resources) { rows?.findable(resources) }
+    val found = workedOut(findable, words) { if (words.isBlank()) null else findable?.find(words)?.byDay() }
 
     Scaffold(
         topBar = {
@@ -168,16 +184,17 @@ fun SearchScreen(open: (String) -> Unit, onBack: () -> Unit) {
             LaunchedEffect(Unit) { if (words.isEmpty()) focus.requestFocus() }
         },
     ) { padding ->
-        if (rows == null || words.isBlank()) return@Scaffold
-        val found = remember(rows, words, resources) { rows.filter { it.contains(words, resources) } }
+        if (found == null || words.isBlank()) return@Scaffold
         if (found.isEmpty()) return@Scaffold Centered { Text(stringResource(R.string.nothing_found), color = soft) }
         LazyColumn(Modifier.fillMaxSize().padding(padding).imePadding(), contentPadding = PaddingValues(bottom = 24.dp)) { days(found, open) }
     }
 }
 
+fun List<TransactionRow>.byDay(): Map<LocalDate, List<TransactionRow>> = DayFinder().let { finder -> groupBy { finder.dayOf(it.transaction.time) } }
+
 /** A card for each day, newest first. */
-fun LazyListScope.days(rows: List<TransactionRow>, open: (String) -> Unit) =
-    rows.groupBy { localDate(it.transaction.time) }.forEach { (day, ofDay) ->
+fun LazyListScope.days(days: Map<LocalDate, List<TransactionRow>>, open: (String) -> Unit) =
+    days.forEach { (day, ofDay) ->
         item(key = day.toString()) { Heading(formatDay(day, locale, LocalContext.current.resources)) }
         cardItems(ofDay, key = { it.transaction.id }) { row -> TransactionLine(row, onClick = { open(Screen.edit(row.transaction.id)) }) }
     }
@@ -244,15 +261,35 @@ private fun Chip(name: String, isOn: Boolean, onClick: () -> Unit) = Box(
 private fun TransactionRow.isIn(categoryId: Long?, categories: List<Category>) =
     transaction.categoryId == categoryId || categories.any { it.id == transaction.categoryId && it.parentId == categoryId }
 
-/** Matches any part of the names, or an amount written the way someone would type it. */
-fun TransactionRow.contains(words: String, resources: Resources): Boolean {
-    val wanted = latinDigits(words.trim()).ifEmpty { return false }
-    val names = listOfNotNull(
-        title(resources), accountsText(resources), category?.nameEn, category?.nameAr, sender,
-        writeAmount(transaction.amountMinor, transaction.currency), transaction.currency,
-    )
-    return names.any { it.contains(wanted, ignoreCase = true) } || transaction.isAmount(wanted)
+/** A [row] with the text it can be found by, see [findable]. */
+class Findable(val row: TransactionRow, val names: String)
+
+/** These with everything they can be found by, put together once for all that is typed. */
+fun List<TransactionRow>.findable(resources: Resources): List<Findable> {
+    // Between the same accounts it is always the same text.
+    val accounts = HashMap<Pair<Long?, Long?>, String?>()
+    return map { row ->
+        val transaction = row.transaction
+        val names = listOfNotNull(
+            row.title(resources),
+            accounts.getOrPut(transaction.accountId to transaction.otherAccountId) { row.accountsText(resources) },
+            row.category?.nameEn, row.category?.nameAr, row.sender, writeAmount(transaction.amountMinor, transaction.currency), transaction.currency,
+        )
+        Findable(row, names.joinToString("\u0000").inOneCase())
+    }
 }
+
+/** Those with any part of a name in [words], or an amount written the way someone would type it. */
+fun List<Findable>.find(words: String): List<TransactionRow> {
+    val wanted = latinDigits(words.trim()).ifEmpty { return emptyList() }
+    val inOneCase = wanted.inOneCase()
+    return filter { inOneCase in it.names || it.row.transaction.isAmount(wanted) }.map { it.row }
+}
+
+fun TransactionRow.contains(words: String, resources: Resources): Boolean = listOf(this).findable(resources).find(words).isNotEmpty()
+
+/** Two texts are the same like this exactly when they are the same with `ignoreCase`, and comparing them is much faster. */
+internal fun String.inOneCase() = String(CharArray(length) { this[it].uppercaseChar().lowercaseChar() })
 
 /** Whether [words] are part of the amount as Daftar shows it, such as "1,240". */
 fun Transaction.isAmount(words: String): Boolean {

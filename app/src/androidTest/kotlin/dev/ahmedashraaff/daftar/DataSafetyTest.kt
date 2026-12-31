@@ -53,7 +53,7 @@ class DataSafetyTest {
     private fun ipn(change: String, clock: String, ref: String, day: Int = 15) = "Your card/account 2468 was $change on $day/03 $clock - IPN transfer ${if ("deb" in change) "to" else "from"} TEST ref $ref. For details"
     private fun balances() = runBlocking { database.books().accounts().first() }
     private fun balance(last4: String = "2468") = balances().single { it.account.last4 == last4 }.balanceMinor
-    private fun rows() = runBlocking { database.books().allRows().first() }
+    private fun rows() = runBlocking { database.books().allRows() }
 
     @Test
     fun aRestoredBackupGetsWhatAnUpdateDoes() {

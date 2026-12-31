@@ -62,7 +62,7 @@ import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
  */
 @Composable
 fun PaybackSheet(refunds: List<Transaction>, picked: Set<Long>, onClose: () -> Unit, onCategory: (Long) -> Unit, onPick: (Set<Long>) -> Unit) {
-    val rows = observe { allRows() }
+    val rows = observeHistory()
     val links = observe { repayments() }
     val categories = observe { categories() }.orEmpty()
     var chosen by remember { mutableStateOf(picked) }

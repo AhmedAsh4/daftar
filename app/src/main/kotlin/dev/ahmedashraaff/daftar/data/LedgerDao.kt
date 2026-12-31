@@ -118,12 +118,16 @@ interface LedgerDao {
     )
     suspend fun isUsed(accountId: Long): Boolean
 
-    /** Payments of [amountMinor], or of [totalMinor] with their fee. Fees are no payments of their own. */
+    /**
+     * Payments of [amountMinor], or of [totalMinor] with their fee. Fees are no payments of their own. The + keeps SQLite
+     * from going through everything that is no fee, instead of only the payments of that amount.
+     */
     @Query(
         """
-        SELECT * FROM transactions WHERE currency = :currency AND state != 'DISMISSED' AND duplicateOfId IS NULL AND feeOfId IS NULL
+        SELECT * FROM transactions WHERE currency = :currency AND state != 'DISMISSED' AND +duplicateOfId IS NULL AND +feeOfId IS NULL
             AND (amountMinor IN (:amountMinor, :totalMinor) OR id IN (
                 SELECT f.feeOfId FROM transactions f JOIN transactions t ON t.id = f.feeOfId WHERE t.amountMinor + f.amountMinor = :totalMinor))
+        ORDER BY id
         """,
     )
     suspend fun transactionsOf(amountMinor: Long, totalMinor: Long, currency: String): List<Transaction>

@@ -59,7 +59,7 @@ class BalanceTest {
     private fun balances() = runBlocking { database.books().accounts().first() }
     private fun balance(last4: String = "2468") = balances().single { it.account.last4 == last4 }.balanceMinor
     private fun id(last4: String = "2468") = balances().single { it.account.last4 == last4 }.account.id
-    private fun rows() = runBlocking { database.books().allRows().first() }
+    private fun rows() = runBlocking { database.books().allRows() }
 
     private fun payback() {
         sms(spent("80.00", "920.00"), on(15, "12:00"))

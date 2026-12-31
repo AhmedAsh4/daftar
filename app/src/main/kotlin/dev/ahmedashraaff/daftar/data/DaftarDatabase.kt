@@ -7,6 +7,8 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Database(
@@ -20,6 +22,10 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 abstract class DaftarDatabase : RoomDatabase() {
     abstract fun ledger(): LedgerDao
     abstract fun books(): BooksDao
+
+    /** All transactions with what a screen shows next to them, newest first, again after each change. */
+    fun history(): Flow<List<TransactionRow>> =
+        invalidationTracker.createFlow("transactions", "messages", "accounts", "categories").map { books().allRows() }
 
     companion object {
         const val FILE_NAME = "daftar.db"

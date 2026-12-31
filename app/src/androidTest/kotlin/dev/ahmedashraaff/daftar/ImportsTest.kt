@@ -20,6 +20,7 @@ import dev.ahmedashraaff.daftar.data.PaymentFile
 import dev.ahmedashraaff.daftar.data.Repeat
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.Target
+import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.exportedFile
@@ -70,7 +71,8 @@ class ImportsTest {
     fun close() = database.close()
 
     private fun sms(text: String, sent: Instant = start) = runBlocking { ledger.record(Captured(Source.SMS, "CA-Egypt", text, sent, sent.plusSeconds(3))) }
-    private fun rows() = runBlocking { database.books().allRows().first() }
+    private fun rows() = runBlocking { database.books().allRows() }
+    private fun messagesOf(row: TransactionRow) = runBlocking { database.books().messages(row.transaction.id).first().size }
     private fun accounts() = runBlocking { database.books().accounts().first() }
 
     private fun payment(
@@ -135,7 +137,7 @@ class ImportsTest {
     fun aPaymentThatAMessageJoinedStays() {
         val import = add(wallet(payment(-2), payment(-1)), choices("Cash" to Target.None))!!
         sms(purchase)
-        val message = rows().first { it.messageCount == 1 }.transaction.id
+        val message = rows().first { messagesOf(it) == 1 }.transaction.id
         runBlocking {
             database.openHelper.writableDatabase.execSQL("UPDATE messages SET transactionId = ${import.firstId} WHERE transactionId = $message")
             imports.remove(import)

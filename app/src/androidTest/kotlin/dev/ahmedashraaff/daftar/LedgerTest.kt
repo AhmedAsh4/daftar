@@ -70,7 +70,8 @@ class LedgerTest {
         ledger.record(Captured(Source.SMS, sender, text, sent, start.plusSeconds(minute * 60 + 3), inboxId))
     }
 
-    private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows().first() }
+    private fun rows(): List<TransactionRow> = runBlocking { database.books().allRows() }
+    private fun messagesOf(row: TransactionRow) = runBlocking { database.books().messages(row.transaction.id).first().size }
     private fun notRead() = runBlocking {
         database.books().messages(Outcome.UNSURE).first() + database.books().messages(Outcome.IGNORED).first()
     }
@@ -83,7 +84,7 @@ class LedgerTest {
         sms(purchase, inboxId = 7)
         sms(purchase, inboxId = 7)
         assertEquals(1, rows().size)
-        assertEquals(1, rows().single().messageCount)
+        assertEquals(1, messagesOf(rows().single()))
         assertEquals(24550L, rows().single().transaction.amountMinor)
         assertEquals(TransactionState.UNREVIEWED, rows().single().transaction.state)
     }
@@ -150,7 +151,7 @@ class LedgerTest {
         val transfer = rows().single()
         assertEquals(TransactionType.TRANSFER, transfer.transaction.type)
         assertEquals("8765" to "2468", transfer.accountLast4 to transfer.otherLast4)
-        assertEquals(2, transfer.messageCount)
+        assertEquals(2, messagesOf(transfer))
     }
 
     @Test
@@ -250,7 +251,7 @@ class LedgerTest {
             val (transfer, fee) = rows()
             assertEquals("8765" to "2468", transfer.accountLast4 to transfer.otherLast4)
             assertEquals("8765", fee.accountLast4)
-            assertEquals(2, transfer.messageCount)
+            assertEquals(2, messagesOf(transfer))
             database.clearAllTables()
         }
     }
@@ -275,7 +276,7 @@ class LedgerTest {
             val id = corrections.add(Edit(typed, accountId = account().account.id, merchant = "Ali", time = time))
             sms(ipn("debited by EGP50.50", "12:$minute", "0a1b2c$minute"), minute = minute)
             assertEquals(listOf(Triple(TransactionType.EXPENSE, 5000L, "Ali"), Triple(TransactionType.EXPENSE, 50L, "InstaPay fee")), recorded().take(2))
-            assertEquals(1, rows().single { it.transaction.id == id }.messageCount)
+            assertEquals(1, messagesOf(rows().single { it.transaction.id == id }))
         }
         assertEquals(92000L - 2 * 5050, account().balanceMinor)
     }
@@ -285,7 +286,7 @@ class LedgerTest {
         sms(ipn("debited by EGP50.50", "12:00", "0a1b2c3d"))
         sms("خصم 0.50 جم  من حساب ***2468 فى 15/03 TEST CAFE الرصيد المتاح جم 920.00 يمكنك", sender = "CAEgypt", minute = 1)
         sms("تم خصم مبلغ 0.50 جم لحظيا باستخدام (شبكة المدفوعات اللحظية) من حسابكم رقم 8765 عند TEST يوم 03-15 الساعة12:02 رقم مرجعي 1000000002", "BanK-AlAhly", minute = 2)
-        assertEquals(0, rows().single { it.transaction.feeOfId != null }.messageCount)
+        assertEquals(0, messagesOf(rows().single { it.transaction.feeOfId != null }))
     }
 
     @Test
@@ -300,7 +301,7 @@ class LedgerTest {
         sms("تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.00 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00", "BanK-AlAhly")
         sms(reports920, minute = 2)
         sms(ipn("credited by EGP500.00", "12:05", "0a1b2c3d"), minute = 5)
-        assertEquals(TransactionType.TRANSFER, rows().single { it.messageCount == 2 }.transaction.type)
+        assertEquals(TransactionType.TRANSFER, rows().single { messagesOf(it) == 2 }.transaction.type)
         assertEquals("sent before the balance, but received after it", 142000L, account().balanceMinor)
     }
 
@@ -317,7 +318,7 @@ class LedgerTest {
         val corrections = Corrections(database)
         val typed = corrections.add(Edit(8000, accountId = account().account.id, merchant = "Lunch", time = start.plusSeconds(120).toEpochMilli()))
         sms(reports920, minute = 1)
-        assertEquals("the message joins what was typed", 1, rows().single { it.transaction.id == typed }.messageCount)
+        assertEquals("the message joins what was typed", 1, messagesOf(rows().single { it.transaction.id == typed }))
         assertEquals(92000L, account().balanceMinor)
         corrections.edit(typed, Edit(8000, accountId = account().account.id, merchant = "Lunch", time = start.plusSeconds(86_400).toEpochMilli()))
         assertEquals("nor when the user moves it to another day", 92000L, account().balanceMinor)

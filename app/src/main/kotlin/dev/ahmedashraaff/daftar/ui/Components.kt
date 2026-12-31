@@ -85,6 +85,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -142,7 +143,9 @@ import dev.ahmedashraaff.daftar.ui.theme.WalletTeal
 import dev.ahmedashraaff.daftar.ui.theme.WarmIvory
 import java.math.BigDecimal
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 
 val LocalApp = staticCompositionLocalOf<DaftarApp> { error("Set in DaftarRoot") }
 
@@ -152,6 +155,18 @@ fun <T> observe(vararg keys: Any?, flow: BooksDao.() -> Flow<T>): T? {
     val app = LocalApp.current
     return remember(*keys) { app.database.books().flow() }.collectAsStateWithLifecycle(null).value
 }
+
+/** Follows everything there is, newest first. Null until it has been read. */
+@Composable
+fun observeHistory(): List<TransactionRow>? {
+    val history = LocalApp.current.history
+    return history.collectAsStateWithLifecycle(remember { history.replayCache.firstOrNull() }).value
+}
+
+/** Works something out off the main thread. Null until then, and what it was before while [keys] have changed. */
+@Composable
+fun <T> workedOut(vararg keys: Any?, work: () -> T): T? =
+    produceState<T?>(null, *keys) { value = withContext(Dispatchers.Default) { work() } }.value
 
 val locale: Locale @Composable get() = LocalConfiguration.current.locales[0]
 
@@ -649,6 +664,11 @@ fun readAmount(text: String, currency: String = "EGP"): Long? = (readSum(text, c
 
 /** The amount as someone would type it: "245" or "245.50". */
 fun writeAmount(amountMinor: Long, currency: String = "EGP"): String {
-    val amount = BigDecimal.valueOf(amountMinor, digitsOf(currency))
-    return if (amount.stripTrailingZeros().scale() <= 0) amount.toBigInteger().toString() else amount.toPlainString()
+    val digits = digitsOf(currency)
+    var whole = amountMinor
+    repeat(digits) {
+        if (whole % 10 != 0L) return BigDecimal.valueOf(amountMinor, digits).toPlainString()
+        whole /= 10
+    }
+    return whole.toString()
 }

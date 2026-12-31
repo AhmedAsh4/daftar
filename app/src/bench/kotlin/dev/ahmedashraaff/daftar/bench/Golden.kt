@@ -13,7 +13,6 @@ import dev.ahmedashraaff.daftar.capture.Judge
 import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Source
-import dev.ahmedashraaff.daftar.data.SpendingDays
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.exportedFile
 import dev.ahmedashraaff.daftar.data.freeOf
@@ -27,6 +26,7 @@ import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.ui.Period
 import dev.ahmedashraaff.daftar.ui.contains
 import dev.ahmedashraaff.daftar.ui.name
+import dev.ahmedashraaff.daftar.ui.spendingDays
 import dev.ahmedashraaff.daftar.ui.toExport
 import dev.ahmedashraaff.daftar.widget.moneyOf
 import dev.ahmedashraaff.daftar.widget.widgetFace
@@ -41,7 +41,7 @@ internal fun sha(text: String): String = MessageDigest.getInstance("SHA-256").di
 /** Everything the app works out from the seeded data, as text, to compare before and after a change. */
 internal suspend fun DaftarApp.golden(today: LocalDate = NOW.toLocalDate()): String = buildString {
     val books = database.books()
-    val all = books.allRows().first()
+    val all = books.allRows()
     val links = books.repayments().first()
     val shares = sharesOf(links)
     val categories = books.categories().first()
@@ -51,14 +51,14 @@ internal suspend fun DaftarApp.golden(today: LocalDate = NOW.toLocalDate()): Str
     val plans = books.plans().first()
 
     appendLine("rows ${all.size} ${sha(all.joinToString("\n") { it.shown() })}")
-    appendLine("review ${sha(books.toReview().first().joinToString("\n") { "${it.shown()}|${it.text}|${it.isHistory}" })}")
+    appendLine("review ${sha(books.toReview().first().joinToString("\n") { "${it.row.shown()}|${it.text}|${it.isHistory}" })}")
     accounts.forEach { appendLine("account $it balance ${it.balanceMinor}") }
     appendLine("worth ${worthOf(accounts, rates, 0)} money ${moneyOf(accounts, rates)}")
     appendLine("free ${freeOf(moneyOf(accounts, rates), books.moneyIn().first(), plans, rates, today)}")
     appendLine("shares ${shares.size} ${sha(shares.toString())}")
     appendLine("plans ${plans.map { it.toString() }}")
 
-    val days = SpendingDays(all.map { it.transaction }, ZONE) { totalsOf(it, shares) }
+    val days = spendingDays(all, shares, ZONE)
     var month = YearMonth.from(NOW.minusYears(3))
     while (month <= YearMonth.from(today)) {
         val rows = books.rows(month.startMillis(), month.plusMonths(1).startMillis()).first()
