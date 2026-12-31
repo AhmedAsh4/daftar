@@ -6,7 +6,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.createGraph
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.ui.Screen
+import dev.ahmedashraaff.daftar.ui.Started
 import dev.ahmedashraaff.daftar.ui.openTab
+import dev.ahmedashraaff.daftar.ui.started
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -54,6 +56,16 @@ class TabsTest {
         assertEquals(left, currentBackStackEntry!!.id)
     }
 
+    @Test
+    fun theWholeFormGoesOnFromWhatWasTyped() = screens {
+        navigate(Screen.add("120+35×2 & 50%", 4, null))
+        assertEquals(Started("120+35×2 & 50%", 4, null), currentBackStackEntry!!.started())
+        assertEquals("0", currentBackStackEntry!!.arguments!!.getString("id"))
+        navigate(Screen.edit(5))
+        assertEquals(Started(), currentBackStackEntry!!.started())
+        assertEquals("5", currentBackStackEntry!!.arguments!!.getString("id"))
+    }
+
     /** The app's addresses with nothing on them. */
     private fun screens(test: NavHostController.() -> Unit) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -61,7 +73,7 @@ class TabsTest {
             NavHostController(instrumentation.targetContext).apply {
                 navigatorProvider.addNavigator(ComposeNavigator())
                 graph = createGraph(Screen.HOME) {
-                    listOf(Screen.HOME, Screen.TRANSACTIONS, Screen.REVIEW, Screen.BUDGETS, Screen.SETTINGS, Screen.ASK, "edit/{id}")
+                    listOf(Screen.HOME, Screen.TRANSACTIONS, Screen.REVIEW, Screen.BUDGETS, Screen.SETTINGS, Screen.ASK, Screen.EDIT)
                         .forEach { composable(it) {} }
                 }
                 test()

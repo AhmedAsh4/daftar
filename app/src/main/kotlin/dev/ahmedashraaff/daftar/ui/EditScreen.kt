@@ -81,14 +81,23 @@ import kotlinx.coroutines.withContext
 
 val CURRENCIES = listOf("EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR", "TRY")
 
+/** What a new transaction starts with. */
+data class Started(val amount: String = "", val accountId: Long? = null, val categoryId: Long? = null)
+
 /** One form for a new transaction, one to check and one to change. */
 @Composable
-fun EditScreen(id: Long, openBill: (Long) -> Unit, onBack: () -> Unit, openOther: (Long) -> Unit) {
+fun EditScreen(id: Long, started: Started, openBill: (Long) -> Unit, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val accounts = observe { accounts() }?.map { it.account } ?: return
     val categories = observe { categories() } ?: return
     val links = observe { repayments() } ?: return
     val plans = observe { plans() } ?: return
-    if (id == 0L) return Form(null, emptyList(), accounts, categories, links, null, openBill, onBack) { _, _ -> }
+    if (id == 0L) {
+        // Any app can open this address, so only what is there is used.
+        val known = Started(
+            started.amount, started.accountId?.takeIf { id -> accounts.any { it.id == id } }, started.categoryId?.takeIf { id -> categories.any { it.id == id } },
+        )
+        return Form(null, known, emptyList(), accounts, categories, links, null, openBill, onBack) { _, _ -> }
+    }
     val app = LocalApp.current
     // Outlives the form, which goes away as soon as its transaction has become part of the other one.
     val scope = rememberCoroutineScope()
@@ -104,12 +113,13 @@ fun EditScreen(id: Long, openBill: (Long) -> Unit, onBack: () -> Unit, openOther
     val messages = observe(id) { messages(id) } ?: return
     val row = found.firstOrNull() ?: return Missing(onBack)
     val bill = plans.firstOrNull { plan -> plan.paid.any { it.payment.transactionId == id && it.isSettled } }?.bill
-    Form(row, messages, accounts, categories, links, bill, openBill, onBack, merge)
+    Form(row, Started(), messages, accounts, categories, links, bill, openBill, onBack, merge)
 }
 
 @Composable
 private fun Form(
     row: TransactionRow?,
+    started: Started,
     messages: List<Message>,
     accounts: List<Account>,
     categories: List<Category>,
@@ -128,13 +138,13 @@ private fun Form(
 
     var type by rememberSaveable { mutableStateOf(old?.type ?: TransactionType.EXPENSE) }
     var currency by rememberSaveable { mutableStateOf(old?.currency ?: "EGP") }
-    var amount by rememberSaveable { mutableStateOf(old?.takeIf { it.amountMinor > 0 }?.let { writeAmount(it.amountMinor, it.currency) }.orEmpty()) }
+    var amount by rememberSaveable { mutableStateOf(old?.takeIf { it.amountMinor > 0 }?.let { writeAmount(it.amountMinor, it.currency) } ?: started.amount) }
     // Cash is what the app cannot see by itself, so it is what people mostly add by hand.
     val usual = accounts.firstOrNull { it.type == AccountType.CASH }?.id
-    var accountId by rememberSaveable { mutableStateOf(if (old == null) usual else old.accountId) }
+    var accountId by rememberSaveable { mutableStateOf(if (old == null) started.accountId ?: usual else old.accountId) }
     var otherId by rememberSaveable { mutableStateOf(old?.otherAccountId) }
     var merchant by rememberSaveable { mutableStateOf(old?.merchant.orEmpty()) }
-    var categoryId by rememberSaveable { mutableStateOf(old?.categoryId) }
+    var categoryId by rememberSaveable { mutableStateOf(if (old == null) started.categoryId else old.categoryId) }
     var time by rememberSaveable { mutableStateOf(old?.time ?: System.currentTimeMillis()) }
     val linked = remember { links.filter { it.link.refundId == old?.id }.map { it.link.purchaseId } }
     var purchaseIds by rememberSaveable { mutableStateOf(linked) }

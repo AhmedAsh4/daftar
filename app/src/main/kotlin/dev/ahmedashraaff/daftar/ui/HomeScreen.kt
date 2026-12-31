@@ -91,6 +91,7 @@ import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
+import dev.ahmedashraaff.daftar.widget.QuickAddActivity
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.abs
@@ -142,7 +143,7 @@ fun HomeScreen(
                 // The page keeps this 16dp from the end of the screen, so the start needs both margins.
                 Row(Modifier.fillMaxWidth().padding(start = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     AskBar({ open(Screen.ASK) }, Modifier.weight(1f))
-                    AddButton { open(Screen.edit(0)) }
+                    AddButton { QuickAddActivity.openOver(context) }
                 }
             }
         },

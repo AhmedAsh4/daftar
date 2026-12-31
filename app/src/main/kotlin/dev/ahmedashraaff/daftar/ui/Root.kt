@@ -81,6 +81,7 @@ object Screen {
     const val SEARCH = "search"
     const val ASK = "ask"
     const val SPENDING = "spending"
+    const val EDIT = "edit/{id}?amount={amount}&account={account}&category={category}"
 
     fun account(id: Long) = "account/$id"
 
@@ -90,6 +91,10 @@ object Screen {
 
     /** Id 0 is a new one, here and in the next three. */
     fun edit(transactionId: Long) = "edit/$transactionId"
+
+    /** A new one with what was typed before the whole form was asked for. */
+    fun add(amount: String, accountId: Long?, categoryId: Long?) =
+        "edit/0?amount=${Uri.encode(amount)}&account=${accountId ?: ""}&category=${categoryId ?: ""}"
     fun accountForm(id: Long) = "account_form/$id"
     fun category(id: Long) = "category/$id"
     fun bill(id: Long) = "bill/$id"
@@ -188,7 +193,11 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
                 CategorySpendingScreen(it.id(), it.arguments?.getString("month")?.let { text -> runCatching { YearMonth.parse(text) }.getOrNull() }, open, back)
             }
             composable(Screen.SETTINGS) { SettingsScreen(open, onTheme, { isArranging = true; nav.openTab(Screen.HOME) }, back) }
-            composable("edit/{id}") { EditScreen(it.id(), { bill -> open(Screen.bill(bill)) }, back) { id -> nav.navigate(Screen.edit(id)) { popUpTo("edit/{id}") { inclusive = true } } } }
+            composable(Screen.EDIT) {
+                EditScreen(it.id(), it.started(), { bill -> open(Screen.bill(bill)) }, back) { id ->
+                    nav.navigate(Screen.edit(id)) { popUpTo(Screen.EDIT) { inclusive = true } }
+                }
+            }
             composable("cash?counting={counting}&text={text}") {
                 CashScreen(it.arguments?.getString("counting") == "true", it.arguments?.getString("text").orEmpty(), back)
             }
@@ -212,6 +221,11 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
 }
 
 private fun NavBackStackEntry.id(): Long = arguments?.getString("id")?.toLongOrNull() ?: 0
+
+/** What [Screen.add] was given. */
+internal fun NavBackStackEntry.started() = Started(
+    arguments?.getString("amount").orEmpty(), arguments?.getString("account")?.toLongOrNull(), arguments?.getString("category")?.toLongOrNull(),
+)
 
 /** Shows [route], one of [TABS]. A tab comes back as it was left, but a page that was open over it is closed. */
 internal fun NavHostController.openTab(route: String) {

@@ -227,7 +227,7 @@ suspend fun SnackbarHostState.offerUndo(resources: Resources, said: Int, onUndo:
     if (answer == SnackbarResult.ActionPerformed) onUndo()
 }
 
-/** A page of fields that scrolls above the keyboard, with its button at the bottom. The keypad of a big amount slides over both. */
+/** A page of fields that scrolls above the keyboard, with its button at the bottom. The keypad of a big amount slides over both and brings the button along. */
 @Composable
 fun FormPage(
     title: String,
@@ -241,7 +241,7 @@ fun FormPage(
     isForm: Boolean = false,
     keypad: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
-) = KeypadBox(Modifier.fillMaxSize()) { slot ->
+) = KeypadBox(Modifier.fillMaxSize(), { if (button != null) MainButton(button, onButton, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), isButtonOn) }) { slot ->
     Page(
         title, onBack, actions, isForm,
         bottomBar = {
