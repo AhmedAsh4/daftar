@@ -391,6 +391,7 @@ class Corrections(private val database: DaftarDatabase) {
         val refusals = dao.refusals(id)
         val transactions = touched.mapNotNull { dao.transaction(it) }
         val messages = dao.messagesOf(touched)
+        val repayments = dao.repaymentsLike(touched)
         val added = work(before)
         suspend {
             change {
@@ -398,6 +399,8 @@ class Corrections(private val database: DaftarDatabase) {
                 dao.bill(id)?.let { dao.delete(it) }
                 transactions.forEach { if (dao.transaction(it.id) == null) dao.insert(it) else dao.update(it) }
                 messages.forEach { dao.update(it) }
+                repayments.map { it.refundId }.distinct().forEach { dao.deleteRepayments(it) }
+                repayments.filter { dao.transaction(it.refundId) != null && dao.transaction(it.purchaseId) != null }.forEach { dao.insert(it) }
                 dao.insert(before.bill)
                 before.paid.map { it.payment }.filter { it.transactionId == null || dao.transaction(it.transactionId) != null }.forEach { dao.save(it) }
                 refusals.filter { dao.transaction(it.transactionId) != null }.forEach { dao.save(it) }

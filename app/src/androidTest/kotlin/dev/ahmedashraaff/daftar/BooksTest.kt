@@ -989,4 +989,19 @@ class BooksTest {
         corrections.restore(asked.last())
         assertTrue(judge.looksLikePayment(advert(9).text))
     }
+
+    @Test
+    fun takingBackWhichPaymentPaidABillKeepsWhatRepaysIt() = runBlocking {
+        val day = LocalDate.of(2026, 3, 15)
+        val bill = corrections.save(Bill(name = "Rent", amountMinor = 25000, firstDay = day.toEpochDay()))
+        corrections.payBill(bill, day)
+        val written = rows().single().transaction.id
+        val back = corrections.add(Edit(10000, type = TransactionType.REFUND, accountId = null, time = start.toEpochMilli(), purchaseIds = setOf(written)))
+        val heard = checkNotNull(message(purchase, "CA-Egypt", minute = 1))
+        suspend fun repaid() = database.books().repayments().first().map { it.link }
+        val undo = corrections.settleBill(bill, day, heard, isIt = true)
+        assertEquals(listOf(Repayment(back, heard)), repaid())
+        undo()
+        assertEquals(listOf(Repayment(back, written)), repaid())
+    }
 }

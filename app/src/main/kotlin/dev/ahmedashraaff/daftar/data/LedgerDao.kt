@@ -152,6 +152,10 @@ interface LedgerDao {
     @Query("UPDATE transactions SET duplicateOfId = :to WHERE duplicateOfId = :from")
     suspend fun moveDuplicates(from: Long, to: Long)
 
+    /** All that the money back for any of [purchaseIds] repays. */
+    @Query("SELECT * FROM repayments WHERE refundId IN (SELECT refundId FROM repayments WHERE purchaseId IN (:purchaseIds))")
+    suspend fun repaymentsLike(purchaseIds: List<Long>): List<Repayment>
+
     @Query("DELETE FROM repayments WHERE refundId = :refundId")
     suspend fun deleteRepayments(refundId: Long)
 
