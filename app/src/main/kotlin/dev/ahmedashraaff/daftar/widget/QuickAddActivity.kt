@@ -78,6 +78,7 @@ import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.inChosenLanguage
+import dev.ahmedashraaff.daftar.ui.CategoryGrid
 import dev.ahmedashraaff.daftar.ui.CategoryIcon
 import dev.ahmedashraaff.daftar.ui.Keypad
 import dev.ahmedashraaff.daftar.ui.Line
@@ -211,6 +212,7 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
     val cashId = choices.accounts.first { it.type == AccountType.CASH }.id
     var accountId by rememberSaveable { mutableStateOf<Long?>(cashId) }
     var isPicking by rememberSaveable { mutableStateOf(false) }
+    var isPickingCategory by rememberSaveable { mutableStateOf(false) }
     // What was said, and the one of them that is being corrected.
     var heard by rememberSaveable { mutableStateOf(emptyList<Edit>()) }
     var fixing by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -286,6 +288,10 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
                     choices.accounts.filter { it.id != wrong?.otherAccountId }.forEach { Option(it.label(resources), { accountId = it.id; isPicking = false }, it.id == accountId) }
                 }
             }
+            isPickingCategory -> {
+                BackHandler { isPickingCategory = false }
+                CategoryGrid(choices.all, categoryId, Modifier.weight(1f, fill = false)) { categoryId = it; isPickingCategory = false }
+            }
             heard.isNotEmpty() && wrong == null -> {
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
                     heard.forEachIndexed { index, edit ->
@@ -297,8 +303,11 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
             else -> {
                 BackHandler(wrong != null) { startOver() }
                 if (wrong == null || wrong.type == TransactionType.EXPENSE) {
-                    val more = { close { openApp(Screen.add(text, accountId, categoryId)) } }
-                    Chips(choices.categories, categoryId, more.takeIf { wrong == null }) { categoryId = it }
+                    // One that was heard may have a category that is not among the usual ones.
+                    val other = choices.all.firstOrNull { it.id == categoryId && it !in choices.categories }
+                    val shown = if (other == null) choices.categories else listOf(other) + choices.categories.dropLast(1)
+                    val more = { if (wrong == null) close { openApp(Screen.add(text, accountId, categoryId)) } else isPickingCategory = true }
+                    Chips(shown, categoryId, more) { categoryId = it }
                 }
                 TypedAmount(text, currency, isTyping = true)
                 TextButton({ isPicking = true }, Modifier.align(Alignment.CenterHorizontally), enabled = !isListening) {
@@ -378,9 +387,9 @@ private fun Heard(edit: Edit, choices: Choices, isOn: Boolean, onFix: () -> Unit
     }
 }
 
-/** The categories on the widget side by side, then the whole form. Tapping the picked one takes it off. */
+/** The categories on the widget side by side, then a way to the rest. Tapping the picked one takes it off. */
 @Composable
-private fun Chips(categories: List<Category>, picked: Long?, onMore: (() -> Unit)?, onPick: (Long?) -> Unit) = Row(
+private fun Chips(categories: List<Category>, picked: Long?, onMore: () -> Unit, onPick: (Long?) -> Unit) = Row(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     val resources = LocalContext.current.resources
@@ -399,7 +408,7 @@ private fun Chips(categories: List<Category>, picked: Long?, onMore: (() -> Unit
             )
         }
     }
-    if (onMore != null) Box(
+    Box(
         Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(role = Role.Button, onClick = onMore)
             .size(width = 52.dp, height = 44.dp),
         contentAlignment = Alignment.Center,
