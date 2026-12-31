@@ -187,8 +187,6 @@
         <item quantity="other">%1$s payments</item>
     </plurals>
     <string name="none_are_payments">Not payments</string>
-    <string name="already_counted">Already counted</string>
-    <string name="confirm_all">All correct</string>
     <string name="more_of_them">%1$s more</string>
     <string name="ignored_messages">Ignored messages</string>
 

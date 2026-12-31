@@ -18,16 +18,22 @@ fun personKey(name: String?): String = when {
     else -> merchantKey(name)
 }
 
-/** What the user last said about money from [name], or null when they never did. Takes the rows of [MONEY_IN]. */
+/** Whether [name] says that this is a salary, as the bank's own "تحويل مرتبات" does. "راتب" is left out, because people are called that too. */
+fun isSalary(name: String?): Boolean = merchantKey(name.orEmpty()).split(' ').any { it in SALARY }
+
+/** What the user last said about money from [name], or null when that is still to ask. Takes the rows of [MONEY_IN]. */
 fun List<Transaction>.answerAbout(name: String?): TransactionType? {
     val key = personKey(name).ifEmpty { return null }
     return firstOrNull { it.state == TransactionState.CONFIRMED && personKey(it.merchant) == key }?.type
+        ?: TransactionType.INCOME.takeIf { isSalary(name) }
 }
 
 /** Received money to ask about, by person. Money without a name is asked about one by one. Takes the rows of [MONEY_IN]. */
 fun List<Transaction>.toAskAbout(): List<List<Transaction>> =
     groupBy { personKey(it.merchant).ifEmpty { "${it.id}" } }.values
-        .filter { all -> all.firstOrNull { it.state == TransactionState.CONFIRMED }?.type != TransactionType.INCOME }
+        .filter { all -> all.answerAbout(all.first().merchant) != TransactionType.INCOME }
         .map { all -> all.filter { it.isUncheckedIncome } }.filter { it.isNotEmpty() }
+
+private val SALARY = setOf("مرتب", "مرتبات", "رواتب", "salary", "salaries", "payroll")
 
 private val SPACES = Regex("""\s+""")
