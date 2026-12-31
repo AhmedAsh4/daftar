@@ -56,6 +56,11 @@ android {
             versionNameSuffix = "-bench"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
+            // tools/bench/baseline_profile.py needs the names as they are in the code.
+            if (providers.gradleProperty("profile").isPresent) {
+                isMinifyEnabled = false
+                isShrinkResources = false
+            }
             ndk { abiFilters += "x86_64" }
             externalNativeBuild.cmake { abiFilters("arm64-v8a", "x86_64") }
         }
