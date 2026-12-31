@@ -30,8 +30,13 @@ class Corrections(private val database: DaftarDatabase) {
     private val booking = Booking(dao)
     private val bills = BillBook(dao)
 
-    /** Does [work] in one go. Whatever it did to a transfer goes for its fee too. */
-    private suspend fun <T> change(work: suspend () -> T): T = database.withTransaction { work().also { dao.feesFollow() } }
+    /** Does [work] in one go. Whatever it did to a transfer goes for its fee too, and for a balance that lacked the payment. */
+    private suspend fun <T> change(work: suspend () -> T): T = database.withTransaction {
+        work().also {
+            dao.feesFollow()
+            dao.accountIds().forEach { booking.settle(it) }
+        }
+    }
 
     suspend fun confirm(ids: List<Long>) = database.withTransaction {
         ids.mapNotNull { dao.transaction(it) }
@@ -114,7 +119,7 @@ class Corrections(private val database: DaftarDatabase) {
     }
 
     /** Removes what [add] saved a moment ago. */
-    suspend fun undo(ids: List<Long>) = database.withTransaction {
+    suspend fun undo(ids: List<Long>) = change {
         ids.mapNotNull { dao.transaction(it) }.forEach { dao.delete(it) }
     }
 

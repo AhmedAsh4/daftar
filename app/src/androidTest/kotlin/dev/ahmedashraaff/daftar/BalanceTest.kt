@@ -8,7 +8,9 @@ import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
+import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.data.TransactionType
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
@@ -131,5 +133,37 @@ class BalanceTest {
         sms(spent("80.00", "920.00"), on(15, "12:00"))
         runBlocking { corrections.mergeAccounts(id(), mine) }
         assertEquals(50000L, balances().single { it.account.id == mine }.balanceMinor)
+    }
+
+    @Test
+    fun aBalanceFollowsWhatIsDismissedAndRestored() {
+        payback()
+        val credit = rows().single { it.transaction.type == TransactionType.INCOME }.transaction.id
+        runBlocking { corrections.dismiss(listOf(credit)) }
+        assertEquals(72000L, balance())
+        runBlocking { corrections.restore(credit) }
+        assertEquals(91000L, balance())
+    }
+
+    @Test
+    fun andWhatIsUndone() {
+        sms(spent("80.00", "920.00"), on(15, "12:00"))
+        val typed = runBlocking { corrections.add(Edit(19000, type = TransactionType.INCOME, accountId = id(), time = on(15, "12:20").toEpochMilli())) }
+        sms(spent("200.00", "720.00"), on(15, "12:20").plusSeconds(9))
+        assertEquals(91000L, balance())
+        runBlocking { corrections.undo(listOf(typed)) }
+        assertEquals(72000L, balance())
+    }
+
+    @Test
+    fun twoPaymentsJoinedAndTakenApartLeaveTheBalanceAlone() {
+        sms(spent("80.00", "920.00"), on(15, "12:00"))
+        val one = checkNotNull(sms(spent("100.00", "820.00"), on(15, "12:20")))
+        val two = checkNotNull(sms(ipn("debited by EGP50.50", "12:40", "1a1b2c3d"), on(15, "12:40")))
+        assertEquals(76950L, balance())
+        val before = rows().map { it.transaction.type to it.transaction.amountMinor }.sortedBy { it.second }
+        runBlocking { corrections.merge(one, two); corrections.split(one) }
+        assertEquals(before, rows().map { it.transaction.type to it.transaction.amountMinor }.sortedBy { it.second })
+        assertEquals(76950L, balance())
     }
 }
