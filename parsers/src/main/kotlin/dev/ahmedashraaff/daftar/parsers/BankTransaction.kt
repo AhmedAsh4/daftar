@@ -35,6 +35,8 @@ data class BankTransaction(
     val merchant: String?,
     val reference: String?,
     val occurredAt: Instant,
+    /** When it can have been at the earliest: the start of that day when the message tells no more than the day. */
+    val earliestAt: Instant,
     val balanceMinor: Long?,
     /** What a credit card may still spend, in [accountCurrency]. */
     val availableCreditMinor: Long?,
@@ -76,6 +78,7 @@ fun readBankMessage(body: String, sender: String, arrivedAt: Instant): BankTrans
         merchant = parsed.merchant?.takeIf(String::isNotBlank),
         reference = parsed.reference?.takeIf(String::isNotBlank),
         occurredAt = occurredAt,
+        earliestAt = if (tellsOnlyTheDay(body)) startOfDay(occurredAt) else occurredAt,
         balanceMinor = parsed.balance?.let { minorUnits(it, parsed.accountCurrency ?: parsed.currency) },
         // PennyWise's creditLimit is what is left of the limit.
         availableCreditMinor = parsed.creditLimit?.takeIf { isCreditCard }?.let { minorUnits(it, parsed.accountCurrency ?: parsed.currency) },

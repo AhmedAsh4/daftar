@@ -15,7 +15,7 @@ import java.time.ZoneId
  */
 fun transactionTime(body: String, arrivedAt: Instant): Instant {
     val date = DATE.find(body) ?: return arrivedAt
-    val clock = (CLOCK.find(body) ?: GLUED_CLOCK.find(body))?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+    val clock = clockIn(body)?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
     val (first, _, second, writtenYear) = date.destructured
     val arrivalYear = arrivedAt.atZone(CAIRO).year
     val years = when (writtenYear.length) {
@@ -24,7 +24,7 @@ fun transactionTime(body: String, arrivedAt: Instant): Instant {
         else -> listOf(writtenYear.toInt())
     }
     val time = years
-        .flatMap { y -> listOfNotNull(at(y, second, first, clock ?: END_OF_DAY), at(y, first, second, clock ?: END_OF_DAY)) }
+        .flatMap { y -> at(y, second, first, clock ?: END_OF_DAY) + at(y, first, second, clock ?: END_OF_DAY) }
         .minByOrNull { Duration.between(it, arrivedAt).abs() }
         ?.takeIf { Duration.between(it, arrivedAt).abs() <= MAX_DELAY }
         ?: arrivedAt
@@ -32,11 +32,18 @@ fun transactionTime(body: String, arrivedAt: Instant): Instant {
     return if (clock == null) minOf(time, arrivedAt) else time
 }
 
-private fun at(year: Int, month: String, day: String, clock: Pair<Int, Int>): Instant? = try {
-    LocalDateTime.of(year, month.toInt(), day.toInt(), clock.first, clock.second)
-        .atZone(CAIRO).toInstant()
+internal fun tellsOnlyTheDay(body: String): Boolean = DATE.containsMatchIn(body) && clockIn(body) == null
+
+internal fun startOfDay(time: Instant): Instant = time.atZone(CAIRO).toLocalDate().atStartOfDay(CAIRO).toInstant()
+
+private fun clockIn(body: String): MatchResult? = CLOCK.find(body) ?: GLUED_CLOCK.find(body)
+
+/** Two moments in the hour that comes twice when summer time ends, and none for a date that does not exist. */
+private fun at(year: Int, month: String, day: String, clock: Pair<Int, Int>): List<Instant> = try {
+    val time = LocalDateTime.of(year, month.toInt(), day.toInt(), clock.first, clock.second).atZone(CAIRO)
+    listOf(time.toInstant(), time.withLaterOffsetAtOverlap().toInstant()).distinct()
 } catch (_: DateTimeException) {
-    null
+    emptyList()
 }
 
 private val CAIRO = ZoneId.of("Africa/Cairo")

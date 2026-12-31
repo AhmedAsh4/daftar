@@ -131,7 +131,9 @@ class Booking(private val dao: LedgerDao) {
                 val old = known.transaction(match.id)
                 // A wrong guess would hide real spending here. The pairing is tried again once the user has checked it.
                 if (old.isGuess || new.isGuess) return dao.insert(new)
-                dao.update(paired(old, new, newIsMoneyOut = draft.isMoneyOut))
+                val moved = paired(old, new, newIsMoneyOut = draft.isMoneyOut)
+                dao.update(moved)
+                bills.follow(moved)
                 if (new.amountMinor != old.amountMinor) joinFee(old.id)
                 return match.id
             }
@@ -168,7 +170,9 @@ class Booking(private val dao: LedgerDao) {
             is Match.OtherHalf -> {
                 val old = known.transaction(match.id)
                 merge(keep = match.id, other = id)
-                dao.update(paired(old, checked, newIsMoneyOut = payment.moneyOut?.reported == true))
+                val moved = paired(old, checked, newIsMoneyOut = payment.moneyOut?.reported == true)
+                dao.update(moved)
+                bills.follow(moved)
                 if (checked.amountMinor != old.amountMinor) joinFee(old.id)
                 return match.id
             }
@@ -205,10 +209,13 @@ class Booking(private val dao: LedgerDao) {
     }
 
     /** Cash is tracked from now on, or from the [first] withdrawal if that just happened. Older ones were spent long ago. */
-    suspend fun cashAccount(first: Long? = null): Account = dao.cashAccount() ?: run {
+    suspend fun cashAccount(first: Long? = null): Account {
         val now = System.currentTimeMillis()
-        val start = first?.takeIf { it in now - JUST_HAPPENED.toMillis()..now } ?: now
-        create(Account(name = "", type = AccountType.CASH, currency = "EGP", openingAt = start))
+        val justNow = first?.takeIf { it in now - JUST_HAPPENED.toMillis()..now }
+        val known = dao.cashAccount() ?: return create(Account(name = "", type = AccountType.CASH, currency = "EGP", openingAt = justNow ?: now))
+        // The message of the withdrawal it started with can come before that of an earlier one.
+        if (justNow == null || justNow >= known.openingAt || !dao.isMovedInto(known.id, known.openingAt)) return known
+        return known.copy(openingAt = justNow).also { dao.update(it) }
     }
 
     /** Fills in the category and exchange rate known at this moment. */
@@ -346,7 +353,8 @@ class Booking(private val dao: LedgerDao) {
         val known = accountNamed(read.bank, last4, read.accountCurrency)
         val at = read.occurredAt.toEpochMilli()
         val balance = read.balanceOn(known)
-        val hasNewerBalance = balance != null && at >= (known.reportedBalanceAt ?: Long.MIN_VALUE)
+        // Without a reported balance the user may have typed one in. Messages tell no more than the minute.
+        val hasNewerBalance = balance != null && at >= (known.reportedBalanceAt ?: (known.openingAt / MINUTE * MINUTE))
         val becomesCard = read.isCreditCard && known.type != AccountType.CARD
         val updated = known.copy(
             type = if (becomesCard) AccountType.CARD else known.type,
@@ -369,27 +377,39 @@ class Booking(private val dao: LedgerDao) {
     suspend fun settle(accountId: Long) {
         val account = dao.account(accountId) ?: return
         if (account.reportedBalanceAt == null) return
-        val told = dao.smsAbout(accountId).take(MESSAGES_LOOKED_AT).mapNotNull { reportedBy(it, account) }.take(REPORTS_LOOKED_AT).reversed()
+        val told = mutableListOf<Reported>()
+        val earliest = mutableMapOf<Long?, Long>()
+        for ((index, message) in dao.smsAbout(accountId).take(MOST_MESSAGES).withIndex()) {
+            val last = told.firstOrNull()
+            // So long after the last report nothing new is at about its time.
+            if (last == null && index >= MESSAGES_LOOKED_AT) return
+            // Another one is always needed to compare with, and so is one from surely before the last.
+            if (last != null && told.size > 1 && told.last().at < last.earliest && (index >= MESSAGES_LOOKED_AT || told.size >= REPORTS_LOOKED_AT)) break
+            val read = readBankMessage(message.text, message.sender, message.toldAt) ?: continue
+            earliest[message.transactionId] = read.earliestAt.toEpochMilli()
+            reportedBy(read, message, account)?.let { told += it }
+        }
         // Otherwise the balance is not from these messages.
-        if (told.lastOrNull()?.at != account.reportedBalanceAt) return
-        val movements = dao.movements(accountId, after = told.first().at)
-        val settled = told.reduce { before, now -> now.copy(balanceMinor = now.balanceMinor + missingFrom(now, before, movements)) }
-        if (settled.balanceMinor != account.reportedBalanceMinor) dao.update(account.copy(reportedBalanceMinor = settled.balanceMinor))
+        if (told.firstOrNull()?.at != account.reportedBalanceAt) return
+        val movements = dao.movements(accountId, after = told.last().at).map { it.copy(earliest = minOf(earliest[it.transactionId] ?: it.at, it.at)) }
+        val balance = settled(told.reversed(), movements)
+        if (balance != account.reportedBalanceMinor) dao.update(account.copy(reportedBalanceMinor = balance))
     }
 
-    private suspend fun reportedBy(message: Message, account: Account): Reported? {
-        val read = readBankMessage(message.text, message.sender, Instant.ofEpochMilli(message.arrivedAt)) ?: return null
+    private suspend fun reportedBy(read: BankTransaction, message: Message, account: Account): Reported? {
         val balance = read.balanceOn(account) ?: return null
         if (dao.linkedAccount(read.bank, read.accountLast4 ?: return null)?.id != account.id) return null
         val change = if (read.kind.isMoneyOut) -read.amountMinor else read.amountMinor
-        return Reported(balance, read.occurredAt.toEpochMilli(), message.transactionId, change.takeIf { read.currency == account.currency })
+        val at = read.occurredAt.toEpochMilli()
+        val reported = Reported(balance, at, message.transactionId, change.takeIf { read.currency == account.currency })
+        return reported.copy(earliest = minOf(reported.earliest, read.earliestAt.toEpochMilli()))
     }
 
     /** [card] owing what its newest message says, now that its limit is another one. Without a limit nobody can tell. */
     suspend fun owing(card: Account): Account {
         if (card.creditLimitMinor == null) return card.copy(reportedBalanceMinor = null, reportedBalanceAt = null)
         val told = dao.smsAbout(card.id).firstNotNullOfOrNull { message ->
-            readBankMessage(message.text, message.sender, Instant.ofEpochMilli(message.arrivedAt))
+            readBankMessage(message.text, message.sender, message.toldAt)
                 ?.takeIf { it.availableCreditMinor != null && dao.linkedAccount(it.bank, it.accountLast4.orEmpty())?.id == card.id }
         } ?: return card
         val at = told.occurredAt.toEpochMilli()
@@ -409,6 +429,22 @@ class Booking(private val dao: LedgerDao) {
 /** Enough for a few purchases in a row that were each paid back at once. */
 private const val REPORTS_LOOKED_AT = 5
 private const val MESSAGES_LOOKED_AT = 50
+
+/** Reading more than this at each new message takes too long. */
+private const val MOST_MESSAGES = 500
+
+private const val MINUTE = 60_000L
+
+/**
+ * What the dates in a message are read against. That is when it arrived, unless it was sent days before or after: then
+ * the phone was off for long, or its clock was wrong. A sent time further off than a month is a mistake itself.
+ */
+val Message.toldAt: Instant
+    get() {
+        val arrived = Instant.ofEpochMilli(arrivedAt)
+        val sent = sentAt?.let(Instant::ofEpochMilli) ?: return arrived
+        return if (Duration.between(sent, arrived).abs() in Duration.ofDays(1)..Duration.ofDays(30)) sent else arrived
+    }
 
 /** How long ago a withdrawal can be and still be the cash now in hand. */
 private val JUST_HAPPENED: Duration = Duration.ofDays(1)

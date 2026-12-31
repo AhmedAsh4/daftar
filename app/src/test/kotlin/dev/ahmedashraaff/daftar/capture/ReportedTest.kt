@@ -11,6 +11,9 @@ class ReportedTest {
 
     /** A purchase of 932.52, twenty seconds into the minute that the payback names. */
     private fun purchase(left: Long, change: Long? = -93252) = Reported(left, at = 100 * minute + 20_000, transactionId = 2, changeMinor = change)
+    private fun missingFrom(now: Reported, before: Reported, movements: List<Movement>) =
+        missingFrom(now, listOf(Settled(before, emptyList())), movements).sumOf { it.changeMinor }
+
     private fun missing(now: Reported, vararg others: Movement) =
         missingFrom(now, before, listOf(Movement(2, -93252, now.at)) + others)
 
@@ -44,4 +47,8 @@ class ReportedTest {
         assertEquals(0, missing(purchase(left = 6748), payback.copy(at = 10 * minute)))
         assertEquals(0, missing(purchase(left = 6748, change = null), payback))
     }
+
+    @Test
+    fun `a large payback in the balance is not added because another payment was not told about`() =
+        assertEquals(0, missing(purchase(left = 56748), payback.copy(changeMinor = 2_000_000)))
 }

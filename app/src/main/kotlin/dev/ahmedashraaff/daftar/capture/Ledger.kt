@@ -70,6 +70,8 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
         val sameText = dao.sameText(new.source, new.sender, new.text)
         val known = sameText.firstOrNull { it.sentAt != null && it.sentAt == new.sentAt?.toEpochMilli() }
             ?: sameText.firstOrNull { new.inboxId != null && it.inboxId == new.inboxId }
+            // A backup restored on another phone, where the same inbox has other numbers.
+            ?: sameText.firstOrNull { (it.sentAt == null || new.sentAt == null) && it.arrivedAt == new.arrivedAt.toEpochMilli() }
             // Some phones lose or change the sent time in the inbox. Then one live copy pairs with one inbox copy.
             ?: sameText.firstOrNull {
                 val isSentTimeLost = it.sentAt == null || new.sentAt == null
@@ -101,11 +103,11 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
 
     /** Saves [message] under what it turns out to be. Returns its transaction, if it is about one. */
     private suspend fun file(message: Message): Long? {
-        val arrivedAt = Instant.ofEpochMilli(message.arrivedAt)
+        val toldAt = message.toldAt
         val isIgnored = dao.isIgnored(message.sender)
-        val draft = booking.parsed(message.source, message.sender, message.text, arrivedAt)
+        val draft = booking.parsed(message.source, message.sender, message.text, toldAt)
             ?: if (isIgnored || !looksLikePayment(message.text)) null
-            else booking.guessed(message.sender, message.text, arrivedAt)
+            else booking.guessed(message.sender, message.text, toldAt)
         if (draft == null) {
             val hasAmount = guess(message.text) != null
             // An advert that names no amount cannot be a missed payment, so it is not kept at all.

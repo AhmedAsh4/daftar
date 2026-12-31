@@ -222,4 +222,12 @@ class BankMessageTest {
     @Test
     fun `unknown senders are not read`() =
         assertNull(readBankMessage("تم خصم 10.00EGP", "01000000000", arrival))
+
+    /** Summer time ends in the night after 29 October 2026, so the hour from 23:00 comes again. */
+    @Test
+    fun `an hour that comes twice is the one the message came in`() {
+        for (time in listOf("2026-10-29T20:30:00Z", "2026-10-29T21:30:00Z").map(Instant::parse)) {
+            assertEquals(time, transactionTime("on 29/10 23:30", time.plusSeconds(20)))
+        }
+    }
 }

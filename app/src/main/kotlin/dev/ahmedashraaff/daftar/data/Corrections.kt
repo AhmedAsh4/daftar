@@ -2,7 +2,7 @@ package dev.ahmedashraaff.daftar.data
 
 import androidx.room.withTransaction
 import dev.ahmedashraaff.daftar.capture.Booking
-import java.time.Instant
+import dev.ahmedashraaff.daftar.capture.toldAt
 import java.time.LocalDate
 
 /** What the user can say about a transaction. */
@@ -30,8 +30,13 @@ class Corrections(private val database: DaftarDatabase) {
     private val booking = Booking(dao)
     private val bills = BillBook(dao)
 
-    /** Does [work] in one go. Whatever it did to a transfer goes for its fee too. */
-    private suspend fun <T> change(work: suspend () -> T): T = database.withTransaction { work().also { dao.feesFollow() } }
+    /** Does [work] in one go. Whatever it did to a transfer goes for its fee too, and for a balance that lacked the payment. */
+    private suspend fun <T> change(work: suspend () -> T): T = database.withTransaction {
+        work().also {
+            dao.feesFollow()
+            dao.accountIds().forEach { booking.settle(it) }
+        }
+    }
 
     suspend fun confirm(ids: List<Long>) = database.withTransaction {
         ids.mapNotNull { dao.transaction(it) }
@@ -114,7 +119,7 @@ class Corrections(private val database: DaftarDatabase) {
     }
 
     /** Removes what [add] saved a moment ago. */
-    suspend fun undo(ids: List<Long>) = database.withTransaction {
+    suspend fun undo(ids: List<Long>) = change {
         ids.mapNotNull { dao.transaction(it) }.forEach { dao.delete(it) }
     }
 
@@ -200,9 +205,8 @@ class Corrections(private val database: DaftarDatabase) {
         if (messages.size < 2) return@change
         dao.feeOf(id)?.let { dao.delete(it) }
         messages.forEachIndexed { index, message ->
-            val arrivedAt = Instant.ofEpochMilli(message.arrivedAt)
-            val draft = booking.parsed(message.source, message.sender, message.text, arrivedAt)
-                ?: booking.guessed(message.sender, message.text, arrivedAt)
+            val draft = booking.parsed(message.source, message.sender, message.text, message.toldAt)
+                ?: booking.guessed(message.sender, message.text, message.toldAt)
             val alone = draft?.transaction ?: merged.copy(id = 0)
             val kept = alone.copy(
                 state = TransactionState.CONFIRMED,
@@ -219,11 +223,11 @@ class Corrections(private val database: DaftarDatabase) {
         val message = dao.message(messageId) ?: return@withTransaction null
         message.transactionId?.let { return@withTransaction it }
         dao.delete(IgnoredSender(message.sender))
-        val draft = booking.guessed(message.sender, message.text, Instant.ofEpochMilli(message.arrivedAt))
+        val draft = booking.guessed(message.sender, message.text, message.toldAt)
         val id = dao.insert(
             draft?.transaction ?: Transaction(
                 accountId = dao.linkedAccount(message.sender, "")?.id, amountMinor = 0, currency = "EGP",
-                type = TransactionType.EXPENSE, merchant = null, time = message.arrivedAt, state = TransactionState.NEEDS_CHECK,
+                type = TransactionType.EXPENSE, merchant = null, time = message.toldAt.toEpochMilli(), state = TransactionState.NEEDS_CHECK,
             ),
         )
         dao.update(message.copy(transactionId = id, isMoneyOut = draft?.isMoneyOut ?: true, outcome = Outcome.RECORDED))
@@ -281,7 +285,8 @@ class Corrections(private val database: DaftarDatabase) {
         dao.moveMoneyIn(fromId, toId)
         dao.moveLinks(fromId, toId)
         dao.moveBills(fromId, toId)
-        val newer = if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: 0)) from else to
+        // Without a reported balance the user may have typed one in, which counts from then on.
+        val newer = if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: to.openingAt)) from else to
         val merged = to.copy(
             reportedBalanceMinor = newer.reportedBalanceMinor, reportedBalanceAt = newer.reportedBalanceAt,
             creditLimitMinor = to.creditLimitMinor ?: from.creditLimitMinor.takeIf { to.type == AccountType.CARD },
@@ -386,6 +391,7 @@ class Corrections(private val database: DaftarDatabase) {
         val refusals = dao.refusals(id)
         val transactions = touched.mapNotNull { dao.transaction(it) }
         val messages = dao.messagesOf(touched)
+        val repayments = dao.repaymentsLike(touched)
         val added = work(before)
         suspend {
             change {
@@ -393,6 +399,8 @@ class Corrections(private val database: DaftarDatabase) {
                 dao.bill(id)?.let { dao.delete(it) }
                 transactions.forEach { if (dao.transaction(it.id) == null) dao.insert(it) else dao.update(it) }
                 messages.forEach { dao.update(it) }
+                repayments.map { it.refundId }.distinct().forEach { dao.deleteRepayments(it) }
+                repayments.filter { dao.transaction(it.refundId) != null && dao.transaction(it.purchaseId) != null }.forEach { dao.insert(it) }
                 dao.insert(before.bill)
                 before.paid.map { it.payment }.filter { it.transactionId == null || dao.transaction(it.transactionId) != null }.forEach { dao.save(it) }
                 refusals.filter { dao.transaction(it.transactionId) != null }.forEach { dao.save(it) }

@@ -58,6 +58,9 @@ interface LedgerDao {
     @Query("SELECT * FROM accounts WHERE type = 'CASH' LIMIT 1")
     suspend fun cashAccount(): Account?
 
+    @Query("SELECT EXISTS (SELECT 1 FROM transactions WHERE otherAccountId = :accountId AND time = :time)")
+    suspend fun isMovedInto(accountId: Long, time: Long): Boolean
+
     /** Money received by an account that turns out to be a credit card was a card payment all along. */
     @Query(
         """
@@ -149,6 +152,10 @@ interface LedgerDao {
     @Query("UPDATE transactions SET duplicateOfId = :to WHERE duplicateOfId = :from")
     suspend fun moveDuplicates(from: Long, to: Long)
 
+    /** All that the money back for any of [purchaseIds] repays. */
+    @Query("SELECT * FROM repayments WHERE refundId IN (SELECT refundId FROM repayments WHERE purchaseId IN (:purchaseIds))")
+    suspend fun repaymentsLike(purchaseIds: List<Long>): List<Repayment>
+
     @Query("DELETE FROM repayments WHERE refundId = :refundId")
     suspend fun deleteRepayments(refundId: Long)
 
@@ -206,7 +213,7 @@ interface LedgerDao {
      */
     @Query(
         """
-        SELECT transactionId, SUM(changeMinor) AS changeMinor, at FROM (
+        SELECT transactionId, SUM(changeMinor) AS changeMinor, at, at AS earliest FROM (
             SELECT COALESCE(t.feeOfId, t.id) AS transactionId, $TIME_AT_THE_ACCOUNT AS at,
                 CASE WHEN t.otherAccountId = a.id OR t.type IN ('INCOME', 'REFUND') THEN t.amountMinor ELSE -t.amountMinor END AS changeMinor
             FROM transactions t JOIN accounts a ON a.id = :accountId

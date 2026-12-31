@@ -13,8 +13,8 @@ android {
         applicationId = "dev.ahmedashraaff.daftar"
         minSdk = 29
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.1"
+        versionCode = 9
+        versionName = "1.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Unoptimised inference would take minutes, also in a debug build.
         externalNativeBuild.cmake {
@@ -57,6 +57,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // The tables of every older version, for the tests of an update.
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
 
     testOptions.unitTests.all {
         it.useJUnitPlatform()
