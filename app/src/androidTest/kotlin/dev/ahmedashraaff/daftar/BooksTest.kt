@@ -268,6 +268,28 @@ class BooksTest {
     }
 
     @Test
+    fun whatWasSaidTogetherIsAddedAndTakenBackTogether() = runBlocking {
+        val now = System.currentTimeMillis()
+        val account = corrections.cashAccount().copy(openingBalanceMinor = 50000, openingAt = now - 1000)
+        corrections.save(account)
+        val ids = corrections.addAll(
+            listOf(
+                Edit(12000, accountId = account.id, merchant = "lunch", time = now),
+                Edit(4000, accountId = account.id, merchant = "taxi", time = now),
+                Edit(30000, type = TransactionType.TRANSFER, accountId = null, otherAccountId = account.id, time = now),
+            ),
+        )
+        assertEquals(3, ids.distinct().size)
+        assertEquals(listOf(12000L, 4000L, 30000L), ids.map { row(it).transaction.amountMinor })
+        assertEquals(16000, spent())
+        assertEquals(64000L, cash().balanceMinor)
+
+        corrections.undo(ids)
+        assertEquals(0, spent())
+        assertEquals(50000L, cash().balanceMinor)
+    }
+
+    @Test
     fun theFirstRateFillsThePastAndLaterOnesDoNotChangeIt() = runBlocking {
         val bank = corrections.save(Account(name = "Mine", type = AccountType.BANK, currency = "EGP"))
         val id = corrections.add(Edit(1000, "USD", accountId = bank, time = 1))

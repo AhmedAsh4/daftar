@@ -240,6 +240,108 @@ class SpokenTest {
         assertEquals(TransactionType.EXPENSE, read("paid 100 from TEST WALLET by bank", twoBanks).type)
     }
 
+    // Several payments said in one go.
+
+    private fun all(said: String) = readAllSpoken(said, accounts, STARTER_CATEGORIES, today)
+
+    /** What was heard, as "name amount". */
+    private fun heard(said: String) = all(said).map { "${it.merchant ?: STARTER_CATEGORIES.firstOrNull { c -> c.id == it.categoryId }?.nameEn} ${it.amountMinor!! / 100}" }
+
+    @Test
+    fun `several payments with the name first`() {
+        val three = listOf("lunch 120", "taxi 40", "coffee 35")
+        assertEquals(three, heard("lunch 120, taxi 40, coffee 35"))
+        assertEquals(three, heard("Lunch 120, taxi 40 and coffee 35.").map { it.lowercase() })
+        assertEquals(three, heard("lunch 120 taxi 40 coffee 35"))
+        assertEquals(three, heard("lunch, 120. taxi, 40. coffee, 35."))
+        assertEquals(listOf("غدا 120", "تاكسي 40", "قهوة 35"), heard("غدا 120 وتاكسي 40 وقهوة 35"))
+        assertEquals(listOf("غدا 120", "تاكسي 40", "قهوة 35"), heard("غدا 120 جنيه، تاكسي 40 جنيه، قهوة 35 جنيه."))
+        assertEquals(listOf("lunch 120", "taxi 40"), heard("lunch 120 at TEST SHOP and taxi 40").map { it.replace("TEST SHOP", "lunch") })
+    }
+
+    @Test
+    fun `several payments with the amount first`() {
+        assertEquals(listOf("lunch 120", "taxi 40"), heard("spent 120 on lunch and 40 on taxi"))
+        assertEquals(listOf("lunch 120", "taxi 40"), heard("spent 120 on lunch, 40 on taxi"))
+        assertEquals(listOf("lunch 120", "taxi 40"), heard("120 lunch 40 taxi"))
+        assertEquals(listOf("lunch 120", "taxi 40"), heard("I paid 120 for lunch then I paid 40 for a taxi"))
+        assertEquals(listOf("غدا 120", "تاكسي 40"), heard("دفعت 120 جنيه غدا و40 جنيه تاكسي"))
+        assertEquals(listOf("غدا 120", "تاكسي 40"), heard("صرفت 120 على غدا وبعدين دفعت 40 للتاكسي"))
+        assertEquals(listOf("شاحن 350", "قهوة 40"), heard("اشتريت شاحن ب 350 واشتريت قهوة ب 40"))
+    }
+
+    @Test
+    fun `half a dozen in one go`() {
+        assertEquals(
+            listOf("بنزين 400", "غدا 150", "قهوة 45", "تاكسي 60", "صيدلية 230", "سوبرماركت 512"),
+            heard("بنزين 400 وغدا 150 وقهوة 45 وتاكسي 60 وصيدلية 230 وسوبرماركت 512").map { it.replace("Fuel", "بنزين") },
+        )
+        assertEquals(
+            listOf(category("Eating out"), category("Transport"), category("Groceries")),
+            all("lunch 120, uber 85 and groceries 640 from my credit card").map { it.categoryId },
+        )
+    }
+
+    @Test
+    fun `several amounts said in words`() {
+        assertEquals(listOf("lunch 250", "taxi 40"), heard("lunch two hundred and fifty pounds and taxi forty"))
+        assertEquals(listOf("غدا 150", "تاكسي 50"), heard("غدا مية وخمسين وتاكسي خمسين"))
+        assertEquals(listOf("غدا 100", "تاكسي 50"), heard("دفعت مية جنيه غدا وخمسين جنيه تاكسي"))
+    }
+
+    @Test
+    fun `a day or an account said first is about all of them`() {
+        val first = all("yesterday from my credit card lunch 120, taxi 40 cash")
+        assertEquals(listOf(today.minusDays(1), today.minusDays(1)), first.map { it.date })
+        assertEquals(listOf(card.id, cash.id), first.map { it.accountId })
+
+        val later = all("lunch 120 from my credit card yesterday, taxi 40")
+        assertEquals(listOf(today.minusDays(1), null), later.map { it.date })
+        assertEquals(listOf(card.id, null), later.map { it.accountId })
+
+        assertEquals(listOf(today.minusDays(1), today.minusDays(3)), all("غدا 120 امبارح وتاكسي 40 من تلات ايام").map { it.date })
+    }
+
+    @Test
+    fun `different kinds said together`() {
+        assertEquals(
+            listOf(TransactionType.INCOME, null),
+            all("received 15000 salary and lunch 120").map { it.type },
+        )
+        assertEquals(
+            listOf(TransactionType.INCOME, TransactionType.INCOME),
+            all("received 500 from TEST PERSON and 300 from TEST FRIEND").map { it.type },
+        )
+        val moved = all("حولت 500 من البنك للكاش وغدا 120")
+        assertEquals(listOf(TransactionType.TRANSFER, null), moved.map { it.type })
+        assertEquals(listOf(nbe.id, null), moved.map { it.accountId })
+        assertEquals(listOf(cash.id, null), moved.map { it.otherAccountId })
+    }
+
+    @Test
+    fun `one payment is read as before, and other numbers are not payments`() {
+        listOf(
+            "Spent 250 EGP on groceries at TEST MARKET yesterday from my credit card", "دفعت 50 جنية cash للtaxi",
+            "دفعت 50 جنيه كاش للتاكسي", "ايجار يوم 3 ديسمبر 5000", "paid 90 with the card ending 5678", "one coffee for 45",
+            "حولت 500 من البنك للكاش", "دفعت ميتين وخمسين جنيه", "lunch 1,250", "bought 2 coffees 90", "تاكسي 100 جنيه و50 قرش",
+        ).forEach { assertEquals(listOf(read(it)), all(it), it) }
+        assertEquals(listOf("lunch 120", "coffees 90"), heard("lunch 120 and 2 coffees 90"))
+        assertEquals(listOf("metro 8", "lunch 120"), heard("metro 8 lunch 120"))
+    }
+
+    @Test
+    fun `words that begin with an and of their own`() {
+        assertEquals(listOf("Fuel 400", "قهوة 40"), heard("وقود 400 وقهوة 40").map { it.replace("وقود", "Fuel") })
+        assertEquals(listOf("وليد 200", "تاكسي 40"), heard("وليد 200، تاكسي 40"))
+        assertEquals(listOf("تاكسي 40", "وليد 200"), heard("تاكسي 40، وليد 200"))
+    }
+
+    @Test
+    fun `what has no amount is no payment`() {
+        assertEquals(emptyList<Spoken>(), all(""))
+        assertEquals(emptyList<Spoken>(), all("lunch and a taxi"))
+    }
+
     @Test
     fun `a name that sounds like a verb stays a name`() {
         assertEquals("رفعت", read("اديت رفعت 200").merchant)

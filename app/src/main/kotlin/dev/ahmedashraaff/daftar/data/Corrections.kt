@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import dev.ahmedashraaff.daftar.capture.Booking
 import dev.ahmedashraaff.daftar.capture.toldAt
 import java.time.LocalDate
+import java.io.Serializable
 
 /** What the user can say about a transaction. */
 data class Edit(
@@ -17,7 +18,7 @@ data class Edit(
     val time: Long,
     /** For money back, what it repays. */
     val purchaseIds: Set<Long> = emptySet(),
-)
+) : Serializable
 
 /** Takes back what was just done. */
 typealias Undo = suspend () -> Unit
@@ -84,6 +85,9 @@ class Corrections(private val database: DaftarDatabase) {
             bills.link(it, isHeard = false)
         }
     }
+
+    /** Adds what was entered together: all of it, or nothing. */
+    suspend fun addAll(edits: List<Edit>): List<Long> = database.withTransaction { edits.map { add(it) } }
 
     /** Cash the user says they spent. Null when it is a bill that is written down already, and so counted. */
     suspend fun addCash(amountMinor: Long, words: String?, time: Long): Long? = database.withTransaction {
