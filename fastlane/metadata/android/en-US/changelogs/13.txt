@@ -1,0 +1,1 @@
+The same Daftar in half the download. Pages with a long history open 2 to 4 times faster, reading old messages takes a fraction of the time, and Ask Daftar and voice answer about twice as fast. Ask Daftar no longer holds on to memory after you leave it. Daftar now installs on 64-bit ARM phones only.
