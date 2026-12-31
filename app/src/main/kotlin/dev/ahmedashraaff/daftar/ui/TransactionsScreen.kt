@@ -64,6 +64,7 @@ import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.coming
 import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
+import dev.ahmedashraaff.daftar.widget.QuickAddActivity
 import kotlinx.coroutines.flow.map
 
 /** What the list of transactions is narrowed to. [type] INCOME stands for all money that came in. */
@@ -94,6 +95,7 @@ data class Filter(val type: TransactionType? = null, val categoryId: Long? = nul
 
 @Composable
 fun TransactionsScreen(filter: Filter, onFilter: (Filter) -> Unit, open: (String) -> Unit) {
+    val context = LocalContext.current
     val rows = observe { allRows() }
     val categories = observe { categories() }.orEmpty()
     val accounts = observe { accounts() }.orEmpty().map { it.account }
@@ -111,7 +113,7 @@ fun TransactionsScreen(filter: Filter, onFilter: (Filter) -> Unit, open: (String
                 }
             }
         },
-        floatingButton = { AddButton { open(Screen.edit(0)) } },
+        floatingButton = { AddButton { QuickAddActivity.openOver(context) } },
     ) { padding ->
         if (rows == null || plans == null) return@Page
         val coming = if (filter.isOn) emptyList() else plans.coming().take(COMING)

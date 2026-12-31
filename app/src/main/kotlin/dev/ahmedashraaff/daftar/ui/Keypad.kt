@@ -71,7 +71,7 @@ import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
 private val KEY_ROWS = listOf(listOf("7", "8", "9", "÷"), listOf("4", "5", "6", "×"), listOf("1", "2", "3", "−"), listOf(".", "0", DELETE_KEY, "+"))
 
 /** Room kept under a form while the keypad is up, so its last fields can still be scrolled into view. */
-val KEYPAD_ROOM = 240.dp
+val KEYPAD_ROOM = 312.dp
 
 /** What the open keypad types into. Only one amount on a screen has the keypad at a time. */
 internal class KeypadRequest(
@@ -97,23 +97,24 @@ private val LocalKeypadHost = staticCompositionLocalOf<KeypadHost?> { null }
 /**
  * Gives the amount in [content] a keypad that slides up over the bottom of this box. The form
  * stays where it is; [content] reads [KeypadHost.isOpen] to leave room under its last field.
+ * [button] is the one of the form, which the keypad covers, so it is under the keys as well.
  */
 @Composable
-fun KeypadBox(modifier: Modifier = Modifier, content: @Composable BoxScope.(KeypadHost) -> Unit) {
+fun KeypadBox(modifier: Modifier = Modifier, button: @Composable () -> Unit = {}, content: @Composable BoxScope.(KeypadHost) -> Unit) {
     val host = remember { KeypadHost() }
     Box(modifier) {
         CompositionLocalProvider(LocalKeypadHost provides host) { content(host) }
-        KeypadSlot(host, Modifier.align(Alignment.BottomCenter))
+        KeypadSlot(host, Modifier.align(Alignment.BottomCenter), button)
     }
 }
 
 @Composable
-private fun KeypadSlot(host: KeypadHost, modifier: Modifier) {
+private fun KeypadSlot(host: KeypadHost, modifier: Modifier, button: @Composable () -> Unit) {
     // Keeps the last request while sliding out, so the keys don't vanish mid-slide.
     val last = remember { arrayOfNulls<KeypadRequest>(1) }
     host.request?.let { last[0] = it }
     AnimatedVisibility(host.isOpen, modifier, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
-        (host.request ?: last[0])?.let { SlidingKeypad(it) }
+        (host.request ?: last[0])?.let { SlidingKeypad(it, button) }
     }
 }
 
@@ -209,7 +210,7 @@ fun TypedAmount(
 }
 
 @Composable
-private fun SlidingKeypad(request: KeypadRequest) = Surface(
+private fun SlidingKeypad(request: KeypadRequest, button: @Composable () -> Unit) = Surface(
     Modifier.fillMaxWidth(),
     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -225,6 +226,7 @@ private fun SlidingKeypad(request: KeypadRequest) = Surface(
             IconButton(request.onDone) { Icon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.close_keypad), Modifier.size(26.dp), tint = soft) }
         }
         Keypad(request.text, request.onText, request.currency)
+        button()
     }
 }
 

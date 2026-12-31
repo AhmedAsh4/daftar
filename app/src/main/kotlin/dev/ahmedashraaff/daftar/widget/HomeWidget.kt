@@ -115,6 +115,10 @@ class HomeWidget : AppWidgetProvider() {
             emit(null)
         }
 
+        /** The categories it offers to add to. */
+        suspend fun topCategories(app: DaftarApp): List<Long> =
+            faces(app, LocalDate.now()).first()?.top.orEmpty().map { (category) -> category.id }
+
         /** Draws it once, now. */
         private suspend fun draw(app: DaftarApp) = show(app, faces(app, LocalDate.now()).first())
 

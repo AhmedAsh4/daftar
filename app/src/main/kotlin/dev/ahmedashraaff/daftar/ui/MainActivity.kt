@@ -40,6 +40,7 @@ import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.capture.CatchUpWorker
 import dev.ahmedashraaff.daftar.inChosenLanguage
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
+import dev.ahmedashraaff.daftar.widget.QuickAddActivity
 
 class MainActivity : ComponentActivity() {
 
@@ -58,6 +59,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) route = intent.getStringExtra(ROUTE)
+        // Also after a change of language, which starts this activity again.
+        QuickAddActivity.offerOnIcon(this)
         leftAt = savedInstanceState?.getLong(LEFT_AT, NEVER) ?: NEVER
         isHidden = settings.isLocked
         hideFromRecents(settings.isLocked)

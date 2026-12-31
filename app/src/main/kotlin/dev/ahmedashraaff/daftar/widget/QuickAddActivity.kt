@@ -2,6 +2,9 @@ package dev.ahmedashraaff.daftar.widget
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon as Picture
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -28,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,6 +68,7 @@ import dev.ahmedashraaff.daftar.inChosenLanguage
 import dev.ahmedashraaff.daftar.ui.Keypad
 import dev.ahmedashraaff.daftar.ui.MainActivity
 import dev.ahmedashraaff.daftar.ui.Option
+import dev.ahmedashraaff.daftar.ui.Screen
 import dev.ahmedashraaff.daftar.ui.Sheet
 import dev.ahmedashraaff.daftar.ui.SheetButton
 import dev.ahmedashraaff.daftar.ui.Typed
@@ -85,8 +90,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Adds one payment from the widget, over the phone's home screen. It shows nothing Daftar already knows
- * but the names of categories and accounts, so it opens without unlocking, like an answer on a notification.
+ * Adds one payment over whatever is on the screen: from the widget, from Daftar's icon, or from its own + button.
+ * It shows nothing Daftar already knows but the names of categories and accounts, so it opens without unlocking,
+ * like an answer on a notification.
  */
 class QuickAddActivity : ComponentActivity() {
 
@@ -111,12 +117,15 @@ class QuickAddActivity : ComponentActivity() {
                     null
                 }
             }
-            DaftarTheme(isDark) { choices?.let { QuickAdd(app, it, picked, ::finish) } }
+            DaftarTheme(isDark) { choices?.let { QuickAdd(app, it, picked, ::openApp, ::finish) } }
         }
     }
 
-    private fun openApp() {
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    private fun openApp(route: String? = null) {
+        startActivity(
+            Intent(this, MainActivity::class.java).putExtra(MainActivity.ROUTE, route)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        )
         finish()
     }
 
@@ -124,8 +133,28 @@ class QuickAddActivity : ComponentActivity() {
         /** The category that was tapped, or 0. */
         const val CATEGORY = "category"
 
-        /** The categories on the widget. */
+        /** The categories on the widget. Without them, the ones it would show. */
         const val CATEGORIES = "categories"
+
+        private const val SHORTCUT = "add"
+
+        /** Opens over [context], which is still there when the sheet has gone. */
+        fun openOver(context: Context) =
+            context.startActivity(Intent(context, QuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+
+        /** Offers it when Daftar's icon is held, in the language of [context]. */
+        fun offerOnIcon(context: Context) {
+            val name = context.getString(R.string.add_transaction)
+            val intent = Intent(context, QuickAddActivity::class.java).setAction(Intent.ACTION_INSERT)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            val shortcut = ShortcutInfo.Builder(context, SHORTCUT).setShortLabel(name).setIntent(intent)
+                .setIcon(Picture.createWithResource(context, R.drawable.shortcut_add)).build()
+            try {
+                context.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = listOf(shortcut)
+            } catch (_: IllegalStateException) {
+                // The phone is still locked after a restart. The next opening offers it.
+            }
+        }
     }
 }
 
@@ -135,14 +164,15 @@ private suspend fun DaftarApp.choices(offered: List<Long>): Choices {
     // Cash is what the app cannot see by itself, so it is there from the first time on.
     corrections.cashAccount()
     val categories = database.books().categories().first()
+    val top = offered.ifEmpty { HomeWidget.topCategories(this) }
     return Choices(
-        offered.mapNotNull { id -> categories.firstOrNull { it.id == id } },
+        top.mapNotNull { id -> categories.firstOrNull { it.id == id } },
         database.books().accounts().first().map { it.account }.filter { it.type != AccountType.GOLD },
     )
 }
 
 @Composable
-private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, onClose: () -> Unit) {
+private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (String) -> Unit, onClose: () -> Unit) {
     val resources = LocalContext.current.resources
     val scope = rememberCoroutineScope()
     var text by rememberSaveable { mutableStateOf("") }
@@ -182,7 +212,7 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, onClose: ()
                 }
             }
             else -> {
-                Chips(choices.categories, categoryId) { categoryId = it }
+                Chips(choices.categories, categoryId, onMore = { close { openApp(Screen.add(text, accountId, categoryId)) } }) { categoryId = it }
                 TypedAmount(text, "EGP", isTyping = true)
                 TextButton({ isPicking = true }, Modifier.align(Alignment.CenterHorizontally)) {
                     Text(account?.label(resources).orEmpty(), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = soft)
@@ -197,9 +227,9 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, onClose: ()
     }
 }
 
-/** The categories on the widget side by side. Tapping the picked one takes it off. */
+/** The categories on the widget side by side, then the whole form. Tapping the picked one takes it off. */
 @Composable
-private fun Chips(categories: List<Category>, picked: Long?, onPick: (Long?) -> Unit) = Row(
+private fun Chips(categories: List<Category>, picked: Long?, onMore: () -> Unit, onPick: (Long?) -> Unit) = Row(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     val resources = LocalContext.current.resources
@@ -218,6 +248,11 @@ private fun Chips(categories: List<Category>, picked: Long?, onPick: (Long?) -> 
             )
         }
     }
+    Box(
+        Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(role = Role.Button, onClick = onMore)
+            .size(width = 52.dp, height = 44.dp),
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.Filled.MoreHoriz, stringResource(R.string.more), Modifier.size(20.dp)) }
 }
 
 /** What was saved, with a moment to take it back. It leaves by itself. */
