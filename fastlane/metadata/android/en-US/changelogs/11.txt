@@ -1,0 +1,1 @@
+Say several payments in one go: tap +, then the microphone. Each one is listed to check, with one Save and one Undo for all of them. "Free until payday" and "Vs last month" now appear where you add them, instead of Home jumping to its top.
