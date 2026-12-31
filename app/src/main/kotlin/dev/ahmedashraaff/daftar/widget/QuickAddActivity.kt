@@ -221,12 +221,16 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
     var isListening by remember { mutableStateOf(false) }
     val wrong = fixing?.let(heard::getOrNull)
     val currency = wrong?.currency ?: "EGP"
-    val amountMinor = (readSum(text, currency) as? Typed.Value)?.minor?.takeIf { it > 0 }
     val account = choices.accounts.firstOrNull { it.id == accountId }
-    val typed = amountMinor?.let {
-        wrong?.copy(amountMinor = it, accountId = accountId, categoryId = categoryId)
-            ?: Edit(it, accountId = accountId, categoryId = categoryId, time = System.currentTimeMillis())
+
+    /** What is on the keypad now. Asked for again when speech ends, long after the microphone was drawn. */
+    fun typed(): Edit? {
+        val old = fixing?.let(heard::getOrNull)
+        val minor = (readSum(text, old?.currency ?: "EGP") as? Typed.Value)?.minor?.takeIf { it > 0 } ?: return null
+        return old?.copy(amountMinor = minor, accountId = accountId, categoryId = categoryId)
+            ?: Edit(minor, accountId = accountId, categoryId = categoryId, time = System.currentTimeMillis())
     }
+    val typed = typed()
 
     fun save(edits: List<Edit>) {
         if (isSaving) return
@@ -251,7 +255,7 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
         val new = readAllSpoken(said, choices.accounts, choices.all, LocalDate.now(zone)).map { it.toEdit(cashId, zone) }
         if (new.isEmpty()) return Toast.makeText(context, R.string.not_heard, Toast.LENGTH_LONG).show()
         // What was typed before speaking is one of them.
-        heard = heard + listOfNotNull(typed.takeIf { heard.isEmpty() }) + new
+        heard = heard + listOfNotNull(typed().takeIf { heard.isEmpty() }) + new
         startOver()
     }
 
