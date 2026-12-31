@@ -28,6 +28,7 @@ import dev.ahmedashraaff.daftar.notify.CheckIn
 import dev.ahmedashraaff.daftar.notify.Notifications
 import dev.ahmedashraaff.daftar.online.ModelDownloads
 import dev.ahmedashraaff.daftar.online.RateWorker
+import dev.ahmedashraaff.daftar.online.SpeechFinderWorker
 import dev.ahmedashraaff.daftar.ui.name
 import dev.ahmedashraaff.daftar.widget.HomeWidget
 import kotlinx.coroutines.CoroutineScope
@@ -67,7 +68,10 @@ class DaftarApp : Application() {
         BillWorker.schedule(this)
         BackupWorker.schedule(this)
         scope.launch { HomeWidget.follow(this@DaftarApp) }
-        scope.launch { downloads.clearReader() }
+        scope.launch {
+            downloads.clearReader()
+            if (models.lacksSpeechFinder) SpeechFinderWorker.run(this@DaftarApp)
+        }
     }
 
     /** Records a message and tells the user about it, unless it is old news. */

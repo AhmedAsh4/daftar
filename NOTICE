@@ -75,9 +75,9 @@ licence as TinyASR.
 --------------------------------------------------------------------------------
 Silero VAD
 
-app/src/main/assets/silero_vad.onnx is Silero VAD, copied from TinyASR's
-models/silero_vad.onnx.gz at the commit above, unmodified. TinyASR uses it to
-find the speech in a recording.
+TinyASR uses Silero VAD to find the speech in a recording. The app fetches it
+with the voice model, unmodified, as models/silero_vad.onnx.gz of TinyASR at the
+commit above. app/src/androidTest/assets/silero_vad.onnx is the same file.
 
   Source:  https://github.com/snakers4/silero-vad
 

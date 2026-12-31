@@ -7,8 +7,10 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -18,6 +20,7 @@ import dev.ahmedashraaff.daftar.model.ModelKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 
 /** [share] is how much has arrived, from 0 to 1. */
 data class Download(val share: Float, val isWaiting: Boolean, val isFinished: Boolean, val hasFailed: Boolean)
@@ -32,6 +35,10 @@ class ModelDownloads(private val app: DaftarApp) {
     @Synchronized
     fun start(model: OnlineModel): ImportProblem? {
         if (progress(model.kind)?.hasFailed == false) return null
+        if (model.kind == ModelKind.VOICE && app.models.lacksSpeechFinder) {
+            SpeechFinderWorker.run(app)
+            return null
+        }
         val target = file(model.kind) ?: return ImportProblem.NO_SPACE
         cancel(model.kind)
         app.models.problemWith(model.size, copies = 2)?.let { return it }
@@ -83,6 +90,7 @@ class ModelDownloads(private val app: DaftarApp) {
     fun setUp() = RECOMMENDED.forEach { model ->
         val download = progress(model.kind) ?: return@forEach
         if (!download.isFinished && !download.hasFailed) return@forEach
+        if (download.isFinished && model.kind == ModelKind.VOICE && app.models.speechFinder() == null) return@forEach SpeechFinderWorker.run(app)
         val file = file(model.kind)
         if (download.hasFailed || file == null) app.models.report(model.kind, ImportProblem.DOWNLOAD_FAILED)
         else app.models.import(model, file)
@@ -132,6 +140,30 @@ class SetUpWorker(context: Context, parameters: WorkerParameters) : CoroutineWor
             WorkManager.getInstance(context).enqueueUniqueWork(
                 "set-up-models", ExistingWorkPolicy.APPEND_OR_REPLACE, OneTimeWorkRequestBuilder<SetUpWorker>().build(),
             )
+        }
+    }
+}
+
+/** Fetches what the voice model needs beside it, over Wi-Fi like the model, and then sets the model up. */
+class SpeechFinderWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
+
+    override suspend fun doWork(): Result {
+        val models = (applicationContext as DaftarApp).models
+        try {
+            withContext(Dispatchers.IO) { if (models.speechFinder() == null) models.keepSpeechFinder(fetchSpeechFinder()) }
+        } catch (e: IOException) {
+            Log.w("Daftar", "Could not fetch the speech finder: ${e.javaClass.simpleName}")
+            return Result.retry()
+        }
+        SetUpWorker.run(applicationContext)
+        return Result.success()
+    }
+
+    companion object {
+        fun run(context: Context) {
+            val request = OneTimeWorkRequestBuilder<SpeechFinderWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()).build()
+            WorkManager.getInstance(context).enqueueUniqueWork("speech-finder", ExistingWorkPolicy.KEEP, request)
         }
     }
 }
