@@ -3,9 +3,12 @@ package dev.ahmedashraaff.daftar
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.model.LanguageModel
+import dev.ahmedashraaff.daftar.model.ModelKind
+import dev.ahmedashraaff.daftar.model.Models
 import dev.ahmedashraaff.daftar.model.canRunModels
 import dev.ahmedashraaff.daftar.model.transcribe
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,7 +52,7 @@ class ModelTest {
         writeTinyModel(model)
         val whole = model.readBytes()
         val broken = File(context.cacheDir, "broken.gguf")
-        val finder = (context.applicationContext as DaftarApp).models.speechFinder()!!
+        val finder = File(context.cacheDir, "finder.onnx").apply { writeBytes(speechFinder()) }
         listOf(whole.copyOf(whole.size / 2), whole.copyOf(100), "GGUF".encodeToByteArray() + ByteArray(64) { 0x7f }, ByteArray(0)).forEach {
             broken.writeBytes(it)
             assertNull(LanguageModel.open(broken))
@@ -57,6 +60,28 @@ class ModelTest {
         }
         assertNull(LanguageModel.open(File(context.cacheDir, "missing.gguf")))
     }
+
+    /** Whoever fetched the voice model before 1.1.3 and never spoke has it without the speech finder, which came with the app. */
+    @Test
+    fun aVoiceModelCountsOnceItsSpeechFinderIsThere() {
+        val app = context.applicationContext as DaftarApp
+        val files = listOf("voice.bin", "silero_vad.onnx").map { File(app.filesDir, "models/$it") }
+        try {
+            files.forEach { it.parentFile!!.mkdirs(); it.delete() }
+            files[0].writeText("TZF7")
+            val models = Models(app)
+            assertTrue(models.lacksSpeechFinder)
+            assertNull(models.state.value.getValue(ModelKind.VOICE).name)
+            models.keepSpeechFinder(speechFinder())
+            assertFalse(models.lacksSpeechFinder)
+            assertEquals("voice.bin", models.state.value.getValue(ModelKind.VOICE).name)
+            assertEquals("voice.bin", Models(app).state.value.getValue(ModelKind.VOICE).name)
+        } finally {
+            files.forEach(File::delete)
+        }
+    }
+
+    private fun speechFinder() = InstrumentationRegistry.getInstrumentation().context.assets.open("silero_vad.onnx").use { it.readBytes() }
 
     /** Phones that had the model for reading messages, or were fetching it, get their space back. */
     @Test

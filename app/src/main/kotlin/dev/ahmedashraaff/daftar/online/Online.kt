@@ -1,8 +1,12 @@
 package dev.ahmedashraaff.daftar.online
 
 import dev.ahmedashraaff.daftar.model.ModelKind
+import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
 
 // Everything Daftar ever asks the internet for. These are fixed public files, and the requests carry nothing
 // about the user. The build fails when any other file of the app opens a connection.
@@ -31,6 +35,23 @@ val RECOMMENDED = listOf(
     ),
 )
 
+/**
+ * Silero VAD v5, which a TinyASR model needs beside it to find the speech. It is fetched with the model and lies zipped
+ * beside it. The size and the checksum are of the file unzipped.
+ */
+private const val SPEECH_FINDER = "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/silero_vad.onnx.gz"
+const val SPEECH_FINDER_SIZE = 2_204_103
+private const val SPEECH_FINDER_SHA256 = "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"
+
+/** Throws when it does not come, or is another file than it was. */
+fun fetchSpeechFinder(): ByteArray = connected(SPEECH_FINDER) { input ->
+    val bytes = GZIPInputStream(input).upTo(SPEECH_FINDER_SIZE + 1)
+    if (bytes.size != SPEECH_FINDER_SIZE || sha256(bytes) != SPEECH_FINDER_SHA256) throw IOException("Another file")
+    bytes
+}
+
+private fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
 /** The same file at two hosts: what one pound buys of every currency and of gold, renewed daily. */
 private val RATES = listOf(
     "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/egp.min.json",
@@ -43,32 +64,36 @@ fun fetchRates(): String {
     RATES.forEach { address ->
         try {
             return fetch(address)
-        } catch (e: java.io.IOException) {
+        } catch (e: IOException) {
             failure = e
         }
     }
     throw failure!!
 }
 
-private fun fetch(address: String): String {
+private fun fetch(address: String): String = connected(address) { input ->
+    input.upTo(LARGEST).also { if (it.size == LARGEST) throw IOException("Too long") }.decodeToString()
+}
+
+private fun <T> connected(address: String, read: (InputStream) -> T): T {
     val connection = URL(address).openConnection() as HttpURLConnection
     try {
         connection.connectTimeout = TIMEOUT
         connection.readTimeout = TIMEOUT
         // The default one names the model of the phone.
         connection.setRequestProperty("User-Agent", "Daftar")
-        if (connection.responseCode != HttpURLConnection.HTTP_OK) throw java.io.IOException("Answered ${connection.responseCode}")
-        val text = connection.inputStream.use { input ->
-            val buffer = ByteArray(LARGEST)
-            var length = 0
-            while (length < LARGEST) length += input.read(buffer, length, LARGEST - length).takeIf { it > 0 } ?: break
-            if (length == LARGEST) throw java.io.IOException("Too long")
-            String(buffer, 0, length)
-        }
-        return text
+        if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("Answered ${connection.responseCode}")
+        return connection.inputStream.use(read)
     } finally {
         connection.disconnect()
     }
+}
+
+private fun InputStream.upTo(most: Int): ByteArray {
+    val buffer = ByteArray(most)
+    var length = 0
+    while (length < most) length += read(buffer, length, most - length).takeIf { it > 0 } ?: break
+    return buffer.copyOf(length)
 }
 
 private const val TIMEOUT = 15_000

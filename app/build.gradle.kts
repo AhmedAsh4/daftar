@@ -31,11 +31,13 @@ android {
     buildTypes {
         // Only 64-bit ARM phones are fast enough for a model. On others Daftar works without one.
         debug { externalNativeBuild.cmake { abiFilters("arm64-v8a", "x86_64") } }
+        // It is also the only kind of phone a release installs on: the libraries for the others were a third of the download.
         release {
+            ndk { abiFilters += "arm64-v8a" }
             externalNativeBuild.cmake { abiFilters("arm64-v8a") }
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         // A debug build that installs beside Daftar as an app of its own, with its own data.
         create("preview") {
@@ -54,9 +56,19 @@ android {
             versionNameSuffix = "-bench"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
+            ndk { abiFilters += "x86_64" }
             externalNativeBuild.cmake { abiFilters("arm64-v8a", "x86_64") }
         }
     }
+
+    // Daftar speaks these two. The libraries bring some eighty more.
+    androidResources { localeFilters += listOf("en", "ar") }
+
+    // For Kotlin reflection and a debugger, neither of which is here. One copy of the Apache License stays for all of AndroidX.
+    packaging.resources.excludes += listOf(
+        "kotlin/**", "DebugProbesKt.bin", "META-INF/*.version", "META-INF/**/*.kotlin_module",
+        "META-INF/androidx/{collection,lifecycle,room}/**/LICENSE.txt",
+    )
 
     buildFeatures {
         compose = true

@@ -5,10 +5,12 @@ import android.content.Context
 import android.util.Log
 import dev.ahmedashraaff.daftar.DaftarApp
 import dev.ahmedashraaff.daftar.online.OnlineModel
+import dev.ahmedashraaff.daftar.online.SPEECH_FINDER_SIZE
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
@@ -43,7 +45,7 @@ class Models(private val app: DaftarApp) {
     val state: StateFlow<Map<ModelKind, ModelState>> = states
 
     /** The file to run, or null. */
-    fun file(kind: ModelKind): File? = File(folder, kind.fileName).takeIf { it.exists() && canRunModels }
+    fun file(kind: ModelKind): File? = File(folder, kind.fileName).takeIf { isWhole(kind) && canRunModels }
 
     /** Copies in a [file] that was fetched, if it is exactly the one that was asked for. */
     fun import(model: OnlineModel, file: File) = synchronized(model.kind) {
@@ -59,20 +61,28 @@ class Models(private val app: DaftarApp) {
         set(kind) { ModelState(name(kind), problem = problem) }
     }
 
+    /** Silero VAD, which a TinyASR model needs beside it to find the speech, or null while it is not here. */
+    fun speechFinder(): File? = File(folder, SPEECH_FINDER).takeIf { it.length() == SPEECH_FINDER_SIZE.toLong() }
+
     /**
-     * Silero VAD, which a TinyASR model needs beside it to find the speech. It comes with the app (it is 2 MB)
-     * and is copied out once, because the engine reads files.
+     * Whether only the speech finder is missing. Up to 1.1.2 it came with the app and was copied out at the first
+     * recording, so whoever had the model and never spoke does not have it.
      */
-    fun speechFinder(): File? = runCatching {
-        val file = File(folder, SPEECH_FINDER)
-        if (file.length() != SPEECH_FINDER_SIZE) {
-            folder.mkdirs()
-            val part = File(folder, "$SPEECH_FINDER.$PART")
-            app.assets.open(SPEECH_FINDER).use { input -> part.outputStream().use(input::copyTo) }
-            if (!part.renameTo(file)) error("Could not rename")
+    val lacksSpeechFinder: Boolean get() = File(folder, ModelKind.VOICE.fileName).exists() && speechFinder() == null
+
+    /** Puts [bytes], checked before, where [speechFinder] looks. */
+    fun keepSpeechFinder(bytes: ByteArray) = synchronized(ModelKind.VOICE) {
+        folder.mkdirs()
+        val part = File(folder, "$SPEECH_FINDER.$PART")
+        part.outputStream().use { output ->
+            output.write(bytes)
+            output.fd.sync()
         }
-        file
-    }.onFailure { Log.e("Daftar", "Could not set up the speech finder: ${it.javaClass.simpleName}") }.getOrNull()
+        if (!part.renameTo(File(folder, SPEECH_FINDER))) throw IOException("Could not rename")
+        set(ModelKind.VOICE) { it.copy(name = name(ModelKind.VOICE)) }
+    }
+
+    private fun isWhole(kind: ModelKind) = File(folder, kind.fileName).exists() && (kind != ModelKind.VOICE || speechFinder() != null)
 
     private fun isExactly(file: File, size: Long, sha256: String): Boolean {
         if (file.length() != size) return false
@@ -135,7 +145,7 @@ class Models(private val app: DaftarApp) {
     private fun startOf(file: File): ByteArray = file.inputStream().use { input -> ByteArray(MAGIC_LENGTH).also { input.read(it) } }
 
     private fun name(kind: ModelKind): String? =
-        if (File(folder, kind.fileName).exists()) app.settings.preferences.getString(kind.fileName, null).orEmpty().ifEmpty { kind.fileName }
+        if (isWhole(kind)) app.settings.preferences.getString(kind.fileName, null).orEmpty().ifEmpty { kind.fileName }
         else null
 
     private fun set(kind: ModelKind, change: (ModelState) -> ModelState) =
@@ -149,7 +159,5 @@ class Models(private val app: DaftarApp) {
         const val MAGIC_LENGTH = 4
         const val COPY_BUFFER = 1024 * 1024
         const val SPEECH_FINDER = "silero_vad.onnx"
-        /** app/src/main/assets/silero_vad.onnx, Silero VAD v5 from TinyASR's models/. */
-        const val SPEECH_FINDER_SIZE = 2_204_103L
     }
 }

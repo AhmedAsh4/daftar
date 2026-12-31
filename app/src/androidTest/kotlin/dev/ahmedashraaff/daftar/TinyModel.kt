@@ -6,7 +6,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.random.Random
 
-/** Writes a real but untrained language model of a few kilobytes: one layer, one token per byte, random weights. */
+/** Writes a real but untrained Gemma 3 model, the only kind the app is built to run, of a few kilobytes: one layer, one token per byte, random weights. */
 fun writeTinyModel(file: File) {
     val width = 16
     val inner = 32
@@ -16,19 +16,21 @@ fun writeTinyModel(file: File) {
         "blk.0.attn_norm.weight" to listOf(width), "blk.0.attn_q.weight" to listOf(width, width), "blk.0.attn_k.weight" to listOf(width, width),
         "blk.0.attn_v.weight" to listOf(width, width), "blk.0.attn_output.weight" to listOf(width, width), "blk.0.ffn_norm.weight" to listOf(width),
         "blk.0.ffn_gate.weight" to listOf(width, inner), "blk.0.ffn_down.weight" to listOf(inner, width), "blk.0.ffn_up.weight" to listOf(width, inner),
+        "blk.0.attn_q_norm.weight" to listOf(width / 2), "blk.0.attn_k_norm.weight" to listOf(width / 2),
+        "blk.0.post_attention_norm.weight" to listOf(width), "blk.0.post_ffw_norm.weight" to listOf(width),
     )
     val out = Gguf()
     out.raw("GGUF".encodeToByteArray())
     out.int(3)
     out.long(tensors.size.toLong())
     out.long(14)
-    out.text("general.architecture", "llama")
-    out.number("llama.context_length", 4096)
-    out.number("llama.embedding_length", width)
-    out.number("llama.block_count", 1)
-    out.number("llama.feed_forward_length", inner)
-    out.number("llama.attention.head_count", 2)
-    out.string("llama.attention.layer_norm_rms_epsilon"); out.int(6); out.float(1e-5f)
+    out.text("general.architecture", "gemma3")
+    out.number("gemma3.context_length", 4096)
+    out.number("gemma3.embedding_length", width)
+    out.number("gemma3.block_count", 1)
+    out.number("gemma3.feed_forward_length", inner)
+    out.number("gemma3.attention.head_count", 2)
+    out.string("gemma3.attention.layer_norm_rms_epsilon"); out.int(6); out.float(1e-5f)
     out.text("tokenizer.ggml.model", "llama")
     out.string("tokenizer.ggml.tokens"); out.list(8, tokens.size); tokens.forEach(out::string)
     out.string("tokenizer.ggml.scores"); out.list(6, tokens.size); tokens.forEach { _ -> out.float(0f) }
