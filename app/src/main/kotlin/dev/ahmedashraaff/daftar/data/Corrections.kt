@@ -2,7 +2,7 @@ package dev.ahmedashraaff.daftar.data
 
 import androidx.room.withTransaction
 import dev.ahmedashraaff.daftar.capture.Booking
-import java.time.Instant
+import dev.ahmedashraaff.daftar.capture.toldAt
 import java.time.LocalDate
 
 /** What the user can say about a transaction. */
@@ -205,9 +205,8 @@ class Corrections(private val database: DaftarDatabase) {
         if (messages.size < 2) return@change
         dao.feeOf(id)?.let { dao.delete(it) }
         messages.forEachIndexed { index, message ->
-            val arrivedAt = Instant.ofEpochMilli(message.arrivedAt)
-            val draft = booking.parsed(message.source, message.sender, message.text, arrivedAt)
-                ?: booking.guessed(message.sender, message.text, arrivedAt)
+            val draft = booking.parsed(message.source, message.sender, message.text, message.toldAt)
+                ?: booking.guessed(message.sender, message.text, message.toldAt)
             val alone = draft?.transaction ?: merged.copy(id = 0)
             val kept = alone.copy(
                 state = TransactionState.CONFIRMED,
@@ -224,11 +223,11 @@ class Corrections(private val database: DaftarDatabase) {
         val message = dao.message(messageId) ?: return@withTransaction null
         message.transactionId?.let { return@withTransaction it }
         dao.delete(IgnoredSender(message.sender))
-        val draft = booking.guessed(message.sender, message.text, Instant.ofEpochMilli(message.arrivedAt))
+        val draft = booking.guessed(message.sender, message.text, message.toldAt)
         val id = dao.insert(
             draft?.transaction ?: Transaction(
                 accountId = dao.linkedAccount(message.sender, "")?.id, amountMinor = 0, currency = "EGP",
-                type = TransactionType.EXPENSE, merchant = null, time = message.arrivedAt, state = TransactionState.NEEDS_CHECK,
+                type = TransactionType.EXPENSE, merchant = null, time = message.toldAt.toEpochMilli(), state = TransactionState.NEEDS_CHECK,
             ),
         )
         dao.update(message.copy(transactionId = id, isMoneyOut = draft?.isMoneyOut ?: true, outcome = Outcome.RECORDED))

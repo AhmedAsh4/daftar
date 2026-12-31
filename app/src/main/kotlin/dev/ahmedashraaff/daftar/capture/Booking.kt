@@ -381,7 +381,7 @@ class Booking(private val dao: LedgerDao) {
             if (last == null && index >= MESSAGES_LOOKED_AT) return
             // Another one is always needed to compare with, and so is one from surely before the last.
             if (last != null && told.size > 1 && told.last().at < last.earliest && (index >= MESSAGES_LOOKED_AT || told.size >= REPORTS_LOOKED_AT)) break
-            val read = readBankMessage(message.text, message.sender, Instant.ofEpochMilli(message.arrivedAt)) ?: continue
+            val read = readBankMessage(message.text, message.sender, message.toldAt) ?: continue
             earliest[message.transactionId] = read.earliestAt.toEpochMilli()
             reportedBy(read, message, account)?.let { told += it }
         }
@@ -405,7 +405,7 @@ class Booking(private val dao: LedgerDao) {
     suspend fun owing(card: Account): Account {
         if (card.creditLimitMinor == null) return card.copy(reportedBalanceMinor = null, reportedBalanceAt = null)
         val told = dao.smsAbout(card.id).firstNotNullOfOrNull { message ->
-            readBankMessage(message.text, message.sender, Instant.ofEpochMilli(message.arrivedAt))
+            readBankMessage(message.text, message.sender, message.toldAt)
                 ?.takeIf { it.availableCreditMinor != null && dao.linkedAccount(it.bank, it.accountLast4.orEmpty())?.id == card.id }
         } ?: return card
         val at = told.occurredAt.toEpochMilli()
@@ -430,6 +430,17 @@ private const val MESSAGES_LOOKED_AT = 50
 private const val MOST_MESSAGES = 500
 
 private const val MINUTE = 60_000L
+
+/**
+ * What the dates in a message are read against. That is when it arrived, unless it was sent days before or after: then
+ * the phone was off for long, or its clock was wrong. A sent time further off than a month is a mistake itself.
+ */
+val Message.toldAt: Instant
+    get() {
+        val arrived = Instant.ofEpochMilli(arrivedAt)
+        val sent = sentAt?.let(Instant::ofEpochMilli) ?: return arrived
+        return if (Duration.between(sent, arrived).abs() in Duration.ofDays(1)..Duration.ofDays(30)) sent else arrived
+    }
 
 /** How long ago a withdrawal can be and still be the cash now in hand. */
 private val JUST_HAPPENED: Duration = Duration.ofDays(1)

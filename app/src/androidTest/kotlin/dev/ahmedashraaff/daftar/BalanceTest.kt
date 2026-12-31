@@ -12,6 +12,7 @@ import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Source
 import dev.ahmedashraaff.daftar.data.TransactionType
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -179,5 +180,18 @@ class BalanceTest {
         sms(told("300.00", "300.00", 5), now, sender = "BanK-AlAhly")
         sms(told("500.00", "600.00", 30), now.plusSeconds(4), sender = "BanK-AlAhly")
         assertEquals(80000L, balances().single { it.account.type == AccountType.CASH }.balanceMinor)
+    }
+
+    @Test
+    fun aMessageDaysLateKeepsItsDay() {
+        sms(spent("80.00", "920.00"), on(20, "09:00"), sent = on(15, "12:00"))
+        assertEquals(LocalDate.of(2026, 3, 15), Instant.ofEpochMilli(rows().single().transaction.time).atZone(cairo).toLocalDate())
+    }
+
+    @Test
+    fun aPhoneClockThatWasAheadDoesNotHoldTheBalance() {
+        sms(spent("80.00", "920.00"), on(25, "12:00"), sent = on(15, "12:00"))
+        sms(spent("100.00", "820.00", 16), on(16, "12:00"))
+        assertEquals(82000L, balance())
     }
 }
