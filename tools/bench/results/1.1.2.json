@@ -229,9 +229,9 @@
  "sms advert statements": 26,
  "sms advert rows written": 1,
  "sms bank with widget cpu ms": {
-  "median": 171.5,
-  "min": 151,
-  "max": 190,
+  "median": 152.5,
+  "min": 135,
+  "max": 164,
   "runs": 10
  },
  "planned jobs": [
@@ -244,21 +244,21 @@
  "installed code KB (emulator, all bench ABIs)": 32456,
  "data KB": 12060,
  "ask load ms": {
-  "median": 332.64,
-  "min": 309.75,
-  "max": 333.74,
+  "median": 145.94,
+  "min": 144.72,
+  "max": 153.66,
   "runs": 3
  },
  "ask first answer ms": {
-  "median": 2135.73,
-  "min": 2002.47,
-  "max": 2185.95,
+  "median": 1091.09,
+  "min": 1090.03,
+  "max": 1099.47,
   "runs": 3
  },
  "ask answer ms": {
-  "median": 2053.41,
-  "min": 1973.71,
-  "max": 2112.51,
+  "median": 1091.09,
+  "min": 1090.03,
+  "max": 1099.47,
   "runs": 3
  },
  "ask peak memory MB": {
@@ -268,9 +268,9 @@
   "runs": 3
  },
  "voice speech end to text ms": {
-  "median": 682.26,
-  "min": 605.5,
-  "max": 685.69,
+  "median": 329.65,
+  "min": 321.95,
+  "max": 332.18,
   "runs": 3
  },
  "voice peak memory MB": {
@@ -282,33 +282,33 @@
  "ask answers": "How much did I spend on Uber last month?\tkind: spent; name: Uber; when: last month\t0.99998486\nصرفت كام على المطاعم الشهر اللي فات؟\tkind: spent; category: Eating out; when: last month\t0.9999731\nدخلي كام السنة دي\tkind: received; when: this year\t0.9999945\nsaraft kam 3ala el gym embare7\tkind: spent; name: el gym; when: yesterday\t0.9998627\nCompare groceries this month with last month\tkind: compare; category: Groceries; when: this month; than: last month\t0.99999046\nأكبر transaction في كارفور آخر ٣ شهور\tkind: biggest; name: كارفور; when: last 3 months\t0.9999965\nرصيدي كام؟\tkind: balances\t0.99999994\nWhere does my money go?\tkind: by_category\t0.9999774\nدفعت كام لكريم في مارس\tkind: spent; name: كريم; when: march\t0.9999994\nCan I afford a new laptop?\tkind: none\t0.99999994",
  "voice text": "سلام.",
  "scan of 1000 new ms": {
-  "median": 174185.99,
-  "min": 169147.99,
-  "max": 180781.7,
+  "median": 109943.64,
+  "min": 109917.32,
+  "max": 110953.14,
   "runs": 3
  },
  "scan of 1000 new cpu ms": {
-  "median": 259129,
-  "min": 252365,
-  "max": 269144,
+  "median": 203430,
+  "min": 202468,
+  "max": 204876,
   "runs": 3
  },
  "scan of 1000 new written KB": {
-  "median": 42456,
-  "min": 42456,
-  "max": 42488,
+  "median": 42528,
+  "min": 42500,
+  "max": 42564,
   "runs": 3
  },
  "scan of 1000 known ms": {
-  "median": 2075.22,
-  "min": 1974.82,
-  "max": 2293.31,
+  "median": 842.5,
+  "min": 822.28,
+  "max": 894.89,
   "runs": 3
  },
  "scan of 1000 known cpu ms": {
-  "median": 2351,
-  "min": 2282,
-  "max": 2589,
+  "median": 980,
+  "min": 974,
+  "max": 1034,
   "runs": 3
  },
  "scan totals": "accounts=8 transactions=10534 transfers=515 recorded=10333 unsure=2963 ignored=2601",
