@@ -1004,6 +1004,26 @@ class BooksTest {
     }
 
     @Test
+    fun aBackupMadeByItselfOpensWithThePassphraseThatIsStoredNowhere() {
+        message(purchase, "CA-Egypt")
+        val file = File(context.dir, "copy.db")
+        assertThrows(IllegalStateException::class.java) { Backup(context).keptKey() }
+        for (passphrase in listOf("right 'passphrase'", "عبارة مرور طويلة 😀")) {
+            Backup(context).keepKey(Backup(context).keyFrom(passphrase))
+            Backup(context).saveWithKey(Uri.fromFile(file), Backup(context).keptKey())
+            assertTrue("SQLite format 3" !in file.readBytes().decodeToString())
+            assertTrue(context.dir.listFiles()!!.none { passphrase in it.readBytes().decodeToString() })
+            assertThrows(Backup.WrongPassphrase::class.java) { Backup(context).prepareRestore(Uri.fromFile(file), "wrong") }
+            Backup(context).prepareRestore(Uri.fromFile(file), passphrase)
+            database.close()
+            open()
+            assertEquals(24550L, rows().single().transaction.amountMinor)
+        }
+        Backup(context).forgetKey()
+        assertThrows(IllegalStateException::class.java) { Backup(context).keptKey() }
+    }
+
+    @Test
     fun aBackupBringsBackDataWhoseKeyIsLost() {
         message(purchase, "CA-Egypt")
         val file = File(context.dir, "copy.db")

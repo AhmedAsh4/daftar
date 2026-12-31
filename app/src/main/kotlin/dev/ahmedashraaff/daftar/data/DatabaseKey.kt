@@ -34,7 +34,17 @@ object DatabaseKey {
         return key.inRawForm()
     }
 
-    private fun ByteArray.inRawForm() = joinToString("", "x'", "'") { "%02x".format(it) }.toByteArray(Charsets.US_ASCII)
+    /** Keeps [bytes] in the file [name], wrapped like the database key. */
+    fun keep(context: Context, name: String, bytes: ByteArray) = AtomicFile(File(context.noBackupFilesDir, name)).write(wrap(bytes))
+
+    /** What [keep] was given, or null when there is nothing. Throws when it can no longer be read. */
+    fun kept(context: Context, name: String): ByteArray? =
+        AtomicFile(File(context.noBackupFilesDir, name)).takeIf { it.baseFile.exists() }?.let { unwrap(it.readFully()) }
+
+    fun forget(context: Context, name: String) = AtomicFile(File(context.noBackupFilesDir, name)).delete()
+
+    /** As SQLCipher takes a key that is not a passphrase. */
+    internal fun ByteArray.inRawForm() = joinToString("", "x'", "'") { "%02x".format(it) }.toByteArray(Charsets.US_ASCII)
 
     /** A new key for data restored from a backup, when the old one no longer works. It waits for [useNext]. */
     fun createNext(context: Context): ByteArray {

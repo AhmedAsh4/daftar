@@ -348,6 +348,11 @@
     <string name="passphrase_differs">The two are not the same</string>
     <string name="no_recovery">Without this passphrase nobody can open the backup, not even you.</string>
     <string name="backup_saved">Backup saved</string>
+    <string name="choose_folder">Choose a folder</string>
+    <string name="folder">Folder</string>
+    <string name="last_backup">Last backup</string>
+    <string name="keeps_last">Keeps the last %1$s</string>
+    <string name="type_passphrase_again">Type the passphrase again.</string>
     <string name="backup_failed">The backup was not saved</string>
     <string name="restore_question">Replace everything in Daftar with this backup?</string>
     <string name="replace">Replace</string>
