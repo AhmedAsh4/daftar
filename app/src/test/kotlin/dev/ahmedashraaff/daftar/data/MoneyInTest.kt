@@ -30,6 +30,7 @@ class MoneyInTest {
         assertEquals(TransactionType.INCOME, emptyList<Transaction>().answerAbout(salary.merchant))
         assertEquals(emptyList<List<Long>>(), listOf(salary, received(2, "TEST CO PAYROLL 12")).asked())
         assertEquals(listOf(listOf(3L)), listOf(received(3, "SALARYMAN T****")).asked())
+        assertEquals(listOf(listOf(5L)), listOf(received(5, "TEST راتب")).asked())
         assertEquals(listOf(listOf(1L)), listOf(salary, received(4, "تحويل مرتبات", TransactionType.REFUND, isChecked = true)).asked())
     }
 

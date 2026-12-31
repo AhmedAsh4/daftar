@@ -174,8 +174,10 @@ fun BillPlan.fit(payment: Transaction, isHeard: Boolean): Fit? {
     // Another amount from somewhere nobody knows. A shop with a category of its own is known, and is not this bill.
     val isLikely = isAccount && bill.shop == null && (payment.categoryId == null || payment.categoryId == bill.categoryId) &&
         abs(amount - bill.amountMinor) * 4 <= bill.amountMinor
+    // What was written down without a message may be this very payment, which must not count twice.
+    val isMaybeTwice = isExact && isAccount && on(day)?.isUnheard == true
     // Only the bank's name for a shop can be one that nobody knows. Any other name says that this is something else.
-    if (isByName || ((isExact || isLikely) && !isOtherName)) return Fit(this, day, isSure = false, isByName = isByName)
+    if (isByName || isMaybeTwice || ((isExact || isLikely) && !isOtherName)) return Fit(this, day, isSure = false, isByName = isByName)
     return null
 }
 
