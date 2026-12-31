@@ -70,6 +70,8 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
         val sameText = dao.sameText(new.source, new.sender, new.text)
         val known = sameText.firstOrNull { it.sentAt != null && it.sentAt == new.sentAt?.toEpochMilli() }
             ?: sameText.firstOrNull { new.inboxId != null && it.inboxId == new.inboxId }
+            // A backup restored on another phone, where the same inbox has other numbers.
+            ?: sameText.firstOrNull { (it.sentAt == null || new.sentAt == null) && it.arrivedAt == new.arrivedAt.toEpochMilli() }
             // Some phones lose or change the sent time in the inbox. Then one live copy pairs with one inbox copy.
             ?: sameText.firstOrNull {
                 val isSentTimeLost = it.sentAt == null || new.sentAt == null

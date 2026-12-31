@@ -57,4 +57,11 @@ class DataSafetyTest {
             assertEquals(0, Settings(context).lastVersion)
         } finally { settings.lastVersion = kept }
     }
+
+    @Test
+    fun theSameInboxWithOtherNumbersIsNotReadTwice() {
+        sms(spent("80.00", "920.00"), start, sent = null, inboxId = 7)
+        sms(spent("80.00", "920.00"), start, sent = null, inboxId = 99)
+        assertEquals(1, rows().size)
+    }
 }
