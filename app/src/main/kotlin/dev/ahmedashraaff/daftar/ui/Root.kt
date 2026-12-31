@@ -144,7 +144,7 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
     val app = LocalApp.current
     val nav = rememberNavController()
     val current = nav.currentBackStackEntryAsState().value?.destination?.route
-    val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
+    val open: (String) -> Unit = nav::openPage
     // A second tap while a screen is leaving must not close the one under it as well.
     val back: () -> Unit = {
         if (nav.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED && nav.previousBackStackEntry != null) nav.popBackStack()
@@ -226,6 +226,9 @@ private fun NavBackStackEntry.id(): Long = arguments?.getString("id")?.toLongOrN
 internal fun NavBackStackEntry.started() = Started(
     arguments?.getString("amount").orEmpty(), arguments?.getString("account")?.toLongOrNull(), arguments?.getString("category")?.toLongOrNull(),
 )
+
+/** A double tap opens a page once. A form with something in it is a new page, because one that is open keeps what it has. */
+internal fun NavHostController.openPage(route: String) = navigate(route) { launchSingleTop = "?amount=" !in route }
 
 /** Shows [route], one of [TABS]. A tab comes back as it was left, but a page that was open over it is closed. */
 internal fun NavHostController.openTab(route: String) {
