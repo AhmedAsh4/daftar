@@ -84,7 +84,7 @@ class BenchProvider : ContentProvider() {
         "sms" -> sms(arg, extras.getInt("n"))
         "inbox" -> inbox(arg.toInt())
         "scan" -> scan(isAgain = arg == "again")
-        "widget" -> widget()
+        "widget" -> widget(isOn = arg != "off")
         "ask" -> ask(File(folder, arg), extras.getInt("n", 8))
         "voice" -> voice(File(folder, arg))
         else -> error("Unknown method $method")
@@ -177,8 +177,9 @@ class BenchProvider : ContentProvider() {
     }
 
     /** Needs `appwidget grantbind`. */
-    private fun widget(): Map<String, Any> {
+    private fun widget(isOn: Boolean): Map<String, Any> {
         val host = AppWidgetHost(app, 1)
+        if (!isOn) return mapOf("id" to 0).also { host.deleteHost() }
         val id = host.allocateAppWidgetId()
         check(AppWidgetManager.getInstance(app).bindAppWidgetIdIfAllowed(id, ComponentName(app, HomeWidget::class.java))) { "Not allowed" }
         return mapOf("id" to id)

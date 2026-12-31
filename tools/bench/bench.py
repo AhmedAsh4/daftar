@@ -360,6 +360,8 @@ def widget(runs) -> dict:
     call("widget")
     call("sms", "bank", n=900)
     all = [call("sms", "bank", n=500 + turn) for turn in range(runs)]
+    # It outlives the data and even an update, and would be there in every later part.
+    call("widget", "off")
     return {"sms bank with widget cpu ms": summary([one["cpuMs"] for one in all])}
 
 
