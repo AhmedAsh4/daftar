@@ -7,15 +7,20 @@ import dev.ahmedashraaff.daftar.capture.Ledger
 import dev.ahmedashraaff.daftar.data.Account
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Corrections
+import dev.ahmedashraaff.daftar.data.CurrencyRate
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Edit
 import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.data.Transaction
+import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.convert
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -193,5 +198,54 @@ class BalanceTest {
         sms(spent("80.00", "920.00"), on(25, "12:00"), sent = on(15, "12:00"))
         sms(spent("100.00", "820.00", 16), on(16, "12:00"))
         assertEquals(82000L, balance())
+    }
+
+    @Test
+    fun twoEqualTransfersInOneMinuteAreTwo() {
+        sms(spent("80.00", "920.00"), on(15, "12:00"))
+        sms(ipn("debited by EGP50.50", "12:20", "0a1b2c3d"), on(15, "12:20").plusSeconds(3))
+        sms(ipn("debited by EGP50.50", "12:20", "1a1b2c3d"), on(15, "12:20").plusSeconds(9))
+        assertEquals(5, rows().size)
+        assertEquals(92000L - 10100, balance())
+    }
+
+    @Test
+    fun everyOrderOfTransfersFeesAndCashEndsTheSame() {
+        val nbe = "BanK-AlAhly"
+        val all = listOf(
+            "تم تنفيذ تحويل لحظي من حسابكم رقم 8765 بمبلغ 500.50 جم إلى TEST رقم مرجعي 100000000001 يوم 03-15 الساعة 12:00" to nbe,
+            ipn("credited by EGP500.00", "12:01", "0a1b2c3d") to "CA-Egypt", spent("500.00", "920.00") to "CA-Egypt",
+            atm("500.00", "100.00", "11:45") to nbe, ipn("debited by EGP200.50", "14:00", "1a1b2c3d") to "CA-Egypt",
+        )
+        fun orders(rest: List<Int>): List<List<Int>> = if (rest.isEmpty()) listOf(emptyList()) else rest.flatMap { one -> orders(rest - one).map { listOf(one) + it } }
+        val ends = orders(all.indices.toList()).groupBy { order ->
+            database.clearAllTables()
+            sms(spent("80.00", "920.00", 14), on(14, "12:00"))
+            order.forEachIndexed { index, one -> sms(all[one].first, on(15, "20:00").plusSeconds(3L * index), sender = all[one].second) }
+            val names = balances().associate { it.account.id to (it.account.last4 ?: "cash") }
+            rows().map { row -> with(row.transaction) { "$type $amountMinor ${names[accountId]}>${names[otherAccountId]} $state" } }.sorted().toString() +
+                balances().map { "${names[it.account.id]} ${it.balanceMinor}" }.sorted()
+        }
+        assertEquals(ends.entries.joinToString("\n") { "${it.value.size} like ${it.value.first()}: ${it.key}" }, 1, ends.size)
+    }
+
+    @Test
+    fun theDatabaseConvertsAsTheAppDoes() = runBlocking {
+        val random = Random(7)
+        val currencies = listOf("EGP", "USD", "KWD", "JPY", "XAU")
+        val rates = mapOf("USD" to 48_123_457L, "KWD" to 156_789_013L, "JPY" to 312_345L)
+        rates.forEach { (currency, rate) -> database.books().save(CurrencyRate(currency, rate, 1)) }
+        val dao = database.ledger()
+        val expected = List(600) {
+            val from = currencies.random(random); val to = currencies.random(random)
+            val own = random.nextLong(100_000, 200_000_000).takeIf { from != "EGP" && random.nextBoolean() }
+            val amount = random.nextLong(1, 1L shl random.nextInt(4, 40))
+            val account = dao.insert(Account(name = "$from $to", type = AccountType.BANK, currency = to, openingAt = 1))
+            dao.insert(Transaction(accountId = account, amountMinor = amount, currency = from, egpRateMicros = own, type = TransactionType.INCOME, merchant = null, time = 5, state = TransactionState.CONFIRMED))
+            account to (convert(amount, from, own ?: rates[from], to, rates[to]) ?: 0L)
+        }.toMap()
+        val found = balances().associate { it.account.id to it.balanceMinor }
+        val wrong = expected.filter { (id, minor) -> found[id] != minor }
+        assertEquals(wrong.entries.take(8).joinToString { (id, minor) -> "${balances().single { it.account.id == id }.account.name}: $minor ${found[id]}" }, 0, wrong.size)
     }
 }

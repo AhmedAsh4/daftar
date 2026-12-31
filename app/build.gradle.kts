@@ -58,6 +58,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The tables of every older version, for the tests of an update.
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
+
     testOptions.unitTests.all {
         it.useJUnitPlatform()
         // Real messages, present only on the maintainer's machine. See RealHistoryTest.
