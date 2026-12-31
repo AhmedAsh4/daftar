@@ -25,6 +25,16 @@ class MoneyInTest {
     }
 
     @Test
+    fun `a salary is income without asking, unless the user said otherwise`() {
+        val salary = received(1, "تحويل مرتبات")
+        assertEquals(TransactionType.INCOME, emptyList<Transaction>().answerAbout(salary.merchant))
+        assertEquals(emptyList<List<Long>>(), listOf(salary, received(2, "TEST CO PAYROLL 12")).asked())
+        assertEquals(listOf(listOf(3L)), listOf(received(3, "SALARYMAN T****")).asked())
+        assertEquals(listOf(listOf(5L)), listOf(received(5, "TEST راتب")).asked())
+        assertEquals(listOf(listOf(1L)), listOf(salary, received(4, "تحويل مرتبات", TransactionType.REFUND, isChecked = true)).asked())
+    }
+
+    @Test
     fun `income left over from someone who pays back is still asked about`() {
         val rows = listOf(received(1, "TEST P"), received(2, "TEST P", TransactionType.REFUND, isChecked = true))
         assertEquals(listOf(listOf(1L)), rows.asked())

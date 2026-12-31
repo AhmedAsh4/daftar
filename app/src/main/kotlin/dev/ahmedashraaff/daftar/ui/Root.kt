@@ -21,6 +21,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -173,6 +174,17 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
         }
     }
 
+    // A shop in the wrong category is wrong in all its payments, but only the user knows whether they all belong together.
+    val offerTheRest: (LeftBehind) -> Unit = { left ->
+        scope.launch {
+            val count = left.ids.size
+            snackbar.offer(
+                resources.getString(R.string.moved_to, isolate(left.name)),
+                resources.getQuantityString(R.plurals.change_more, count, isolate(count.toString())), SnackbarDuration.Long,
+            ) { doAndTell(R.string.changed) { corrections.recategorise(left.ids, left.fromId, left.toId) } }
+        }
+    }
+
     // Every page keeps clear of the phone's own bars by itself.
     Scaffold(
         bottomBar = { if (TABS.any { it.route == current }) TabBar(current, nav::openTab) },
@@ -194,7 +206,7 @@ private fun Screens(route: String?, onRouteOpened: () -> Unit, onTheme: (Theme) 
             }
             composable(Screen.SETTINGS) { SettingsScreen(open, onTheme, { isArranging = true; nav.openTab(Screen.HOME) }, back) }
             composable(Screen.EDIT) {
-                EditScreen(it.id(), it.started(), { bill -> open(Screen.bill(bill)) }, back) { id ->
+                EditScreen(it.id(), it.started(), { bill -> open(Screen.bill(bill)) }, offerTheRest, back) { id ->
                     nav.navigate(Screen.edit(id)) { popUpTo(Screen.EDIT) { inclusive = true } }
                 }
             }

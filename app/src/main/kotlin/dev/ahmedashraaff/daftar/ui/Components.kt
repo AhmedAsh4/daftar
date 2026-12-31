@@ -221,10 +221,13 @@ fun Told(snackbar: SnackbarHostState, modifier: Modifier = Modifier) = SnackbarH
 }
 
 /** Says [said] in place of whatever was said before, and takes it back with [onUndo] when asked to. */
-suspend fun SnackbarHostState.offerUndo(resources: Resources, said: Int, onUndo: () -> Unit) {
+suspend fun SnackbarHostState.offerUndo(resources: Resources, said: Int, onUndo: () -> Unit) =
+    offer(resources.getString(said), resources.getString(R.string.undo), SnackbarDuration.Short, onUndo)
+
+/** Says [said] in place of whatever was said before, with an [action] that is done only when asked for. */
+suspend fun SnackbarHostState.offer(said: String, action: String, duration: SnackbarDuration, onAction: () -> Unit) {
     currentSnackbarData?.dismiss()
-    val answer = showSnackbar(resources.getString(said), resources.getString(R.string.undo), duration = SnackbarDuration.Short)
-    if (answer == SnackbarResult.ActionPerformed) onUndo()
+    if (showSnackbar(said, action, duration = duration) == SnackbarResult.ActionPerformed) onAction()
 }
 
 /** A page of fields that scrolls above the keyboard, with its button at the bottom. The keypad of a big amount slides over both and brings the button along. */

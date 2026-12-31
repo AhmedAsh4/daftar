@@ -174,7 +174,10 @@ fun BillPlan.fit(payment: Transaction, isHeard: Boolean): Fit? {
     // Another amount from somewhere nobody knows. A shop with a category of its own is known, and is not this bill.
     val isLikely = isAccount && bill.shop == null && (payment.categoryId == null || payment.categoryId == bill.categoryId) &&
         abs(amount - bill.amountMinor) * 4 <= bill.amountMinor
-    if (isByName || isExact || isLikely) return Fit(this, day, isSure = false, isByName = isByName)
+    // What was written down without a message may be this very payment, which must not count twice.
+    val isMaybeTwice = isExact && isAccount && on(day)?.isUnheard == true
+    // Only the bank's name for a shop can be one that nobody knows. Any other name says that this is something else.
+    if (isByName || isMaybeTwice || ((isExact || isLikely) && !isOtherName)) return Fit(this, day, isSure = false, isByName = isByName)
     return null
 }
 
@@ -261,9 +264,12 @@ fun Transaction.localDay(zone: ZoneId = ZoneId.systemDefault()): LocalDate = Ins
 fun List<BillPlan>.owedMinor(rates: Map<String, Long>): Long =
     sumOf { plan -> (plan.left ?: 0) * (toEgp(plan.bill.amountMinor, plan.bill.currency, rates[plan.bill.currency]) ?: 0) }
 
+/** How many payments are due up to [until], also what is late. */
+fun BillPlan.dueCount(until: LocalDate): Int = open().takeWhile { it <= until }.count()
+
 /** Everything to be paid up to [until], also what is late, in piasters. */
 fun List<BillPlan>.dueMinor(until: LocalDate, rates: Map<String, Long>): Long =
-    sumOf { plan -> plan.open().takeWhile { it <= until }.count() * (toEgp(plan.bill.amountMinor, plan.bill.currency, rates[plan.bill.currency]) ?: 0) }
+    sumOf { plan -> plan.dueCount(until) * (toEgp(plan.bill.amountMinor, plan.bill.currency, rates[plan.bill.currency]) ?: 0) }
 
 /** Bills with payments still to come, the next one first. */
 fun List<BillPlan>.coming(): List<BillPlan> = filter { it.next != null }.sortedBy { it.next }

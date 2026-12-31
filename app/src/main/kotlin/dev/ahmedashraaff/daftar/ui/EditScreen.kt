@@ -81,12 +81,15 @@ import kotlinx.coroutines.withContext
 
 val CURRENCIES = listOf("EGP", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR", "TRY")
 
+/** Payments [ids] at a shop that are still in [fromId], after one of them was moved to [toId], called [name]. */
+class LeftBehind(val ids: List<Long>, val fromId: Long, val toId: Long, val name: String)
+
 /** What a new transaction starts with. */
 data class Started(val amount: String = "", val accountId: Long? = null, val categoryId: Long? = null)
 
 /** One form for a new transaction, one to check and one to change. */
 @Composable
-fun EditScreen(id: Long, started: Started, openBill: (Long) -> Unit, onBack: () -> Unit, openOther: (Long) -> Unit) {
+fun EditScreen(id: Long, started: Started, openBill: (Long) -> Unit, onLeftBehind: (LeftBehind) -> Unit, onBack: () -> Unit, openOther: (Long) -> Unit) {
     val accounts = observe { accounts() }?.map { it.account } ?: return
     val categories = observe { categories() } ?: return
     val links = observe { repayments() } ?: return
@@ -96,7 +99,7 @@ fun EditScreen(id: Long, started: Started, openBill: (Long) -> Unit, onBack: () 
         val known = Started(
             started.amount, started.accountId?.takeIf { id -> accounts.any { it.id == id } }, started.categoryId?.takeIf { id -> categories.any { it.id == id } },
         )
-        return Form(null, known, emptyList(), accounts, categories, links, null, openBill, onBack) { _, _ -> }
+        return Form(null, known, emptyList(), accounts, categories, links, null, openBill, onLeftBehind, onBack) { _, _ -> }
     }
     val app = LocalApp.current
     // Outlives the form, which goes away as soon as its transaction has become part of the other one.
@@ -113,7 +116,7 @@ fun EditScreen(id: Long, started: Started, openBill: (Long) -> Unit, onBack: () 
     val messages = observe(id) { messages(id) } ?: return
     val row = found.firstOrNull() ?: return Missing(onBack)
     val bill = plans.firstOrNull { plan -> plan.paid.any { it.payment.transactionId == id && it.isSettled } }?.bill
-    Form(row, Started(), messages, accounts, categories, links, bill, openBill, onBack, merge)
+    Form(row, Started(), messages, accounts, categories, links, bill, openBill, onLeftBehind, onBack, merge)
 }
 
 @Composable
@@ -127,6 +130,7 @@ private fun Form(
     /** The bill it pays. */
     bill: Bill?,
     openBill: (Long) -> Unit,
+    onLeftBehind: (LeftBehind) -> Unit,
     onBack: () -> Unit,
     merge: (keep: Long, other: Long) -> Unit,
 ) {
@@ -209,6 +213,12 @@ private fun Form(
             if (edit != null) change {
                 val saved = if (old == null) app.corrections.add(edit) else app.corrections.edit(old.id, edit)
                 every?.takeIf { type == TransactionType.EXPENSE }?.let { app.corrections.repeat(listOf(saved), it) }
+                val fromId = old?.categoryId
+                val to = categories.firstOrNull { it.id == categoryId }
+                if (fromId != null && to != null) {
+                    val left = app.corrections.leftIn(fromId, saved)
+                    if (left.isNotEmpty()) onLeftBehind(LeftBehind(left, fromId, to.id, to.name(resources)))
+                }
             }
         },
     ) {

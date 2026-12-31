@@ -62,6 +62,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -78,10 +79,12 @@ import dev.ahmedashraaff.daftar.data.AccountRow
 import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.BillPlan
 import dev.ahmedashraaff.daftar.data.Category
+import dev.ahmedashraaff.daftar.data.Free
 import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.TransactionRow
 import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.coming
+import dev.ahmedashraaff.daftar.data.freeOf
 import dev.ahmedashraaff.daftar.data.owedMinor
 import dev.ahmedashraaff.daftar.data.plans
 import dev.ahmedashraaff.daftar.data.sharesOf
@@ -91,6 +94,7 @@ import dev.ahmedashraaff.daftar.data.worthOf
 import dev.ahmedashraaff.daftar.notify.cash
 import dev.ahmedashraaff.daftar.ui.theme.DaftarTheme
 import dev.ahmedashraaff.daftar.ui.theme.MarigoldAmber
+import dev.ahmedashraaff.daftar.widget.moneyOf
 import dev.ahmedashraaff.daftar.widget.QuickAddActivity
 import java.time.LocalDate
 import java.time.YearMonth
@@ -126,6 +130,7 @@ fun HomeScreen(
     val plans = observe { plans() }
     val categories = observe { categories() }
     val rates = observe { rates() }
+    val received = if (tiles.any { it.card == HomeCard.FREE }) observe { moneyIn() } else emptyList()
     fun save(new: List<Tile>) {
         tiles = new
         app.settings.homeTiles = writeTiles(new)
@@ -148,7 +153,7 @@ fun HomeScreen(
             }
         },
     ) { padding ->
-        if (rows == null || before == null || links == null || accounts == null || plans == null || categories == null || rates == null) {
+        if (rows == null || before == null || links == null || accounts == null || plans == null || categories == null || rates == null || received == null) {
             return@Page
         }
         val cash = accounts.cash()
@@ -164,6 +169,7 @@ fun HomeScreen(
             worthMinor = worthOf(accounts, prices, plans.owedMinor(prices)).totalMinor,
             categories = categories,
             coming = plans.coming().take(RECENT),
+            free = freeOf(moneyOf(accounts, prices), received, plans, prices, today),
             isStill = !isArranging,
             onFilter = onFilter,
             open = open,
@@ -360,6 +366,7 @@ val HomeCard.title get() = when (this) {
     HomeCard.CASH -> R.string.cash_in_hand
     HomeCard.TOP_CATEGORIES -> R.string.card_top_categories
     HomeCard.COMING_UP -> R.string.coming_up
+    HomeCard.FREE -> R.string.free_until_payday
 }
 
 /** Everything the tiles are made from, read once for all of them. They open nothing unless [isStill], while they are being arranged. */
@@ -372,6 +379,7 @@ private class Board(
     val worthMinor: Long,
     val categories: List<Category>,
     val coming: List<BillPlan>,
+    val free: Free,
     val isStill: Boolean,
     val onFilter: (Filter) -> Unit,
     val open: (String) -> Unit,
@@ -428,6 +436,8 @@ private class Board(
                 if (coming.isEmpty()) Text(stringResource(R.string.no_bills), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = soft)
                 coming.forEach { BillLine(it, categories, color = soft, onClick = tap { open(Screen.bill(it.bill.id)) }) }
             }
+            // Without a salary or a bill it would only repeat the accounts.
+            HomeCard.FREE -> if (free.isPayday || free.bills > 0 || !isStill) FreeMoney()
         }
     }
 
@@ -435,6 +445,20 @@ private class Board(
     private fun spending(): List<Pair<Category, Long>> =
         topSpending(byParent(totals.byCategory, categories).filterKeys { it != null })
             .mapNotNull { (id, amount) -> categories.firstOrNull { it.id == id }?.let { it to amount } }
+
+    @Composable
+    private fun FreeMoney() = TileCard(tap { open(Screen.BILLS) }) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val style = MaterialTheme.typography.bodyMedium
+            Text(stringResource(if (free.isPayday) R.string.free_until_payday_on else R.string.free_until, formatShortDay(free.until, locale)), style = style, color = soft)
+            Money(free.minor, "EGP", if (free.minor < 0) MaterialTheme.colorScheme.error else Color.Unspecified, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                if (free.bills == 0) stringResource(R.string.no_bills_before)
+                else pluralStringResource(R.plurals.after_bills, free.bills, isolate(free.bills.toString()), formatMoney(free.billsMinor)),
+                style = style, color = soft,
+            )
+        }
+    }
 
     /** Two accounts to a row, each in the colour of its kind. One that never reported a balance is only in the full list. */
     @Composable
