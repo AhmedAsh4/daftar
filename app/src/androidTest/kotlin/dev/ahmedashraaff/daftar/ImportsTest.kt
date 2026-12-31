@@ -23,7 +23,10 @@ import dev.ahmedashraaff.daftar.data.Target
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
 import dev.ahmedashraaff.daftar.data.exportedFile
+import dev.ahmedashraaff.daftar.data.inItsZone
+import dev.ahmedashraaff.daftar.data.readCsv
 import dev.ahmedashraaff.daftar.data.readPaymentFile
+import dev.ahmedashraaff.daftar.data.writeCsv
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
@@ -167,6 +170,22 @@ class ImportsTest {
         assertEquals(bill, plan.bill.id)
         assertEquals("What was paid is not asked for again", next, plan.next)
         assertNotNull("The bill keeps its account", plan.bill.accountId)
+    }
+
+    @Test
+    fun itsOwnFileAddsNothingOnAPhoneInAnotherTimeZone() {
+        sms(purchase)
+        add(wallet(payment(-200), payment(-100), payment(-1)), choices("Cash" to Target.None))
+        val text = exportedFile(rows(), "Cash", { it.nameEn })
+        // As versions before 1.1.0 wrote it.
+        val older = writeCsv(readCsv(text).map { it.dropLast(1) })
+        val before = rows()
+        val own = runBlocking { imports.ownRecord() }
+        for (zone in listOf("Asia/Dubai", "America/New_York")) for (one in listOf(text, older)) {
+            val file = readPaymentFile(one, ZoneId.of(zone))!!.inItsZone(own)
+            assertNull(zone, add(file, ImportChoices(emptyMap(), file.categories.associate { it.first to 1L }, isAll = true)))
+        }
+        assertEquals(before, rows())
     }
 
     @Test

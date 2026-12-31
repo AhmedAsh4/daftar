@@ -59,8 +59,8 @@ fun ImportChoices.targetOf(account: String?): Target = if (account == null) Targ
 
 /** The payments of the file that will be added. */
 fun PaymentFile.toAdd(choices: ImportChoices, own: OwnRecord, zone: ZoneId = ZoneId.systemDefault()): List<FilePayment> {
-    // Daftar's own file has the clock of the phone, which the hour after summer time ends shows twice.
-    val marks = if (source == FileSource.DAFTAR) own.marks.map { it.copy(second = it.second.asWritten(zone)) } else own.marks
+    // A file without a zone only has the time on the clock, which the hour after summer time ends shows twice.
+    val marks = this.zone?.let { written -> own.marks.map { it.copy(second = it.second.asWritten(written)) } } ?: own.marks
     val known = marks.groupingBy { it }.eachCount().toMutableMap()
     val stops = (accounts + null).associateWith { stopOf(it, choices, own, zone) }
     return payments.filter { payment ->
@@ -79,6 +79,33 @@ fun PaymentFile.toAdd(choices: ImportChoices, own: OwnRecord, zone: ZoneId = Zon
         }
     }
 }
+
+/**
+ * The file as the phone meant it that wrote it. An older one does not say in which time zone that was, so it is the one in
+ * which most of its payments are in Daftar already. When too few are, there is nothing to go by, and it stays as it is.
+ */
+fun PaymentFile.inItsZone(own: OwnRecord): PaymentFile {
+    val readIn = zone ?: return this
+    val known = own.marks.toSet().ifEmpty { return this }
+    val from = known.minOf { it.second } - A_DAY
+    val until = known.maxOf { it.second } + A_DAY
+    val shared = payments.filter { it.mark.second in from..until }
+    // Some payments from all over the file are enough, and there are hundreds of zones to try.
+    val some = shared.filterIndexed { index, _ -> index % (shared.size / ENOUGH + 1) == 0 }
+    fun fitting(other: ZoneId) = some.count { it.movedTo(other, readIn).mark in known }
+    val here = fitting(readIn)
+    if (here == some.size) return this
+    val (best, count) = ZoneId.getAvailableZoneIds().map { ZoneId.of(it) }.map { it to fitting(it) }.maxBy { it.second }
+    if (count <= here || count * 2 < some.size) return this
+    return copy(payments = payments.map { it.movedTo(best, readIn) }.sortedBy { it.time }, zone = best)
+}
+
+/** The same time on the clock of another zone. */
+private fun FilePayment.movedTo(zone: ZoneId, from: ZoneId) =
+    copy(time = Instant.ofEpochMilli(time).atZone(from).toLocalDateTime().atZone(zone).toInstant().toEpochMilli())
+
+private const val A_DAY = 24 * 60 * 60L
+private const val ENOUGH = 200
 
 private fun Long.asWritten(zone: ZoneId) = Instant.ofEpochSecond(this).atZone(zone).toLocalDateTime().atZone(zone).toEpochSecond()
 

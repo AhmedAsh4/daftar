@@ -45,6 +45,7 @@ import dev.ahmedashraaff.daftar.data.ImportChoices
 import dev.ahmedashraaff.daftar.data.OwnRecord
 import dev.ahmedashraaff.daftar.data.PaymentFile
 import dev.ahmedashraaff.daftar.data.Target
+import dev.ahmedashraaff.daftar.data.inItsZone
 import dev.ahmedashraaff.daftar.data.matchIn
 import dev.ahmedashraaff.daftar.data.other
 import dev.ahmedashraaff.daftar.data.overlap
@@ -309,7 +310,10 @@ private fun payments(count: Int): String = pluralStringResource(R.plurals.paymen
 /** "1,240", with Latin digits in both languages like every other number. */
 fun countText(count: Int): String = NumberFormat.getIntegerInstance(Locale.US).format(count)
 
-private suspend fun DaftarApp.open(source: Uri): Opened = Opened(readFile(source), imports.ownRecord())
+private suspend fun DaftarApp.open(source: Uri): Opened {
+    val own = imports.ownRecord()
+    return Opened(readFile(source)?.inItsZone(own), own)
+}
 
 private fun Context.readFile(source: Uri): PaymentFile? = try {
     val bytes = contentResolver.openInputStream(source)?.use { it.readNBytesUpTo(BIGGEST_FILE + 1) }
