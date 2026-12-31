@@ -1,0 +1,1 @@
+A payment you said can now be moved to any category before you save it, not only to the three usual ones. Tap it in the list, then "…".
