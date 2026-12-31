@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar.bench
 
 import dev.ahmedashraaff.daftar.DaftarApp
+import dev.ahmedashraaff.daftar.ask.Answer
 import dev.ahmedashraaff.daftar.ask.Asked
 import dev.ahmedashraaff.daftar.ask.Dates
 import dev.ahmedashraaff.daftar.ask.Kind
@@ -48,10 +49,9 @@ internal suspend fun DaftarApp.golden(today: LocalDate = NOW.toLocalDate()): Str
     val accounts = books.accounts().first()
     val rates = books.rates().first().associate { it.currency to it.egpRateMicros }
     val plans = books.plans().first()
-    fun List<TransactionRow>.ids() = "$size ${sha(joinToString(",") { it.transaction.id.toString() })}"
 
-    appendLine("rows ${all.size} ${sha(all.joinToString("\n"))}")
-    appendLine("review ${books.toReview().first().ids()}")
+    appendLine("rows ${all.size} ${sha(all.joinToString("\n") { it.shown() })}")
+    appendLine("review ${sha(books.toReview().first().joinToString("\n") { "${it.shown()}|${it.text}|${it.isHistory}" })}")
     accounts.forEach { appendLine("account $it balance ${it.balanceMinor}") }
     appendLine("worth ${worthOf(accounts, rates, 0)} money ${moneyOf(accounts, rates)}")
     appendLine("free ${freeOf(moneyOf(accounts, rates), books.moneyIn().first(), plans, rates, today)}")
@@ -73,7 +73,7 @@ internal suspend fun DaftarApp.golden(today: LocalDate = NOW.toLocalDate()): Str
     val everyWhen = listOf(Dates.ALL_TIME, datesOf(YearMonth.from(today)), datesOf(YearMonth.from(today).minusMonths(5)))
     for (kind in Kind.entries - Kind.BALANCES) for (dates in everyWhen) for (category in listOf(null, 1L, 2L)) {
         val asked = Asked(kind, dates, category).let { if (kind == Kind.COMPARE) Asked(Kind.SPENT, dates, category).about(kind, today) else it }
-        appendLine("ask $kind $dates $category ${sha(answer(asked, all, shares, categories, today).toString())}")
+        appendLine("ask $kind $dates $category ${sha(answer(asked, all, shares, categories, today).shown())}")
     }
     for (period in Period.entries) for (account in listOf(null) + accounts.map { it.account.id }) {
         val file = exportedFile(all.toExport(period, account, today), "Cash", { it.name(resources) })
@@ -81,6 +81,14 @@ internal suspend fun DaftarApp.golden(today: LocalDate = NOW.toLocalDate()): Str
     }
     appendLine("repayable ${sha(all.map { it.transaction }.repayable(NOW.toInstant().toEpochMilli(), shares, emptySet()).joinToString { it.id.toString() })}")
 }
+
+private fun List<TransactionRow>.ids() = "$size ${sha(joinToString(",") { it.transaction.id.toString() })}"
+
+/** What screens show of a payment, whatever else its row carries. */
+private fun TransactionRow.shown() =
+    listOf(transaction, accountName, accountLast4, accountType, otherName, otherLast4, otherType, category, sender).joinToString("|")
+
+private fun Answer.shown() = if (this is Answer.Payments) "$minor ${rows.ids()} $unchecked $unpriced" else toString()
 
 private fun Map<Long?, Long>.sorted() = entries.sortedBy { it.key ?: 0 }.associate { it.key to it.value }
 
