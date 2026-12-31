@@ -112,6 +112,40 @@ class BooksTest {
         assertEquals(listOf(15L, 9L, null), listOf(person, known, unknown).map { row(it).transaction.categoryId })
     }
 
+    @Test
+    fun aShopPutRightOnceCanBePutRightEverywhere() = runBlocking {
+        fun buy(merchant: String?, categoryId: Long?, type: TransactionType = TransactionType.EXPENSE) = runBlocking {
+            database.ledger().insert(Transaction(
+                accountId = null, amountMinor = 7500, currency = "EGP", type = type, merchant = merchant, categoryId = categoryId,
+                time = start.toEpochMilli(), state = TransactionState.CONFIRMED,
+            ))
+        }
+        suspend fun put(id: Long, categoryId: Long) =
+            corrections.edit(id, Edit(7500, accountId = null, merchant = row(id).transaction.merchant, categoryId = categoryId, time = start.toEpochMilli()))
+        val gym = buy("TEST GYM STORE", 5)
+        val sameShop = listOf(buy("Test Gym-Store", 5), buy("TEST GYM STORE", 5, TransactionType.REFUND))
+        val pickedBefore = buy("TEST GYM STORE", 2)
+        val gone = buy("TEST GYM STORE", 5).also { corrections.dismiss(listOf(it)) }
+        val otherShop = buy("TEST MARKET", 5)
+        val nameless = buy(null, 5)
+        fun categories(ids: List<Long>) = ids.map { row(it).transaction.categoryId }
+
+        put(gym, 7)
+        assertEquals(sameShop.toSet(), corrections.leftIn(5, gym).toSet())
+        val undo = corrections.recategorise(sameShop, 5, 7)
+        assertEquals(listOf(7L, 7L), categories(sameShop))
+        assertEquals(listOf(2L, 5L, 5L, 5L), categories(listOf(pickedBefore, gone, otherShop, nameless)))
+        assertEquals(emptyList<Long>(), corrections.leftIn(5, gym))
+
+        // One that the user moves again before taking it back stays where they put it.
+        put(sameShop[0], 9)
+        undo()
+        assertEquals(listOf(9L, 5L), categories(sameShop))
+        // A payment without a name says nothing about any other.
+        put(nameless, 7)
+        assertEquals(emptyList<Long>(), corrections.leftIn(5, nameless))
+    }
+
     private fun received(amount: String, minute: Long, from: String = "TEST P***** N****") = message(
         "تم إضافة تحويل لحظي لحسابكم رقم 8765 بمبلغ $amount جم من $from رقم مرجعي 1000000000$minute يوم 03-15 الساعة 12:${minute + 10}",
         "BanK-AlAhly", minute,

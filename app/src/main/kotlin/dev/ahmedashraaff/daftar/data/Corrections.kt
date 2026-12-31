@@ -435,6 +435,22 @@ class Corrections(private val database: DaftarDatabase) {
             .forEach { dao.update(it.copy(categoryId = categoryId)) }
     }
 
+    /** The other payments at the shop of [id] that are still in [wrongId], the category the user has just taken it out of. */
+    suspend fun leftIn(wrongId: Long, id: Long): List<Long> {
+        val corrected = dao.transaction(id) ?: return emptyList()
+        val key = merchantKey(corrected.merchant.orEmpty()).ifEmpty { return emptyList() }
+        if (corrected.categoryId == null || corrected.categoryId == wrongId) return emptyList()
+        return books.namedIn(wrongId).filter { it.id != id && merchantKey(it.merchant.orEmpty()) == key }.map { it.id }
+    }
+
+    /** Moves [ids] from the category [fromId] to [toId]. One that has been moved elsewhere since stays there. */
+    suspend fun recategorise(ids: List<Long>, fromId: Long, toId: Long): Undo {
+        database.withTransaction {
+            ids.mapNotNull { dao.transaction(it) }.filter { it.categoryId == fromId }.forEach { dao.update(it.copy(categoryId = toId)) }
+        }
+        return { recategorise(ids, toId, fromId) }
+    }
+
     /** Messages from this sender are about the account the user picked, from now on. */
     private suspend fun rememberAccount(id: Long, edit: Edit) {
         val isMoneyOut = edit.type == TransactionType.EXPENSE || (edit.type == TransactionType.TRANSFER && edit.accountId != null)
