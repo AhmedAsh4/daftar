@@ -379,7 +379,11 @@ class Booking(private val dao: LedgerDao) {
         if (account.reportedBalanceAt == null) return
         val told = mutableListOf<Reported>()
         val earliest = mutableMapOf<Long?, Long>()
-        for ((index, message) in dao.smsAbout(accountId).take(MOST_MESSAGES).withIndex()) {
+        // The first few nearly always do, and reading hundreds takes long.
+        var messages = dao.smsAbout(accountId, MESSAGES_LOOKED_AT)
+        for (index in 0 until MOST_MESSAGES) {
+            if (index == MESSAGES_LOOKED_AT) messages = dao.smsAbout(accountId, MOST_MESSAGES)
+            val message = messages.getOrNull(index) ?: break
             val last = told.firstOrNull()
             // So long after the last report nothing new is at about its time.
             if (last == null && index >= MESSAGES_LOOKED_AT) return

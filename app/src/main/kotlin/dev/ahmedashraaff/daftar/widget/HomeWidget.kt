@@ -27,6 +27,11 @@ import dev.ahmedashraaff.daftar.inChosenLanguage
 import dev.ahmedashraaff.daftar.ui.MainActivity
 import dev.ahmedashraaff.daftar.ui.formatMoney
 import dev.ahmedashraaff.daftar.ui.name
+import java.time.Duration
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZonedDateTime
+import kotlin.math.abs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,18 +39,14 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Duration
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZonedDateTime
-import kotlin.math.abs
 
 /** The widget on the phone's home screen: the money there is, the month so far, and the categories most is spent on with a way to add to each. */
 class HomeWidget : AppWidgetProvider() {
@@ -96,7 +97,7 @@ class HomeWidget : AppWidgetProvider() {
          */
         @OptIn(ExperimentalCoroutinesApi::class)
         suspend fun follow(app: DaftarApp) = combine(drawn, app.settings.changes(LOOKS)) { _, _ -> }
-            .flatMapLatest { if (ids(app).isEmpty()) emptyFlow() else faces(app, LocalDate.now()) }
+            .flatMapLatest { if (ids(app).isEmpty()) emptyFlow() else faces(app, LocalDate.now()).distinctUntilChanged() }
             .conflate()
             .collectLatest { show(app, it) }
 
@@ -105,8 +106,8 @@ class HomeWidget : AppWidgetProvider() {
             val books = app.database.books()
             val month = YearMonth.from(today)
             val faces = combine(
-                books.rows(month.minusMonths(1).startMillis(), month.plusMonths(1).startMillis()), books.categories(), books.budgets(), books.repayments(),
-            ) { rows, categories, budgets, links -> widgetFace(rows.map { it.transaction }, categories, budgets, sharesOf(links), today) }
+                books.between(month.minusMonths(1).startMillis(), month.plusMonths(1).startMillis()), books.categories(), books.budgets(), books.repayments(),
+            ) { transactions, categories, budgets, links -> widgetFace(transactions, categories, budgets, sharesOf(links), today) }
             emitAll(combine(faces, books.accounts(), books.rates()) { face, accounts, rates ->
                 face.copy(haveMinor = moneyOf(accounts, rates.associate { it.currency to it.egpRateMicros }))
             })

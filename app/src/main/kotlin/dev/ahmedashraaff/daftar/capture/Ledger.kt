@@ -7,6 +7,7 @@ import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Message
 import dev.ahmedashraaff.daftar.data.Outcome
 import dev.ahmedashraaff.daftar.data.Source
+import dev.ahmedashraaff.daftar.data.StoredSms
 import dev.ahmedashraaff.daftar.parsers.isBankSender
 import java.time.Duration
 import java.time.Instant
@@ -25,25 +26,55 @@ data class Captured(
     val isHistory: Boolean = false,
 )
 
-/** Turns captured messages into transactions. Recording the same message twice changes nothing. */
-class Ledger(private val database: DaftarDatabase, private val looksLikePayment: suspend (String) -> Boolean) {
+/**
+ * Turns captured messages into transactions. Recording the same message twice changes nothing. [onUndone] is called when
+ * messages that [looksLikePayment] may have seen stored were not stored after all.
+ */
+class Ledger(private val database: DaftarDatabase, private val onUndone: () -> Unit = {}, private val looksLikePayment: suspend (String) -> Boolean) {
 
     private val dao = database.ledger()
     private val booking = Booking(dao)
 
     /** Returns the transaction this message added or completed, or null when there is nothing to tell. */
     suspend fun record(captured: Captured): Long? {
-        if (isFromPerson(captured.sender) || isSecretCode(captured.text)) return null
+        if (captured.isPrivate) return null
         return database.withTransaction {
-            if (isAlreadyStored(captured)) null else file(captured.toMessage())
+            if (isAlreadyStored(captured)) return@withTransaction null
+            val touched = mutableSetOf<Long>()
+            file(captured.toMessage(), touched).also { touched.forEach { account -> booking.settle(account) } }
         }
     }
+
+    /** Records [all], which are in the order they arrived, or none of them when one cannot be saved. */
+    suspend fun recordAll(all: List<Captured>) {
+        val kept = all.filterNot { it.isPrivate }.ifEmpty { return }
+        try {
+            database.withTransaction {
+                val touched = mutableSetOf<Long>()
+                kept.forEach { if (!isAlreadyStored(it)) file(it.toMessage(), touched) }
+                touched.forEach { booking.settle(it) }
+            }
+        } catch (e: Throwable) {
+            onUndone()
+            throw e
+        }
+    }
+
+    /** The [count] messages of the inbox that were stored last, by their number there. */
+    suspend fun lastFromInbox(count: Int): Map<Long, StoredSms> = dao.lastFromInbox(count).associateBy { it.inboxId }
+
+    private val Captured.isPrivate get() = isFromPerson(sender) || isSecretCode(text)
 
     /** Gives messages that were not understood another chance, after an update that may read them. */
     suspend fun readAgain() = dao.unrecorded().forEach {
         try {
             // It may have arrived again or been settled since the list was read.
-            database.withTransaction { dao.message(it.id)?.takeIf { now -> now.outcome != Outcome.RECORDED }?.let { now -> file(now) } }
+            database.withTransaction {
+                val now = dao.message(it.id)?.takeIf { now -> now.outcome != Outcome.RECORDED } ?: return@withTransaction
+                val touched = mutableSetOf<Long>()
+                file(now, touched)
+                touched.forEach { account -> booking.settle(account) }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -101,15 +132,15 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
         outcome = Outcome.IGNORED,
     )
 
-    /** Saves [message] under what it turns out to be. Returns its transaction, if it is about one. */
-    private suspend fun file(message: Message): Long? {
+    /** Saves [message] under what it turns out to be. Returns its transaction, if it is about one, and adds its accounts to [touched]. */
+    private suspend fun file(message: Message, touched: MutableSet<Long>): Long? {
         val toldAt = message.toldAt
         val isIgnored = dao.isIgnored(message.sender)
-        val draft = booking.parsed(message.source, message.sender, message.text, toldAt)
-            ?: if (isIgnored || !looksLikePayment(message.text)) null
-            else booking.guessed(message.sender, message.text, toldAt)
+        val parsed = booking.parsed(message.source, message.sender, message.text, toldAt)
+        // Without an amount it is no payment whatever it looks like, and looking takes much longer.
+        val hasAmount = parsed == null && guess(message.text) != null
+        val draft = parsed ?: if (!hasAmount || isIgnored || !looksLikePayment(message.text)) null else booking.guessed(message.sender, message.text, toldAt)
         if (draft == null) {
-            val hasAmount = guess(message.text) != null
             // An advert that names no amount cannot be a missed payment, so it is not kept at all.
             if (!hasAmount && message.source == Source.SMS && !isBankSender(message.sender)) return null
             save(message.copy(outcome = if (hasAmount && !isIgnored) Outcome.UNSURE else Outcome.IGNORED))
@@ -125,7 +156,7 @@ class Ledger(private val database: DaftarDatabase, private val looksLikePayment:
                 outcome = Outcome.RECORDED,
             ),
         )
-        dao.transaction(transactionId)?.let { listOfNotNull(it.accountId, it.otherAccountId) }?.forEach { booking.settle(it) }
+        dao.transaction(transactionId)?.let { touched += listOfNotNull(it.accountId, it.otherAccountId) }
         BillBook(dao).link(transactionId, isHeard = true)
         return transactionId
     }

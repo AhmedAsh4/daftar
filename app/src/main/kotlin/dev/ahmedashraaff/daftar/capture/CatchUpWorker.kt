@@ -1,6 +1,7 @@
 package dev.ahmedashraaff.daftar.capture
 
 import android.content.Context
+import android.database.Cursor
 import android.provider.Telephony.Sms
 import android.util.Log
 import androidx.core.content.edit
@@ -93,39 +94,74 @@ class CatchUpWorker(context: Context, parameters: WorkerParameters) : CoroutineW
         ) ?: error("The SMS inbox is not available")
         var newest = 0L
         var failed: Exception? = null
+        // What has not been saved yet, with when it arrived. One without anything to save counts as read all the same.
+        val waiting = mutableListOf<Pair<Long, Captured?>>()
+
+        suspend fun one(arrivedAt: Long, captured: Captured?) {
+            // One message that cannot be saved must not hide the ones after it, and is tried again next time.
+            if (failed == null) newest = maxOf(newest, arrivedAt)
+            try {
+                if (captured != null) app.capture(captured)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failed = failed ?: e
+            }
+        }
+
+        suspend fun save() {
+            val all = waiting.toList()
+            waiting.clear()
+            try {
+                app.ledger.recordAll(all.mapNotNull { it.second })
+                if (failed == null) all.forEach { (arrivedAt) -> newest = maxOf(newest, arrivedAt) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Nothing of it was saved. One by one, only the message that is to blame is not.
+                all.forEach { (arrivedAt, captured) -> one(arrivedAt, captured) }
+            }
+        }
+
         cursor.use {
+            val stored = app.ledger.lastFromInbox(it.count)
             while (it.moveToNext()) {
-                val arrivedAt = it.getLong(3)
-                // One message that cannot be saved must not hide the ones after it, and is tried again next time.
-                if (failed == null) newest = maxOf(newest, arrivedAt)
-                val sender = it.getString(1) ?: continue
-                val text = it.getString(2) ?: continue
-                val captured = Captured(
-                    source = Source.SMS,
-                    sender = sender,
-                    text = text,
-                    sentAt = it.getLong(4).takeIf { sent -> sent > 0 }?.let(Instant::ofEpochMilli),
-                    arrivedAt = Instant.ofEpochMilli(arrivedAt),
-                    inboxId = it.getLong(0),
-                    isHistory = isHistory,
-                )
-                try {
-                    app.capture(captured)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    failed = failed ?: e
+                val captured = it.captured(isHistory)
+                val isStored = captured?.inboxId != null && stored[captured.inboxId]?.let { old ->
+                    old.sentAt != null && old.sentAt == captured.sentAt?.toEpochMilli() && old.sender == captured.sender && old.text == captured.text
+                } == true
+                // The user is told about news one by one, and in between everything before it has to be there.
+                if (captured != null && !isStored && app.isNews(captured)) {
+                    save()
+                    one(it.getLong(3), captured)
+                } else {
+                    waiting += it.getLong(3) to captured.takeUnless { isStored }
+                    if (waiting.size == AT_ONCE) save()
                 }
             }
+            save()
         }
         return newest to failed
     }
+
+    private fun Cursor.captured(isHistory: Boolean): Captured? = Captured(
+        source = Source.SMS,
+        sender = getString(1) ?: return null,
+        text = getString(2) ?: return null,
+        sentAt = getLong(4).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
+        arrivedAt = Instant.ofEpochMilli(getLong(3)),
+        inboxId = getLong(0),
+        isHistory = isHistory,
+    )
 
     companion object {
         private const val SCANNED_TO = "scannedTo"
         private const val SCANNED_AT = "scannedAt"
         private const val STARTS_AT = "startsAt"
         private const val WITH_OLDER = "withOlder"
+
+        /** Messages saved together. Fewer than [Booking.settle] looks at, so that it finds the last balance among them. */
+        private const val AT_ONCE = 40
 
         /** The live receiver misses few messages, so the app can be opened again this soon without another scan. */
         private val STILL_FRESH: Duration = Duration.ofMinutes(15)
