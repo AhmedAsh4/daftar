@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -131,5 +132,13 @@ class ImportPlanTest {
             assertTrue(10L in import && 19L in import && 20L !in import)
         }
         assertNull(Import.read("broken"))
+    }
+
+    @Test
+    fun `Daftar's own file adds nothing from the hour that comes twice`() {
+        val second = Instant.parse("2026-10-29T21:30:00Z") // 23:30 in Cairo, for the second time.
+        val record = ownRecord(listOf(own(1, "2026-10-29T12:00:00").copy(time = second.toEpochMilli())), emptySet()) { false }
+        val file = PaymentFile(FileSource.DAFTAR, listOf(payment("2026-10-29T23:30:00", amount = 999)))
+        assertEquals(emptyList<FilePayment>(), file.added(choices("Cash" to Target.None, isAll = true), record))
     }
 }

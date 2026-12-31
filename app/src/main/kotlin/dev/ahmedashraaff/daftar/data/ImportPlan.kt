@@ -59,7 +59,9 @@ fun ImportChoices.targetOf(account: String?): Target = if (account == null) Targ
 
 /** The payments of the file that will be added. */
 fun PaymentFile.toAdd(choices: ImportChoices, own: OwnRecord, zone: ZoneId = ZoneId.systemDefault()): List<FilePayment> {
-    val known = own.marks.groupingBy { it }.eachCount().toMutableMap()
+    // Daftar's own file has the clock of the phone, which the hour after summer time ends shows twice.
+    val marks = if (source == FileSource.DAFTAR) own.marks.map { it.copy(second = it.second.asWritten(zone)) } else own.marks
+    val known = marks.groupingBy { it }.eachCount().toMutableMap()
     val stops = (accounts + null).associateWith { stopOf(it, choices, own, zone) }
     return payments.filter { payment ->
         // Each payment Daftar has stands for one in the file, so two equal ones are only left out twice.
@@ -77,6 +79,8 @@ fun PaymentFile.toAdd(choices: ImportChoices, own: OwnRecord, zone: ZoneId = Zon
         }
     }
 }
+
+private fun Long.asWritten(zone: ZoneId) = Instant.ofEpochSecond(this).atZone(zone).toLocalDateTime().atZone(zone).toEpochSecond()
 
 val FilePayment.isMove get() = type == TransactionType.TRANSFER || type == TransactionType.CORRECTION
 
