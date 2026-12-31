@@ -1,0 +1,1 @@
+Balances stay right when bank messages arrive late, out of order or in the same minute, and wrong ones are put right after the update. A balance you typed is no longer replaced by an older message. Late messages keep their own date, restored backups no longer add payments twice, and moving money between your accounts no longer marks a bill as paid.
