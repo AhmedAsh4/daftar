@@ -81,6 +81,18 @@
     <string name="no_transactions">لا توجد معاملات بعد</string>
     <string name="card_spending">المصروف</string>
     <string name="card_top_categories">أكثر الفئات صرفًا</string>
+    <string name="free_until_payday">المتاح حتى الراتب</string>
+    <string name="free_until_payday_on">المتاح حتى الراتب، %1$s</string>
+    <string name="free_until">المتاح حتى %1$s</string>
+    <string name="no_bills_before">لا فواتير قبل ذلك</string>
+    <plurals name="after_bills">
+        <item quantity="zero">بعد %1$s فاتورة، %2$s</item>
+        <item quantity="one">بعد فاتورة واحدة، %2$s</item>
+        <item quantity="two">بعد فاتورتين، %2$s</item>
+        <item quantity="few">بعد %1$s فواتير، %2$s</item>
+        <item quantity="many">بعد %1$s فاتورة، %2$s</item>
+        <item quantity="other">بعد %1$s فاتورة، %2$s</item>
+    </plurals>
     <string name="home_cards">بطاقات الرئيسية</string>
     <string name="move_up">تحريك %1$s للأمام</string>
     <string name="move_down">تحريك %1$s للخلف</string>

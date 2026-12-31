@@ -19,6 +19,7 @@ enum class HomeCard(val canBeSmall: Boolean = true, val canBeWide: Boolean = tru
     CASH(canBeWide = false),
     TOP_CATEGORIES(canBeSmall = false),
     COMING_UP(canBeSmall = false),
+    FREE(canBeSmall = false),
     ;
 
     /** The size a tile has when it is added. */
@@ -27,8 +28,8 @@ enum class HomeCard(val canBeSmall: Boolean = true, val canBeWide: Boolean = tru
 
 data class Tile(val card: HomeCard, val isWide: Boolean)
 
-/** What there is, then where it went. */
-val DEFAULT_TILES = listOf(Tile(HomeCard.ACCOUNTS, isWide = true), Tile(HomeCard.SPENT, isWide = true))
+/** What there is, then where it went, then what is left of it. */
+val DEFAULT_TILES = listOf(HomeCard.ACCOUNTS, HomeCard.SPENT, HomeCard.FREE).map { Tile(it, isWide = true) }
 
 /** The tiles in [saved] order, as "SPENT:wide,CASH". Null means never changed. Names a newer or older version wrote are skipped. */
 fun readTiles(saved: String?): List<Tile> {
