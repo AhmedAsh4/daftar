@@ -346,7 +346,8 @@ class Booking(private val dao: LedgerDao) {
         val known = accountNamed(read.bank, last4, read.accountCurrency)
         val at = read.occurredAt.toEpochMilli()
         val balance = read.balanceOn(known)
-        val hasNewerBalance = balance != null && at >= (known.reportedBalanceAt ?: Long.MIN_VALUE)
+        // Without a reported balance the user may have typed one in. Messages tell no more than the minute.
+        val hasNewerBalance = balance != null && at >= (known.reportedBalanceAt ?: (known.openingAt / MINUTE * MINUTE))
         val becomesCard = read.isCreditCard && known.type != AccountType.CARD
         val updated = known.copy(
             type = if (becomesCard) AccountType.CARD else known.type,
@@ -424,6 +425,8 @@ private const val MESSAGES_LOOKED_AT = 50
 
 /** Reading more than this at each new message takes too long. */
 private const val MOST_MESSAGES = 500
+
+private const val MINUTE = 60_000L
 
 /** How long ago a withdrawal can be and still be the cash now in hand. */
 private val JUST_HAPPENED: Duration = Duration.ofDays(1)

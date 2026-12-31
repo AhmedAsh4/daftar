@@ -281,7 +281,8 @@ class Corrections(private val database: DaftarDatabase) {
         dao.moveMoneyIn(fromId, toId)
         dao.moveLinks(fromId, toId)
         dao.moveBills(fromId, toId)
-        val newer = if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: 0)) from else to
+        // Without a reported balance the user may have typed one in, which counts from then on.
+        val newer = if ((from.reportedBalanceAt ?: 0) > (to.reportedBalanceAt ?: to.openingAt)) from else to
         val merged = to.copy(
             reportedBalanceMinor = newer.reportedBalanceMinor, reportedBalanceAt = newer.reportedBalanceAt,
             creditLimitMinor = to.creditLimitMinor ?: from.creditLimitMinor.takeIf { to.type == AccountType.CARD },

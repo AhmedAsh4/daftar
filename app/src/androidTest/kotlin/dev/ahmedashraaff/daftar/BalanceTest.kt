@@ -4,6 +4,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ahmedashraaff.daftar.capture.Captured
 import dev.ahmedashraaff.daftar.capture.Ledger
+import dev.ahmedashraaff.daftar.data.Account
+import dev.ahmedashraaff.daftar.data.AccountType
 import dev.ahmedashraaff.daftar.data.Corrections
 import dev.ahmedashraaff.daftar.data.DaftarDatabase
 import dev.ahmedashraaff.daftar.data.Source
@@ -113,5 +115,21 @@ class BalanceTest {
             order.takeIf { balance() != 124300L }?.map { texts.indexOf(it) }?.let { it to balance() }
         }
         assertEquals(emptyList<Any>(), wrong)
+    }
+
+    @Test
+    fun aBalanceTheUserTypedIsNewerThanAnOldMessage() {
+        sms(spent("80.00", "920.00"), on(15, "12:00"))
+        runBlocking { corrections.setBalance(id(), 50000) }
+        sms(spent("20.00", "900.00"), on(15, "12:30"))
+        assertEquals(50000L, balance())
+    }
+
+    @Test
+    fun andThanThatOfAnAccountMergedIntoIt() {
+        val mine = runBlocking { corrections.save(Account(name = "Mine", type = AccountType.BANK, currency = "EGP", openingBalanceMinor = 50000, openingAt = System.currentTimeMillis())) }
+        sms(spent("80.00", "920.00"), on(15, "12:00"))
+        runBlocking { corrections.mergeAccounts(id(), mine) }
+        assertEquals(50000L, balances().single { it.account.id == mine }.balanceMinor)
     }
 }
