@@ -1,0 +1,1 @@
+Five new widgets: a bar to ask, speak or add, what is free until payday, the limits you are closest to, your month as a ring, and your last three transactions. Hold the icon to ask or speak. Amounts stay hidden on all of them while app lock is on, unless you choose to show them.
