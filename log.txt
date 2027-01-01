@@ -1,0 +1,30 @@
+01-01 12:07:38.618  2422  2422 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 12:07:38.619  2422  2422 I AndroidRuntime: Using default boot image
+01-01 12:07:38.619  2422  2422 I AndroidRuntime: Leaving lock profiling enabled
+01-01 12:07:38.665  2422  2422 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+01-01 12:07:39.559  2438  2438 I AndroidJUnitRunner: newApplication dev.ahmedashraaff.daftar.DaftarApp
+01-01 12:08:17.608  2438  2462 I TestRunner: started: aPurchaseTheBankCountedIsNotTakenOffAgainWhenItsTimeInDaftarIsLater(dev.ahmedashraaff.daftar.LedgerTest)
+01-01 12:08:17.641  2438  2462 I TestRunner: finished: aPurchaseTheBankCountedIsNotTakenOffAgainWhenItsTimeInDaftarIsLater(dev.ahmedashraaff.daftar.LedgerTest)
+01-01 12:08:18.827  2822  2822 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 12:08:18.829  2822  2822 I AndroidRuntime: Using default boot image
+01-01 12:08:18.829  2822  2822 I AndroidRuntime: Leaving lock profiling enabled
+01-01 12:08:18.949  2822  2822 D AndroidRuntime: Calling main entry com.android.commands.appwidget.AppWidget
+01-01 12:08:18.950  2822  2822 D AndroidRuntime: Shutting down VM
+01-01 12:08:26.142  2438  2438 I System.out: LABEL Overview 249.90475x110.09524
+01-01 12:08:26.163  2438  2438 I System.out: LABEL Ask Daftar 249.90475x40.0
+01-01 12:08:26.190  2438  2438 I System.out: LABEL Free until payday 110.09524x40.0
+01-01 12:08:26.197  2438  2438 I System.out: LABEL Budgets 110.09524x110.09524
+01-01 12:08:26.201  2438  2438 I System.out: LABEL Spent 110.09524x110.09524
+01-01 12:08:26.205  2438  2438 I System.out: LABEL Latest 249.90475x110.09524
+01-01 12:08:45.807  2438  2462 I System.out: TAP 0 AskWidget [How much did I spend this month?, What did I spend the most on?, Am I spending more than last month?, My biggest payments this month, How much do I have now?, Back, Ask, To type your own question, in Arabic or English, download the model that reads it., Uses Google’s Gemma: ai.google.dev/gemma/terms, Download ⁨253 MB⁩]
+01-01 12:08:51.923  2438  2462 I System.out: TAP 1 FreeWidget [No bills yet, Back, Bills, Add]
+01-01 12:08:58.064  2438  2462 I System.out: TAP 2 LimitsWidget [⁦2,871⁩, left this month, Eating out, ⁦110⁩, left, Groceries, ⁦635⁩, left, Transport, ⁦74⁩, Set a limit, Budgets, January, Home]
+01-01 12:09:04.210  2438  2462 I System.out: TAP 3 SpendingWidget [⁦2,129⁩, Since 1 January, Pace, Days, January, Pace, Where it went, Groceries, ⁦1,365⁩, Eating out, ⁦690⁩, Transport, ⁦74⁩, Back]
+01-01 12:09:10.350  2438  2462 I System.out: TAP 4 RecentWidget [Today, Uber, Transport, ⁦74⁩, Corner Cafe, Eating out, ⁦690⁩, Carrefour, Groceries, ⁦1,365⁩, Salary, Cash, ⁦+20,000⁩, Transactions]
+01-01 12:09:16.470  2438  2462 I System.out: TAP 5 RecentWidget [Spending, Received, Transfer, Amount 74 EGP, 74, Cash, Transport, Where, Uber, Where, Date, Today, Repeats, Never]
+01-01 12:09:22.582  2438  2462 I System.out: TAP 6 HomeWidget [Spending, Received, Transfer, Amount 74 EGP, 74, Cash, Transport, Where, Uber, Where, Date, Today, Repeats, Never]
+01-01 12:09:28.789  2438  2462 I System.out: TAP 7 AskWidget [Close sheet, Groceries, Eating out, Transport, More, Amount 0 EGP, 0, Cash, Account, 7, 8, 9, Divided by, ÷]
+01-01 12:09:34.955  2438  2462 I System.out: TAP 8 AskWidget [Close sheet, Voice entry, Say what you paid in Arabic, and Daftar writes it down. Your voice never leaves the phone., Cancel, Download ⁨31 MB⁩]
+01-01 12:09:34.956  2438  2462 I System.out: SHORTCUTS [0 add Add transaction Intent { act=android.intent.action.INSERT flg=0x10008000 cmp=dev.ahmedashraaff.daftar/.widget.QuickAddActivity (has extras) }, 1 speak Speak Intent { act=android.intent.action.INSERT flg=0x10008000 cmp=dev.ahmedashraaff.daftar/.widget.QuickAddActivity (has extras) }, 2 ask Ask Daftar Intent { act=android.intent.action.MAIN flg=0x34000000 cmp=dev.ahmedashraaff.daftar/.ui.MainActivity (has extras) }]
+01-01 12:09:41.085  2438  2462 I System.out: TAP shortcut [How much did I spend this month?, What did I spend the most on?, Am I spending more than last month?, My biggest payments this month, How much do I have now?, Back, Ask, To type your own question, in Arabic or English, download the model that reads it., Uses Google’s Gemma: ai.google.dev/gemma/terms, Download ⁨253 MB⁩]
+01-01 12:09:42.783  2422  2422 D AndroidRuntime: Shutting down VM
