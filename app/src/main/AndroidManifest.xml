@@ -49,13 +49,74 @@
 
         <receiver
             android:name=".widget.HomeWidget"
-            android:exported="false">
+            android:exported="false"
+            android:label="@string/widget_overview">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/home_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.AskWidget"
+            android:exported="false"
+            android:label="@string/ask_daftar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ask_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.FreeWidget"
+            android:exported="false"
+            android:label="@string/free_until_payday">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/free_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.LimitsWidget"
+            android:exported="false"
+            android:label="@string/budgets">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/limits_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SpendingWidget"
+            android:exported="false"
+            android:label="@string/card_spending">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/spending_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.RecentWidget"
+            android:exported="false"
+            android:label="@string/recent">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/recent_widget" />
         </receiver>
 
         <!-- Only the system holds BROADCAST_SMS, so other apps cannot fake an incoming SMS. -->

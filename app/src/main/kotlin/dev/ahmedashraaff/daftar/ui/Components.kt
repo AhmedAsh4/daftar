@@ -522,13 +522,12 @@ fun TransactionLine(row: TransactionRow, modifier: Modifier = Modifier, isSameDa
     val transaction = row.transaction
     val colors = DaftarTheme.semantic
     val isCounted = transaction.state == TransactionState.UNREVIEWED || transaction.state == TransactionState.CONFIRMED
-    val (color, sign) = when (transaction.type) {
-        TransactionType.EXPENSE, TransactionType.TRANSFER -> Color.Unspecified to ""
-        TransactionType.INCOME, TransactionType.REFUND -> colors.income to "+"
-        TransactionType.CORRECTION -> soft to if (transaction.accountId == null) "+" else "−"
+    val color = when (transaction.type) {
+        TransactionType.EXPENSE, TransactionType.TRANSFER -> Color.Unspecified
+        TransactionType.INCOME, TransactionType.REFUND -> colors.income
+        TransactionType.CORRECTION -> soft
     }
-    val merchant = transaction.merchant
-    val isNamedRefund = transaction.type == TransactionType.REFUND && merchant != null
+    val isNamedRefund = transaction.type == TransactionType.REFUND && transaction.merchant != null
     val detail = when {
         transaction.state == TransactionState.DISMISSED -> stringResource(R.string.did_not_happen)
         !isSameDay -> formatDay(localDate(transaction.time), locale, resources)
@@ -546,13 +545,13 @@ fun TransactionLine(row: TransactionRow, modifier: Modifier = Modifier, isSameDa
         TypeIcon(row)
         Column(Modifier.weight(1f)) {
             Text(
-                if (isNamedRefund) isolate(merchant) else row.title(resources),
+                row.shortTitle(resources),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (detail != null) Detail(detail)
         }
-        Money(transaction.amountMinor, transaction.currency, if (isCounted) color else colors.pending, sign)
+        Money(transaction.amountMinor, transaction.currency, if (isCounted) color else colors.pending, row.sign)
     }
 }
 
@@ -560,10 +559,17 @@ fun TransactionLine(row: TransactionRow, modifier: Modifier = Modifier, isSameDa
 private fun TypeIcon(row: TransactionRow) {
     val category = row.category
     when (row.transaction.type) {
-        TransactionType.INCOME, TransactionType.REFUND -> RoundIcon(Icons.Filled.SouthWest, DaftarTheme.semantic.income)
-        TransactionType.TRANSFER, TransactionType.CORRECTION -> RoundIcon(if (row.otherType == AccountType.CASH) Icons.Filled.Payments else Icons.Filled.SwapHoriz, soft)
-        TransactionType.EXPENSE -> if (category != null) CategoryIcon(category) else RoundIcon(Icons.Filled.QuestionMark, soft)
+        TransactionType.INCOME, TransactionType.REFUND -> RoundIcon(row.image, DaftarTheme.semantic.income)
+        TransactionType.TRANSFER, TransactionType.CORRECTION -> RoundIcon(row.image, soft)
+        TransactionType.EXPENSE -> if (category != null) CategoryIcon(category) else RoundIcon(row.image, soft)
     }
+}
+
+/** The kind of transaction, or what it was for. */
+val TransactionRow.image: ImageVector get() = when (transaction.type) {
+    TransactionType.INCOME, TransactionType.REFUND -> Icons.Filled.SouthWest
+    TransactionType.TRANSFER, TransactionType.CORRECTION -> if (otherType == AccountType.CASH) Icons.Filled.Payments else Icons.Filled.SwapHoriz
+    TransactionType.EXPENSE -> category?.image ?: Icons.Filled.QuestionMark
 }
 
 /** Colour and shape only repeat the words next to them, so a screen reader skips both. */

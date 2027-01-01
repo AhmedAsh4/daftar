@@ -26,9 +26,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +58,9 @@ import kotlinx.coroutines.launch
 
 // What slides up from the bottom instead of a dialog or a menu.
 
+/** Whether the sheet this is in has come all the way up. Another one that opens before that leaves both halfway. */
+val LocalIsSheetUp = compositionLocalOf { true }
+
 /**
  * A sheet over the page. [content] gets a way to close it that first slides it out, then does what was picked,
  * so that a page opened from a sheet does not appear under it.
@@ -78,7 +84,9 @@ fun Sheet(onClose: () -> Unit, title: String? = null, content: @Composable Colum
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
                 )
             }
-            content { then -> once { scope.launch { state.hide() }.invokeOnCompletion { onClose(); then() } } }
+            CompositionLocalProvider(LocalIsSheetUp provides (state.currentValue == SheetValue.Expanded)) {
+                content { then -> once { scope.launch { state.hide() }.invokeOnCompletion { onClose(); then() } } }
+            }
         }
     }
 }

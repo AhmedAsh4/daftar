@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
 import dev.ahmedashraaff.daftar.R
 import dev.ahmedashraaff.daftar.model.ModelKind
 import dev.ahmedashraaff.daftar.model.canRunModels
@@ -55,9 +58,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private enum class Listening { NO, YES, WRITING }
 
-/** Turns speech into text, for the user to look over. Without a speech model yet, it first offers to fetch one. [onBusy] tells when it is at work. */
+/**
+ * Turns speech into text, for the user to look over. Without a speech model yet, it first offers to fetch one. [onBusy] tells when it is at work.
+ * While [isPressed] it starts by itself, once it is in front and can be seen whole, and says so with [onPressed].
+ */
 @Composable
-fun VoiceButton(onBusy: (Boolean) -> Unit = {}, onText: (String) -> Unit) {
+fun VoiceButton(onBusy: (Boolean) -> Unit = {}, isPressed: Boolean = false, onPressed: () -> Unit = {}, onText: (String) -> Unit) {
     val app = LocalApp.current
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -104,14 +110,24 @@ fun VoiceButton(onBusy: (Boolean) -> Unit = {}, onText: (String) -> Unit) {
         else ask.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    fun press() {
+        when {
+            !canRunModels -> Toast.makeText(context, R.string.voice_not_possible, Toast.LENGTH_LONG).show()
+            app.models.file(ModelKind.VOICE) == null -> isGetting = true
+            else -> speak()
+        }
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val isUp = LocalIsSheetUp.current
+    LaunchedEffect(isUp) {
+        if (isPressed && isUp) lifecycle.withResumed {
+            onPressed()
+            press()
+        }
+    }
+
     when (state) {
-        Listening.NO -> IconButton({
-            when {
-                !canRunModels -> Toast.makeText(context, R.string.voice_not_possible, Toast.LENGTH_LONG).show()
-                app.models.file(ModelKind.VOICE) == null -> isGetting = true
-                else -> speak()
-            }
-        }) { Icon(Icons.Filled.Mic, stringResource(R.string.speak)) }
+        Listening.NO -> IconButton(::press) { Icon(Icons.Filled.Mic, stringResource(R.string.speak)) }
         Listening.YES -> IconButton({ isDone.set(true) }) {
             Icon(Icons.Filled.Stop, stringResource(R.string.stop), tint = MaterialTheme.colorScheme.error)
         }

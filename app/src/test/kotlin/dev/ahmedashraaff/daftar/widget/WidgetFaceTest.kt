@@ -8,14 +8,17 @@ import dev.ahmedashraaff.daftar.data.Category
 import dev.ahmedashraaff.daftar.data.OVERALL
 import dev.ahmedashraaff.daftar.data.STARTER_CATEGORIES
 import dev.ahmedashraaff.daftar.data.Share
+import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.Transaction
 import dev.ahmedashraaff.daftar.data.TransactionState
 import dev.ahmedashraaff.daftar.data.TransactionType
+import dev.ahmedashraaff.daftar.data.totalsOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 class WidgetFaceTest {
@@ -81,6 +84,41 @@ class WidgetFaceTest {
         val face = face(spent(5_00, 1), spent(20_00, 1, type = TransactionType.REFUND), spent(1_00, 9))
         assertEquals("Health" to 1_00L, face.names().first())
         assertEquals(-14_00, face.todayMinor)
+    }
+
+    private fun month(vararg transactions: Transaction) = totalsOf(transactions.toList(), emptyList())
+
+    private fun limits(month: Totals, vararg budgets: Budget) =
+        limitsOf(month, STARTER_CATEGORIES, budgets.toList()).map { (it.category?.nameEn ?: "month") to it.leftMinor }
+
+    @Test
+    fun `puts the limits closest to their end first, with children under their parent`() {
+        // Fuel belongs to Transport.
+        val month = month(spent(50_00, 1), spent(90_00, 2), spent(30_00, 3), spent(40_00, 4), spent(1_00, 8))
+        val set = arrayOf(Budget(1, 100_00), Budget(2, 100_00), Budget(3, 100_00), Budget(8, 100_00), Budget(OVERALL, 1000_00))
+        assertEquals(listOf("Eating out" to 10_00L, "Transport" to 30_00L, "Groceries" to 50_00L), limits(month, *set))
+    }
+
+    @Test
+    fun `has the limit for the whole month while there is room`() {
+        val month = month(spent(50_00, 1), spent(20_00, null))
+        assertEquals(listOf("month" to 930_00L, "Groceries" to -10_00L), limits(month, Budget(1, 40_00), Budget(OVERALL, 1000_00)))
+        // A limit of nothing is none, and that of a deleted category has nothing to show.
+        assertEquals(emptyList<Any>(), limits(month, Budget(1, 0), Budget(999, 10_00)))
+    }
+
+    @Test
+    fun `says when a limit is near and when it is over`() {
+        fun limit(spent: Long) = Limit(null, spent, 100_00)
+        assertEquals(listOf(false, true, true, false), listOf(79_99L, 80_00L, 100_00L, 100_01L).map { limit(it).isNear })
+        assertEquals(listOf(false, false, false, true), listOf(79_99L, 80_00L, 100_00L, 100_01L).map { limit(it).isOver })
+    }
+
+    @Test
+    fun `names the three biggest categories of a month and no others`() {
+        val face = monthFace(YearMonth.of(2026, 12), month(spent(30_00, 1), spent(20_00, 3), spent(25_00, 4), spent(10_00, 8), spent(5_00, 9), spent(500_00, null)), STARTER_CATEGORIES)
+        assertEquals(590_00, face.spentMinor)
+        assertEquals(listOf("Transport" to 45_00L, "Groceries" to 30_00L, "Shopping" to 10_00L), face.top.map { (category, amount) -> category.nameEn to amount })
     }
 
     private fun account(type: AccountType, minor: Long?, currency: String = "EGP") =

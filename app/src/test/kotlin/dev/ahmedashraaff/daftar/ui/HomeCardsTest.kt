@@ -133,4 +133,15 @@ class HomeCardsTest {
         val byCategory = mapOf<Long?, Long>(1L to 500, 2L to 9_000, null to 1_200, 3L to -300, 4L to 0, 5L to 700)
         assertEquals(listOf<Pair<Long?, Long>>(2L to 9_000, null to 1_200, 5L to 700), topSpending(byCategory, 3))
     }
+
+    @Test
+    fun aRingHasAPartForEachNameAndOneForTheRest() {
+        assertEquals(emptyList<Arc>(), ringArcs(0, emptyList()))
+        assertEquals(listOf(Arc(0f, 360f)), ringArcs(50, listOf(50)))
+        assertEquals(listOf(Arc(0f, 178f), Arc(180f, 88f), Arc(270f, 88f)), ringArcs(400, listOf(200, 100)))
+        // Money back elsewhere made the month smaller than its parts.
+        assertEquals(listOf(Arc(0f, 178f), Arc(180f, 178f)), ringArcs(10, listOf(200, 200)))
+        // What is almost nothing can still be seen.
+        assertEquals(0.5f, ringArcs(1_000_000, listOf(999_999, 1))[1].sweep)
+    }
 }

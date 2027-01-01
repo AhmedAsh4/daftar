@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What AskWidget fills in. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_card"
+    android:clipToOutline="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:theme="@android:style/Theme.DeviceDefault.Light">
+
+    <TextView
+        android:id="@+id/widget_ask"
+        android:layout_width="0dp"
+        android:layout_height="44dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_field"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:maxLines="1"
+        android:paddingHorizontal="18dp"
+        android:text="@string/ask_daftar"
+        android:textColor="@color/widget_soft"
+        android:textSize="16sp" />
+
+    <ImageView
+        android:id="@+id/widget_speak"
+        style="@style/WidgetButton"
+        android:background="@drawable/widget_round"
+        android:contentDescription="@string/speak"
+        android:src="@drawable/widget_mic" />
+
+    <ImageView
+        android:id="@+id/widget_add"
+        style="@style/WidgetButton"
+        android:background="@drawable/widget_round_main"
+        android:contentDescription="@string/add"
+        android:src="@drawable/widget_plus" />
+</LinearLayout>

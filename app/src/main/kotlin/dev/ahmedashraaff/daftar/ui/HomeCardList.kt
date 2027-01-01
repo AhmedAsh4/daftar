@@ -115,5 +115,22 @@ fun byParent(byCategory: Map<Long?, Long>, categories: List<Category>): Map<Long
 fun topSpending(byCategory: Map<Long?, Long>, count: Int = 3): List<Pair<Long?, Long>> =
     byCategory.filterValues { it > 0 }.toList().sortedByDescending { it.second }.take(count)
 
+/** A part of a ring, in degrees, clockwise from its top. */
+data class Arc(val from: Float, val sweep: Float)
+
+/** [totalMinor] as a ring: an arc for each of [named], then one for the rest if there is any. Empty when nothing was spent. */
+fun ringArcs(totalMinor: Long, named: List<Long>): List<Arc> {
+    // Money back can make the parts more than the whole.
+    val whole = maxOf(totalMinor, named.sum())
+    if (whole <= 0) return emptyList()
+    val gap = if (named.size + (if (whole > named.sum()) 1 else 0) > 1) 2f else 0f
+    var from = 0f
+    val arcs = named.map { amount ->
+        val sweep = amount.toFloat() / whole * 360f
+        Arc(from, (sweep - gap).coerceAtLeast(0.5f)).also { from += sweep }
+    }
+    return if (360f - from > gap) arcs + Arc(from, 360f - from - gap) else arcs
+}
+
 /** How much [now] differs from [before], as a whole percentage, or null when there was nothing before to compare with. */
 fun percentChange(now: Long, before: Long): Int? = if (before <= 0) null else Math.round((now - before) * 100.0 / before).toInt()

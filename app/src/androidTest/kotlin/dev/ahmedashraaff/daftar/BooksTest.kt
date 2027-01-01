@@ -105,6 +105,16 @@ class BooksTest {
     }
 
     @Test
+    fun theLatestLeaveOutWhatDidNotHappen() = runBlocking {
+        fun bought(merchant: String, day: Long, state: TransactionState = TransactionState.CONFIRMED) = Transaction(
+            accountId = null, amountMinor = 50_00, currency = "EGP", type = TransactionType.EXPENSE, merchant = merchant, categoryId = null,
+            time = LocalDate.of(2026, 3, 15).minusDays(day).noon(), state = state,
+        )
+        listOf(bought("Old", 90), bought("New", 1), bought("Gone", 0, TransactionState.DISMISSED), bought("Older", 200)).forEach { database.ledger().insert(it) }
+        assertEquals(listOf("New", "Old"), database.books().latest(2).first().map { it.transaction.merchant })
+    }
+
+    @Test
     fun anUpdateGivesOldPurchasesACategory() = runBlocking {
         fun bought(merchant: String, categoryId: Long? = null) = Transaction(
             accountId = null, amountMinor = 5000, currency = "EGP", type = TransactionType.EXPENSE,
