@@ -1,34 +1,58 @@
-name: Preview APK
+name: More widgets
 
-# Builds an APK that installs beside Daftar. Start it by hand, or push to a build/ branch.
+# Never merged. Invented data only.
 on:
-  workflow_dispatch:
   push:
-    branches: ['build/**']
+    branches: ['build/more-widgets']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  preview:
+  unit:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: true
-          persist-credentials: false
+        with: { submodules: true, persist-credentials: false }
       - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      # TinyASR (native/tinyasr) is Rust.
-      - run: rustup target add aarch64-linux-android
-      - run: ./gradlew :app:assemblePreview --stacktrace
-      - uses: actions/upload-artifact@v7
-        with:
-          name: daftar-preview
-          path: app/build/outputs/apk/preview/*.apk
-          if-no-files-found: error
-          retention-days: 14
-      - run: ./gradlew test
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          rustup target add aarch64-linux-android x86_64-linux-android
+          ./gradlew test :app:assembleRelease :app:lintDebug --continue --stacktrace 2>&1 | tail -150 || true
+          ls -l app/build/outputs/apk/release/; grep -hE -A4 'idget|hortcut|Voice.kt' app/build/reports/lint-results-debug.txt | head -80 || true
+          python3 -c "import glob,re;t=[open(f).read()[:2000] for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml')];print('UNIT',len(t),[sum(int(re.search(k+'=.(\d+)',x)[1]) for x in t) for k in ('tests','failures','errors','skipped')])"
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix: { api: [34, 30] }
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true, persist-credentials: false }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          rustup target add x86_64-linux-android aarch64-linux-android
+          sed -i 's/abiFilters("arm64-v8a", "x86_64")/abiFilters("x86_64")/' app/build.gradle.kts
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - run: |
+          sudo chmod 666 /dev/kvm; bin=$ANDROID_HOME/cmdline-tools/latest/bin; export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
+          img="system-images;android-${{ matrix.api }};default;x86_64"; $bin/sdkmanager --install emulator platform-tools "$img" < /dev/null > /dev/null
+          echo no | $bin/avdmanager create avd -n phone -k "$img" -d pixel_6
+          setsid nohup $ANDROID_HOME/emulator/emulator -avd phone -cores 4 -memory 4096 -partition-size 6000 -timezone Africa/Cairo -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb=$ANDROID_HOME/platform-tools/adb; for i in $(seq 100); do [ "$($adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 10
+          $adb install -r -t -g $(ls app/build/outputs/apk/debug/*.apk); $adb install -r -t $(ls app/build/outputs/apk/androidTest/debug/*.apk)
+          $adb logcat -c; mkdir -p out
+          $adb shell am instrument -w dev.ahmedashraaff.daftar.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee out/tests.txt | tail -120
+          $adb logcat -d | grep -E 'System.out|AndroidRuntime|Daftar|AppWidget' | tail -150 > out/log.txt
+          $adb root; sleep 3; $adb wait-for-device
+          $adb pull /sdcard/Android/data/dev.ahmedashraaff.daftar/files/pictures out/ || true
+          grep -q '^OK' out/tests.txt
+      - if: always()
+        run: |
+          sudo apt-get install -y -qq webp > /dev/null 2>&1 || true
+          for f in out/pictures/screen-*.png; do cwebp -quiet -q 70 -resize 540 0 "$f" -o "${f%.png}.webp" && rm "$f"; done
+          git fetch -q origin 2>/dev/null; rm -rf ../give; mkdir ../give; cp -r out/. ../give/; cd ../give; git init -q -b tmp; git add -A; git -c user.name=build -c user.email=noreply@github.com commit -qm "Widget pictures, invented data, to be removed"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp:refs/heads/tmp/more-widgets-${{ matrix.api }}

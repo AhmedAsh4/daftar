@@ -78,6 +78,13 @@ class WidgetsTest {
                 host.layout(0, 0, pixels(width), pixels(height))
             }
             val shown = host.texts()
+            run {
+                val edge = pixels(10)
+                val picture = android.graphics.Bitmap.createBitmap(pixels(width) + 2 * edge, pixels(height) + 2 * edge, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(picture).apply { drawColor(0xFF35566B.toInt()); translate(edge.toFloat(), edge.toFloat()); host.draw(this) }
+                val dir = java.io.File(app.getExternalFilesDir(null), "pictures").apply { mkdirs() }
+                java.io.File(dir, "${this@read.javaClass.simpleName}-${width}x$height-$language${if (isHidden) "-hidden" else ""}-${System.nanoTime() % 1000}.png").outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
             val name = "${javaClass.simpleName} $width×$height $language"
             shown.forEach { view ->
                 assertTrue("$name: no room for ${view.text}", view.height > 0 && view.width > 0)
@@ -133,5 +140,11 @@ class WidgetsTest {
         assertEquals(listOf("Set a limit"), LimitsWidget().read(emptyList(), 160, 180))
         assertEquals(listOf("No transactions yet"), RecentWidget().read(emptyList(), 340, 180))
         assertEquals(listOf("0"), SpendingWidget().read(MonthFace(YearMonth.from(today), 0, emptyList()), 160, 180).drop(1))
+    }
+
+    @Test
+    fun picturesInArabic() {
+        HomeWidget().read(home, 340, 180, "ar"); AskWidget().read(Unit, 340, 72, "ar"); FreeWidget().read(free, 160, 80, "ar")
+        LimitsWidget().read(limits, 160, 180, "ar"); SpendingWidget().read(month, 160, 180, "ar"); RecentWidget().read(recent, 340, 180, "ar")
     }
 }
