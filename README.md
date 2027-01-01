@@ -1,18 +1,24 @@
 <p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" width="112" alt=""></p>
 <h1 align="center">Daftar دفتر</h1>
-<p align="center">An Android app that reads bank messages on your phone and writes down what you spent. Made for Egypt, in Arabic and English.</p>
+<p align="center">An offline spending tracker for Egypt. It reads your bank's SMS on your phone and writes down what you spent, in Arabic and English.</p>
 <p align="center"><a href="https://github.com/AhmedAsh4/daftar/releases/latest"><b>Download the latest version</b></a></p>
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" alt="Home: what was spent this month, cash in hand and recent payments">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="24%" alt="Review: money back or income, and messages that look like payments">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" alt="Budgets for the month and for each category">
-  <img src="fastlane/metadata/android/ar/images/phoneScreenshots/1.png" width="24%" alt="The home screen in Arabic">
+  <img src="docs/demo.webp" width="360" alt="A 28 second demo: bank messages become a spending chart, a payment is opened to read the message it came from, Ask Daftar shows what cost the most, and a ride is added by hand">
 </p>
 
 ## What it does
 
-- **Reads bank messages:** the SMS your bank sends, as they arrive.
+<p align="center">
+  <img src="docs/chart.webp" width="24%" alt="From SMS to spending chart: Home shows each account and the month by category">
+  <img src="docs/message.webp" width="24%" alt="See the original text: a payment open on the message the bank sent">
+  <img src="docs/ask.webp" width="24%" alt="What cost the most? Ask Daftar answers with spending by category">
+  <img src="docs/add.webp" width="24%" alt="Add a ride for EGP 74: a category, an amount and an account">
+</p>
+
+- **Reads bank messages:** the SMS your bank sends, as they arrive. Shops it knows get a category, so Uber goes under Transport, and the chart on Home updates.
+- **Shows where a number came from:** open a payment and tap Message to read what the bank sent.
+- **Quick add:** tap +, pick a category and an account, type the amount and save. One tap undoes it.
 - **Counts each payment once:** two messages about the same payment become one transaction. Money moved between your own accounts becomes a transfer, not spending.
 - **Splits InstaPay fees:** 50.50 sent over InstaPay becomes 50 to the person and a 0.50 fee under Bank fees. Where the total does not show the fee, the payment stays whole.
 - **Asks when it is not sure:** nothing it guessed counts until you say so, and it learns from your answers.
