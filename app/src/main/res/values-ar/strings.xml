@@ -451,8 +451,14 @@
     <string name="no_app_for_this">لا يوجد تطبيق على هذا الهاتف يمكنه فعل ذلك</string>
     <string name="cannot_open">لا يستطيع دفتر فتح بياناته. لم يُحذف أي شيء.</string>
 
-    <!-- Widget on the home screen -->
+    <!-- Widgets on the home screen -->
     <string name="widget_about">ما لديك وشهرك، وإضافة سريعة لأكثر التصنيفات صرفًا</string>
+    <string name="widget_overview">نظرة عامة</string>
+    <string name="widget_ask_about">اسأل أو تحدث أو أضف معاملة دون فتح دفتر أولًا</string>
+    <string name="widget_free_about">ما يمكنك صرفه قبل الراتب القادم، بعد فواتيرك</string>
+    <string name="widget_limits_about">المتبقي من الحدود التي اقتربت منها</string>
+    <string name="widget_spending_about">هذا الشهر وأكبر ثلاثة تصنيفات فيه</string>
+    <string name="widget_recent_about">آخر ثلاث معاملات</string>
     <string name="widget_have">لديك</string>
     <!-- Short ones to look at, the longer ones after them to be read aloud -->
     <string name="widget_short_left">باقي</string>
@@ -464,7 +470,7 @@
     <string name="widget_month">%1$s: %2$s. %3$s: %4$s. %5$s: %6$s</string>
     <string name="widget_hidden">المبالغ مخفية. يفتح دفتر</string>
     <string name="widget_add_to">إضافة إلى %1$s</string>
-    <string name="show_widget_amounts">إظهار المبالغ على الودجت</string>
+    <string name="show_widget_amounts">إظهار المبالغ على الودجات</string>
     <!-- Only for the picture in the phone's list of widgets -->
     <string name="widget_sample_1">بقالة</string>
     <string name="widget_sample_2">تسوق</string>

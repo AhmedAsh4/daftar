@@ -9,6 +9,7 @@ import dev.ahmedashraaff.daftar.data.STARTER_CATEGORIES
 import dev.ahmedashraaff.daftar.data.Share
 import dev.ahmedashraaff.daftar.data.Totals
 import dev.ahmedashraaff.daftar.data.Transaction
+import dev.ahmedashraaff.daftar.data.spentOn
 import dev.ahmedashraaff.daftar.data.startMillis
 import dev.ahmedashraaff.daftar.data.totalsOf
 import dev.ahmedashraaff.daftar.data.worthOf
@@ -60,6 +61,34 @@ fun widgetFace(
         top = ids.distinct().mapNotNull { id -> categories.firstOrNull { it.id == id } }.take(WidgetFace.ROWS).map { it to (spent[it.id] ?: 0) },
     )
 }
+
+/** From this share of a limit on, little of it is left. */
+const val NEAR = 0.8
+
+/** A monthly limit and what is spent of it. Without a [category] it is the one for the whole month. */
+data class Limit(val category: Category?, val spentMinor: Long, val limitMinor: Long) {
+    val leftMinor get() = limitMinor - spentMinor
+    val share get() = spentMinor.toDouble() / limitMinor
+    val isOver get() = leftMinor < 0
+    val isNear get() = !isOver && share >= NEAR
+}
+
+/** The [count] categories closest to their limit, closest first. The limit for the whole month comes before them while there is room. */
+fun limitsOf(month: Totals, categories: List<Category>, budgets: List<Budget>, count: Int = WidgetFace.ROWS): List<Limit> {
+    val set = budgets.filter { it.limitMinor > 0 }
+    val closest = set.mapNotNull { budget -> categories.firstOrNull { it.id == budget.categoryId }?.let { Limit(it, month.spentOn(budget, categories), budget.limitMinor) } }
+        .sortedByDescending { it.share }.take(count)
+    val whole = set.firstOrNull { it.categoryId == OVERALL }?.let { Limit(null, month.spentMinor, it.limitMinor) }
+    return if (whole != null && closest.size < count) listOf(whole) + closest else closest
+}
+
+/** What was spent in [month], and the three categories most of it went to. */
+data class MonthFace(val month: YearMonth, val spentMinor: Long, val top: List<Pair<Category, Long>>)
+
+fun monthFace(month: YearMonth, totals: Totals, categories: List<Category>) = MonthFace(
+    month, totals.spentMinor,
+    topSpending(totals.byParent(categories)).mapNotNull { (id, amount) -> categories.firstOrNull { it.id == id }?.let { it to amount } },
+)
 
 /** Cash, bank accounts and wallets less what credit cards owe, in pounds. Gold is left out, and so are installments still to come. */
 fun moneyOf(accounts: List<AccountRow>, rates: Map<String, Long>): Long =

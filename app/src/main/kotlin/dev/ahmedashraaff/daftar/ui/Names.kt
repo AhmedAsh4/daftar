@@ -31,6 +31,17 @@ fun TransactionRow.title(resources: Resources): String {
     }
 }
 
+/** [title] where a sign and a colour already say that money came back. */
+fun TransactionRow.shortTitle(resources: Resources): String =
+    transaction.merchant?.takeIf { transaction.type == TransactionType.REFUND }?.let(::isolate) ?: title(resources)
+
+/** What goes before the amount. */
+val TransactionRow.sign: String get() = when (transaction.type) {
+    TransactionType.EXPENSE, TransactionType.TRANSFER -> ""
+    TransactionType.INCOME, TransactionType.REFUND -> "+"
+    TransactionType.CORRECTION -> if (transaction.accountId == null) "+" else "−"
+}
+
 /** The account it happened on, or both ends of a transfer. */
 fun TransactionRow.accountsText(resources: Resources): String? {
     val from = accountLabel(resources, accountName, accountLast4, accountType)

@@ -476,7 +476,7 @@ private class Board(
         Title(HomeCard.SPENT)
         val top = spending()
         val total = totals.spentMinor
-        val named = top.map { (category, amount) -> readable(category.color) to amount }
+        val colors = top.map { (category) -> readable(category.color) }
         val rest = DaftarTheme.semantic.rest
         val none = MaterialTheme.colorScheme.surfaceVariant
         Row(
@@ -490,20 +490,9 @@ private class Board(
                     val square = Size(size.width - line, size.height - line)
                     fun part(color: Color, from: Float, sweep: Float) =
                         drawArc(color, from - 90f, sweep, useCenter = false, topLeft = Offset(line / 2, line / 2), size = square, style = Stroke(line))
-                    // Money back can make the parts more than the whole.
-                    val whole = maxOf(total, named.sumOf { it.second }).toFloat()
-                    if (whole <= 0f) {
-                        part(none, 0f, 360f)
-                    } else {
-                        val gap = if (named.size + (if (whole > named.sumOf { it.second }) 1 else 0) > 1) 2f else 0f
-                        var from = 0f
-                        named.forEach { (color, amount) ->
-                            val sweep = amount / whole * 360f
-                            part(color, from, (sweep - gap).coerceAtLeast(0.5f))
-                            from += sweep
-                        }
-                        if (360f - from > gap) part(rest, from, 360f - from - gap)
-                    }
+                    val arcs = ringArcs(total, top.map { it.second })
+                    if (arcs.isEmpty()) part(none, 0f, 360f)
+                    arcs.forEachIndexed { index, arc -> part(colors.getOrElse(index) { rest }, arc.from, arc.sweep) }
                 }
                 Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(formatMonth(month, locale), style = MaterialTheme.typography.bodyMedium, color = soft)

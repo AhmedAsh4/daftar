@@ -30,7 +30,7 @@ import dev.ahmedashraaff.daftar.online.ModelDownloads
 import dev.ahmedashraaff.daftar.online.RateWorker
 import dev.ahmedashraaff.daftar.online.SpeechFinderWorker
 import dev.ahmedashraaff.daftar.ui.name
-import dev.ahmedashraaff.daftar.widget.HomeWidget
+import dev.ahmedashraaff.daftar.widget.DaftarWidget
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -69,7 +69,7 @@ class DaftarApp : Application() {
         notifications.createChannels()
         CatchUpWorker.runIfDue(this)
         planJobs()
-        scope.launch { HomeWidget.follow(this@DaftarApp) }
+        scope.launch { DaftarWidget.followAll(this@DaftarApp) }
         scope.launch {
             downloads.clearReader()
             if (models.lacksSpeechFinder) SpeechFinderWorker.run(this@DaftarApp)

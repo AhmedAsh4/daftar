@@ -32,7 +32,8 @@
 - **Import and export:** brings in your history from Wallet by BudgetBakers, and saves everything as a CSV file a spreadsheet can open.
 - **Ask Daftar:** type "how much did I spend on Uber last month?", in Arabic, English or a mix, from the bar on Home. You see what it understood and can change any part with a tap, and when it is not sure it asks first. Typing needs a 253 MB model, which runs on the phone. Five ready questions work without it.
 - **Voice entry:** tap the microphone and say "spent 250 on groceries yesterday from my card" in Arabic. The amount, kind, account, place, category and day are filled in for you to check. The first tap offers the model it needs, 33 MB, which runs on the phone.
-- **Home screen widget:** what you have, your month and your top three categories, each with a button to add to it. Amounts are hidden while app lock is on, unless you choose to show them.
+- **Home screen widgets:** six of them. One has what you have, your month and your top three categories, each with a button to add to it. The others are a bar to ask, speak or add, what is free until payday, the limits you are closest to, the month as a ring, and your last three transactions. Amounts are hidden while app lock is on, unless you choose to show them.
+- **Shortcuts:** hold the icon to ask, speak or add.
 - **Backups and app lock:** backups open only with your passphrase and can go to a folder you choose every week, and the lock is the phone's own.
 
 ## Banks

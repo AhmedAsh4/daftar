@@ -2,9 +2,6 @@ package dev.ahmedashraaff.daftar.widget
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ShortcutInfo
-import android.content.pm.ShortcutManager
-import android.graphics.drawable.Icon as Picture
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
@@ -117,7 +114,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Adds a payment, or several said in one go, over whatever is on the screen: from the widget, from Daftar's icon, or from its own + button.
+ * Adds a payment, or several said in one go, over whatever is on the screen: from a widget, from Daftar's icon, or from its own + button.
  * It shows nothing Daftar already knows but the names of categories and accounts, so it opens without unlocking,
  * like an answer on a notification.
  */
@@ -133,6 +130,7 @@ class QuickAddActivity : ComponentActivity() {
         enableEdgeToEdge()
         val offered = intent.getLongArrayExtra(CATEGORIES)?.toList().orEmpty()
         val picked = intent.getLongExtra(CATEGORY, 0)
+        val speaks = intent.getBooleanExtra(SPEAK, false)
         setContent {
             val isDark = app.settings.theme == Theme.DARK || (app.settings.theme == Theme.SYSTEM && isSystemInDarkTheme())
             val choices by produceState<Choices?>(null) {
@@ -145,7 +143,7 @@ class QuickAddActivity : ComponentActivity() {
                 }
             }
             DaftarTheme(isDark) {
-                CompositionLocalProvider(LocalApp provides app) { choices?.let { QuickAdd(app, it, picked, ::openApp, ::finish) } }
+                CompositionLocalProvider(LocalApp provides app) { choices?.let { QuickAdd(app, it, picked, speaks, ::openApp, ::finish) } }
             }
         }
     }
@@ -165,25 +163,12 @@ class QuickAddActivity : ComponentActivity() {
         /** The categories on the widget. Without them, the ones it would show. */
         const val CATEGORIES = "categories"
 
-        private const val SHORTCUT = "add"
+        /** Whether to listen at once. */
+        const val SPEAK = "speak"
 
         /** Opens over [context], which is still there when the sheet has gone. */
         fun openOver(context: Context) =
             context.startActivity(Intent(context, QuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
-
-        /** Offers it when Daftar's icon is held, in the language of [context]. */
-        fun offerOnIcon(context: Context) {
-            val name = context.getString(R.string.add_transaction)
-            val intent = Intent(context, QuickAddActivity::class.java).setAction(Intent.ACTION_INSERT)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            val shortcut = ShortcutInfo.Builder(context, SHORTCUT).setShortLabel(name).setIntent(intent)
-                .setIcon(Picture.createWithResource(context, R.drawable.shortcut_add)).build()
-            try {
-                context.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = listOf(shortcut)
-            } catch (_: IllegalStateException) {
-                // The phone is still locked after a restart. The next opening offers it.
-            }
-        }
     }
 }
 
@@ -203,7 +188,7 @@ private suspend fun DaftarApp.choices(offered: List<Long>): Choices {
 }
 
 @Composable
-private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (String) -> Unit, onClose: () -> Unit) {
+private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, speaks: Boolean, openApp: (String) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val resources = context.resources
     val scope = rememberCoroutineScope()
@@ -221,6 +206,8 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
     var isSaving by rememberSaveable { mutableStateOf(false) }
     // Until what is being said is on the list, nothing may take the microphone off the screen or save without it.
     var isListening by remember { mutableStateOf(false) }
+    // Only the first time: the microphone comes back whenever the keypad does.
+    var isToSpeak by rememberSaveable { mutableStateOf(speaks) }
     val wrong = fixing?.let(heard::getOrNull)
     val currency = wrong?.currency ?: "EGP"
     val account = choices.accounts.firstOrNull { it.id == accountId }
@@ -316,7 +303,7 @@ private fun QuickAdd(app: DaftarApp, choices: Choices, picked: Long, openApp: (S
                 }
                 Keypad(text, { text = it })
                 if (wrong == null) {
-                    Buttons(R.string.save, isOn = typed != null && !isListening, onSave = { typed?.let { save(listOf(it)) } }, onBusy = { isListening = it }, onHeard = ::hear)
+                    Buttons(R.string.save, isOn = typed != null && !isListening, onSave = { typed?.let { save(listOf(it)) } }, onBusy = { isListening = it }, isToSpeak = isToSpeak, onSpeaking = { isToSpeak = false }, onHeard = ::hear)
                 } else {
                     Buttons(R.string.done, isOn = typed != null, onSave = {
                         if (typed != null) heard = heard.mapIndexed { at, edit -> if (at == fixing) typed else edit }
@@ -340,11 +327,14 @@ private fun Spoken.toEdit(cashId: Long, zone: ZoneId): Edit {
 
 /** Speaking, where it can go on, next to the button that ends it. */
 @Composable
-private fun Buttons(name: Int, isOn: Boolean, onSave: () -> Unit, onBusy: (Boolean) -> Unit = {}, onHeard: ((String) -> Unit)? = null) = Row(
+private fun Buttons(
+    name: Int, isOn: Boolean, onSave: () -> Unit, onBusy: (Boolean) -> Unit = {}, isToSpeak: Boolean = false, onSpeaking: () -> Unit = {},
+    onHeard: ((String) -> Unit)? = null,
+) = Row(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     if (onHeard != null) {
-        Box(Modifier.size(54.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) { VoiceButton(onBusy, onHeard) }
+        Box(Modifier.size(54.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) { VoiceButton(onBusy, isToSpeak, onSpeaking, onHeard) }
     }
     SheetButton(stringResource(name), onSave, MarigoldAmber, DeepInk, isOn)
 }

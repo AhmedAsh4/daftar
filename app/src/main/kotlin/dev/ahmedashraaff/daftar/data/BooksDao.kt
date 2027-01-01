@@ -43,6 +43,10 @@ interface BooksDao {
     @Query("$ROWS WHERE t.state != 'DISMISSED' AND t.time >= :from AND t.time < :until $NEWEST_FIRST")
     fun rows(from: Long, until: Long): Flow<List<TransactionRow>>
 
+    /** The last [count] of them, whenever they were. */
+    @Query("$ROWS WHERE t.state != 'DISMISSED' $NEWEST_FIRST LIMIT :count")
+    fun latest(count: Int): Flow<List<TransactionRow>>
+
     /** The transactions of [rows], for sums that need no names. */
     @Query("SELECT * FROM transactions t WHERE t.state != 'DISMISSED' AND t.time >= :from AND t.time < :until $NEWEST_FIRST")
     fun between(from: Long, until: Long): Flow<List<Transaction>>
